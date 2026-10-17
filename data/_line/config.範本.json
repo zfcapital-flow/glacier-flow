@@ -1,0 +1,5 @@
+{
+  "url": "貼上 GAS 部署出來的網頁應用程式網址（https://script.google.com/macros/s/…/exec）",
+  "secret": "貼上跟 GAS 指令碼屬性 PUSH_SECRET 一模一樣的字串",
+  "send_partial": false
+}

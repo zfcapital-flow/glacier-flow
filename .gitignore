@@ -1,0 +1,25 @@
+# ── 密碼：絕對不能進倉庫（雲端由 GitHub Secrets 在執行時寫出來）──
+data/_line/config.json
+data/_reports/config.json
+web/deploy.json
+.dev.vars
+.env
+
+# ── 建置產物：每次都重建 ──
+output/
+web/
+data/_cache/
+.wrangler/
+node_modules/
+__pycache__/
+*.pyc
+
+# ── 本機才需要的 ──
+_backup/
+logs/
+data/_line/watch*.log
+data/_line/check_*.txt
+data/_etf_按生效日_備份/
+
+# ── Tide 快照：依規格 §2 不可外流，即使是私人倉庫也不放；自建版不需要它 ──
+data/20*-*-*/

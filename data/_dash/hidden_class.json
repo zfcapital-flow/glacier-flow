@@ -1,0 +1,6290 @@
+{
+"2239": {
+"name": "英利-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MJ：汽機車零組件、車用沖壓件；鏈：保險桿",
+"conf": "高",
+"restore_hint": false
+},
+"5013": {
+"name": "強新",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MJ：不鏽鋼盤元、鋼管、線材；鏈：金屬製品",
+"conf": "高",
+"restore_hint": false
+},
+"2349": {
+"name": "錸德",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：光碟片、影碟片及光電產品，屬儲存媒體",
+"conf": "中",
+"restore_hint": false
+},
+"2429": {
+"name": "銘旺科",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：光學面板；MJ：玻璃基板加工、面板零組件",
+"conf": "中",
+"restore_hint": true
+},
+"2489": {
+"name": "瑞軒",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：LCD 顯示器與液晶電視設計製造，屬消費電子代工",
+"conf": "高",
+"restore_hint": false
+},
+"3024": {
+"name": "憶聲",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：車用電子事業為首，另有品牌與資產活化",
+"conf": "低",
+"restore_hint": false
+},
+"3038": {
+"name": "全台",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：LCD 液晶顯示器、電容式觸控面板及模組",
+"conf": "高",
+"restore_hint": true
+},
+"3049": {
+"name": "精金",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：觸控式液晶顯示器之研發生產與銷售",
+"conf": "高",
+"restore_hint": true
+},
+"3050": {
+"name": "鈺德",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：光碟服務產品；另有太陽能、餐飲等雜項",
+"conf": "低",
+"restore_hint": false
+},
+"3051": {
+"name": "力特",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：偏光板，屬面板光學材料",
+"conf": "高",
+"restore_hint": true
+},
+"3059": {
+"name": "華晶科",
+"sub": "光學鏡頭與影像模組",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：數位影像相關產品研發製造；鏈：光學鏡片鏡頭",
+"conf": "高",
+"restore_hint": true
+},
+"3168": {
+"name": "眾福科",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：液晶顯示器模組（LCM）",
+"conf": "高",
+"restore_hint": true
+},
+"3230": {
+"name": "錦明",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：LCD/NB 五金鎂合金件、塑膠射出與 Hinge",
+"conf": "中",
+"restore_hint": false
+},
+"3356": {
+"name": "奇偶",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：數位監控系統；MJ：工業電腦／安全監控",
+"conf": "中",
+"restore_hint": false
+},
+"3434": {
+"name": "哲固",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：安全監控產品、工業電腦產品及週邊",
+"conf": "中",
+"restore_hint": false
+},
+"3516": {
+"name": "亞帝歐",
+"sub": "Micro LED 與光電｜LED 封裝與照明",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：照明產品設計組裝；MJ：LED 照明產品",
+"conf": "中",
+"restore_hint": false
+},
+"3523": {
+"name": "迎輝",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：光學與光電膜材、各式顯示器膜材",
+"conf": "高",
+"restore_hint": true
+},
+"3531": {
+"name": "先益",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：LED 中小尺寸背光模組為主",
+"conf": "高",
+"restore_hint": true
+},
+"3543": {
+"name": "州巧",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：光電電子零組件、模具、金屬傢俱及醫療用品",
+"conf": "中",
+"restore_hint": false
+},
+"3630": {
+"name": "新鉅科",
+"sub": "光學鏡頭與影像模組",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：光學儀器製造；MJ：光學鏡片／鏡頭",
+"conf": "高",
+"restore_hint": true
+},
+"3666": {
+"name": "光耀",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：光學膜相關產品；鏈：稜鏡片",
+"conf": "高",
+"restore_hint": true
+},
+"4729": {
+"name": "熒茂",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：觸控面板製造銷售為首，另有生物晶片",
+"conf": "高",
+"restore_hint": true
+},
+"4933": {
+"name": "友輝",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：LCD 背光模組零組件－聚光片",
+"conf": "高",
+"restore_hint": true
+},
+"4934": {
+"name": "太極",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：太陽能電池，歸綠能",
+"conf": "高",
+"restore_hint": false
+},
+"4935": {
+"name": "茂林-KY",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：導光板應用之光電零組件研發製造",
+"conf": "高",
+"restore_hint": true
+},
+"4942": {
+"name": "嘉彰",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：光電資訊電子零組件、模具及精密儀器",
+"conf": "中",
+"restore_hint": false
+},
+"4972": {
+"name": "湯石照明",
+"sub": "Micro LED 與光電｜LED 封裝與照明",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：專業商用照明燈具設計及製造",
+"conf": "中",
+"restore_hint": false
+},
+"4995": {
+"name": "晶達",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：高亮度液晶面板模組及顯示器",
+"conf": "高",
+"restore_hint": true
+},
+"5220": {
+"name": "萬達光電",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：投射式電容觸控面板、電阻式觸控面製造",
+"conf": "高",
+"restore_hint": true
+},
+"5243": {
+"name": "乙盛-KY",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：模具、塑膠及五金製品設計生產",
+"conf": "中",
+"restore_hint": false
+},
+"5245": {
+"name": "智晶",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：被動式有機發光顯示器（PMOLED）",
+"conf": "高",
+"restore_hint": true
+},
+"5251": {
+"name": "天鉞電",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：智慧型家庭安防應用產品，屬消費電子",
+"conf": "中",
+"restore_hint": false
+},
+"5315": {
+"name": "光聯",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：LCM 與 LCD Panel",
+"conf": "高",
+"restore_hint": true
+},
+"5392": {
+"name": "能率",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋁合金及塑膠壓鑄品模具製造加工",
+"conf": "中",
+"restore_hint": false
+},
+"5484": {
+"name": "慧友",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：CCD 電子攝影機、影像處理器（安全監控）",
+"conf": "中",
+"restore_hint": false
+},
+"6120": {
+"name": "達運",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：液晶顯示器及模組代工、背光模組",
+"conf": "高",
+"restore_hint": true
+},
+"6225": {
+"name": "天瀚",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：微型投影機、數位相機攝影機等消費電子",
+"conf": "中",
+"restore_hint": false
+},
+"6244": {
+"name": "茂迪",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：太陽能電池、模組與發電系統，歸綠能",
+"conf": "高",
+"restore_hint": false
+},
+"6246": {
+"name": "臺龍",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：背光模組及其零組件製造買賣為主",
+"conf": "高",
+"restore_hint": true
+},
+"6405": {
+"name": "悅城",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：光電薄化玻璃；MJ：面板玻璃基板加工",
+"conf": "高",
+"restore_hint": true
+},
+"6419": {
+"name": "京晨科",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：數位監控系統；MJ：工業電腦／安全監控",
+"conf": "中",
+"restore_hint": false
+},
+"6477": {
+"name": "安集",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：太陽能電池模組設計生產、能源技術服務",
+"conf": "高",
+"restore_hint": false
+},
+"6498": {
+"name": "久禾光",
+"sub": "光學鏡頭與影像模組",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：各式光學鏡頭之加工製造買賣",
+"conf": "高",
+"restore_hint": true
+},
+"6556": {
+"name": "勝品",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：電腦週邊、視聽電子；MJ：安全監控",
+"conf": "低",
+"restore_hint": false
+},
+"6560": {
+"name": "欣普羅",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：影像產品、影像處理及安全監控系統",
+"conf": "中",
+"restore_hint": false
+},
+"6668": {
+"name": "中揚光",
+"sub": "光學鏡頭與影像模組",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：模具、數位鏡頭組裝及鏡片鍍膜",
+"conf": "高",
+"restore_hint": true
+},
+"6859": {
+"name": "伯特光",
+"sub": "光學鏡頭與影像模組",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：光學鏡頭模具及零組件製造研發",
+"conf": "高",
+"restore_hint": true
+},
+"6899": {
+"name": "創為精密",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：觸控面板製造及銷售",
+"conf": "高",
+"restore_hint": true
+},
+"6916": {
+"name": "華凌",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：STN、TFT 及 PMOLED 顯示器面板及模組",
+"conf": "高",
+"restore_hint": true
+},
+"7753": {
+"name": "星亞",
+"sub": "Micro LED 與光電｜LED 封裝與照明",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：數位顯示系統、視覺燈光系統；MJ：LED",
+"conf": "中",
+"restore_hint": false
+},
+"8049": {
+"name": "晶采",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：液晶顯示器、液晶模組及觸控螢幕",
+"conf": "高",
+"restore_hint": true
+},
+"8104": {
+"name": "錸寶",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：有機電激發光顯示器（OLED）製造",
+"conf": "高",
+"restore_hint": true
+},
+"8105": {
+"name": "凌巨",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：STN/TFT 液晶顯示面板及模組",
+"conf": "高",
+"restore_hint": true
+},
+"1416": {
+"name": "廣豐",
+"sub": "控股與多角化",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資訊軟體服務兼住宅大樓租售，業務多角",
+"conf": "低",
+"restore_hint": false
+},
+"1435": {
+"name": "中福",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：住宅及大樓開發租售業為首",
+"conf": "中",
+"restore_hint": false
+},
+"1437": {
+"name": "勤益控",
+"sub": "控股與多角化",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：一般投資業；MJ：控股公司、資產股",
+"conf": "中",
+"restore_hint": false
+},
+"1443": {
+"name": "立益物流",
+"sub": "物流與貨攬",
+"theme": "⑪ 航運與運輸",
+"reason": "MOPS：倉儲、物流、理貨加工為首",
+"conf": "中",
+"restore_hint": false
+},
+"2221": {
+"name": "大甲",
+"sub": "廠務工程｜氣體與化學品供應系統",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：半導體廠務超純／特殊氣體化學品供應系統零組件",
+"conf": "高",
+"restore_hint": true
+},
+"2496": {
+"name": "卓越",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：短期補習班及教育諮詢服務",
+"conf": "高",
+"restore_hint": false
+},
+"2614": {
+"name": "東森",
+"sub": "控股與多角化",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：穀倉、網路媒體、貿易零售，業務多角",
+"conf": "低",
+"restore_hint": false
+},
+"3040": {
+"name": "遠見",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：租賃服務收入為首；MJ：物業投資發展",
+"conf": "低",
+"restore_hint": false
+},
+"3284": {
+"name": "太普高",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：預塗式平版、鋁版素材，屬印刷耗材",
+"conf": "中",
+"restore_hint": false
+},
+"4430": {
+"name": "耀億",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工業用線、尼龍線、紡紗織布及製品",
+"conf": "高",
+"restore_hint": false
+},
+"4529": {
+"name": "淳紳",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：新能源科技；MJ：電動車、太陽能發電",
+"conf": "低",
+"restore_hint": false
+},
+"5276": {
+"name": "達輝-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽機車配線束、機車位置燈與儀錶",
+"conf": "高",
+"restore_hint": false
+},
+"5284": {
+"name": "jpp-KY",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：金屬精密機構件，代工性質",
+"conf": "低",
+"restore_hint": false
+},
+"5450": {
+"name": "南良",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣運動用品黏扣帶、織帶；鏈：成衣紡織",
+"conf": "中",
+"restore_hint": false
+},
+"5481": {
+"name": "新華",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：權利金、教材收入；MJ：教育事業",
+"conf": "中",
+"restore_hint": false
+},
+"5530": {
+"name": "龍巖",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：殯葬業為首，兼營建設業",
+"conf": "中",
+"restore_hint": false
+},
+"5871": {
+"name": "中租-KY",
+"sub": "金融（其他）",
+"theme": "⑫ 金融",
+"reason": "MOPS：租賃、分期付款、融資及應收帳款業務",
+"conf": "高",
+"restore_hint": false
+},
+"6184": {
+"name": "大豐電",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：有線電視系統經營及電信事業",
+"conf": "中",
+"restore_hint": false
+},
+"6199": {
+"name": "天品",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：租賃及葬儀服務為首，另有電子買賣",
+"conf": "低",
+"restore_hint": false
+},
+"6464": {
+"name": "台數科",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：有線電視系統之投資及控股",
+"conf": "中",
+"restore_hint": false
+},
+"6585": {
+"name": "鼎基",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：TPU 薄膜、油封、管帶等塑膠製品",
+"conf": "高",
+"restore_hint": false
+},
+"6592": {
+"name": "和潤企業",
+"sub": "金融（其他）",
+"theme": "⑫ 金融",
+"reason": "MOPS：車輛設備之分期買賣及租賃業務",
+"conf": "高",
+"restore_hint": false
+},
+"6625": {
+"name": "必應",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：演唱會製作、硬體設備租賃",
+"conf": "高",
+"restore_hint": false
+},
+"6655": {
+"name": "科定",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：塗裝木皮板、木地板；MJ：建材複合板",
+"conf": "中",
+"restore_hint": false
+},
+"6721": {
+"name": "信實",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：保全、公寓大廈管理、清潔服務（物業管理）",
+"conf": "低",
+"restore_hint": false
+},
+"6904": {
+"name": "伯鑫",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：活動扳手及其他手工具，屬五金製品",
+"conf": "中",
+"restore_hint": false
+},
+"6914": {
+"name": "阜爾運通",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：停車場自動化設備及停車場收費管理服務",
+"conf": "低",
+"restore_hint": false
+},
+"6952": {
+"name": "大武山",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鮮蛋、蛋加工品",
+"conf": "高",
+"restore_hint": false
+},
+"6957": {
+"name": "裕慶-KY",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各材質商用展示架、電動床金屬機構件",
+"conf": "中",
+"restore_hint": false
+},
+"6958": {
+"name": "日盛台駿",
+"sub": "金融（其他）",
+"theme": "⑫ 金融",
+"reason": "MOPS：融資租賃、分期付款買賣、營業租賃",
+"conf": "高",
+"restore_hint": false
+},
+"8342": {
+"name": "益張",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：商用置物設備、置物架及伸線加工",
+"conf": "中",
+"restore_hint": false
+},
+"8354": {
+"name": "冠好",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自黏標籤、自黏膠帶、離型紙",
+"conf": "中",
+"restore_hint": false
+},
+"8401": {
+"name": "白紗科",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：包裝盒、標籤及紙製品印刷",
+"conf": "高",
+"restore_hint": false
+},
+"8404": {
+"name": "百和興業-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣鞋類黏扣帶、織帶、鬆緊帶產銷",
+"conf": "高",
+"restore_hint": false
+},
+"8411": {
+"name": "福貞-KY",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：馬口鐵、鋁罐製造與充填代工（包裝）",
+"conf": "中",
+"restore_hint": false
+},
+"8421": {
+"name": "旭源",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：其他塑膠品製造為首，兼機械及模具",
+"conf": "低",
+"restore_hint": false
+},
+"8435": {
+"name": "鉅邁",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：專業水處理應用與技術服務（環保）",
+"conf": "中",
+"restore_hint": false
+},
+"8437": {
+"name": "大地-KY",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：教育諮詢、幼教用品及軟體銷售",
+"conf": "高",
+"restore_hint": false
+},
+"8442": {
+"name": "威宏-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動手套護具、手袋箱包生產",
+"conf": "中",
+"restore_hint": false
+},
+"8444": {
+"name": "綠河-KY",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：塑合板與實木板材製造，屬建材",
+"conf": "中",
+"restore_hint": false
+},
+"8466": {
+"name": "美吉吉-KY",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：片材型塑膠地板；MJ：建材複合板",
+"conf": "中",
+"restore_hint": false
+},
+"8481": {
+"name": "政伸",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自行車、運動器材貼標及網版印刷",
+"conf": "中",
+"restore_hint": false
+},
+"8488": {
+"name": "吉源-KY",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：馬口鐵罐、鋁罐等金屬包裝材料",
+"conf": "中",
+"restore_hint": false
+},
+"8489": {
+"name": "三貝德",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：數位學習內容產品、補習教育",
+"conf": "高",
+"restore_hint": false
+},
+"8905": {
+"name": "裕國",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：冷凍肉品加工銷售、冷凍冷藏庫租賃",
+"conf": "高",
+"restore_hint": false
+},
+"8906": {
+"name": "花王",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：印刷；鏈：文化印刷業",
+"conf": "高",
+"restore_hint": false
+},
+"8916": {
+"name": "光隆",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣、羽絨、寢具",
+"conf": "高",
+"restore_hint": false
+},
+"8921": {
+"name": "沈氏",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種印刷品之製造加工買賣",
+"conf": "高",
+"restore_hint": false
+},
+"8929": {
+"name": "富堡",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成人紙尿褲；MJ：不織布、家庭用紙",
+"conf": "中",
+"restore_hint": false
+},
+"8935": {
+"name": "邦泰",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動器材射出零組件、工程塑膠複合材料",
+"conf": "中",
+"restore_hint": false
+},
+"8936": {
+"name": "國統",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：預力混凝土管、水泥製品、預拌混凝土",
+"conf": "高",
+"restore_hint": false
+},
+"8937": {
+"name": "合騏*",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：多功能休閒車、電動機車及其零件",
+"conf": "中",
+"restore_hint": false
+},
+"8942": {
+"name": "森鉅",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：複合板材、塑膠板材；MJ：建材複合板",
+"conf": "中",
+"restore_hint": false
+},
+"9902": {
+"name": "台火",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：貿易、住宅大樓開發、特定專業區開發",
+"conf": "中",
+"restore_hint": false
+},
+"9905": {
+"name": "大華",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：金屬印刷塗漆容器、飲料包裝設備",
+"conf": "中",
+"restore_hint": false
+},
+"9907": {
+"name": "統一實",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鍍製鋼片、馬口鐵及製罐原料鋼板加工",
+"conf": "中",
+"restore_hint": false
+},
+"9917": {
+"name": "中保科",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：保全安全防護系統、現金運送，屬保全服務",
+"conf": "低",
+"restore_hint": false
+},
+"9925": {
+"name": "新保",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：防盜防火保全、現金運送、門禁監控",
+"conf": "低",
+"restore_hint": false
+},
+"9927": {
+"name": "泰銘",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鉛錠、鉛合金錠、氧化鉛製造及回收",
+"conf": "高",
+"restore_hint": false
+},
+"9928": {
+"name": "中視",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電視播送、節目製作及廣告",
+"conf": "高",
+"restore_hint": false
+},
+"9929": {
+"name": "秋雨",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：印刷、製版、裝訂為首，兼區段開發",
+"conf": "高",
+"restore_hint": false
+},
+"9938": {
+"name": "百和",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：黏扣帶、織帶（鞋帶）、鬆緊帶",
+"conf": "高",
+"restore_hint": false
+},
+"9939": {
+"name": "宏全",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：塑蓋、鋁蓋、PET 瓶胚及充填代工（包裝）",
+"conf": "中",
+"restore_hint": false
+},
+"9941": {
+"name": "裕融",
+"sub": "金融（其他）",
+"theme": "⑫ 金融",
+"reason": "MOPS：汽車分期付款買賣業務",
+"conf": "高",
+"restore_hint": false
+},
+"9945": {
+"name": "潤泰新",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：委建住宅商辦出租出售、工業區開發",
+"conf": "中",
+"restore_hint": false
+},
+"2373": {
+"name": "震旦行",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：辦公室自動化設備、系統辦公家具",
+"conf": "中",
+"restore_hint": false
+},
+"2423": {
+"name": "固緯",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：儀器、通訊；MJ：量測儀器，無專屬類別",
+"conf": "低",
+"restore_hint": false
+},
+"2433": {
+"name": "互盛電",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：事務機器、傳真機買賣出租修理",
+"conf": "中",
+"restore_hint": false
+},
+"2461": {
+"name": "光群雷",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：全像術及光電產品；MJ：光學膜",
+"conf": "中",
+"restore_hint": false
+},
+"2474": {
+"name": "可成",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：機殼及內構件生產開發（NB／手機機殼）",
+"conf": "高",
+"restore_hint": false
+},
+"2477": {
+"name": "美隆電",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：家用、車用、多媒體影音電子產品",
+"conf": "高",
+"restore_hint": false
+},
+"2482": {
+"name": "連宇",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：讀卡機、POS 終端機、視訊會議設備",
+"conf": "高",
+"restore_hint": false
+},
+"2488": {
+"name": "漢平",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電器、照明、儲存設備、無線通信器材",
+"conf": "低",
+"restore_hint": false
+},
+"3285": {
+"name": "微端",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：數位影音多媒體產品、液晶模組",
+"conf": "中",
+"restore_hint": false
+},
+"3303": {
+"name": "岱稜",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：真空蒸鍍薄膜、電子膠帶、保護膜",
+"conf": "低",
+"restore_hint": false
+},
+"3373": {
+"name": "熱映",
+"sub": "防疫、醫用材料與影像設備",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：紅外線溫度量測儀、耳溫槍額溫槍",
+"conf": "中",
+"restore_hint": false
+},
+"3465": {
+"name": "進泰電子",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：揚聲器音響組合之設計製造",
+"conf": "高",
+"restore_hint": false
+},
+"3508": {
+"name": "位速",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：塑膠、電子零組件及汽車零件表面處理",
+"conf": "中",
+"restore_hint": false
+},
+"3518": {
+"name": "柏騰",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：PVD 外觀鍍膜表面處理；鏈：機殼",
+"conf": "中",
+"restore_hint": false
+},
+"3541": {
+"name": "西柏",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：影像處理機器、液晶電視、衛星接收器材",
+"conf": "中",
+"restore_hint": false
+},
+"4554": {
+"name": "橙的",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：無線胎壓監測器系統（車用零組件）",
+"conf": "中",
+"restore_hint": false
+},
+"5225": {
+"name": "東科-KY",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：揚聲器系統及耳機製造銷售",
+"conf": "高",
+"restore_hint": false
+},
+"6151": {
+"name": "晉倫",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：橡膠及塑膠複合材料製造加工",
+"conf": "中",
+"restore_hint": false
+},
+"6201": {
+"name": "亞弘電",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：專業音訊產品、小家電、醫療器材",
+"conf": "中",
+"restore_hint": false
+},
+"6283": {
+"name": "淳安",
+"sub": "自動駕駛與車聯網",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：車用鏡頭研發製造、先進駕駛輔助系統",
+"conf": "中",
+"restore_hint": false
+},
+"6512": {
+"name": "啟發電",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：影像處理、工控、監控器材設計製造",
+"conf": "低",
+"restore_hint": false
+},
+"6558": {
+"name": "興能高",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電池製造、電子零組件製造",
+"conf": "中",
+"restore_hint": false
+},
+"6654": {
+"name": "天正國際",
+"sub": "機器人｜協作整機、自動化設備與系統整合",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：被動元件測試包裝機、LED 分選機等自動化設備",
+"conf": "低",
+"restore_hint": false
+},
+"6698": {
+"name": "旭暉應材",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：高精細金屬遮罩（OLED 蒸鍍）、精密洗淨",
+"conf": "中",
+"restore_hint": false
+},
+"6743": {
+"name": "安普新",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：耳機產品設計製造、消費電子塑膠件",
+"conf": "高",
+"restore_hint": false
+},
+"6855": {
+"name": "數泓科",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：智慧製造、數位工具系統；MJ：手工具",
+"conf": "低",
+"restore_hint": false
+},
+"8092": {
+"name": "建暐",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工具機、治具磨床、數控磨床為首",
+"conf": "中",
+"restore_hint": false
+},
+"8431": {
+"name": "匯鑽科",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：金屬表面處理服務",
+"conf": "中",
+"restore_hint": false
+},
+"8499": {
+"name": "鼎炫-KY",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子秤、電子材料",
+"conf": "低",
+"restore_hint": false
+},
+"1712": {
+"name": "興農",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：植物保護（農藥）為首，另營超市百貨",
+"conf": "中",
+"restore_hint": false
+},
+"1713": {
+"name": "國化",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：基本化學工業、化學原料批發",
+"conf": "高",
+"restore_hint": false
+},
+"1721": {
+"name": "國慶科技",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：化學製品、合成樹脂及農藥製造",
+"conf": "高",
+"restore_hint": false
+},
+"1725": {
+"name": "元禎",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：化工原料物流；MJ：化學產品通路",
+"conf": "中",
+"restore_hint": false
+},
+"1726": {
+"name": "永記",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：油漆塗料之製造與銷售",
+"conf": "高",
+"restore_hint": false
+},
+"1730": {
+"name": "花仙子",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：家庭日用化學品，屬民生消費品牌",
+"conf": "中",
+"restore_hint": false
+},
+"1732": {
+"name": "毛寶",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：清潔用品、化粧品製造批發零售",
+"conf": "中",
+"restore_hint": false
+},
+"1735": {
+"name": "日勝化",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：PU 樹脂；鏈：石化中間原料、接著劑（合成樹脂）",
+"conf": "高",
+"restore_hint": false
+},
+"1742": {
+"name": "台蠟",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：軟蠟、硬蠟、凡士林原料及製蠟特化品",
+"conf": "中",
+"restore_hint": false
+},
+"1776": {
+"name": "展宇",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：溶劑型／水性 PU 樹脂、TPU 塑粒",
+"conf": "高",
+"restore_hint": false
+},
+"4706": {
+"name": "大恭",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：有機顏料、調製應用顏料",
+"conf": "高",
+"restore_hint": false
+},
+"4711": {
+"name": "永純",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不飽和聚酯樹脂、多元醇聚酯樹脂",
+"conf": "高",
+"restore_hint": false
+},
+"4714": {
+"name": "永捷",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：PU 樹脂為首，兼住宅大樓開發",
+"conf": "高",
+"restore_hint": false
+},
+"4716": {
+"name": "大立",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：合成樹脂、電子化學材料",
+"conf": "高",
+"restore_hint": false
+},
+"4741": {
+"name": "泓瀚",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：噴墨印刷設備及墨水；鏈：顏染料",
+"conf": "低",
+"restore_hint": false
+},
+"4754": {
+"name": "國碳科",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：化學材料、工業助劑、塗料顏料製造",
+"conf": "中",
+"restore_hint": false
+},
+"4763": {
+"name": "材料*-KY",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：二醋酸纖維絲束研發製造銷售",
+"conf": "中",
+"restore_hint": false
+},
+"4766": {
+"name": "南寶",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：合成樹脂、工業助劑、塗料（接著劑）",
+"conf": "高",
+"restore_hint": false
+},
+"4767": {
+"name": "誠泰科技",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：熱熔膠、防水膜產品生產銷售",
+"conf": "高",
+"restore_hint": false
+},
+"3178": {
+"name": "公準",
+"sub": "前段製程設備｜半導體製程設備",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：高科技製程設備及其工模夾治具與關鍵零組件",
+"conf": "低",
+"restore_hint": false
+},
+"6291": {
+"name": "沛亨",
+"sub": "類比半導體｜類比、電源與馬達感測 IC",
+"theme": "④ 周邊晶片與利基元件",
+"reason": "MOPS：類比積體電路及混成式類比 IC",
+"conf": "高",
+"restore_hint": true
+},
+"6921": {
+"name": "嘉雨思-創",
+"sub": "IC 設計｜高速介面與光通訊（USB、PCIe、光）",
+"theme": "④ 周邊晶片與利基元件",
+"reason": "MOPS：高速訊號傳輸介面數位類比晶片設計",
+"conf": "高",
+"restore_hint": true
+},
+"6962": {
+"name": "奕力-KY",
+"sub": "IC 設計｜顯示驅動與電視",
+"theme": "④ 周邊晶片與利基元件",
+"reason": "MOPS：顯示器驅動 IC、觸控 IC、時序控制 IC",
+"conf": "高",
+"restore_hint": true
+},
+"7768": {
+"name": "頌勝科技",
+"sub": "特化材料｜晶圓製程材料（氣體、溶劑、光阻、靶材、光罩）",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：半導體研磨墊（CMP Pad）與耗材",
+"conf": "高",
+"restore_hint": true
+},
+"8091": {
+"name": "翔名",
+"sub": "前段製程設備｜半導體製程設備",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：半導體儀器及設備之製造加工買賣",
+"conf": "高",
+"restore_hint": true
+},
+"8277": {
+"name": "商丞",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資料儲存處理設備製造；MJ：磁碟陣列",
+"conf": "中",
+"restore_hint": false
+},
+"1307": {
+"name": "三芳",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：PU／PVC 加工品、塑膠皮布製銷",
+"conf": "中",
+"restore_hint": false
+},
+"1315": {
+"name": "達新",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：塑膠雨衣、PP 瓦楞板等塑膠加工製品",
+"conf": "中",
+"restore_hint": false
+},
+"1321": {
+"name": "大洋",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：塑膠原料及塑膠製品製造銷售",
+"conf": "中",
+"restore_hint": false
+},
+"1324": {
+"name": "地球",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種黏膠帶、防蝕膠帶製造；鏈：塑膠製品",
+"conf": "中",
+"restore_hint": false
+},
+"4304": {
+"name": "勝昱",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：包裝材料、塑膠薄膜及金屬薄膜加工",
+"conf": "中",
+"restore_hint": false
+},
+"4306": {
+"name": "炎洲",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：OPP、PVC、PE 等特殊膠帶產銷",
+"conf": "中",
+"restore_hint": false
+},
+"9950": {
+"name": "萬國通",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種皮箱之製造加工及買賣",
+"conf": "低",
+"restore_hint": false
+},
+"9105": {
+"name": "泰金寶-DR",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦週邊及通訊產品加工製造（EMS）",
+"conf": "中",
+"restore_hint": false
+},
+"9110": {
+"name": "越南控-DR",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：生產製造機車及機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"9136": {
+"name": "巨騰-DR",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：筆記型電腦外殼、手持設備外殼",
+"conf": "高",
+"restore_hint": false
+},
+"2062": {
+"name": "橋椿",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：水管開關配件、閘門凡而、衛生器材",
+"conf": "中",
+"restore_hint": false
+},
+"2230": {
+"name": "泰茂",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：引擎活塞環製造銷售及汽車零配件",
+"conf": "高",
+"restore_hint": false
+},
+"2916": {
+"name": "滿心",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種成衣針織品製造買賣",
+"conf": "高",
+"restore_hint": false
+},
+"2924": {
+"name": "宏太-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：嬰幼兒產品為首，兼工程與不動產",
+"conf": "低",
+"restore_hint": false
+},
+"2937": {
+"name": "集雅社",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電器、視聽音響買賣，屬零售通路",
+"conf": "高",
+"restore_hint": false
+},
+"2941": {
+"name": "米斯特",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣服飾、鞋類及配件；鏈：零售通路",
+"conf": "中",
+"restore_hint": false
+},
+"2947": {
+"name": "振宇五金",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：五金商品之零售及批發",
+"conf": "高",
+"restore_hint": false
+},
+"2948": {
+"name": "寶陞",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：建材買賣進口及批發業務",
+"conf": "中",
+"restore_hint": false
+},
+"3067": {
+"name": "全域",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：環境淨化產品、專業音響製造行銷",
+"conf": "低",
+"restore_hint": false
+},
+"3171": {
+"name": "炎洲流通",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各類包裝材料及包裝機台買賣、禮贈品",
+"conf": "中",
+"restore_hint": false
+},
+"3557": {
+"name": "嘉威",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐具、廚具等家居用品設計生產銷售",
+"conf": "中",
+"restore_hint": false
+},
+"4609": {
+"name": "唐鋒",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：小家電製造、加工、買賣及進出口",
+"conf": "高",
+"restore_hint": false
+},
+"4702": {
+"name": "中美實",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：貿易、分散性染料",
+"conf": "中",
+"restore_hint": false
+},
+"5902": {
+"name": "德記",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：通路銷售及物流、品牌及產品代理",
+"conf": "高",
+"restore_hint": false
+},
+"5903": {
+"name": "全家",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：連鎖便利商店之投資及經營",
+"conf": "高",
+"restore_hint": false
+},
+"5904": {
+"name": "寶雅*",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：美粧、日常用品零售",
+"conf": "高",
+"restore_hint": false
+},
+"6195": {
+"name": "詩肯",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：品牌家具連鎖門市業務",
+"conf": "高",
+"restore_hint": false
+},
+"6616": {
+"name": "特昇-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：美式木製寢室家具、廚房櫥櫃製造",
+"conf": "中",
+"restore_hint": false
+},
+"6629": {
+"name": "泰金-KY",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：家飾鑄件開發、生產及銷售",
+"conf": "中",
+"restore_hint": false
+},
+"6671": {
+"name": "三能-KY",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各式烘焙器具（金屬烤盤模具）研發製造",
+"conf": "中",
+"restore_hint": false
+},
+"6728": {
+"name": "上洋",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：商用洗衣服務為首，兼家電空調銷售",
+"conf": "低",
+"restore_hint": false
+},
+"6807": {
+"name": "峰源-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：室內家具研發設計生產銷售",
+"conf": "中",
+"restore_hint": false
+},
+"6968": {
+"name": "萬達寵物",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：寵物食品及用品銷售、寵物美容服務",
+"conf": "中",
+"restore_hint": false
+},
+"7782": {
+"name": "光速火箭",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：品牌商品批發零售、電商平台服務",
+"conf": "中",
+"restore_hint": false
+},
+"7794": {
+"name": "宏碁智新",
+"sub": "控股與多角化",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：雲端軟硬體、空氣品質方案、旅館租賃管理",
+"conf": "低",
+"restore_hint": false
+},
+"8066": {
+"name": "來思達",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：品牌家具；MJ：家居用品／傢俱，屬家居消費",
+"conf": "中",
+"restore_hint": false
+},
+"8433": {
+"name": "弘帆",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：流行髮飾、梳子、手袋等進出口貿易",
+"conf": "中",
+"restore_hint": false
+},
+"8464": {
+"name": "億豐",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各式窗簾、窗簾零件生產銷售",
+"conf": "中",
+"restore_hint": false
+},
+"8482": {
+"name": "商億-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：室內家具之研發、設計及生產",
+"conf": "中",
+"restore_hint": false
+},
+"8941": {
+"name": "關中",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：瓦斯器材爐具及五金機械買賣製造",
+"conf": "中",
+"restore_hint": false
+},
+"9911": {
+"name": "櫻花",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：除油煙機、瓦斯爐、熱水器、系統廚具",
+"conf": "高",
+"restore_hint": false
+},
+"9924": {
+"name": "福興",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：製鎖業、金屬製品製造及金屬鑄造",
+"conf": "中",
+"restore_hint": false
+},
+"9934": {
+"name": "成霖",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：水龍頭、衛浴設備及其零件製造",
+"conf": "中",
+"restore_hint": false
+},
+"9935": {
+"name": "慶豐富",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：百葉窗、百摺簾等窗簾製品製造",
+"conf": "中",
+"restore_hint": false
+},
+"1316": {
+"name": "上曜",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：住宅及大樓開發租售、不動產買賣租賃",
+"conf": "高",
+"restore_hint": false
+},
+"1439": {
+"name": "雋揚",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：委建商業大樓、住宅及廠辦出租出售",
+"conf": "高",
+"restore_hint": false
+},
+"2504": {
+"name": "國產",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：預拌混凝土、不動產買賣出租（水泥類）",
+"conf": "高",
+"restore_hint": false
+},
+"2540": {
+"name": "愛山林",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：住宅大樓開發租售、不動產代銷",
+"conf": "高",
+"restore_hint": false
+},
+"2547": {
+"name": "日勝生",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：委建住宅、商辦大樓出租出售",
+"conf": "高",
+"restore_hint": false
+},
+"2718": {
+"name": "全心投控",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：一般投資業；MJ：營建、控股公司",
+"conf": "中",
+"restore_hint": false
+},
+"3056": {
+"name": "富華新",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：營建收入；鏈：建設業",
+"conf": "高",
+"restore_hint": false
+},
+"5543": {
+"name": "桓鼎-KY",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：能源解決方案及鋰電池模組，兼營造建材",
+"conf": "低",
+"restore_hint": false
+},
+"6198": {
+"name": "瑞築",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：委建國民住宅或商業大樓租售",
+"conf": "高",
+"restore_hint": false
+},
+"6212": {
+"name": "理銘",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：住宅及大樓開發租售業",
+"conf": "高",
+"restore_hint": false
+},
+"8424": {
+"name": "惠普",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：矽酸鈣板、纖維水泥板製造及銷售",
+"conf": "高",
+"restore_hint": false
+},
+"2640": {
+"name": "大車隊",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：乘車及生活需求媒合平台（計程車隊）",
+"conf": "中",
+"restore_hint": false
+},
+"3085": {
+"name": "新零售",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：商品買賣、物流、網路電子商務",
+"conf": "中",
+"restore_hint": false
+},
+"3130": {
+"name": "一零四",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：一般廣告服務、電子資訊、就業服務",
+"conf": "中",
+"restore_hint": false
+},
+"3687": {
+"name": "歐買尬",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資訊軟體服務；MJ：遊戲、電子支付",
+"conf": "低",
+"restore_hint": false
+},
+"5278": {
+"name": "尚凡*",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：社群交友網路平台服務",
+"conf": "低",
+"restore_hint": false
+},
+"5287": {
+"name": "數字",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：網路媒合平台；鏈：行銷廣告服務",
+"conf": "中",
+"restore_hint": false
+},
+"5321": {
+"name": "美而快",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：服飾鞋帽批發零售、無店面零售",
+"conf": "中",
+"restore_hint": false
+},
+"6165": {
+"name": "浪凡",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密機械零件及儀器之裝配加工製造",
+"conf": "低",
+"restore_hint": false
+},
+"6763": {
+"name": "綠界科技*",
+"sub": "雲端與資安｜代理與支付",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：第三方支付業務",
+"conf": "高",
+"restore_hint": true
+},
+"6902": {
+"name": "GOGOLOOK",
+"sub": "企業軟體｜AI 與其他應用軟體",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：AI 信任雲服務（防詐應用軟體）",
+"conf": "高",
+"restore_hint": true
+},
+"7722": {
+"name": "LINEPAY",
+"sub": "雲端與資安｜代理與支付",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：第三方支付業務",
+"conf": "高",
+"restore_hint": true
+},
+"7805": {
+"name": "威聯通",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：數據儲存解決方案（NAS）銷售",
+"conf": "中",
+"restore_hint": false
+},
+"7839": {
+"name": "達人網",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：PRO360 服務媒合平台",
+"conf": "低",
+"restore_hint": false
+},
+"8044": {
+"name": "網家",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子商務、物流服務、金融科技",
+"conf": "高",
+"restore_hint": false
+},
+"8454": {
+"name": "富邦媒",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：一般商品批發零售、無店面零售",
+"conf": "高",
+"restore_hint": false
+},
+"8472": {
+"name": "納維康",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子商務、保健食品與美容保養品銷售",
+"conf": "中",
+"restore_hint": false
+},
+"8477": {
+"name": "創業家",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子商務網路零售業",
+"conf": "高",
+"restore_hint": false
+},
+"8487": {
+"name": "愛爾達-創",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：數位內容、廣告託播代理",
+"conf": "高",
+"restore_hint": false
+},
+"2926": {
+"name": "誠品生活",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：商場經營管理、食品代理零售及餐飲",
+"conf": "高",
+"restore_hint": false
+},
+"3083": {
+"name": "網龍",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子資訊供應；MJ：PC／手機遊戲",
+"conf": "中",
+"restore_hint": false
+},
+"3086": {
+"name": "華義*",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲軟體設計買賣及代理銷售",
+"conf": "中",
+"restore_hint": false
+},
+"3293": {
+"name": "鈊象",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資訊軟體服務；MJ：PC／手機遊戲",
+"conf": "中",
+"restore_hint": false
+},
+"3546": {
+"name": "宇峻",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：線上遊戲軟體研發及銷售",
+"conf": "中",
+"restore_hint": false
+},
+"3629": {
+"name": "地心引力",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：行銷公關、媒體企劃",
+"conf": "高",
+"restore_hint": false
+},
+"4806": {
+"name": "桂田文創",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：影視節目製作、活動籌辦、藝人經紀",
+"conf": "高",
+"restore_hint": false
+},
+"4946": {
+"name": "辣椒",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資訊軟體服務；MJ：PC／手機遊戲",
+"conf": "中",
+"restore_hint": false
+},
+"5263": {
+"name": "智崴",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：體感模擬遊樂設備（飛行劇院），屬休閒娛樂",
+"conf": "中",
+"restore_hint": false
+},
+"5478": {
+"name": "智冠",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲軟體發行買賣、遊戲雜誌圖書",
+"conf": "中",
+"restore_hint": false
+},
+"6101": {
+"name": "寬魚國際",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：影視節目之製作、發行及投資",
+"conf": "高",
+"restore_hint": false
+},
+"6144": {
+"name": "得利影",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：影音光碟產品及錄影帶發行",
+"conf": "中",
+"restore_hint": false
+},
+"6169": {
+"name": "昱泉",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲及教育軟體研發代理銷售",
+"conf": "中",
+"restore_hint": false
+},
+"6180": {
+"name": "橘子",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資訊軟體服務；MJ：遊戲開發商",
+"conf": "中",
+"restore_hint": false
+},
+"6294": {
+"name": "智基",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：短期補習班業；MJ：教育事業、數位內容",
+"conf": "高",
+"restore_hint": false
+},
+"6482": {
+"name": "弘煜科",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲軟體研發及銷售",
+"conf": "中",
+"restore_hint": false
+},
+"6542": {
+"name": "隆中",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲設計、研發及營運，歸文創媒體",
+"conf": "中",
+"restore_hint": false
+},
+"6596": {
+"name": "寬宏藝術",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：國內外演唱會、展覽、藝文活動主辦及執行，歸文創媒體",
+"conf": "高",
+"restore_hint": false
+},
+"6856": {
+"name": "鑫傳",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：衛星電視、廣告銷售、節目製作、電視購物，歸文創媒體",
+"conf": "高",
+"restore_hint": false
+},
+"7584": {
+"name": "樂意",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲代理發行、遊戲聯運平台，歸文創媒體",
+"conf": "中",
+"restore_hint": false
+},
+"8446": {
+"name": "華研",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：流行音樂之製作及發行，歸文創媒體",
+"conf": "高",
+"restore_hint": false
+},
+"8450": {
+"name": "霹靂",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：劇集節目、電視節目、錄影節目帶、電影片之製作及發行，歸文創媒體",
+"conf": "高",
+"restore_hint": false
+},
+"9949": {
+"name": "琉園",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：水晶玻璃藝品設計製造買賣，鏈屬工藝產業，偏文創",
+"conf": "中",
+"restore_hint": false
+},
+"2101": {
+"name": "南港",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：輪胎生產、輪胎銷售，歸橡膠輪胎",
+"conf": "高",
+"restore_hint": false
+},
+"2102": {
+"name": "泰豐",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：輪胎橡膠銷售與不動產開發租賃，主業比重待確認",
+"conf": "低",
+"restore_hint": false
+},
+"2107": {
+"name": "厚生",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：生產銷售橡膠皮、生產銷售塑膠皮、生產銷售乳膠皮，歸橡膠輪胎",
+"conf": "中",
+"restore_hint": false
+},
+"1103": {
+"name": "嘉泥",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：水泥生產銷售；依規則水泥歸營建與地產（待細分）",
+"conf": "高",
+"restore_hint": false
+},
+"1319": {
+"name": "東陽",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽機車零件製造買賣，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1338": {
+"name": "廣華-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車內飾件之曲面印刷、表面塗裝及射出成型等製造及銷售，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1339": {
+"name": "昭輝",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車零組件之製造及銷售，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1512": {
+"name": "瑞利",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：一、電氣、機械、五金、工具及農機、車輛配件製造銷售。二，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"1521": {
+"name": "大億",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：經營汽、機車、五金等零件之製造、銷售及進出口貿易業務，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1522": {
+"name": "堤維西",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車燈、機車燈、汽車百貨及零件，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1524": {
+"name": "耿鼎",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車零件；鏈：鈑金，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1525": {
+"name": "江申",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：底盤、沖壓零組件，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1563": {
+"name": "巧新",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鍛造鋁合金輪圈與懸吊系統零件，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"1568": {
+"name": "倉佑",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車及其零件製造業(汽車零組件)，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"2115": {
+"name": "六暉-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各式氣門嘴之製造及銷售，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"2201": {
+"name": "裕隆",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車、零件、保修及其他，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"2204": {
+"name": "中華",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車及相關零組件等之製造、銷售，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"2206": {
+"name": "三陽工業",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：生產汽車、機車及其零件、引擎、模治具內外銷，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"2207": {
+"name": "和泰車",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種車輛裝配買賣修理保養，汽車代理銷售歸汽車類",
+"conf": "中",
+"restore_hint": false
+},
+"2227": {
+"name": "裕日車",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車銷售與研發（Nissan代理），歸汽車相關",
+"conf": "中",
+"restore_hint": false
+},
+"2228": {
+"name": "劍麟",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車及其零件製造業，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"2236": {
+"name": "百達-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：生產銷售沖壓機台及汽、機車用件，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"2241": {
+"name": "艾姆勒",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：逆變器散熱模組，主要用於電動車，歸汽車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"2243": {
+"name": "宏旭-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車鈑金模具；MJ：汽機車零組件，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"2247": {
+"name": "汎德永業",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車零售、零件與修理（BMW經銷），歸汽車相關",
+"conf": "中",
+"restore_hint": false
+},
+"2248": {
+"name": "華勝-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車零件製造及銷售，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"2250": {
+"name": "IKKA-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車零部件製造及銷售，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"2254": {
+"name": "巨鎧精密-創",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：全LED汽車車燈，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"2258": {
+"name": "鴻華先進-創",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電動車研發、整車與零組件製造，歸汽車類",
+"conf": "中",
+"restore_hint": false
+},
+"2497": {
+"name": "怡利電",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車電子（HUD、胎壓偵測等），歸汽車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"4551": {
+"name": "智伸科",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密金屬零件之機械加工、製造及買賣，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"4557": {
+"name": "永新-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：售後市場汽車剎車系統零組件之製造、生產及銷售，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"4569": {
+"name": "六方科-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密金屬零件之機械加工、製造及買賣，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"4581": {
+"name": "光隆精密-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密金屬加工；MJ：車用金屬成型，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"6605": {
+"name": "帝寶",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車車燈、汽車百貨零件，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"6988": {
+"name": "威力暘-創",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：車用電子、照明器具，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"7732": {
+"name": "金興精密",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：研發、生產及銷售車用散熱系統之風扇、馬達及鼓風機，歸汽機車零組件",
+"conf": "高",
+"restore_hint": false
+},
+"7736": {
+"name": "虎山",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：車門把手、車用鏡頭/雷達及相關零配件之開發生產及銷售，歸汽機車零組件",
+"conf": "中",
+"restore_hint": false
+},
+"7821": {
+"name": "神數",
+"sub": "自動駕駛與車聯網",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：汽車電子與智慧物聯暨工業電腦，車用電子偏車聯網",
+"conf": "低",
+"restore_hint": false
+},
+"2616": {
+"name": "山隆",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：貨櫃貨運、加油站及倉儲，油品收入為主歸油電燃氣",
+"conf": "中",
+"restore_hint": false
+},
+"8927": {
+"name": "北基",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：加油站供售汽.柴油，歸綠能環保公用",
+"conf": "高",
+"restore_hint": false
+},
+"9937": {
+"name": "全國",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：經營加油站供售汽、柴油，歸綠能環保公用",
+"conf": "高",
+"restore_hint": false
+},
+"1806": {
+"name": "冠軍",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：陶瓷及陶瓷製品製造業、石材製品製造業、特定專業區開發業，歸陶瓷建材",
+"conf": "高",
+"restore_hint": false
+},
+"1809": {
+"name": "中釉",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：色釉料、精密陶瓷,結晶化玻璃製品、陶瓷及陶瓷製品,其他化學，歸陶瓷建材",
+"conf": "中",
+"restore_hint": false
+},
+"1810": {
+"name": "和成",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：住宅設備之製造及銷售，歸陶瓷建材",
+"conf": "中",
+"restore_hint": false
+},
+"1817": {
+"name": "凱撒衛",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種衛浴設備、周邊製品之銷售，歸陶瓷建材",
+"conf": "中",
+"restore_hint": false
+},
+"1565": {
+"name": "精華",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：隱形眼鏡(軟片硬片)光學鏡片及其附屬用品之加工製造買賣，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"1707": {
+"name": "葡萄王",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：藥品製劑、成藥及原料、醫療器材等之製造與買賣，歸生技醫療",
+"conf": "中",
+"restore_hint": false
+},
+"1731": {
+"name": "美吾華",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：醫藥用品銷售、美髮、護髮與肌膚清潔用品銷售，歸生技醫療",
+"conf": "中",
+"restore_hint": false
+},
+"1783": {
+"name": "和康生",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：生物高分子材料應用於生物醫材及醫美保養品的研發、製造及銷售，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"1786": {
+"name": "科妍",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：透明質酸(玻尿酸)醫療器材產品研發製造及銷售，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"1813": {
+"name": "寶利徠",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：鏡片、鏡框、清洗器具製造加工進出口買賣，歸生技醫療",
+"conf": "中",
+"restore_hint": false
+},
+"3164": {
+"name": "景岳",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：西藥製造業、生物技術服務業、未分類其他食品製造業，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"3205": {
+"name": "佰研",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：技術服務(生化科技產品(中西藥)研發)，歸生技醫療",
+"conf": "中",
+"restore_hint": false
+},
+"4129": {
+"name": "聯合",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：骨科用人工植入物：包括人工關節、人工骨板、骨釘、骨針等，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"4131": {
+"name": "浩泰",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：生物晶片之研究、開發、製造與銷售，歸生技醫療",
+"conf": "中",
+"restore_hint": false
+},
+"4137": {
+"name": "麗豐-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：美容產品與護理套組之研發、製造及銷售業務，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"4148": {
+"name": "全宇生技-KY",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：微生物有機複合肥、生化肥料，肥料歸一般化工",
+"conf": "中",
+"restore_hint": false
+},
+"4153": {
+"name": "鈺緯",
+"sub": "防疫、醫用材料與影像設備",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：醫療器材製造（醫療用顯示器），屬醫學影像設備",
+"conf": "中",
+"restore_hint": false
+},
+"4163": {
+"name": "鐿鈦",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：醫療器材用產品、工業應用產品、微波開關產品，歸生技醫療",
+"conf": "中",
+"restore_hint": false
+},
+"4190": {
+"name": "佐登-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：美容美體產品、美容美體SPA課程，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"4728": {
+"name": "雙美",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：西藥製造業、醫療器材設備製造業、化粧品製造業，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"4744": {
+"name": "皇將",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：製藥設備生產線、檢驗儀器，屬產業機械",
+"conf": "中",
+"restore_hint": false
+},
+"4771": {
+"name": "望隼",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：軟式拋棄型隱形眼鏡製造及銷售，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"5312": {
+"name": "寶島科",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：眼鏡；寶島眼鏡為連鎖眼鏡零售通路，鏈屬醫材通路",
+"conf": "中",
+"restore_hint": false
+},
+"6431": {
+"name": "光麗-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：化妝品及保養品製造銷售，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"6491": {
+"name": "晶碩",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：隱形眼鏡；鏈：醫療器材研發、設計、製造，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"6523": {
+"name": "達爾膚",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：醫學美容保養品、保健食品、美容儀器等相關產品之研發及銷，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"6534": {
+"name": "正瀚-創",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：植物生長調節劑、肥料研發銷售，農化歸一般化工",
+"conf": "中",
+"restore_hint": false
+},
+"6569": {
+"name": "醫揚",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：醫療用電腦設計製造，MJ工業電腦，屬工業電腦利基",
+"conf": "中",
+"restore_hint": true
+},
+"6574": {
+"name": "霈方",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：美容美體保養相關產品之研發及銷售及諮詢服務，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"6612": {
+"name": "奈米醫材",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：人工水晶體及其植入系統等相關產品之研發、製造及銷售，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"6649": {
+"name": "台生材",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：醫療器材產品研發、製造及銷售，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"6666": {
+"name": "羅麗芬-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：面部類美容保養品，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"6703": {
+"name": "軒郁",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：美妝保養品及生技保健之研發與銷售，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"6733": {
+"name": "博晟生醫",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：複合性醫材；鏈：醫療器材研發、設計、製造，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"6767": {
+"name": "台微醫",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：脊椎融合手術相關產品，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"6782": {
+"name": "視陽",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：拋棄式隱形眼鏡製造及銷售，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"6918": {
+"name": "愛派司",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：創傷及矯正產品、代理產品及其他，歸生技醫療",
+"conf": "高",
+"restore_hint": false
+},
+"8436": {
+"name": "大江",
+"sub": "生技醫療（待細分）",
+"theme": "⑨ 生技醫療",
+"reason": "MOPS：保健食品及保養品之研發、製造及銷售，歸生技醫療",
+"conf": "中",
+"restore_hint": false
+},
+"1402": {
+"name": "遠東新",
+"sub": "控股與多角化",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：聚酯石化與紡織；另合併遠傳電信、轉投資水泥，多角化",
+"conf": "中",
+"restore_hint": false
+},
+"1410": {
+"name": "南染",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：絲棉毛合成化學纖維織品之印染及樹脂加工定型整理業務，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"1413": {
+"name": "宏洲",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：合成化學纖維之製造及加工買賣業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1414": {
+"name": "東和",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：天然纖維紡織及其加工業務，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"1417": {
+"name": "嘉裕",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：男女成衣；鏈：成衣及其它家居紡織類品，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1418": {
+"name": "東華",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：壓克力纖維之銷售、不動產租賃、住宅及大樓開發租售，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"1419": {
+"name": "新紡",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紡織品之製造、加工買賣業務，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"1423": {
+"name": "利華",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：C301010紡紗業、C399990其他紡織及製品製造業、D1，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1434": {
+"name": "福懋",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：尼龍多富達布、聚酯布、傘骨槽骨、輪胎簾布、棉紗、人造棉紗，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1440": {
+"name": "南紡",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種紡織品之製造加工及販賣，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"1441": {
+"name": "大東",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：棉紗，混紡紗，化纖紗、布，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1444": {
+"name": "力麗",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：聚酯加工絲、聚酯原絲+粒，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1445": {
+"name": "大宇",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種紡織品之製造,加工染整及營銷，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1446": {
+"name": "宏和",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紡織、成衣；MJ：資產股，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1447": {
+"name": "力鵬",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：尼龍粒、平(針)織布、尼龍絲，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1449": {
+"name": "佳和",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：纖維紡織品之加工及買賣，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1451": {
+"name": "年興",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紡紗業、織布業、成衣業，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1452": {
+"name": "宏益",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：聚酯加工絲；鏈：人造纖維產品(例如尼龍纖，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1454": {
+"name": "台富",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：特多龍布、特多龍紗；鏈：紡紗，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1455": {
+"name": "集盛",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種纖維絲、人造棉絲、尼龍絲之紡製、，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1457": {
+"name": "宜進",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種人造纖維及其製品之假撚製造加工買賣，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1459": {
+"name": "聯發",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種棉麻毛及合成纖維、化學纖維織品之針織加工製造買賣業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1460": {
+"name": "宏遠",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：加工絲、追撚絲、胚布、成品布、染整等其他業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1463": {
+"name": "強盛新",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS僅列一般投資業；MJ織布業，原為染整廠，暫歸紡織",
+"conf": "低",
+"restore_hint": false
+},
+"1464": {
+"name": "得力",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種紡織品之印染、整理加工製造及買賣業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1465": {
+"name": "偉全",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：長纖梭織布之織造、聚酯加工絲之生產及梭織布、針織布之買賣，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1466": {
+"name": "聚隆",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：尼龍原絲、假撚絲、仿棉絲製造、加工及買賣，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1467": {
+"name": "南緯",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：染紗、織布、成衣；鏈：染整，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1468": {
+"name": "昶和",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各類纖維、極細及超極細纖維絲、各種纖維、極細與超極細布種之織，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1470": {
+"name": "大統新創",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：染整代工業務、經編針織布織造業務、經編針織布.圓編針織布成品貿，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1473": {
+"name": "台南",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣；鏈：成衣及其它家居紡織類品，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1474": {
+"name": "弘裕",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種棉毛絲纖維織品之製造代織,買賣,印染,整理及加工內外銷，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1475": {
+"name": "業旺",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：提花布銷售、紡織產品使用之染料及助劑銷售，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"1476": {
+"name": "儒鴻",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：彈性針織布、成衣；鏈：織布，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"1477": {
+"name": "聚陽",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣業、服飾品製造業、布疋、衣著、鞋、帽、傘、服飾品零售業，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4401": {
+"name": "東隆興",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種人造纖維縫線及織造用紗之製造、銷售與批發業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4402": {
+"name": "郡都開發",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紡織產品、防疫產品、太陽能電站，紡織為本業",
+"conf": "低",
+"restore_hint": false
+},
+"4406": {
+"name": "新昕纖",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：特多龍加工絲；鏈：人造纖維產品(例如尼龍纖，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4413": {
+"name": "飛寶企業",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣國際貿易業、長纖紡織業，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4414": {
+"name": "如興",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣製造、加工、買賣及進出口業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4417": {
+"name": "金洲",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各類漁網、各類線索、各類繩索，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"4420": {
+"name": "光明",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：聚酯加工絲、加工收入、租賃收入，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4426": {
+"name": "利勤",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：針織布織造，鏈屬織布，MJ織布業與鞋材，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4432": {
+"name": "銘旺實",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：針織成衣、梭織成衣及各種成衣製造加工買賣業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4433": {
+"name": "興采",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：印染整理業、成衣業、國際貿易業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4438": {
+"name": "廣越",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣加工、成衣製造、成衣買賣，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4439": {
+"name": "冠星-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣服裝布料之織造、印染、整理加工製造及買賣業務，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4440": {
+"name": "宜新實業",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：機能彈性紗製造與銷售；鏈：人造纖維產品(例如尼龍纖，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4441": {
+"name": "振大環球",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣銷售、成衣代工；鏈：成衣及其它家居紡織類品，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"4442": {
+"name": "竣邦-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣服裝機能性布料之開發、設計、生產及銷售，歸紡織",
+"conf": "高",
+"restore_hint": false
+},
+"6506": {
+"name": "雙邦",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：塗佈貼合、高分子化學品、TPU，屬特用化工",
+"conf": "中",
+"restore_hint": false
+},
+"2072": {
+"name": "世紀風電",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：離岸風電水下基礎製造及專案管理，歸綠能",
+"conf": "中",
+"restore_hint": false
+},
+"3708": {
+"name": "上緯投控",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS一般投資；子公司上緯為環氧樹脂、複合材料廠",
+"conf": "中",
+"restore_hint": false
+},
+"3713": {
+"name": "新晶投控",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS一般投資；旗下太陽能模組與電廠，歸綠能",
+"conf": "中",
+"restore_hint": false
+},
+"4924": {
+"name": "欣厚-KY",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦及週邊設備業；MJ塑膠射出電子零件，另有汽電共生",
+"conf": "低",
+"restore_hint": false
+},
+"5205": {
+"name": "中茂",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：水資源營運、廢棄物處理與再生利用服務、電子零組件、民生，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"5432": {
+"name": "新門",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：太陽能系統組件與LCD模組，兩業務並存，暫歸綠能",
+"conf": "低",
+"restore_hint": false
+},
+"6581": {
+"name": "鋼聯",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：廢棄物清除再利用，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6624": {
+"name": "萬年清",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：環境保護工程規劃、設計及統包工程，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6641": {
+"name": "基士德-KY",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：環保設備製造、環保設備銷售、環保工藝技術服務，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6692": {
+"name": "進能服",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：獨立及併網型太陽光電系統，歸綠能環保公用",
+"conf": "高",
+"restore_hint": false
+},
+"6771": {
+"name": "平和環保-創",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：廢污水代處理、-、-，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6803": {
+"name": "崑鼎",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS一般投資；旗下崑鼎為垃圾焚化廠營運，屬環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6869": {
+"name": "雲豹能源",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：再生能源服務之開發、投資設置、維運管理之一站式整合服務，歸綠能環保公用",
+"conf": "高",
+"restore_hint": false
+},
+"6873": {
+"name": "泓德能源",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：全方位綠電解決方案包含工程、管理、智慧電力服務與儲能充，歸綠能環保公用",
+"conf": "高",
+"restore_hint": false
+},
+"6887": {
+"name": "寶綠特-KY",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：再生聚酯粒、聚酯纖維及設備，歸塑化原料",
+"conf": "中",
+"restore_hint": false
+},
+"6923": {
+"name": "中台",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：廢棄物清除及處理，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6951": {
+"name": "青新-創",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：醫療及事業廢棄物清運，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6969": {
+"name": "成信實業*-創",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資源廢棄物回收製造再利用產品銷售，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"6971": {
+"name": "惠民實業",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：水處理工程承攬，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"7740": {
+"name": "熙特爾-創",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：再生能源服務之開發，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"7786": {
+"name": "東方風能",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：船舶租賃、離岸風電工程管理、離岸風場長期運維等海事工程，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"7818": {
+"name": "溢泰實業",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：家用商用淨水產品、工業水處理，MJ小家電",
+"conf": "中",
+"restore_hint": false
+},
+"7820": {
+"name": "立盈",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：廢氫氟酸與氟化鈣污泥回收再利用，屬環保循環經濟",
+"conf": "中",
+"restore_hint": false
+},
+"8087": {
+"name": "麗升能源",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各類能源發電案場之開發、設計與工程服務，歸綠能環保公用",
+"conf": "高",
+"restore_hint": false
+},
+"8171": {
+"name": "天宇",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工程收入、儲能系統及設備、電池模組，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"8341": {
+"name": "日友",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：醫療廢棄物焚化處理，有害事業廢棄物焚化、物化、固化及掩，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"8390": {
+"name": "金益鼎",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：廢棄物清除處理業務及貴金屬回收及處理業務，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"8422": {
+"name": "可寧衛*",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：環境服務(廢棄物清除處理及環境整治)，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"8438": {
+"name": "昶昕",
+"sub": "特化材料｜電子化學與特用高分子（樹脂、膠材）",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：資源回收再生品與特用化學品，MJ半導體化學品",
+"conf": "低",
+"restore_hint": false
+},
+"8440": {
+"name": "綠電",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：廢棄物回收處理業務，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"9930": {
+"name": "中聯資源",
+"sub": "營建與地產（待細分）",
+"theme": "⑩ 營建與地產",
+"reason": "MOPS：高爐石粉、高爐水泥製造，屬水泥建材，依規則歸營建",
+"conf": "中",
+"restore_hint": false
+},
+"9955": {
+"name": "佳龍",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：廢資訊品清運及處理、混合五金處理及銷售，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"2633": {
+"name": "台灣高鐵",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：高速鐵路經營；無陸運子產業，以公用事業性質歸其他",
+"conf": "低",
+"restore_hint": false
+},
+"1259": {
+"name": "安心",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：連鎖速食餐飲；鏈：餐飲連鎖，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"1268": {
+"name": "漢來美食",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：F501060餐館業、ZZ99999除許可業務外，得經，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2701": {
+"name": "萬企",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：育樂、租賃；鏈：娛樂服務業，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"2705": {
+"name": "六福",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：國際觀光旅館.餐飲.電影院.主題遊樂園，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2723": {
+"name": "美食-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：咖啡飲料及烘培產品製造販售，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2726": {
+"name": "雅茗-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲銷售及連鎖加盟，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2727": {
+"name": "王品",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐館業；鏈：餐飲連鎖，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2729": {
+"name": "瓦城",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲服務業；鏈：餐飲連鎖，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2732": {
+"name": "六角",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：經營連鎖餐飲品牌，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2740": {
+"name": "華軒",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲服務業、貿易，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2748": {
+"name": "雲品",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：國際觀光旅館、餐館經營、其他，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2751": {
+"name": "王座",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：經營連鎖餐飲品牌，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2752": {
+"name": "豆府",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲業；鏈：餐飲連鎖，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2753": {
+"name": "八方雲集",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲銷售及連鎖加盟，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2754": {
+"name": "亞洲藏壽司",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：迴轉壽司連鎖餐飲服務，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2755": {
+"name": "揚秦",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：連鎖餐飲之經營及相關產品銷售，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2756": {
+"name": "聯發國際",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：經營連鎖餐飲品牌，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"3522": {
+"name": "御嵿",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲收入、旅遊收入、其他，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"4419": {
+"name": "皇家美食",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲業務；鏈：餐飲連鎖，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"4530": {
+"name": "天意能創",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：環境保護工程營造業，歸綠能環保公用",
+"conf": "中",
+"restore_hint": false
+},
+"5301": {
+"name": "寶得利",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：批發零售、餐飲、珠寶精品禮品，零售通路為主",
+"conf": "中",
+"restore_hint": false
+},
+"5364": {
+"name": "力麗店",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：一般旅館(飯店旅館經營、籌建規劃、市場分析規劃)，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"5701": {
+"name": "劍湖山",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：觀光遊樂業、觀光旅館業，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"5905": {
+"name": "南仁湖",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：客房,餐飲,商品銷售，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"7705": {
+"name": "三商餐飲",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：連鎖餐飲之經營及相關產品銷售，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"7708": {
+"name": "全家餐飲",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：餐飲服務業；鏈：餐飲連鎖，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"7723": {
+"name": "築間",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：連鎖及加盟餐飲服務，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"7757": {
+"name": "金色三麥",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精釀啤酒釀造、餐廳經營、各式飲品銷售，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"7760": {
+"name": "享溫馨",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：視聽歌唱服務業，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"8940": {
+"name": "新天地",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種果汁飲料雜貨食品及生鮮魚肉海鮮冷凍食品買賣，歸民生消費旅遊",
+"conf": "中",
+"restore_hint": false
+},
+"9943": {
+"name": "好樂迪",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：提供伴唱視聽供人唱歌，歸民生消費旅遊",
+"conf": "高",
+"restore_hint": false
+},
+"2901": {
+"name": "欣欣",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：百貨業、超市、電影院，歸零售貿易",
+"conf": "高",
+"restore_hint": false
+},
+"2903": {
+"name": "遠百",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：買賣環球百貨及經營超級市場，歸零售貿易",
+"conf": "高",
+"restore_hint": false
+},
+"2906": {
+"name": "高林",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：國際貿易、進口服飾零售、生技醫療產業，歸零售貿易",
+"conf": "中",
+"restore_hint": false
+},
+"2908": {
+"name": "特力",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：一般進出口貿易業務及其有關之國內外買賣業務(許可業務除外)，歸零售貿易",
+"conf": "高",
+"restore_hint": false
+},
+"2910": {
+"name": "統領",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：百貨零售業；鏈：建設業，歸零售貿易",
+"conf": "中",
+"restore_hint": false
+},
+"2911": {
+"name": "麗嬰房",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：成衣服飾製造及買賣業務，歸零售貿易",
+"conf": "中",
+"restore_hint": false
+},
+"2912": {
+"name": "統一超",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：超級商店之經營;煙酒.家庭用品之零售，歸零售貿易",
+"conf": "高",
+"restore_hint": false
+},
+"2913": {
+"name": "農林",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：茶葉及休閒產業、貿易、土地開發；MJ食品加工",
+"conf": "低",
+"restore_hint": false
+},
+"2915": {
+"name": "潤泰全",
+"sub": "控股與多角化",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS紡織零售營建；實際獲利主要來自南山人壽等轉投資",
+"conf": "中",
+"restore_hint": false
+},
+"2929": {
+"name": "淘帝-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自有品牌童裝及配飾設計開發銷售，歸服飾",
+"conf": "中",
+"restore_hint": false
+},
+"2939": {
+"name": "永邑-KY",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：衛星電視購物及購物台購物通路商品開發、製造及銷售，歸零售貿易",
+"conf": "中",
+"restore_hint": false
+},
+"2945": {
+"name": "三商家購",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：民生消費品之零售、超級市場之經營、其他，歸零售貿易",
+"conf": "高",
+"restore_hint": false
+},
+"4807": {
+"name": "日成-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：珠寶首飾設計製造銷售，品牌消費品歸民生消費",
+"conf": "低",
+"restore_hint": false
+},
+"5907": {
+"name": "大洋-KY",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：服飾、珠寶、化妝品、鞋類，歸零售貿易",
+"conf": "高",
+"restore_hint": false
+},
+"8429": {
+"name": "金麗-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自有品牌休閒鞋、休閒服飾(牛仔服飾)及配件之設計、生產及銷售，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"8443": {
+"name": "阿瘦",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鞋類商品之批發與零售、其他，歸紡織",
+"conf": "中",
+"restore_hint": false
+},
+"3147": {
+"name": "大綜",
+"sub": "企業軟體｜系統整合與 IT 服務",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：伺服器、數據中心建置、軟體與資安顧問服務",
+"conf": "中",
+"restore_hint": true
+},
+"3158": {
+"name": "嘉實",
+"sub": "雲端與資安｜雲端與 SaaS",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：資訊費收入；嘉實XQ金融資訊平台，屬訂閱型服務",
+"conf": "中",
+"restore_hint": true
+},
+"3570": {
+"name": "大塚",
+"sub": "企業軟體｜軟體代理與通路",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：3D CAD/CAM/CAE/PLM軟體代理銷售",
+"conf": "高",
+"restore_hint": true
+},
+"4994": {
+"name": "傳奇",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MJ遊戲開發商、鏈線上遊戲業；無遊戲子產業，歸文創",
+"conf": "中",
+"restore_hint": false
+},
+"5202": {
+"name": "力新",
+"sub": "企業軟體｜AI 與其他應用軟體",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：AI-OCR智慧內容辨識擷取、OA雲端協同管理",
+"conf": "中",
+"restore_hint": true
+},
+"5211": {
+"name": "蒙恬",
+"sub": "企業軟體｜AI 與其他應用軟體",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：電腦軟體設計維護買賣；蒙恬為OCR辨識軟體",
+"conf": "中",
+"restore_hint": true
+},
+"5212": {
+"name": "凌網",
+"sub": "企業軟體｜系統整合與 IT 服務",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：專案軟體服務、圖書館軟體與電子書、金融軟體",
+"conf": "中",
+"restore_hint": true
+},
+"5310": {
+"name": "天剛",
+"sub": "企業軟體｜系統整合與 IT 服務",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：系統整合、維運服務及遊戲軟體開發銷售",
+"conf": "中",
+"restore_hint": true
+},
+"5410": {
+"name": "國眾",
+"sub": "企業軟體｜系統整合與 IT 服務",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：資訊軟硬體銷售、資訊服務、系統整合",
+"conf": "高",
+"restore_hint": true
+},
+"6148": {
+"name": "驊宏資",
+"sub": "企業軟體｜系統整合與 IT 服務",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：電腦主機及儲存、網通設備、工程收入，屬系統整合",
+"conf": "高",
+"restore_hint": true
+},
+"6231": {
+"name": "系微",
+"sub": "企業軟體｜AI 與其他應用軟體",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：BIOS與基板管理控制（BMC）韌體軟體",
+"conf": "中",
+"restore_hint": true
+},
+"6240": {
+"name": "松崗",
+"sub": "企業軟體｜系統整合與 IT 服務",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：數位科技研發、系統整合，另有資產買賣租賃",
+"conf": "低",
+"restore_hint": false
+},
+"6593": {
+"name": "台灣銘板",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：卡片與卡片個人化、銘板等，電子銘板零件為主",
+"conf": "低",
+"restore_hint": false
+},
+"6874": {
+"name": "倍力",
+"sub": "企業軟體｜軟體代理與通路",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：開發與代理軟體產品與相關服務，MJ軟體通路代理",
+"conf": "高",
+"restore_hint": true
+},
+"6884": {
+"name": "海柏特",
+"sub": "企業軟體｜系統整合與 IT 服務",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：軟硬體產品或設備維修及相關服務，屬IT服務",
+"conf": "中",
+"restore_hint": false
+},
+"7819": {
+"name": "精誠金融",
+"sub": "雲端與資安｜代理與支付",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：刷卡機端末、信用卡系統、第三方支付、電子發票",
+"conf": "高",
+"restore_hint": true
+},
+"8284": {
+"name": "三竹",
+"sub": "雲端與資安｜雲端與 SaaS",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：簡訊發送服務、行動裝置平台系統開發建置",
+"conf": "中",
+"restore_hint": true
+},
+"8416": {
+"name": "實威",
+"sub": "企業軟體｜軟體代理與通路",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：SOLIDWORKS等3D CAD/CAM/CAE軟體銷售代理",
+"conf": "高",
+"restore_hint": true
+},
+"1240": {
+"name": "茂生農經",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：禽畜飼料製造、合作飼養肉豬、蛋品銷售",
+"conf": "中",
+"restore_hint": false
+},
+"6508": {
+"name": "惠光",
+"sub": "石化與傳統化工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：植物保護劑（農藥）製造、地工合成材料",
+"conf": "中",
+"restore_hint": false
+},
+"2419": {
+"name": "仲琦",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：通訊、電信產品；鏈：網路設備(如數據機、網路，歸網通設備",
+"conf": "高",
+"restore_hint": true
+},
+"2439": {
+"name": "美律",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：揚聲器、耳機、電池產品等電聲消費性電子",
+"conf": "中",
+"restore_hint": false
+},
+"2444": {
+"name": "兆勁",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：製造及銷售網路卡、Wifimodule、，歸網通設備",
+"conf": "中",
+"restore_hint": true
+},
+"2450": {
+"name": "神腦",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：通訊產品及手機配件代理買賣，神腦為3C通路",
+"conf": "中",
+"restore_hint": false
+},
+"2498": {
+"name": "宏達電",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：智慧型手機設計生產；另有VR，屬消費性電子",
+"conf": "中",
+"restore_hint": false
+},
+"3025": {
+"name": "星通",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：網路存取設備產品群，歸網通設備",
+"conf": "中",
+"restore_hint": true
+},
+"3047": {
+"name": "訊舟",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：商用及消費性通訊設備,電信商通訊設備,通訊服務，歸網通設備",
+"conf": "高",
+"restore_hint": true
+},
+"3062": {
+"name": "建漢",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：研究開發生產製造及銷售下列產品:1.寬頻網際網路存取路由器，歸網通設備",
+"conf": "高",
+"restore_hint": true
+},
+"3095": {
+"name": "及成",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密五金、塑膠電子零組件、嵌件及模具",
+"conf": "中",
+"restore_hint": false
+},
+"3311": {
+"name": "閎暉",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：按鍵及模組產品、機構整合元件，屬電子零組件",
+"conf": "中",
+"restore_hint": false
+},
+"3447": {
+"name": "展達",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：網路通訊產品之製造及銷售，歸網通設備",
+"conf": "高",
+"restore_hint": true
+},
+"3466": {
+"name": "德晉",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：衛星電視接收系統、外銷音響，屬消費性電子",
+"conf": "低",
+"restore_hint": false
+},
+"3499": {
+"name": "環天科",
+"sub": "太空經濟｜地面設備與終端",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：衛星導航定位系統及IoT產品，屬衛星終端",
+"conf": "中",
+"restore_hint": true
+},
+"3596": {
+"name": "智易",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：無線區域網路產品、整合性數位家庭及行動辦公室之多媒體閘道器，歸網通設備",
+"conf": "高",
+"restore_hint": true
+},
+"3669": {
+"name": "圓展",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：簡報及視訊會議產品設計製造，屬電腦週邊消費電子",
+"conf": "中",
+"restore_hint": false
+},
+"3672": {
+"name": "康聯訊",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：光纖網路局端、用戶端設備及網管交換器之研發製造及買賣，歸網通設備",
+"conf": "中",
+"restore_hint": true
+},
+"3684": {
+"name": "榮昌",
+"sub": "連接器｜連接線材",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：高頻/車用連接線、天線及工業用次系統",
+"conf": "中",
+"restore_hint": true
+},
+"5353": {
+"name": "台林",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：網路通訊設備及工業應用產品之設計、製造及相關服務和銷售，歸網通設備",
+"conf": "中",
+"restore_hint": true
+},
+"6136": {
+"name": "富爾特",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：通信網路業、資訊服務；鏈屬電信服務業",
+"conf": "中",
+"restore_hint": false
+},
+"6143": {
+"name": "振曜",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦產品與網路週邊設計製造；MJ電子書閱讀器",
+"conf": "低",
+"restore_hint": false
+},
+"6152": {
+"name": "百一",
+"sub": "太空經濟｜地面設備與終端",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：有線無線通信器材；MJ低雜訊降頻器，衛星接收",
+"conf": "中",
+"restore_hint": true
+},
+"6170": {
+"name": "統振",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電信預付卡代理行銷、線上遊戲代理，屬通路",
+"conf": "低",
+"restore_hint": false
+},
+"6216": {
+"name": "居易",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：製造及銷售有線無線通信機械器材、電信器材及資訊軟體服務，歸網通設備",
+"conf": "高",
+"restore_hint": true
+},
+"6241": {
+"name": "鑫永洋",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：通訊產品製造及買賣，歸網通設備",
+"conf": "中",
+"restore_hint": true
+},
+"6417": {
+"name": "韋僑",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：RFID 詢答器設計製造，屬電子零組件，非網通設備主業",
+"conf": "中",
+"restore_hint": false
+},
+"6465": {
+"name": "威潤",
+"sub": "自動駕駛與車聯網",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：衛星定位監控器研發製造，主要用於車隊／人員追蹤",
+"conf": "低",
+"restore_hint": false
+},
+"6674": {
+"name": "鋐寶科技",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：智慧閘道器、機上盒、無線寬頻分享器，網通 CPE 廠",
+"conf": "高",
+"restore_hint": true
+},
+"6863": {
+"name": "永道-KY",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：RFID 電子標籤製造，屬電子零組件",
+"conf": "中",
+"restore_hint": false
+},
+"8059": {
+"name": "凱碩",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：寬頻纜線 CPE、Mesh WiFi、ONT 開發製造",
+"conf": "高",
+"restore_hint": true
+},
+"8097": {
+"name": "常珵",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：通訊設備、物聯網；鏈：路由器、閘道器等網路設備",
+"conf": "中",
+"restore_hint": true
+},
+"8101": {
+"name": "華冠",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：無線通信器材製造；MJ 手機／平板／穿戴代工",
+"conf": "中",
+"restore_hint": false
+},
+"8176": {
+"name": "智捷",
+"sub": "網通設備（WiFi、寬頻、交換器）",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：無線網路產品；鏈：網路設備（路由器、閘道器）",
+"conf": "高",
+"restore_hint": true
+},
+"1903": {
+"name": "士紙",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紙類生產運銷及紙類加工品製造，依主業歸「造紙、包裝與印刷」",
+"conf": "高",
+"restore_hint": false
+},
+"1904": {
+"name": "正隆",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紙類及紙器製銷，工業用紙為主，依主業歸「造紙、包裝與印刷」",
+"conf": "高",
+"restore_hint": false
+},
+"1905": {
+"name": "華紙",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紙漿、道林紙、微塗紙，文化用紙廠",
+"conf": "高",
+"restore_hint": false
+},
+"1906": {
+"name": "寶隆",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紙類批發零售及採購運銷，依主業歸「造紙、包裝與印刷」",
+"conf": "中",
+"restore_hint": false
+},
+"1907": {
+"name": "永豐餘",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS 為一般投資業，旗下以工業用紙、家庭用紙為主",
+"conf": "中",
+"restore_hint": false
+},
+"1909": {
+"name": "榮成",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紙器及紙類製造、印刷、加工，工業用紙廠",
+"conf": "高",
+"restore_hint": false
+},
+"6790": {
+"name": "永豐實",
+"sub": "造紙、包裝與印刷",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：紙品、清潔用品，家庭用紙為主，依主業歸「造紙、包裝與印刷」",
+"conf": "高",
+"restore_hint": false
+},
+"1432": {
+"name": "大魯閣",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動休閒（大魯閣場館）、海外事業、建設開發",
+"conf": "高",
+"restore_hint": false
+},
+"1593": {
+"name": "祺驊",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動健身器材零組件與成車製造銷售",
+"conf": "中",
+"restore_hint": false
+},
+"1598": {
+"name": "岱宇",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：健身器材製造，運動休閒消費品，依主業歸「民生消費與旅遊」",
+"conf": "中",
+"restore_hint": false
+},
+"1736": {
+"name": "喬山",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：心肺及重量訓練健身器材製造與零售",
+"conf": "中",
+"restore_hint": false
+},
+"2762": {
+"name": "世界健身-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：會員制運動健身中心、健身課程，依主業歸「民生消費與旅遊」",
+"conf": "高",
+"restore_hint": false
+},
+"4536": {
+"name": "拓凱",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動休閒產品為主，另有航太醫療複材產品",
+"conf": "中",
+"restore_hint": false
+},
+"5306": {
+"name": "桂盟",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自行車及機車鏈條、鏈輪製造銷售",
+"conf": "中",
+"restore_hint": false
+},
+"5348": {
+"name": "正能量智能",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動用品買賣、GPS 消費性電子產品",
+"conf": "低",
+"restore_hint": false
+},
+"6670": {
+"name": "復盛應用",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：高爾夫球桿頭製造及球具裝配，依主業歸「民生消費與旅遊」",
+"conf": "高",
+"restore_hint": false
+},
+"6768": {
+"name": "志強-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：代工運動鞋、休閒鞋等鞋類製造，依主業歸「紡織與製鞋」",
+"conf": "高",
+"restore_hint": false
+},
+"6804": {
+"name": "明係",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自行車及零組件製造，休閒車業，依主業歸「民生消費與旅遊」",
+"conf": "中",
+"restore_hint": false
+},
+"6890": {
+"name": "來億-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：代工運動鞋、休閒鞋等鞋類製造，依主業歸「紡織與製鞋」",
+"conf": "高",
+"restore_hint": false
+},
+"6965": {
+"name": "中傑-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：代工運動鞋、休閒鞋及客製化鞋製造",
+"conf": "高",
+"restore_hint": false
+},
+"7811": {
+"name": "民盛",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動功能鞋及護具裝配生產，依主業歸「紡織與製鞋」",
+"conf": "中",
+"restore_hint": false
+},
+"8462": {
+"name": "柏文",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：會員制連鎖健身中心及休閒運動場館",
+"conf": "高",
+"restore_hint": false
+},
+"8467": {
+"name": "波力-KY",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：碳纖維複材運動用品（球拍等）製造",
+"conf": "中",
+"restore_hint": false
+},
+"8478": {
+"name": "東哥遊艇",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：豪華遊艇及零配件製造銷售，休閒消費品",
+"conf": "中",
+"restore_hint": false
+},
+"8924": {
+"name": "大田",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：高爾夫球桿頭製造、裝配及銷售，依主業歸「民生消費與旅遊」",
+"conf": "高",
+"restore_hint": false
+},
+"8928": {
+"name": "鉅明",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：高爾夫球桿頭製造，依主業歸「民生消費與旅遊」",
+"conf": "高",
+"restore_hint": false
+},
+"8933": {
+"name": "愛地雅",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自行車、運動車、童車及零件製造銷售",
+"conf": "中",
+"restore_hint": false
+},
+"8938": {
+"name": "明安",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：碳纖維預浸材及球桿球頭製造，高爾夫為主",
+"conf": "中",
+"restore_hint": false
+},
+"9802": {
+"name": "鈺齊-KY",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：運動鞋及戶外鞋代工生產，依主業歸「紡織與製鞋」",
+"conf": "高",
+"restore_hint": false
+},
+"9904": {
+"name": "寶成",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：各種運動鞋、皮鞋等製造，全球製鞋龍頭",
+"conf": "高",
+"restore_hint": false
+},
+"9910": {
+"name": "豐泰",
+"sub": "紡織與製鞋",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：製鞋為主，運動鞋代工，依主業歸「紡織與製鞋」",
+"conf": "高",
+"restore_hint": false
+},
+"9914": {
+"name": "美利達",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自行車及零組件製造買賣，休閒車業",
+"conf": "中",
+"restore_hint": false
+},
+"9921": {
+"name": "巨大",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自行車及零配件製造銷售，休閒車業",
+"conf": "中",
+"restore_hint": false
+},
+"9960": {
+"name": "邁達康",
+"sub": "民生消費與旅遊",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：高爾夫球相關產品銷售及電子商務",
+"conf": "中",
+"restore_hint": false
+},
+"2002": {
+"name": "中鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼品設計製造買賣，一貫作業鋼廠",
+"conf": "高",
+"restore_hint": false
+},
+"2006": {
+"name": "東和鋼鐵",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼筋、型鋼等鋼鐵製品製造銷售，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2007": {
+"name": "燁興",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：線材，不鏽鋼線材盤元，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2008": {
+"name": "高興昌",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼管、鍍鋅鋼管、冷熱軋鋼捲，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2009": {
+"name": "第一銅",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：銅製品與銅片製銷加工，非鐵金屬製品",
+"conf": "中",
+"restore_hint": false
+},
+"2010": {
+"name": "春源",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼板、特殊鋼、矽鋼、鋼結構加工",
+"conf": "高",
+"restore_hint": false
+},
+"2012": {
+"name": "春雨",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：螺絲螺帽及磨光、球化線材製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2013": {
+"name": "中鋼構",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：型鋼、鋼構架設計製造安裝，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2014": {
+"name": "中鴻",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼捲、鋼管，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2015": {
+"name": "豐興",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：製鋼軋鋼，鋼筋、型鋼製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2017": {
+"name": "官田鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：盤元線材、鍍鋅鐵線及螺絲生產，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2020": {
+"name": "美亞",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼管（板）製造及銷售，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2022": {
+"name": "聚亨",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：螺絲、球化線材、機械零件，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2023": {
+"name": "燁輝",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：酸洗、軋延、鍍鋅、烤漆鋼捲，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2024": {
+"name": "志聯",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼線、鋼棒製造加工及買賣，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2025": {
+"name": "千興",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼捲，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2027": {
+"name": "大成鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼及鋁產品、螺絲螺帽生產銷售",
+"conf": "高",
+"restore_hint": false
+},
+"2028": {
+"name": "威致",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼筋、鋼胚、棒鋼、盤元製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2029": {
+"name": "盛餘",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：冷軋、鍍鋅及烤漆鋼捲製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2030": {
+"name": "彰源",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼鐵冶鍊、軋延及鋼材二次加工，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2031": {
+"name": "新光鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼鐵整平裁剪加工及鋼構構件製作",
+"conf": "高",
+"restore_hint": false
+},
+"2032": {
+"name": "新鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼板捲裁切及表面處理，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2033": {
+"name": "佳大",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：預力鋼絞線、一般鋼線，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2034": {
+"name": "允強",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼捲板裁切、焊接鋼管製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2038": {
+"name": "海光",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼筋、鋼胚製造買賣，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2063": {
+"name": "世鎧精密",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：螺絲螺帽鉚釘等扣件及金屬線製品",
+"conf": "高",
+"restore_hint": false
+},
+"2064": {
+"name": "晉椿",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：快削鋼、磨光鋼、棒鋼、鋼線買賣加工",
+"conf": "高",
+"restore_hint": false
+},
+"2065": {
+"name": "世豐",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自攻螺絲、木螺絲等建築扣件製造",
+"conf": "高",
+"restore_hint": false
+},
+"2069": {
+"name": "運錩",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼板捲裁切分條及表面處理，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2073": {
+"name": "雄順",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：金屬線製品加工，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"2211": {
+"name": "長榮鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼結構製造、貨櫃修理，依主業歸「鋼鐵與金屬製品」",
+"conf": "中",
+"restore_hint": false
+},
+"3004": {
+"name": "豐達科",
+"sub": "軍工航太｜無人機與航太結構",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：飛機及船舶用扣件、結構件製造，航太供應鏈",
+"conf": "中",
+"restore_hint": true
+},
+"5007": {
+"name": "三星",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：螺絲螺帽、鋼棒、鋼鐵線材製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"5011": {
+"name": "久陽",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：螺栓、螺絲、螺帽、華司製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"5014": {
+"name": "建錩",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼板、圓條、鋼管、角鐵，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"5015": {
+"name": "華祺",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼螺絲、不鏽鋼線材，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"5016": {
+"name": "松和",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼纜、鋼線、棒鋼生產銷售，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"5538": {
+"name": "東明-KY",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼緊固件及線材生產銷售，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"6248": {
+"name": "沛波",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼材二次加工、建材批發，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"8349": {
+"name": "恒耀國際",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：螺絲螺帽鉚釘等扣件製造、熱處理",
+"conf": "高",
+"restore_hint": false
+},
+"8415": {
+"name": "大國鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：扣件買賣，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"8930": {
+"name": "青鋼",
+"sub": "玻璃、陶瓷與建材",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：輕鋼架、防火門製造買賣，屬建材",
+"conf": "中",
+"restore_hint": false
+},
+"9958": {
+"name": "世紀鋼",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鐵骨、鋼結構加工製造，另有風電水下基礎",
+"conf": "中",
+"restore_hint": false
+},
+"9962": {
+"name": "有益",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：不鏽鋼製品熱處理、整平、裁剪、酸洗加工",
+"conf": "高",
+"restore_hint": false
+},
+"1603": {
+"name": "華電",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：鋁電線電纜、交連 PE 電纜；另有鋁門窗",
+"conf": "中",
+"restore_hint": false
+},
+"1604": {
+"name": "聲寶",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子電化製品製造買賣，家電品牌",
+"conf": "高",
+"restore_hint": false
+},
+"1605": {
+"name": "華新",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：電線電纜、鋼線鋼纜及特殊鋼，不鏽鋼占比亦大",
+"conf": "低",
+"restore_hint": false
+},
+"1608": {
+"name": "華榮",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：各種電線電纜及銅製品，電力通信工程",
+"conf": "中",
+"restore_hint": false
+},
+"1609": {
+"name": "大亞",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：輸配電機械、電線電纜製造，電力電纜廠",
+"conf": "中",
+"restore_hint": true
+},
+"1611": {
+"name": "中電",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電器、照明產品製造銷售，傳統燈具家電",
+"conf": "中",
+"restore_hint": false
+},
+"1612": {
+"name": "宏泰",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：電線、電纜製造，含太陽能電纜，依主業歸「重電與電網建設」",
+"conf": "中",
+"restore_hint": true
+},
+"1614": {
+"name": "三洋電",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電冰箱、冷氣機、洗衣機、電視等家電",
+"conf": "高",
+"restore_hint": false
+},
+"1615": {
+"name": "大山",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：電線電纜配件、絕緣材料、銅線製造",
+"conf": "中",
+"restore_hint": false
+},
+"1616": {
+"name": "億泰",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：電源線、電力電纜、通信電纜等多類電線",
+"conf": "低",
+"restore_hint": false
+},
+"1617": {
+"name": "榮星",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：漆包線、鍍錫銅線、線圈等電子線材",
+"conf": "低",
+"restore_hint": false
+},
+"1618": {
+"name": "合機",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：電線電纜製造，電機電氣器材，依主業歸「重電與電網建設」",
+"conf": "中",
+"restore_hint": true
+},
+"1623": {
+"name": "大東電",
+"sub": "重電與電網建設",
+"theme": "① 底層能源與基礎設施",
+"reason": "MOPS：電線電纜製造買賣及安裝工程，依主業歸「重電與電網建設」",
+"conf": "中",
+"restore_hint": true
+},
+"1626": {
+"name": "艾美特-KY",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電風扇、電暖器等小家電研發生產",
+"conf": "高",
+"restore_hint": false
+},
+"2061": {
+"name": "風青",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：高頻電力線材、漆包線、利茲線等電子線材",
+"conf": "中",
+"restore_hint": false
+},
+"4930": {
+"name": "燦星網",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：小家電之製造及銷售，依主業歸「電機與家電」",
+"conf": "中",
+"restore_hint": false
+},
+"5283": {
+"name": "禾聯碩",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電器批發；MJ 家電／冷氣機／顯示器品牌",
+"conf": "高",
+"restore_hint": false
+},
+"2414": {
+"name": "精技",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦及週邊產品通路經營，非 IC 通路",
+"conf": "中",
+"restore_hint": false
+},
+"2430": {
+"name": "燦坤",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：零售 3C、家電、通訊百貨商品",
+"conf": "高",
+"restore_hint": false
+},
+"5434": {
+"name": "崇越",
+"sub": "特化材料｜晶圓製程材料（氣體、溶劑、光阻、靶材、光罩）",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：半導體與光電相關產品、電子材料（光阻、晶圓）",
+"conf": "中",
+"restore_hint": true
+},
+"6118": {
+"name": "建達",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦及事務機器設備批發，依主業歸「百貨、零售與貿易」",
+"conf": "中",
+"restore_hint": false
+},
+"6154": {
+"name": "順發",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：3C 商品買賣，連鎖零售，依主業歸「百貨、零售與貿易」",
+"conf": "高",
+"restore_hint": false
+},
+"6281": {
+"name": "全國電",
+"sub": "百貨、零售與貿易",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：家用電器、通訊、電腦產品買賣，3C 零售",
+"conf": "高",
+"restore_hint": false
+},
+"6776": {
+"name": "展碁國際",
+"sub": "企業軟體｜軟體代理與通路",
+"theme": "⑧ 數位經濟與前沿科技",
+"reason": "MOPS：系統資訊、電腦軟體代理經銷，依主業歸「企業軟體｜軟體代理與通路」",
+"conf": "中",
+"restore_hint": true
+},
+"6908": {
+"name": "宏碁遊戲-創",
+"sub": "文創、媒體與教育",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲代理及整合行銷、遊戲代工及開發",
+"conf": "中",
+"restore_hint": false
+},
+"8070": {
+"name": "長華*",
+"sub": "封測｜後段設備、材料與驗證",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：半導體封裝材料銷售、封裝設備買賣",
+"conf": "高",
+"restore_hint": true
+},
+"8072": {
+"name": "陞泰",
+"sub": "IC 通路",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：半導體零組件代理銷售為首，另有監控系統",
+"conf": "中",
+"restore_hint": true
+},
+"1336": {
+"name": "台翰",
+"sub": "橡膠、輪胎與塑膠製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電器、運動器材、文具用塑膠零組件及模具",
+"conf": "中",
+"restore_hint": false
+},
+"2385": {
+"name": "群光",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鍵盤、數位影像產品、電源供應器製造",
+"conf": "高",
+"restore_hint": false
+},
+"2415": {
+"name": "錩新",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：揚聲器零件生產銷售，依主業歸「電子其他｜零組件與代工」",
+"conf": "中",
+"restore_hint": false
+},
+"2440": {
+"name": "太空梭",
+"sub": "連接器｜連接線材",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：3C 產品用線及連接組裝產品，依主業歸「連接器｜連接線材」",
+"conf": "中",
+"restore_hint": true
+},
+"2460": {
+"name": "建通",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密電子產品零件製造、電鍍加工",
+"conf": "低",
+"restore_hint": false
+},
+"3115": {
+"name": "富榮綱",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子零組件、模具及金屬製品製造",
+"conf": "低",
+"restore_hint": false
+},
+"3206": {
+"name": "志豐",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：蜂鳴器、揚聲器、麥克風、耳機製造",
+"conf": "中",
+"restore_hint": false
+},
+"3294": {
+"name": "英濟",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密塑膠零組件射出、模具、電子組裝",
+"conf": "中",
+"restore_hint": false
+},
+"3310": {
+"name": "佳穎",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：連續沖壓模具、精密端子、五金零件",
+"conf": "低",
+"restore_hint": false
+},
+"3432": {
+"name": "台端",
+"sub": "連接器｜傳統連接器",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：連接器；鏈：連接器設計組裝製造",
+"conf": "中",
+"restore_hint": true
+},
+"3484": {
+"name": "崧騰",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電控裝置；鏈：電腦週邊零組件，依主業歸「電子其他｜零組件與代工」",
+"conf": "中",
+"restore_hint": false
+},
+"3593": {
+"name": "力銘",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子零組件、消費性電子產品（塑膠射出機殼）",
+"conf": "中",
+"restore_hint": false
+},
+"3609": {
+"name": "三一東林",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子式安定器、電子變壓器、LED Driver",
+"conf": "低",
+"restore_hint": false
+},
+"3679": {
+"name": "新至陞",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密塑膠模具及射出零組件，依主業歸「電子其他｜零組件與代工」",
+"conf": "中",
+"restore_hint": false
+},
+"4545": {
+"name": "銘鈺",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：硬碟機及電子沖壓零組件、塑膠射出件",
+"conf": "中",
+"restore_hint": false
+},
+"4915": {
+"name": "致伸",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子零組件及週邊產品設計製造；鍵盤、影像",
+"conf": "高",
+"restore_hint": false
+},
+"4999": {
+"name": "鑫禾",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：樞紐組件（筆電轉軸），依主業歸「電子其他｜零組件與代工」",
+"conf": "中",
+"restore_hint": false
+},
+"5228": {
+"name": "鈺鎧",
+"sub": "被動元件｜電感",
+"theme": "④ 周邊晶片與利基元件",
+"reason": "MOPS：積層晶片磁珠、積層晶片電感、高頻電感",
+"conf": "高",
+"restore_hint": true
+},
+"6114": {
+"name": "久威",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦週邊裝置及電子零件製造加工",
+"conf": "低",
+"restore_hint": false
+},
+"6259": {
+"name": "百徽",
+"sub": "被動元件｜電感",
+"theme": "④ 周邊晶片與利基元件",
+"reason": "MOPS：電子材料批發；MJ／鏈皆為電感器",
+"conf": "低",
+"restore_hint": false
+},
+"6432": {
+"name": "今展科",
+"sub": "被動元件｜電感",
+"theme": "④ 周邊晶片與利基元件",
+"reason": "MOPS：各類電感及保護元件，依主業歸「被動元件｜電感」",
+"conf": "高",
+"restore_hint": true
+},
+"6584": {
+"name": "南俊國際",
+"sub": "伺服器 ODM｜機櫃機殼與機構",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：電子零組件、金屬製品；主力為伺服器滑軌",
+"conf": "中",
+"restore_hint": true
+},
+"6967": {
+"name": "汎瑋材料",
+"sub": "特化材料｜電子化學與特用高分子（樹脂、膠材）",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS：電子功能材料解決方案及經銷，依 MOPS 主業歸類",
+"conf": "低",
+"restore_hint": false
+},
+"7744": {
+"name": "崴寶",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：金屬沖壓、塑膠射出及組裝 EMS 供應鏈",
+"conf": "中",
+"restore_hint": false
+},
+"8038": {
+"name": "長園科",
+"sub": "電信、綠能與其他",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋰電池正極材料、鋰電池模組與應用系統",
+"conf": "中",
+"restore_hint": false
+},
+"8071": {
+"name": "能率網通",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：事務機零組件、電子零組件、光電產品",
+"conf": "中",
+"restore_hint": false
+},
+"1506": {
+"name": "正道",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：引擎、汽機車零件、活塞及轉向系統零件",
+"conf": "高",
+"restore_hint": false
+},
+"1515": {
+"name": "力山",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工具機及零件製造為首，另有健身機",
+"conf": "中",
+"restore_hint": false
+},
+"1517": {
+"name": "利奇",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽、機車、腳踏車零件製造，依主業歸「汽車與機車零組件」",
+"conf": "中",
+"restore_hint": false
+},
+"1527": {
+"name": "鑽全",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：氣動打釘機及氣動機械製造，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"1530": {
+"name": "亞崴",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：專用機、電腦控制工具機設計製造",
+"conf": "高",
+"restore_hint": false
+},
+"1531": {
+"name": "高林股",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：縫紉機及其零件加工製造，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"1532": {
+"name": "勤美",
+"sub": "控股與多角化",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：金屬成型、建設住宅、百貨及觀光旅館三事業",
+"conf": "中",
+"restore_hint": false
+},
+"1537": {
+"name": "廣隆",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：蓄電池極板、汽機車蓄電池製造，依主業歸「汽車與機車零組件」",
+"conf": "中",
+"restore_hint": false
+},
+"1538": {
+"name": "正峰",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電動工具製造為首，另有汽車燈具",
+"conf": "中",
+"restore_hint": false
+},
+"1539": {
+"name": "巨庭",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鑽床、車床、銑床等機械及五金工具",
+"conf": "高",
+"restore_hint": false
+},
+"1540": {
+"name": "喬福",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工作母機及零配件製造，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"1541": {
+"name": "錩泰",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：手工具、電動工具、木工機械製造",
+"conf": "高",
+"restore_hint": false
+},
+"1558": {
+"name": "伸興",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：家用／工業用縫紉機，另有吸塵器",
+"conf": "中",
+"restore_hint": false
+},
+"1570": {
+"name": "力肯",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：氣動、手動、電動工具製造，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"1580": {
+"name": "新麥",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食品機器設備製造及買賣，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"1583": {
+"name": "程泰",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦數值控制車床製造，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"1586": {
+"name": "和勤",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子及汽車零件加工製造（沖壓件）",
+"conf": "中",
+"restore_hint": false
+},
+"1591": {
+"name": "駿吉-KY",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：氣動槍釘、傢俬釘製造為主，依主業歸「鋼鐵與金屬製品」",
+"conf": "中",
+"restore_hint": false
+},
+"1599": {
+"name": "宏佳騰",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：機車、沙灘車及零件製造銷售，依主業歸「汽車與機車零組件」",
+"conf": "中",
+"restore_hint": false
+},
+"2066": {
+"name": "世德",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車、機械、建築用扣件生產，依主業歸「鋼鐵與金屬製品」",
+"conf": "中",
+"restore_hint": false
+},
+"2070": {
+"name": "精湛",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：機器設備製造業，依主業歸「機械與工具機」",
+"conf": "中",
+"restore_hint": false
+},
+"2235": {
+"name": "謚源",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：風扇、鼓風機；MJ 車用空調冷卻零件",
+"conf": "中",
+"restore_hint": false
+},
+"3162": {
+"name": "精確",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鍛造 CNC 加工，汽機車零配件為主",
+"conf": "中",
+"restore_hint": false
+},
+"3226": {
+"name": "龍鋒",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車車燈及車用週邊零組件，依主業歸「汽車與機車零組件」",
+"conf": "高",
+"restore_hint": false
+},
+"3379": {
+"name": "彬台",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食品飲料生技整廠自動化生產設備",
+"conf": "中",
+"restore_hint": false
+},
+"3685": {
+"name": "元創精密",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工業用塑膠製品；鏈：車燈、鈑金",
+"conf": "低",
+"restore_hint": false
+},
+"4502": {
+"name": "健信",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鋼圈、鋁合金輪圈及轉向系統，依主業歸「汽車與機車零組件」",
+"conf": "高",
+"restore_hint": false
+},
+"4506": {
+"name": "崇友",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電梯、電扶梯及維修保養、發電機",
+"conf": "中",
+"restore_hint": false
+},
+"4510": {
+"name": "高鋒",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工作母機、塑膠射出成型機製造，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"4513": {
+"name": "福裕",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工作母機製造加工及內外銷，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"4526": {
+"name": "東台",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工作母機、CNC 車床、切削中心機製造",
+"conf": "中",
+"restore_hint": false
+},
+"4527": {
+"name": "方方土霖",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：冰水機組、冷凝機組，依主業歸「機械與工具機」",
+"conf": "中",
+"restore_hint": false
+},
+"4528": {
+"name": "江興鍛",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽車、機車零件鍛壓製造加工，依主業歸「汽車與機車零組件」",
+"conf": "高",
+"restore_hint": false
+},
+"4532": {
+"name": "瑞智",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：壓縮機、機械零組件，空調壓縮機大廠",
+"conf": "中",
+"restore_hint": false
+},
+"4533": {
+"name": "協易機",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：機械設備製造業（沖床），依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"4534": {
+"name": "慶騰",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：粉末冶金業，金屬燒結零件，依主業歸「鋼鐵與金屬製品」",
+"conf": "中",
+"restore_hint": false
+},
+"4535": {
+"name": "至興",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽機車座椅、調角器、煞車圓盤，依主業歸「汽車與機車零組件」",
+"conf": "高",
+"restore_hint": false
+},
+"4543": {
+"name": "萬在",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：熱交換器製造；MJ 車用冷卻系統",
+"conf": "中",
+"restore_hint": false
+},
+"4552": {
+"name": "力達-KY",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：自營品牌通用型空氣壓縮機研發製造",
+"conf": "高",
+"restore_hint": false
+},
+"4558": {
+"name": "寶緯",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工業鋁擠型為首，另有鋁門窗建材",
+"conf": "中",
+"restore_hint": false
+},
+"4560": {
+"name": "強信-KY",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工業縫紉機配件，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"4561": {
+"name": "健椿",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密主軸設計製造銷售，工具機零件",
+"conf": "中",
+"restore_hint": false
+},
+"4563": {
+"name": "百德",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦控制工具機設計製造銷售，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"4564": {
+"name": "元翎",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：迷你高壓充氣鋼瓶；MJ 汽車安全氣囊",
+"conf": "中",
+"restore_hint": false
+},
+"4566": {
+"name": "時碩工業",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工業、汽車、航太精密金屬零件，依主業歸「汽車與機車零組件」",
+"conf": "中",
+"restore_hint": false
+},
+"4590": {
+"name": "富田-創",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：工業用電動機（馬達）及電動載具馬達",
+"conf": "中",
+"restore_hint": false
+},
+"5288": {
+"name": "豐祥-KY",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽機車零組件製造加工，依主業歸「汽車與機車零組件」",
+"conf": "高",
+"restore_hint": false
+},
+"6603": {
+"name": "富強鑫",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：射出機研發製造、智慧射出產線，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"6606": {
+"name": "建德工業",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密工具鋼模、熱處理及工作母機",
+"conf": "中",
+"restore_hint": false
+},
+"6609": {
+"name": "瀧澤科",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：CNC 工具機為首，另有 PCB 鑽孔機",
+"conf": "中",
+"restore_hint": false
+},
+"7642": {
+"name": "昶瑞機電",
+"sub": "電機與家電",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：直流馬達吊扇製造，依主業歸「電機與家電」",
+"conf": "高",
+"restore_hint": false
+},
+"7709": {
+"name": "榮田",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：立式車床、立式車銑複合機，依主業歸「機械與工具機」",
+"conf": "高",
+"restore_hint": false
+},
+"7718": {
+"name": "友鋮",
+"sub": "鋼鐵與金屬製品",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：螺絲、螺帽、鉚釘等扣件製造，依主業歸「鋼鐵與金屬製品」",
+"conf": "高",
+"restore_hint": false
+},
+"7750": {
+"name": "新代",
+"sub": "機械與工具機",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：精密設備控制器軟硬體，工具機控制器為主",
+"conf": "中",
+"restore_hint": false
+},
+"8107": {
+"name": "大億金茂",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子零組件、汽車及其零件製造，依主業歸「汽車與機車零組件」",
+"conf": "低",
+"restore_hint": false
+},
+"9951": {
+"name": "皇田",
+"sub": "汽車與機車零組件",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽窗窗簾（汽車內裝）、割草機，依主業歸「汽車與機車零組件」",
+"conf": "高",
+"restore_hint": false
+},
+"2352": {
+"name": "佳世達",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：液晶顯示器、投影機為首，另有醫療服務",
+"conf": "中",
+"restore_hint": false
+},
+"2365": {
+"name": "昆盈",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦週邊設備製造及買賣，依主業歸「電子其他｜電腦週邊與消費性電子」",
+"conf": "高",
+"restore_hint": false
+},
+"2380": {
+"name": "虹光",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：數位辦公設備（掃描器、事務機）",
+"conf": "高",
+"restore_hint": false
+},
+"2387": {
+"name": "精元",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦附屬設備、鍵盤字鍵及模具，依 MOPS 主業歸類",
+"conf": "高",
+"restore_hint": false
+},
+"2405": {
+"name": "輔信",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：準系統、工業電腦及週邊設備開發製造",
+"conf": "中",
+"restore_hint": true
+},
+"2417": {
+"name": "圓剛",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦系統設備及多媒體影音產品，依 MOPS 主業歸類",
+"conf": "高",
+"restore_hint": false
+},
+"2432": {
+"name": "倚天酷碁-創",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦創新週邊商品與生活智慧產品銷售",
+"conf": "中",
+"restore_hint": false
+},
+"2495": {
+"name": "普安",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦週邊、儲存設備（磁碟陣列）設計製造",
+"conf": "低",
+"restore_hint": false
+},
+"3046": {
+"name": "建碁",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：電腦系統及零組件；MJ 數位看板、工業電腦",
+"conf": "中",
+"restore_hint": false
+},
+"3057": {
+"name": "喬鼎",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦儲存設備控制卡及系統，依主業歸「電子其他｜電腦週邊與消費性電子」",
+"conf": "低",
+"restore_hint": false
+},
+"3060": {
+"name": "銘異",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：硬碟機零組件，依主業歸「電子其他｜零組件與代工」",
+"conf": "中",
+"restore_hint": false
+},
+"3272": {
+"name": "東碩",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：USB 等電腦週邊設備研發產製",
+"conf": "中",
+"restore_hint": false
+},
+"3287": {
+"name": "廣寰科",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電腦週邊產品（滑鼠、鍵盤），依主業歸「電子其他｜電腦週邊與消費性電子」",
+"conf": "高",
+"restore_hint": false
+},
+"3323": {
+"name": "加百裕",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電池製造、電子零組件，筆電電池模組",
+"conf": "中",
+"restore_hint": false
+},
+"3349": {
+"name": "寶德",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：遊戲控制器、滑鼠鍵盤、耳機等週邊",
+"conf": "高",
+"restore_hint": false
+},
+"3494": {
+"name": "誠研",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：相片印表機及週邊耗材，依主業歸「電子其他｜電腦週邊與消費性電子」",
+"conf": "高",
+"restore_hint": false
+},
+"3594": {
+"name": "磐儀",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：工業用主機控制板介面卡研發製造",
+"conf": "高",
+"restore_hint": true
+},
+"3611": {
+"name": "鼎翰",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：條碼印表機、標籤紙耗材、行動電腦",
+"conf": "中",
+"restore_hint": false
+},
+"3652": {
+"name": "精聯",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：自動辨識資料收集產品研發製造，依主業歸「工業電腦與邊緣運算」",
+"conf": "中",
+"restore_hint": false
+},
+"3701": {
+"name": "大眾控",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS 為一般投資業；子公司做平板、工業電腦",
+"conf": "低",
+"restore_hint": false
+},
+"3709": {
+"name": "鑫聯大投控",
+"sub": "IC 通路",
+"theme": "③ 晶圓製造與封測中樞",
+"reason": "MOPS 投資管理；MJ 電腦通路，鏈為 CPU、晶片組",
+"conf": "低",
+"restore_hint": false
+},
+"5215": {
+"name": "科嘉-KY",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：薄膜觸控開關，鍵盤零件，依主業歸「電子其他｜電腦週邊與消費性電子」",
+"conf": "中",
+"restore_hint": false
+},
+"5258": {
+"name": "虹堡",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：電腦及週邊設備製造；MJ POS 機系統",
+"conf": "中",
+"restore_hint": false
+},
+"5356": {
+"name": "協益",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：碳粉匣、塑膠鋼模、電子基板組裝",
+"conf": "中",
+"restore_hint": false
+},
+"5386": {
+"name": "青雲",
+"sub": "記憶體｜模組與控制晶片",
+"theme": "④ 周邊晶片與利基元件",
+"reason": "MOPS：電腦硬體零件、伺服器記憶體模組",
+"conf": "低",
+"restore_hint": false
+},
+"5438": {
+"name": "東友",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：多功能事務機、標籤列印機、3D 列印",
+"conf": "高",
+"restore_hint": false
+},
+"5490": {
+"name": "同亨",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：電子金融交易終端機、讀寫卡機，依主業歸「工業電腦與邊緣運算」",
+"conf": "中",
+"restore_hint": false
+},
+"6128": {
+"name": "上福",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：感光鼓齒輪、碳粉匣等事務機耗材",
+"conf": "中",
+"restore_hint": false
+},
+"6160": {
+"name": "欣技",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：自動辨識掃描器及資料收集器製造",
+"conf": "中",
+"restore_hint": false
+},
+"6188": {
+"name": "廣明",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：光電儲存設備及電腦週邊儲存裝置",
+"conf": "中",
+"restore_hint": false
+},
+"6206": {
+"name": "飛捷",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：POS 系統、平板電腦、KIOSK",
+"conf": "中",
+"restore_hint": false
+},
+"6235": {
+"name": "華孚",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鎂合金射出、鋁合金壓鑄零組件，依主業歸「電子其他｜零組件與代工」",
+"conf": "中",
+"restore_hint": false
+},
+"6277": {
+"name": "宏正",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：資訊及影音設備連接管理方案（KVM）",
+"conf": "中",
+"restore_hint": false
+},
+"6441": {
+"name": "廣錠",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：能源產品、工業電腦，依主業歸「工業電腦與邊緣運算」",
+"conf": "低",
+"restore_hint": false
+},
+"6570": {
+"name": "維田",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：資料儲存處理設備；MJ／鏈皆為工業電腦",
+"conf": "中",
+"restore_hint": true
+},
+"6577": {
+"name": "勁豐",
+"sub": "Micro LED 與光電｜面板、觸控與光學材料",
+"theme": "⑥ 算力機櫃與光電網通",
+"reason": "MOPS：醫療及特殊應用嵌入式顯示器模組",
+"conf": "中",
+"restore_hint": false
+},
+"6928": {
+"name": "攸泰科技",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：電腦週邊、嵌入式板卡；鏈為工業電腦",
+"conf": "高",
+"restore_hint": true
+},
+"8076": {
+"name": "伍豐",
+"sub": "工業電腦與邊緣運算",
+"theme": "⑦ 實體智慧與國防航太",
+"reason": "MOPS：商用電腦及終端機設備；MJ POS／KIOSK",
+"conf": "中",
+"restore_hint": false
+},
+"8163": {
+"name": "達方",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：電子零組件、電腦週邊產品（鍵盤）",
+"conf": "中",
+"restore_hint": false
+},
+"8410": {
+"name": "森田",
+"sub": "電子其他｜零組件與代工",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：印刷、製版；鏈：機殼表面處理，依主業歸「電子其他｜零組件與代工」",
+"conf": "低",
+"restore_hint": false
+},
+"9912": {
+"name": "偉聯",
+"sub": "電子其他｜電腦週邊與消費性電子",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：液晶顯示器及零組件研發銷售，依主業歸「電子其他｜電腦週邊與消費性電子」",
+"conf": "中",
+"restore_hint": false
+},
+"1201": {
+"name": "味全",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食品製造及販賣，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1203": {
+"name": "味王",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：味精、醬油、罐頭、調理食品、飲料",
+"conf": "高",
+"restore_hint": false
+},
+"1210": {
+"name": "大成",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：飼料、大宗油脂、肉品，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1213": {
+"name": "大飲",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：汽水、礦泉水等飲料製造批發，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1215": {
+"name": "卜蜂",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：飼料、禽畜育種屠宰及肉品加工，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1216": {
+"name": "統一",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食品事業為首，另有便利商店流通",
+"conf": "高",
+"restore_hint": false
+},
+"1217": {
+"name": "愛之味",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食品；乳品罐頭飲料，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1218": {
+"name": "泰山",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食用油脂、清涼飲料、冷凍食品，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1219": {
+"name": "福壽",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食用油脂、動物飼料、穀物食品，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1220": {
+"name": "台榮",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：飼料、果糖、玉米澱粉製造販賣，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1225": {
+"name": "福懋油",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：麵粉、飼料、黃豆油製造銷售，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1227": {
+"name": "佳格",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：麥片、食用油、滋養飲料粉生產，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1231": {
+"name": "聯華食",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：食品（餅乾零食），依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1232": {
+"name": "大統益",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：黃豆油、粉加工製造及銷售，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1233": {
+"name": "天仁",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：茶葉製造加工及茶製品買賣，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1234": {
+"name": "黑松",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：碳酸飲料、酒類、果蔬汁等，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1235": {
+"name": "興泰",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：飼料生產，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1236": {
+"name": "宏亞",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：糖果、餅乾、巧克力、烘焙食品，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1256": {
+"name": "鮮活果汁-KY",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：果汁、果粒、果粉生產銷售，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1264": {
+"name": "德麥",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：烘焙原料進口銷售及預拌粉加工，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"1702": {
+"name": "南僑",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS 為一般投資業；旗下油脂、冰品、餐飲食品",
+"conf": "中",
+"restore_hint": false
+},
+"1737": {
+"name": "臺鹽",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：鹽產品、包裝飲用水為主，另有保養品",
+"conf": "中",
+"restore_hint": false
+},
+"4205": {
+"name": "中華食",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：豆腐、豆花、冷凍食品火鍋料，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"4207": {
+"name": "環泰",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：液態糖漿，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+},
+"7743": {
+"name": "金利食安",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：HPP 蔬果汁及機能飲品研發製造",
+"conf": "高",
+"restore_hint": false
+},
+"7791": {
+"name": "皇家可口",
+"sub": "食品與飲料",
+"theme": "⑬ 傳統化工與消費",
+"reason": "MOPS：冰品、急凍熟麵，依主業歸「食品與飲料」",
+"conf": "高",
+"restore_hint": false
+}
+}

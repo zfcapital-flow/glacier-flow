@@ -1,0 +1,75 @@
+# 資金流向 × 藏鋒選股：每日更新（取代本機 Windows 排程）
+#
+# 時間是 UTC（台灣 = UTC+8）。GitHub 的排程常晚 5～30 分鐘才開始，所以選在資料公布之後留一點餘裕：
+#   15:45  選股站名單、收盤價（約 15:00～15:40 公布）
+#   16:45  三大法人、主動 ETF（約 16:30～17:45 陸續公布）
+#   17:45  法人補齊
+#   19:00  保險再跑一次
+#   21:30  融資（約 21:00 公布）；週五順便抓本週集保
+# 每次都是完整的 daily.py：已抓過的會跳過、LINE 同一天同一則只送一次，重跑不會重複。
+name: 每日更新
+
+on:
+  schedule:
+    - cron: '45 7 * * 1-5'
+    - cron: '45 8 * * 1-5'
+    - cron: '45 9 * * 1-5'
+    - cron: '0 11 * * 1-5'
+    - cron: '30 13 * * 1-5'
+  workflow_dispatch:
+
+# 跟每週集保共用同一組：一次只跑一個，不會兩個同時改資料、互相蓋掉
+concurrency:
+  group: flow-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Taipei              # 程式裡「今天幾號、週五晚上」都照台灣時間判斷
+      PYTHONIOENCODING: utf-8
+      FLOW_CLOUD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 寫出設定（有 Secrets 才寫）
+        env:
+          LINE_URL: ${{ secrets.LINE_URL }}
+          LINE_SECRET: ${{ secrets.LINE_SECRET }}
+          REPORT_URL: ${{ secrets.REPORT_URL }}
+          REPORT_SECRET: ${{ secrets.REPORT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python .github/scripts/write_config.py
+
+      - name: 安裝 wrangler（要上架才裝）
+        if: env.FLOW_DEPLOY == '1'
+        run: npm install -g wrangler@4.149.0
+
+      - name: 每日更新
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python src/daily.py
+
+      - name: 資料存回倉庫
+        if: always()
+        run: |
+          git config user.name "flow-bot"
+          git config user.email "flow-bot@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet; then echo "資料沒有變動"; exit 0; fi
+          git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 每日更新"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

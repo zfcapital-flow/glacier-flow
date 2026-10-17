@@ -1,0 +1,959 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+自建版模型 — 用官方資料取代 Tide
+=================================
+把 `twse.py` 抓下來的官方每日資料，算成與 Tide 版**相同結構**的模型，
+這樣 template.html / chart.js / panel.js 全部可以直接沿用，不必改畫面。
+
+與 Tide 版的差異：
+  板塊     Tide 有 110 個人工細分類（他們的智慧財產，不能照搬）；
+           自建改用「藏鋒 32 主題 ＋ 證交所產業別」——那是**使用者自己的分類**
+  法人     Tide 公開資料只有三大法人合計；自建**多了外資／投信／自營分項**
+  潮汐位置  Tide 自有演算法，自建沒有（畫面顯示 —），不硬湊
+  大盤     自建的每日檔沒存加權指數，暫時留空（見 §待辦）
+  可分享   自建全部來自官方公開資訊，沒有第三方商業產品的授權顧慮
+
+用法：
+    python selfbuilt.py              # 用所有已抓到的交易日
+    python selfbuilt.py --days=20    # 只輸出最近 20 天（快取仍全部保留供滾動計算）
+"""
+from __future__ import annotations
+
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build      # noqa: E402  沿用 compact / render / 集保 / 入選紀錄
+import neighbors  # noqa: E402
+import mdj_super                                           # noqa: E402
+import twse       # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+OUT_FILE = "資金流向選股對照_自建.html"
+
+YI = 1e8
+
+
+def log(m):
+    print(m, flush=True)
+
+
+def load_days() -> dict:
+    """{日期: {股號: [fg, it, dl, tot, close, chg, mkt, amt]}}，日期由舊到新。
+       amt = 當日成交金額（元），2026-09-30 新增。**舊快取沒有這一欄**，
+       讀取端一律用 len(r) > 7 判斷，不要假設長度。"""
+    out = {}
+    for d in twse.available():
+        out[d] = json.loads((twse.OUT_DIR / f"{d}.json").read_text(encoding="utf-8"))["stocks"]
+    return dict(sorted(out.items()))
+
+
+def load_partial_days() -> set:
+    """哪幾天是半天份（只有收盤價、法人還沒發布）。
+
+    必須傳到畫面上。半天份的法人欄位全是 None，畫面會顯示「—」——
+    跟「這檔今天法人沒動作」長得一樣，不講的話使用者會把「資料還沒出」
+    讀成「沒有資金進出」，那是完全相反的結論。
+    """
+    out = set()
+    for d in twse.available():
+        try:
+            if json.loads((twse.OUT_DIR / f"{d}.json").read_text(encoding="utf-8")).get("partial"):
+                out.add(d)
+        except Exception:
+            pass
+    return out
+
+
+def load_chain() -> dict:
+    """TPEx 產業價值鏈的節點 -> 成員。{節點代碼: [節點名, [股號,…]]}
+
+    來源 data/_tpex/chains.json，由 `python src/tpex_chain.py` 抓取（約 1 分鐘）。
+    **它不是盤面族群**——同一個節點裡的公司終端市場可能差很遠，
+    所以它的定位是「盲區股票的對照名單」，不是「這一群會一起漲」。
+    用途在於覆蓋率：今天沒有族群的 213 檔裡有 202 檔（95%）在這裡查得到。
+
+    少於 3 檔的節點不收，那種不成族群。
+    """
+    p = DATA_DIR / "_tpex" / "chains.json"
+    if not p.exists():
+        return {}
+    try:
+        ch = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:
+        log(f"  [注意] 產業鏈讀取失敗：{e}")
+        return {}
+    out = {}
+    for c in ch.values():
+        for nd in c.get("nodes", []):
+            ss = [x[0] for x in nd.get("stocks", []) if len(x[0]) == 4 and x[0].isdigit()]
+            if len(ss) >= 3:
+                out[nd["code"]] = [c["name"] + "｜" + nd["name"], ss]
+    return out
+
+
+def load_groups_date() -> str:
+    """groups.json 的 _同步日期。讀不到就回空字串，不要擋建置。"""
+    p = DATA_DIR / "groups.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("_同步日期", "")
+    except Exception:
+        return ""
+
+
+def load_groups() -> list:
+    """自訂族群名單（data/groups.json）。
+
+    名單的來源是使用者的 Google Sheet，但工具是本機離線的、讀不到 Sheet，
+    所以用這份 JSON 同步過來。**Sheet 改了之後要重新同步**，不會自己更新。
+    檔案不存在就回空陣列——這個功能是加分項，不該讓整個建置失敗。
+    """
+    p = DATA_DIR / "groups.json"
+    if not p.exists():
+        return []
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("groups", [])
+    except Exception as e:
+        log(f"  [注意] groups.json 讀取失敗，自訂族群分頁會是空的：{e}")
+        return []
+
+
+# ── MoneyDJ 細產業：板塊分類的底圖 ─────────────────────────
+#
+# **為什麼不再用藏鋒主題當板塊。** 這個工具是拿來做產業輪動的，
+# 而輪動要看的是「錢從哪裡流到哪裡」。藏鋒主題只覆蓋 446 檔（約四分之一市場），
+# 而且是題材導向、有選擇偏差——流出的那一邊常常是沒有題材的傳產，
+# 主題裡根本沒有它們，等於只看得到輪動的終點看不到起點。
+# 使用者原話：「如果使用藏鋒分類，可能會過度限縮自己」。
+#
+# 選股訊號（強勢/新高/三線開花/量大強漲）完全不受影響——那是另一個軸，
+# 它回答「這檔有沒有被選到」，跟用哪一套座標看資金流向無關。
+#
+# 來源 data/_mdj/*.json，由 `python src/mdj_industry.py` 抓取（約 7 分鐘）。
+_MDJ = None
+
+
+ADJUST_ON = True        # False＝完全不套分類調整（class_excel 匯出「MoneyDJ 原樣」時用）
+
+
+def _adjust():
+    """分類調整表（data/分類調整.xlsx）；沒有檔案或不套用時回 None。"""
+    if not ADJUST_ON:
+        return None
+    try:
+        import class_excel
+        return class_excel.load()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 分類調整表讀取失敗（{e}），略過。")
+        return None
+
+
+def merge_map() -> dict:
+    """分類調整表「合併產業別」：{合併前產業別: 合併後名稱}。"""
+    adj = _adjust()
+    return dict(adj.get("merge", {})) if adj else {}
+
+
+def excluded_ids() -> set:
+    """分類調整表「從頁面排除」填 Y 的股號。排除的股票不出現在任何頁面、族群統計、LINE 訊息。"""
+    adj = _adjust()
+    return set(adj.get("exclude", set())) if adj else set()
+
+
+def promoted_subs() -> list:
+    """要升成產業別的 MoneyDJ 細產業名稱。
+    優先用分類調整表（data/分類調整.xlsx 的「細產業」分頁，金色欄填 Y）；
+    沒有那個檔案才讀 data/sector_promote.json（JSON 陣列）。
+    都沒有或壞掉＝不升級，維持純 MoneyDJ。"""
+    if not ADJUST_ON:
+        return []
+    adj = _adjust()
+    if adj is not None:
+        return list(adj.get("promote", []))
+    p = DATA_DIR / "sector_promote.json"
+    try:
+        v = json.loads(p.read_text(encoding="utf-8"))
+        return [x for x in v if isinstance(x, str)]
+    except Exception:                                         # noqa: BLE001
+        return []
+
+
+def custom_class() -> dict | None:
+    """自訂分類（五層蛋糕）：data/custom_class.json。
+
+    啟用後頁面的三層改成你自己的：
+      大類   ＝ 13 個自訂產業（① 底層能源… ⑬ 傳統化工與消費）
+      產業別 ＝ 子產業（108 個，一檔只屬於一個，資金才能加總）
+      細產業 ＝ 環節（必留清單有環節的才有，一檔可屬多個）
+    啟用條件：檔案裡 enabled 為 true，或環境變數 FLOW_CUSTOM=1（本機預覽用，不改檔案）。
+    環境變數 FLOW_CUSTOM=0 強制關掉。分類調整表匯出「MoneyDJ 原樣」時（ADJUST_ON=False）一律不套用。
+    """
+    import os
+    if not ADJUST_ON:
+        return None
+    env = os.environ.get("FLOW_CUSTOM")
+    p = DATA_DIR / "custom_class.json"
+    # 排程上線版用「已核准」的分類（見 build.RELEASE_DIR）
+    rp = ROOT / "release" / "custom_class.json"
+    if os.environ.get("FLOW_RELEASE") == "1" and rp.exists():
+        p = rp
+    if env == "0" or not p.exists():
+        return None
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 自訂分類讀取失敗（{e}），沿用 MoneyDJ。")
+        return None
+    if not (doc.get("enabled") or env == "1"):
+        return None
+    return doc
+
+
+def load_mdj() -> dict:
+    """回傳 {"primary": {股號: 產業別}, "sub": {細產業代碼: [名稱, [股號…]]}}
+
+    **一檔股票屬於多個細產業**（平均 3 個，聯發科 6 個），所以要挑一個主分類
+    才能當板塊——板塊要拿來加總資金，不互斥的話台積電的買超會被算進兩個板塊。
+
+    規則：多數決。該股的細產業最常落在哪個產業別就歸哪個，平手時取
+    「成分股最少的細產業」的產業別（最小通常最具體）。
+    實測這個規則把 鴻海 分到「電腦系統業」是對的；
+    改用「最小細產業」會分到「網通設備」，那是它的業務之一但不是主體。
+    """
+    global _MDJ
+    if _MDJ is not None:
+        return _MDJ
+    base = DATA_DIR / "_mdj"
+    _MDJ = {"primary": {}, "sub": {}}
+    try:
+        ind = json.loads((base / "industries.json").read_text(encoding="utf-8"))
+        tree = json.loads((base / "tree.json").read_text(encoding="utf-8"))
+    except Exception as e:
+        log(f"  [注意] MoneyDJ 分類讀取失敗，板塊退回證交所產業別：{e}")
+        return _MDJ
+    parent = {}
+    for p in tree:
+        parent[p["code"]] = p["name"]
+        for k in p["kids"]:
+            parent[k[0]] = p["name"]
+    # 分類調整表（data/分類調整.xlsx）各產業別分頁的 ✓ 直接決定「哪家企業屬於哪個細產業」。
+    # 只覆蓋「匯出當時列在表裡」的股票；範圍以外的原始成員照舊保留。
+    adj0 = _adjust()
+    if adj0 and adj0.get("members"):
+        uni = adj0.get("universe", set())
+        changed = 0
+        for code, v in list(ind.items()):
+            key = (parent.get(code), v[0])
+            if key not in adj0["members"]:
+                continue
+            orig = set(v[1])
+            final = set(adj0["members"][key]) | {i for i in orig if i not in uni}
+            if final != orig:
+                changed += 1
+            ind[code] = [v[0], sorted(final)]
+        log(f"  分類調整表：{changed} 個細產業的成員有調整")
+    from collections import Counter, defaultdict
+    belong = defaultdict(list)          # 股號 -> [(細產業檔數, 細產業名, 產業別)]
+    for code, (name, ss) in ind.items():
+        par = parent.get(code)
+        if not par:
+            continue
+        for sid in ss:
+            belong[sid].append((len(ss), name, par))
+    for sid, lst in belong.items():
+        c = Counter(x[2] for x in lst)
+        top = max(c.values())
+        cand = {k for k, v in c.items() if v == top}
+        _MDJ["primary"][sid] = sorted(x for x in lst if x[2] in cand)[0][2]
+    _MDJ["sub"] = ind
+    # 升級成產業別：把指定的 MoneyDJ 細產業整組升成獨立的產業別（名單見 promoted_subs()）。
+    # 成員仍然完全來自 MoneyDJ，只是「歸在哪一格」改了——多數決會把矽晶圓的 10 檔
+    # 分散在 IC製造／分離式元件／IC設計，產業別層就看不到它，而它是獨立的一條供應鏈。
+    # 一檔股票若同時在多個升級名單裡，取名單裡排前面的那一個（互斥才能加總資金）。
+    done = set()
+    for nm in promoted_subs():
+        for code, (n2, ss) in ind.items():
+            if n2 != nm:
+                continue
+            moved = [s for s in ss if s not in done]
+            for s in moved:
+                _MDJ["primary"][s] = nm
+                done.add(s)
+            log(f"  升級為產業別：{nm}（{len(moved)} 檔）")
+    ex = excluded_ids()
+    if ex:
+        for code in list(ind):
+            ind[code] = [ind[code][0], [i for i in ind[code][1] if i not in ex]]
+        for sid in ex:
+            _MDJ["primary"].pop(sid, None)
+        log(f"  分類調整表：{len(ex)} 檔從頁面排除")
+    # 個別股票的主分類調整（分類調整表「股票主分類」分頁）。排在升級之後，所以可以改歸到升級出來的產業別。
+    adj = _adjust()
+    if adj and adj.get("primary"):
+        valid = set(parent.values()) | set(promoted_subs())
+        n_ok = 0
+        for sid, sec in adj["primary"].items():
+            if sec not in valid:
+                log(f"  [注意] 分類調整表：{sid} 的主分類「{sec}」不是已知的產業別，略過")
+                continue
+            _MDJ["primary"][sid] = sec
+            n_ok += 1
+        log(f"  分類調整表：{n_ok} 檔改了主分類")
+    mg = merge_map()
+    if mg:
+        for sid, p in list(_MDJ["primary"].items()):
+            if p in mg:
+                _MDJ["primary"][sid] = mg[p]
+        log(f"  分類調整表：{len(mg)} 個產業別合併成 {len(set(mg.values()))} 個（{'、'.join(sorted(set(mg.values())))}）")
+    cc = custom_class()
+    if cc:
+        # 自訂分類：產業別 ＝ 子產業；細產業 ＝ 環節；大類 ＝ 13 個自訂產業。
+        ex2 = excluded_ids()
+        n_set = 0
+        for sid, sub in cc["primary"].items():
+            if sid in ex2:
+                continue
+            _MDJ["primary"][sid] = sub
+            n_set += 1
+        seg = {}
+        for s in cc.get("seg", []):
+            mem = [i for i in s["members"] if i not in ex2]
+            if len(mem) >= 1:
+                seg[s["code"]] = [s["name"], mem]
+        _MDJ["sub"] = seg
+        _MDJ["custom_parent"] = {s["code"]: s["parent"] for s in cc.get("seg", []) if s["code"] in seg}
+        # 大類：自訂產業名稱；沒在自訂分類裡的舊名稱歸「其他」
+        themes = list(cc["themes"])
+        table = {sub: th for sub, th in cc["sub_theme"].items()}
+        for name in set(_MDJ["primary"].values()):
+            table.setdefault(name, "其他")
+        mdj_super.TABLE.clear()
+        mdj_super.TABLE.update(table)
+        mdj_super.ORDER[:] = themes + ["其他"]
+        log(f"  自訂分類：{n_set} 檔改用自訂產業　子產業 {len(cc['sub_theme'])} 個　環節 {len(seg)} 個")
+    log(f"  分類：產業別 {len(set(_MDJ['primary'].values()))} 個　"
+        f"細產業 {len(_MDJ['sub'])} 個　涵蓋 {len(_MDJ['primary'])} 檔")
+    return _MDJ
+
+
+def _mdj_with_coh(days: dict, idx_all: dict) -> dict:
+    """細產業 ＋ 黏著度。{代碼: [名稱, [股號…], 黏著度]}
+
+    黏著度是第三個元素，讀取端用 len() 判斷有沒有（舊快取沒有這一欄）。
+    """
+    sub = load_mdj()["sub"]
+    coh = neighbors.cohesion(days, idx_all, sub)
+    if coh:
+        hi = sum(1 for v in coh.values() if v >= 0.45)
+        lo = sum(1 for v in coh.values() if v < 0.30)
+        log(f"  細產業黏著度：{len(coh)} 組　可信(>=0.45) {hi}　"
+            f"參考用(<0.30) {lo}")
+    return {k: [v[0], v[1], coh[k]] if k in coh else [v[0], v[1]]
+            for k, v in sub.items()}
+
+
+def _fut_day(d: str):
+    """當日股票期貨成交量前 30 名（標的）＋ 指數期貨口數。見 futures.py。
+    輸出 {"s": [[標的, 約當張, 標準型口, 小型口], …], "i": {"TX": 口, …}}。"""
+    p = DATA_DIR / "_fut" / f"{d}.json"
+    if not p.exists():
+        return None
+    j = json.loads(p.read_text(encoding="utf-8"))
+    top = sorted(j.get("s", {}).items(), key=lambda kv: -kv[1][0])[:30]
+    cp = DATA_DIR / "_fut" / "_contracts.json"
+    names = {}
+    if cp.exists():
+        for v in json.loads(cp.read_text(encoding="utf-8")).values():
+            if len(v) > 2:
+                names[v[0]] = v[2]
+    # 第五格是標的簡稱：ETF（0050 等）不在個股清單裡，畫面靠它顯示名字。
+    return {"s": [[sid, v[0], v[1], v[2], names.get(sid, "")] for sid, v in top],
+            "i": j.get("i", {})}
+
+
+def _prev_vol(days: dict, dates: list, sid: str):
+    """dates 的倒數第二天該股的成交量（張）；沒有就 None。"""
+    if len(dates) < 2:
+        return None
+    r = days[dates[-2]].get(sid)
+    return round(r[8] / 1000) if r and len(r) > 8 and r[8] else None
+
+
+def _sum_or_none(vs: list):
+    """加總；全部都是 None（法人還沒發布）就回 None，不要變成 0。"""
+    xs = [v for v in vs if v is not None]
+    return round(sum(xs), 2) if xs else None
+
+
+def _reports() -> dict:
+    """{代號: [{n, u, m}]}。沒設定或沒抓過就是空的，面板那一區不顯示。"""
+    try:
+        import drive_reports
+        return drive_reports.load()
+    except Exception:                                          # noqa: BLE001
+        return {}
+
+
+def _etf() -> list:
+    """主動式 ETF 的持股與逐日進出。
+
+    **這是「單一經理人的實際買賣」**，跟三大法人買賣超不同——法人買超是
+    整個市場所有外資／投信的合計，看不出是誰在買；PCF 看得到一檔基金的
+    完整部位與每日變化，而且是法規強制揭露的，不是推估。
+    """
+    base = DATA_DIR / "_etf"
+    if not base.exists():
+        return []
+    import etf_pcf
+    out = []
+    for fund, (code, name) in etf_pcf.FUNDS.items():
+        # 只取日期開頭的檔。同一個資料夾還有 _pub.json（發布時間），
+        # glob("*.json") 會把它當成「最新一份持股」讀進來——"_" 排在數字後面。
+        fs = sorted((base / fund).glob("2*.json")) if (base / fund).exists() else []
+        if len(fs) < 2:
+            continue
+        cur = json.loads(fs[-1].read_text(encoding="utf-8"))
+        prev = json.loads(fs[-2].read_text(encoding="utf-8"))
+        rows = []
+        for sid, v in cur.items():
+            nm, sh, w = v[0], v[1], v[2] or 0
+            if sid in prev:
+                p0 = prev[sid][1]
+                d = sh - p0
+                kind = "up" if d > 0 else "dn" if d < 0 else "flat"
+                pct = (d / p0 * 100) if p0 else None
+                dw = round(w - (prev[sid][2] or 0), 2)
+            else:
+                d, kind, pct, dw = sh, "new", None, round(w, 2)
+            rows.append([sid, nm, sh, round(w, 2), d, (None if pct is None else round(pct, 2)), dw, kind])
+        for sid, v in prev.items():
+            if sid not in cur:
+                rows.append([sid, v[0], 0, 0, -v[1], -100.0, round(-(v[2] or 0), 2), "rm"])
+        # 持股檔數的近期軌跡，看得出經理人是在集中還是分散
+        hist = []
+        for f in fs[-20:]:
+            try:
+                hist.append([f.stem, len(json.loads(f.read_text(encoding="utf-8")))])
+            except Exception:
+                pass
+        out.append({"code": code, "name": name,
+                    "date": fs[-1].stem, "prev": fs[-2].stem,
+                    "n": len(cur), "rows": rows, "hist": hist})
+    if out:
+        log("  主動 ETF：" + "　".join(
+            f"{x['code']} {x['n']} 檔（{x['date']}）" for x in out))
+    return out
+
+
+def _sec_coh(days: dict, idx_all: dict) -> dict:
+    """{產業別名: 黏著度}。產業別＝細產業的父層，也是板塊。"""
+    from collections import defaultdict
+    sec = defaultdict(list)
+    for sid, par in load_mdj()["primary"].items():
+        sec[par].append(sid)
+    g = {k: [k, v] for k, v in sec.items()}
+    return neighbors.cohesion(days, idx_all, g)
+
+
+def _mdj_parent() -> dict:
+    """{細產業代碼: 產業別名稱}"""
+    if custom_class():
+        load_mdj()
+        return dict(_MDJ.get("custom_parent", {}))
+    base = DATA_DIR / "_mdj"
+    try:
+        tree = json.loads((base / "tree.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    out = {}
+    for p in tree:
+        out[p["code"]] = p["name"]
+        for k in p["kids"]:
+            out[k[0]] = p["name"]
+    # 合併後的名稱（跟 load_mdj() 一致）：細產業的上層也要改，不然族群進榜的成員會對不起來
+    mg = merge_map()
+    if mg:
+        out = {c: mg.get(n, n) for c, n in out.items()}
+    # 升級成產業別的細產業，上層就是它自己（跟 load_mdj() 一致）
+    prom = set(promoted_subs())
+    if prom:
+        try:
+            ind = json.loads((base / "industries.json").read_text(encoding="utf-8"))
+            for code, v in ind.items():
+                if v[0] in prom:
+                    out[code] = v[0]
+        except Exception:                                     # noqa: BLE001
+            pass
+    return out
+
+
+def _themes(gindex: dict) -> dict:
+    """{藏鋒主題名: [股號…]}　板塊改用 MoneyDJ 之後，主題只剩這裡還留著。"""
+    out = {}
+    for sid, meta in (gindex.get("stocks") or {}).items():
+        i = (meta or {}).get("i") or ""
+        if meta.get("m") == "tw" and i.startswith("藏鋒"):
+            out.setdefault(i.replace("藏鋒 · ", "").strip(), []).append(sid)
+    return {k: v for k, v in out.items() if len(v) >= 2}
+
+
+def load_index() -> dict:
+    """{日期: {close, chg, pts}}。大盤跟股價在同一個回應裡，由 twse.py 一併存下。
+       2026-10-03 以前的舊快取沒有這一欄 → 該日就沒有大盤，畫面顯示「—」。
+       要補跑 `python src/twse.py --index-backfill`。"""
+    out = {}
+    for d in twse.available():
+        rec = json.loads((twse.OUT_DIR / f"{d}.json").read_text(encoding="utf-8"))
+        if rec.get("index"):
+            out[d] = rec["index"]
+    return out
+
+
+def load_margin() -> dict:
+    """{日期: {股號: [融資餘額, 融券餘額, 融資前日, 融券前日]}}，單位張。"""
+    out = {}
+    for d in twse.margin_available():
+        out[d] = json.loads((twse.MARGIN_DIR / f"{d}.json").read_text(encoding="utf-8"))["stocks"]
+    return dict(sorted(out.items()))
+
+
+def _mgv5(stocks: list) -> float | None:
+    """板塊的融資 5 日變化金額（億元）＝ Σ(融資張數變化 × 收盤 × 1000)。
+
+    成分股裡只要有人缺融資資料就跳過那一檔（不是當成 0）——
+    當成 0 會讓「沒資料」和「融資沒變」混在一起。全部都缺就回 None。
+    """
+    tot, n = 0.0, 0
+    for x in stocks:
+        if x.get("mg5") is None or not x.get("price"):
+            continue
+        tot += x["mg5"] * 1000 * x["price"]
+        n += 1
+    return round(tot / 1e8, 2) if n else None
+
+
+def sector_of(meta: dict, sid: str = "") -> tuple:
+    """(板塊名, 大分類)。**MoneyDJ 產業別優先**，查不到才退回證交所產業別。
+
+    2026-10-12 之前是「藏鋒主題優先」，改掉的理由見 load_mdj() 的註解。
+    """
+    pri = load_mdj()["primary"].get(sid)
+    if pri:
+        # 自訂分類啟用時，分組＝13 個自訂產業（① 底層能源… ⑬ 傳統化工與消費），
+        # 下拉選單與排行榜才會依你的產業分組、依 ①→⑬ 順序排，不是一長串依字母排。
+        if custom_class():
+            return (pri, mdj_super.TABLE.get(pri, "其他"))
+        # 大分類就叫「產業別」。**資料來源不該出現在使用者看得到的標籤上**——
+        # 下拉選單會變成「MoneyDJ 產業別 / — MoneyDJ 產業別 全部 —」，
+        # 同一個詞講三次，而且使用者要的是分類不是出處。
+        return (pri, "產業別")
+    i = (meta or {}).get("i") or ""
+    if not i or i == "-":
+        return ("未分類", "未分類")
+    if i.startswith("藏鋒"):
+        return (i.replace("藏鋒 · ", "").strip(), "藏鋒主題")
+    # 「電子工業 · 半導體業」-> 板塊取最細的那段，大分類取第一段
+    parts = [p.strip() for p in i.split("·") if p.strip()]
+    if len(parts) >= 2:
+        return (parts[-1], parts[0])
+    return (parts[0], parts[0])
+
+
+def build_model(date: str, days: dict, gindex: dict, picks_by_date: dict,
+                margin: dict | None = None, idx_all: dict | None = None,
+                partial_days: set | None = None) -> dict:
+    dates = [d for d in days if d <= date]
+    if not dates:
+        return {}
+    cur = days[date]
+    gstocks = gindex.get("stocks", {})
+
+    def window(n):
+        return dates[-n:]
+
+    w1, w5, w20 = window(1), window(5), window(20)
+
+    def flow(sid, wnd, idx=3):
+        """idx: 0外資 1投信 2自營 3三大法人合計。金額＝股數 × 當日收盤 / 1e8"""
+        s = 0.0
+        got = 0                       # 有幾天真的有法人資料；0 天＝整段都沒發布
+        for d in wnd:
+            r = days[d].get(sid)
+            # r[idx] is None ＝ 那天是半天份（法人還沒發布）。**跳過，不要當 0。**
+            # 當 0 會把那一天算進分母卻不算進分子，5 日／20 日累計被稀釋，
+            # 而且畫面上看不出來少了一天。
+            if r and r[idx] is not None and r[4]:
+                s += r[idx] * r[4] / YI
+                got += 1
+        # **小數第四位，不是第二位。** 單位是億，round(…, 2) 等於解析度只到
+        # 0.01 億＝100 萬——小型股的單日法人買賣超常常只有幾萬到幾十萬，
+        # 全部會被四捨五入成 0.00，畫面上顯示「0 萬」而且柱子是平的。
+        # 2026-10-08 實測：全市場「整段最大值」的最小值剛好就是 100 萬，
+        # 那是被這一行壓出來的地板，不是真實分布。
+        # 四位小數＝解析度 1 萬，成品只增加約 4%。
+        # **整段都沒有資料就回 None，不是 0.0。** 半天份當日的 n1 若回 0.0，
+        # 排行榜上全市場都是「0.0 億」、長條全空——看起來像「今天法人完全沒動」，
+        # 實際是「還沒發布」（2026-10-13 15:40 使用者看到的就是這個）。
+        if not got:
+            return None
+        return round(s, 4)
+
+    def streak(sid):
+        """連續同方向天數；正=連買，負=連賣。"""
+        r = cur.get(sid)
+        # r[3] 是 None＝那天是半天份（法人還沒發布）。不能當 0、也不能拿前一天的
+        # 連買天數冒充今天的——回 None，畫面顯示「—」，等法人出來重跑會自動補。
+        # （2026-10-13 15:20 實測：半天份直接 `None > 0` 丟 TypeError，整個建置中斷。）
+        if r and r[3] is None:
+            return None
+        if not r or r[3] == 0:
+            return 0
+        sign = 1 if r[3] > 0 else -1
+        n = 0
+        for d in reversed(dates):
+            x = days[d].get(sid)
+            if not x or x[3] is None or x[3] == 0 or (1 if x[3] > 0 else -1) != sign:
+                break
+            n += 1
+        return n * sign
+
+    picks = picks_by_date.get(date, {})
+    margin = margin or {}
+    idx_all = idx_all or {}
+    # 融資融券是**精確日期比對**，沒有往前找替代。
+    # 證交所的融資餘額要等結算，約 21:00 才公布，而排程 19:00 就跑了——
+    # 所以當天的融資常常是空的（隔天的排程會自動補）。
+    # 全部是 None 時畫面上每一格都是「—」，看起來跟「有資料但沒變動」一樣，
+    # 所以要把「這一天到底有沒有融資資料」帶到前端去標示。
+    mg_today = margin.get(date, {})
+    # 5 個交易日前的融資餘額，用來算變化
+    mdates = [d for d in margin if d <= date]
+    mg_prev5 = margin.get(mdates[-6], {}) if len(mdates) >= 6 else {}
+
+    rows = {}
+    excl = excluded_ids()                 # 分類調整表「從頁面排除」
+    for sid, r in cur.items():
+        if sid in excl:
+            continue
+        meta = gstocks.get(sid)
+        if not meta or meta.get("m") != "tw":
+            continue                      # 只處理藏鋒宇宙內的台股，才對得上選股
+        p = picks.get(sid)
+        # 5 日股價漲幅（用 5 個交易日前的收盤）
+        c5 = None
+        if len(dates) >= 6:
+            old = days[dates[-6]].get(sid)
+            if old and old[4]:
+                c5 = round((r[4] / old[4] - 1) * 100, 2)
+        rows[sid] = {
+            "id": sid, "name": meta.get("n", sid),
+            "price": r[4], "chg": r[5],
+            # 成交金額（億）。舊快取沒有這欄 → None，畫面顯示「—」而不是 0。
+            # 0 會被當成「今天沒成交」，跟「這天的資料還沒補」是兩回事。
+            # 成交金額同理：小型股一天可能只成交幾百萬，2 位小數會失真
+            "amt": (round(r[7] / 1e8, 4) if len(r) > 7 and r[7] else None),
+            # 成交量（張）。[8] 是成交股數；舊快取沒有 → None。
+            # v1＝法人當日買賣超（張），跟成交量放在同一個單位上看。
+            "vol": (round(r[8] / 1000) if len(r) > 8 and r[8] else None),
+            # 前一個交易日的成交量（張）。成交量排行榜要並排「昨天多少」，
+            # 才看得出今天的量是放大還是原本就大。
+            "pvol": _prev_vol(days, dates, sid),
+            "v1": (round(r[3] / 1000) if r[3] is not None else None),
+            "n1": flow(sid, w1), "n5": flow(sid, w5), "n20": flow(sid, w20),
+            "streak": streak(sid), "fh": None, "badge": "",
+            # 自建獨有：法人分項（5 日）
+            "fg5": flow(sid, w5, 0), "it5": flow(sid, w5, 1), "dl5": flow(sid, w5, 2),
+            "c5": c5,
+            "mg": (mg_today.get(sid) or [None])[0],          # 融資餘額（張）
+            "sh": (mg_today.get(sid) or [None, None])[1],     # 融券餘額（張）
+            "mg5": (None if not mg_today.get(sid) or not mg_prev5.get(sid)
+                    else round(mg_today[sid][0] - mg_prev5[sid][0])),
+            "sr": (None if not mg_today.get(sid) or not mg_today[sid][0]
+                   else round(mg_today[sid][1] / mg_today[sid][0] * 100, 2)),
+            "hit": bool(p), "types": p["types"] if p else [],
+            "strong": p["strong"] if p else False,
+            "newhigh": p["newhigh"] if p else False,
+            "r20": p["r"] if p else None,
+            "gsector": meta.get("i", ""),
+        }
+
+    # --- 法人買超佔成交金額比重
+    # 這是讓所有金額有分母的那一步。法人買超 10 億，在日成交 400 億的台積電是雜訊，
+    # 在日成交 30 億的中小型股是主導力量——不除以成交金額就分不出這兩件事。
+    # 用「淨買超 ÷ 成交金額」而非「買進 ÷ 成交金額」：我們手上只有淨額，
+    # 而淨額佔比本來就是衡量「今天這檔的價格是不是被法人推動」比較直接的指標。
+    # 流動性下限：成交金額低於 MIN_AMT 億就不算比重。
+    # 2026-09-30 實測：不設下限時，當天幾乎沒成交的股票（宏碩系統、欣欣、紅木-KY
+    # 成交金額都不到 0.05 億）會算出 ±100%，直接霸佔「佔比最高」榜首。
+    # 那不是訊號，是分母太小的算術假象——而且包裝成訊號比沒有這個指標更糟。
+    # 門檻取 0.1 億（1,000 萬）：出問題的是成交不到 0.05 億那種，0.1 億就擋得掉。
+    # 一度設成 0.5 億，結果 1,679 檔只剩 576 檔通過——排掉了一千多檔中小型股。
+    # 那違背初衷：**法人佔比最有價值的地方正是中小型股**，大型股的買超本來就看得出輕重。
+    # 門檻設得太嚴等於把功能做掉，寧可保留邊緣案例，也不要為了乾淨砍掉主要用途。
+    MIN_AMT = 0.1
+    for x in rows.values():
+        x["fpct"] = (None if not x["amt"] or x["amt"] < MIN_AMT or x["n1"] is None
+                     else round(x["n1"] / x["amt"] * 100, 1))
+
+    # --- 板塊加總
+    buckets = {}
+    for sid, x in rows.items():
+        name, group = sector_of(gstocks.get(sid), sid)
+        b = buckets.setdefault(name, {"name": name, "group": group, "stocks": []})
+        b["stocks"].append(x)
+
+    # 大盤同期漲幅。用完整的 idx_all（65 天）而不是畫面上的 46 天，
+    # 否則最早那 5 個顯示日會算不出來——跟個股 c5 取 dates[-6] 是同一個基準。
+    mkt5 = None
+    if len(dates) >= 6:
+        a = (idx_all.get(dates[-6]) or {}).get("close")
+        b0 = (idx_all.get(date) or {}).get("close")
+        if a and b0:
+            mkt5 = round((b0 / a - 1) * 100, 2)
+
+    sectors = []
+    for b in buckets.values():
+        st = sorted(b["stocks"], key=lambda x: (x["n5"] is None, -(x["n5"] or 0)))
+        c5s = [x["c5"] for x in st if x["c5"] is not None]
+        sectors.append({
+            "name": b["name"], "group": b["group"],
+            "n1": _sum_or_none([x["n1"] for x in st]),
+            "n5": _sum_or_none([x["n5"] for x in st]),
+            "n20": _sum_or_none([x["n20"] for x in st]),
+            # 法人分項（5 日）加總。個股層本來就有，但停在那裡——
+            # 板塊層只有三大法人合計，等於「外資買但投信賣」這種背離完全看不到，
+            # 而合計恰好會把它抵銷成一個接近零的數字，比沒有還誤導。
+            "fg5": round(sum((x.get("fg5") or 0) for x in st), 2),
+            "it5": round(sum((x.get("it5") or 0) for x in st), 2),
+            "dl5": round(sum((x.get("dl5") or 0) for x in st), 2),
+            "chg1": round(sum(x["chg"] for x in st) / len(st), 2) if st else None,
+            "chg5": round(sum(c5s) / len(c5s), 2) if c5s else None,
+            # 融資 5 日變化，換算成**金額**（億元）。
+            # 不能直接加總張數——不同股價的股票，一張代表的錢差好幾十倍，相加沒有意義。
+            # 換成億元之後就跟「法人5日」同單位、可以並排看，而那個對照本身就是訊號：
+            # 法人買＋融資增＝散戶在追；法人買＋融資減＝散戶退場、籌碼轉乾淨。
+            "mgv5": _mgv5(st),
+            # 相對大盤（百分點）。板塊漲 16% 在大盤漲 3% 和漲 15% 的時候是兩回事。
+            # 注意兩邊的加權方式不同——見下方 rs5 的說明與規格 §5.2b。
+            "rs5": (None if (mkt5 is None or not c5s)
+                    else round(sum(c5s) / len(c5s) - mkt5, 2)),
+            "pos": None,                      # Tide 自有演算法，自建不硬湊
+            "streak": None,
+            "total": len(st),
+            "hits": sum(1 for x in st if x["hit"]),
+            "stocks": st,
+        })
+    sectors.sort(key=lambda x: (x["n5"] is None, -(x["n5"] or 0)))
+
+    in_sec = {x["id"] for s in sectors for x in s["stocks"]}
+    orphans = [x for sid, x in rows.items() if sid not in in_sec]
+
+    return {
+        "date": date,
+        "updated_at": f"{date} 官方資料",
+        "margin_ok": bool(mg_today),
+        "partial": date in (partial_days or ()),
+        "market_chg": (idx_all.get(date) or {}).get("chg"),
+        "market_chg5": mkt5,
+        "market_idx": (idx_all.get(date) or {}).get("close"),
+        "glacier_latest": max(picks_by_date) if picks_by_date else date,
+        "lag": False,
+        "pick_count": sum(1 for x in rows.values() if x["hit"]),
+        "pick_in_tide": sum(1 for x in rows.values() if x["hit"]),
+        "sector_hit": sum(1 for s in sectors if s["hits"] > 0),
+        "sector_total": len(sectors),
+        "sectors": sectors, "orphans": orphans,
+        "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "green_up": build.GREEN_IS_UP, "screener": build.SCREENER,
+    }
+
+
+def glacier_picks(gindex: dict) -> dict:
+    """{日期: {股號: {types, strong, newhigh, r}}}，取自藏鋒月檔（台股）。"""
+    gstocks = gindex.get("stocks", {})
+    out = {}
+    for f in sorted((DATA_DIR / "_glacier").glob("2*.json")):
+        for r in json.loads(f.read_text(encoding="utf-8")):
+            sid = r.get("id")
+            meta = gstocks.get(sid)
+            if not meta or meta.get("m") != "tw":
+                continue
+            p = out.setdefault(r["d"], {}).setdefault(
+                sid, {"types": [], "strong": False, "newhigh": False, "r": None})
+            t = r.get("t")
+            if t and t not in p["types"]:
+                p["types"].append(t)
+            p["strong"] = p["strong"] or bool(r.get("s"))
+            p["newhigh"] = p["newhigh"] or bool(r.get("h"))
+            if r.get("r") is not None:
+                p["r"] = r["r"]
+    return out
+
+
+def main(argv: list) -> int:
+    limit = 0
+    # 預設兩個都產：單檔（本機自用、複製給誰都能開）＋ 拆檔站（上網給同事）。
+    # --no-web 可以只產單檔，手動除錯時省幾秒。
+    web_too = "--no-web" not in argv
+    for a in argv:
+        if a.startswith("--days="):
+            limit = int(a.split("=", 1)[1])
+
+    days = load_days()
+    if not days:
+        raise SystemExit("[中止] data/_twse 沒有資料，先跑 python src/twse.py")
+    margin = load_margin()
+    idx_all = load_index()
+    if not margin:
+        log("  [注意] 沒有融資融券資料，相關欄位會留白。跑 python src/twse.py <日期> 可補。")
+
+    # index.json 一律重抓，不要讀本機那份。
+    # 它是「有哪些月檔」的唯一來源，build_history 只掃 index["months"] 列到的月份。
+    # 2026-10-01 實測：本機快取停在 09-30，months 最新只到 2026-09，
+    # 於是遠端已經有的 2026-10.json 完全沒被讀到，整張表的最新交易日卡在 09-30。
+    # 原本只有 Tide 路徑會重抓，自建版改成預設後就沒人更新它了。
+    gindex = build.fetch_json(f"{build.GLACIER}/data/index.json",
+                              DATA_DIR / "_glacier" / "index.json", True)
+
+    # build_history 必須在 glacier_picks 之前跑：它負責把月檔下載到 _glacier/，
+    # 而 glacier_picks 只是 glob 那個資料夾。先 picks 後 history 的話，
+    # 新月份的第一個交易日永遠要跑兩次才出得來（2026-10-01 就是這樣卡住的）。
+    hist = build.build_history(gindex)
+    picks = glacier_picks(gindex)
+
+    # 前 19 天要留給 20 日滾動，不輸出
+    usable = [d for d in days if len(([x for x in days if x <= d])) >= 20]
+    usable = [d for d in usable if d in picks]        # 沒有選股紀錄的日子不輸出
+    if limit:
+        usable = usable[-limit:]
+    if not usable:
+        raise SystemExit("[中止] 可輸出的日期為 0（可能是資料不足 20 天，或缺選股紀錄）")
+
+    partial_days = load_partial_days()
+    log("")
+    log(f"--- 自建版：{len(usable)} 天（{usable[0]} ~ {usable[-1]}）---")
+    if partial_days & set(usable):
+        log(f"    半天份（法人尚未發布）：{'、'.join(sorted(partial_days & set(usable)))}")
+    out_days, empty = {}, []
+    for d in usable:
+        m = build_model(d, days, gindex, picks, margin, idx_all, partial_days)
+        if not m or m["pick_count"] == 0:
+            empty.append(d)
+            continue
+        out_days[d] = build.compact(m)
+        fu = _fut_day(d)
+        if fu:
+            out_days[d]["fut"] = fu
+        log(f"  {d}  藏鋒 {m['pick_count']:>3} 檔　板塊 {m['sector_hit']}/{m['sector_total']}")
+    if empty:
+        log(f"  [注意] 0 檔命中已排除：{', '.join(empty)}")
+    if not out_days:
+        raise SystemExit("[中止] 沒有可輸出的日期")
+
+    tdcc_p = DATA_DIR / "_tdcc" / "tdcc.json"
+    tdcc = json.loads(tdcc_p.read_text(encoding="utf-8")) if tdcc_p.exists() else {}
+
+    dates = sorted(out_days)
+    # 大類歸類檢查：新出現、沒歸到的產業別會默默掉進「其他」，在這裡喊出來。
+    adj = _adjust()
+    # 合併後的新名稱沒有大類：沿用被合併的那幾個裡最多的大類
+    for dst in set(merge_map().values()):
+        if dst not in mdj_super.TABLE:
+            srcs = [s for s, d in merge_map().items() if d == dst]
+            cnt = {}
+            for s in srcs:
+                g = mdj_super.TABLE.get(s, "其他")
+                cnt[g] = cnt.get(g, 0) + 1
+            mdj_super.TABLE[dst] = max(cnt, key=cnt.get)
+    if adj and adj.get("super"):
+        log(f"  分類調整表：{mdj_super.apply(adj['super'])} 個產業別改了大類")
+    miss = mdj_super.unmapped(x[0] for x in out_days[dates[-1]]["sectors"])
+    if miss:
+        log(f"  [注意] 這些產業別沒有歸到大類（先放「其他」）：{'、'.join(miss)}　→ 補到 src/mdj_super.py")
+    bundle = {
+        "dates": dates, "days": out_days, "tdcc": tdcc, "hist": hist,
+        "groups": load_groups(),
+        # 走勢相近的股票 2026-10-12 拿掉（畫面不再顯示）。bundle 少約 0.43 MB。
+        # neighbors.build() 留著；cohesion() 仍在用，訊號頁靠它擋掉連動太弱的細產業。
+        # **TPEx 產業價值鏈 2026-10-12 移除。** 分類來源統一成 MoneyDJ：
+        # TPEx 是產業鏈導向（上中下游），顆粒度太粗——連接器中游一個節點 53 家、
+        # 黏著度 0.178；MoneyDJ 的連接器／連接線材是分開的，而且每組算得出黏著度。
+        # 抓取腳本 src/tpex_chain.py 與 data/_tpex/ 留著，要用隨時可以接回來。
+        # MoneyDJ 細產業（548 個）。板塊用的是它的父層「產業別」，
+        # 這裡存子層給族群觀測表用——顆粒度細很多（連接器／連接線材是分開的）。
+        "mdj": _mdj_with_coh(days, idx_all or {}),
+        # 細產業 -> 產業別。訊號頁要按上層分組：上層說「哪個大方向在動」，
+        # 細產業說「是裡面的哪一塊」——今天上層只講「金融業 15/44 增溫」，
+        # 細產業才講得出「是銀行 8/21、金控 6/13、投信 5/10，不是壽險產險」。
+        "mdjpar": _mdj_parent(),
+        # 產業別 -> 大類（15 個）。MoneyDJ 只有產業別／細產業兩層，這一層是我們歸的，
+        # 見 mdj_super.py。族群進榜頁用它收斂：先看大類、再看產業別、再看細產業。
+        "mdjsup": mdj_super.TABLE,
+        "supord": mdj_super.ORDER,
+        # 產業別層的黏著度。訊號頁有「細產業／產業別」切換，兩層都要標。
+        "secoh": _sec_coh(days, idx_all or {}),
+        # 主動式 ETF 的每日持股與進出。見 etf_pcf.py。
+        "etf": _etf(),
+        # 藏鋒報告（雲端硬碟 1.資訊摘要 的檔名＋連結），個股面板用。見 drive_reports.py。
+        "reports": _reports(),
+        # **藏鋒主題降級成族群來源之一。** 它不再是板塊分類（見 load_mdj()），
+        # 但 CPO & 矽光子、FOPLP 這些題材有獨特性，當觀測名單還是有價值，
+        # 所以把成員另外存一份，不然改掉板塊之後它就整個消失了。
+        "theme": _themes(gindex),
+        # 同步日期要帶進畫面。名單是手動快照，過期時畫面上完全看不出來——
+        # 它只會安靜地顯示舊名單。標上日期，看到「9/20 同步」就知道該重抓了。
+        "groups_synced": load_groups_date(),
+        "sector_total": len(out_days[dates[-1]]["sectors"]),
+        "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "green_up": build.GREEN_IS_UP, "screener": build.SCREENER,
+        "selfbuilt": True,
+    }
+    # LINE 推播的訊息（只組字、存檔，不送；送出在 line_push.py）。
+    # 失敗不能影響成品，所以整段包起來。
+    try:
+        import line_msg
+        lm = line_msg.build(bundle)
+        if lm:
+            ob = DATA_DIR / "_line" / "outbox"
+            ob.mkdir(parents=True, exist_ok=True)
+            (ob / f"{lm['date']}.json").write_text(
+                json.dumps(lm, ensure_ascii=False, indent=1), encoding="utf-8")
+            log(f"  LINE 訊息：{lm['date']}　{'完整' if lm['complete'] else '半天份'}　"
+                f"第一檔 {lm['kinds']['first']}／一次多 {lm['kinds']['surge']}／變多 {lm['kinds']['spread']}")
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] LINE 訊息組不出來（{e}），不影響成品。")
+
+    build.OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out = build.OUT_DIR / OUT_FILE
+    out.write_text(build.render(bundle), encoding="utf-8")
+    # 快速預覽用：只改畫面（template.html）時不必重抓資料，fast_render.py 讀這份直接重畫（約幾秒）。
+    try:
+        import os as _os
+        if _os.environ.get("FLOW_RELEASE") == "1":
+            raise RuntimeError("上線版建置不寫預覽快取")
+        (DATA_DIR / "_cache").mkdir(parents=True, exist_ok=True)
+        (DATA_DIR / "_cache" / "last_bundle.json").write_text(
+            json.dumps(bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 預覽快取寫不出來（{e}），不影響成品。")
+    log(f"  集保 {len(tdcc)} 檔　入選紀錄 {len(hist['picks'])} 檔　融資融券 {len(margin)} 天")
+    log(f"  -> output/{OUT_FILE}  ({out.stat().st_size/1024/1024:.1f} MB，{len(dates)} 天)")
+
+    # 拆檔版（給同事看的託管站）。單檔版照舊產出，兩個都要——
+    # 單檔是本機自用與「複製給誰都能開」，拆檔是上網用的。
+    if web_too:
+        import web as webmod
+        z = webmod.render_web(bundle)
+        log(f"  -> web/  骨架 {z['shell']/1e6:.2f} MB　core {z['core']/1e6:.2f} MB　"
+            f"集保 {z['tdcc']/1e6:.2f} MB　日檔 {z['dates']} 支共 {z['days']/1e6:.2f} MB")
+        log(f"     每日只需重傳：骨架 + core + 當天日檔 約  "
+            f"{(z['shell']+z['core']+z['days']/max(1,z['dates']))/1e6:.2f} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

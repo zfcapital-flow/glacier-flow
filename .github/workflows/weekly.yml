@@ -1,0 +1,61 @@
+# 資金流向 × 藏鋒選股：每週集保（週六 09:00 台灣 = 週六 01:00 UTC）
+# 集保官方開放資料全市場一次抓；週五 21:30 的每日更新若已抓到，這裡只是再確認一次。
+name: 每週集保
+
+on:
+  schedule:
+    - cron: '0 1 * * 6'
+  workflow_dispatch:
+
+concurrency:
+  group: flow-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Taipei
+      PYTHONIOENCODING: utf-8
+      FLOW_CLOUD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 寫出設定（有 Secrets 才寫）
+        env:
+          REPORT_URL: ${{ secrets.REPORT_URL }}
+          REPORT_SECRET: ${{ secrets.REPORT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python .github/scripts/write_config.py
+
+      - name: 安裝 wrangler（要上架才裝）
+        if: env.FLOW_DEPLOY == '1'
+        run: npm install -g wrangler@4.149.0
+
+      - name: 每週集保
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python src/weekly.py
+
+      - name: 資料存回倉庫
+        if: always()
+        run: |
+          git config user.name "flow-bot"
+          git config user.email "flow-bot@users.noreply.github.com"
+          git add -A data
+          if git diff --cached --quiet; then echo "資料沒有變動"; exit 0; fi
+          git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 每週集保"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
