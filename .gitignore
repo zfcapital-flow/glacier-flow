@@ -1,13 +1,14 @@
 # ── 密碼：絕對不能進倉庫（雲端由 GitHub Secrets 在執行時寫出來）──
 data/_line/config.json
 data/_reports/config.json
-web/deploy.json
+/web/deploy.json
 .dev.vars
 .env
 
 # ── 建置產物：每次都重建 ──
-output/
-web/
+/output/
+# 只排除根目錄的成品；data/_tdcc/web/ 是集保歷史，要進倉庫（開頭的 / 不能拿掉）
+/web/
 data/_cache/
 .wrangler/
 node_modules/
