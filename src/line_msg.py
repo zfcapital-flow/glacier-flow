@@ -169,7 +169,9 @@ def _signal_v2(bundle: dict, ds: list, hits: dict, names: dict, D: dict) -> list
             if par0.get(k) == name:
                 m.update(i for i in v[1] if i in st)
         members[name] = m
-    new = [i for i in hits[today] if i not in hits[yday] and _isdigit4(i)]
+    # hits 是 set，迭代順序每次執行都不同（Python 字串雜湊每個行程隨機）——
+    # 2026-10-17 雲端／本機並行比對時才發現同一組股名順序會變。一律照股號排，結果才可重現。
+    new = sorted(i for i in hits[today] if i not in hits[yday] and _isdigit4(i))
     by = {}
     for i in new:
         by.setdefault(prim.get(i, "未分類"), []).append(i)
@@ -182,7 +184,7 @@ def _signal_v2(bundle: dict, ds: list, hits: dict, names: dict, D: dict) -> list
                        "seen": len(seen), "total": len(mem), "first": others == 0,
                        "on_y": sum(1 for i in mem if i in hits[yday]),
                        "on_t": sum(1 for i in mem if i in hits[today]),
-                       "out": [i for i in mem if i in hits[yday] and i not in hits[today]]})
+                       "out": sorted(i for i in mem if i in hits[yday] and i not in hits[today])})
     rank = {k: n for n, k in enumerate(order)}
     groups.sort(key=lambda g: (rank.get(g["sup"], 99), -len(g["news"]), g["total"]))
 
