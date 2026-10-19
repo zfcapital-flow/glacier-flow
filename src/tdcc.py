@@ -80,14 +80,18 @@ def parse(xlsx: Path) -> dict:
             "lots":   [None if v is None else float(v) for v in col(1)],   # 集保總張數
             "holders": [None if v is None else float(v) for v in col(2)],  # 總股東人數
             "hchg":   [None if v is None else float(v) for v in col(3)],   # 股東人數週變化
+            "g4":     [None if v is None else float(v) for v in col(4)],   # >400張持有張數
             "p400":   [pct(v) for v in col(5)],                            # >400張持有比例
+            "g1":     [None if v is None else float(v) for v in col(6)],   # >1000張持有張數
             "p1000":  [pct(v) for v in col(7)],                            # >1000張持有比例
         }
         # 週變化（本週 − 上週）。Sheet 只存最新值的變化，其餘自己算。
         def wow(seq):
             return [None if (seq[i] is None or i + 1 >= len(seq) or seq[i + 1] is None)
                     else round(seq[i] - seq[i + 1], 2) for i in range(len(seq))]
+        rec["g4_chg"] = wow(rec["g4"])
         rec["p400_chg"] = wow(rec["p400"])
+        rec["g1_chg"] = wow(rec["g1"])
         rec["p1000_chg"] = wow(rec["p1000"])
         out[code] = rec
 

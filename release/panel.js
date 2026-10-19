@@ -755,6 +755,53 @@ var PANEL = (function(){
 
     var tdate = (t && t.dates && d0 >= 0) ? t.dates[d0] : null;
 
+    // 月營收（接到單）：近 13 個月營收柱狀＋每月年增。2026-10-17 本機試做。
+    // 柱子高度＝營收（億），柱子下面是年增率，紅＝成長、綠＝衰退（台股慣例）。
+    var RV = (typeof BUNDLE !== 'undefined' && BUNDLE.rev) || {};
+    var rv = RV.s && RV.s[id];
+    var revHTML = '';
+    if (rv){
+      var vs = rv[0], ys = rv[1], hiN = rv[2], fl = rv[3] || '';
+      // 柱子**不從 0 起算**（使用者 2026-10-17：從 0 起算一坨看不出高低）。
+      // 底線放在最低月份再往下 15% 的全距，最低那根約 13% 高、最高那根滿格；
+      // 每根上面直接寫營收數字，最高的那根上金色，不會因為放大差異而誤讀。
+      var okv = vs.filter(function(v){ return v != null; });
+      var mx = Math.max.apply(null, okv.concat([0.01])), mn = Math.min.apply(null, okv.concat([mx]));
+      var floor = mn - (mx - mn) * 0.15;
+      if (!(mx > floor)) floor = 0;
+      var lastV = vs[vs.length - 1], lastY = ys[ys.length - 1];
+      var prevV = vs[vs.length - 2];
+      var mom = (lastV != null && prevV) ? (lastV / prevV - 1) * 100 : null;
+      var mlab = function(m){ return +m.slice(5) + '月'; };
+      var pctS = function(v){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; };
+      var tags = [];
+      if (fl.indexOf('h') >= 0) tags.push(hiN >= 36 ? '近 3 年新高' : '創 ' + hiN + ' 個月新高');
+      if (fl.indexOf('a') >= 0) tags.push('年增加速');
+      if (fl.indexOf('t') >= 0) tags.push('年增轉正');
+      revHTML =
+        '<div class="psec">'+
+          '<div class="psech">月營收 · 接到單<span>' + esc(RV.m[RV.m.length - 1]) + '　每月 10 日前公布</span></div>'+
+          '<div class="prvtop">'+
+            '<div><span>' + mlab(RV.m[RV.m.length - 1]) + '營收</span><b>' + (lastV == null ? '—' : lastV.toFixed(2) + ' 億') + '</b></div>'+
+            '<div><span>年增</span><b class="' + (lastY >= 0 ? 'up' : 'down') + '">' + pctS(lastY) + '</b></div>'+
+            '<div><span>月增</span><b class="' + (mom >= 0 ? 'up' : 'down') + '">' + pctS(mom) + '</b></div>'+
+            (tags.length ? '<div class="prvtags">' + tags.map(function(x){ return '<i>' + x + '</i>'; }).join('') + '</div>' : '')+
+          '</div>'+
+          '<div class="prvbars">' + vs.map(function(v, k){
+            var h = v == null ? 0 : Math.max(3, (v - floor) / (mx - floor) * 100);
+            var y = ys[k];
+            return '<div class="prvb' + (k === vs.length - 1 ? ' cur' : '') + (v != null && v === mx ? ' top' : '') +
+                     '" title="' + esc(RV.m[k]) + '　' +
+                     (v == null ? '無資料' : v.toFixed(2) + ' 億　年增 ' + pctS(y)) + '">'+
+                     '<div class="prvbar"><i style="height:' + h.toFixed(1) + '%"><b>' +
+                       (v == null ? '' : v >= 100 ? Math.round(v) : v.toFixed(v >= 10 ? 1 : 2)) + '</b></i></div>'+
+                     '<em class="' + (y == null ? '' : y >= 0 ? 'up' : 'down') + '">' + (y == null ? '—' : (y >= 0 ? '+' : '') + Math.round(y) + '%') + '</em>'+
+                     '<s>' + (k === 0 || RV.m[k].slice(5) === '01' ? RV.m[k].slice(2, 4) + '/' + (+RV.m[k].slice(5)) : mlab(RV.m[k])) + '</s></div>';
+          }).join('') + '</div>'+
+          '<div class="pnote">柱子＝每月營收（億，數字寫在柱子上；最高的月份是金色），高度從最低月份附近起算、把差異放大。下面是年增率：紅＝比去年同月多、綠＝少。最右邊深色的是最新一個月。</div>'+
+        '</div>';
+    }
+
     // 藏鋒報告：雲端硬碟「藏鋒重點企業 > 代號 > 1.資訊摘要」的檔案（drive_reports.py）。
     // 只放連結，點了在新分頁開雲端硬碟——看得到內容的還是只有原本有權限的人。
     // 研究報告排最前；集保週報每週一份，只列最新一份。
@@ -823,6 +870,7 @@ var PANEL = (function(){
           '<div class="psech">中期 · 集保籌碼<span>'+(tdate ? esc(tdate)+'　週更' : '無資料')+'</span></div>'+
           mid+
         '</div>'+
+        revHTML+
         marg+
         (ctx.chainHTML ? ctx.chainHTML(id) : '') +
         hist+

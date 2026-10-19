@@ -389,6 +389,53 @@ def _sum_or_none(vs: list):
     return round(sum(xs), 2) if xs else None
 
 
+def _revenue() -> dict:
+    """月營收（接到單）：近 13 個月營收＋年增，以及三個訊號。見 revenue.py。
+
+    回傳 {"m": [13 個月], "s": {代號: [營收13(億), 年增13(%), 創N個月新高, 訊號]}}。
+    訊號字串：h＝創 12 個月以上新高、a＝年增加速（近 3 月平均年增 ≥20% 且比前 3 月高 5 個百分點以上）、
+    t＝年增轉正（前 3 個月都衰退、本月成長）。
+
+    **上線版（FLOW_RELEASE=1）先不帶**：畫面還在本機試做，帶了只會讓網站多下載 0.3 MB 用不到的資料。
+    """
+    import os
+    if os.environ.get("FLOW_RELEASE") == "1":
+        return {}
+    base = DATA_DIR / "_rev"
+    fs = sorted(base.glob("20??-??.json")) if base.exists() else []
+    if len(fs) < 13:
+        return {}
+    months = [f.stem for f in fs][-37:]
+    tab = {mo: json.loads((base / f"{mo}.json").read_text(encoding="utf-8")) for mo in months}
+    last = months[-1]
+    out = {}
+    for code, row in tab[last].items():
+        series = [(tab[mo].get(code) or [None, None, None, None]) for mo in months]
+        rev = [r[1] for r in series]
+        yoy = [r[3] for r in series]
+        cur = rev[-1]
+        if cur is None:
+            continue
+        hi = 0
+        for k in range(len(rev) - 2, -1, -1):          # 往回數：連續幾個月都比這個月低
+            if rev[k] is None or rev[k] >= cur:
+                break
+            hi += 1
+        y = [v for v in yoy[-6:]]
+        flags = ""
+        if hi >= 12:
+            flags += "h"
+        if None not in y:
+            a3, p3 = sum(y[-3:]) / 3, sum(y[-6:-3]) / 3
+            if a3 >= 20 and a3 >= p3 + 5:
+                flags += "a"
+            if y[-1] > 0 and all(v < 0 for v in y[-4:-1]):
+                flags += "t"
+        out[code] = [[None if v is None else round(v / 1e5, 2) for v in rev[-13:]],
+                     [None if v is None else round(v, 1) for v in yoy[-13:]], hi, flags]
+    return {"m": months[-13:], "s": out}
+
+
 def _reports() -> dict:
     """{代號: [{n, u, m}]}。沒設定或沒抓過就是空的，面板那一區不顯示。"""
     try:
@@ -900,6 +947,8 @@ def main(argv: list) -> int:
         "etf": _etf(),
         # 藏鋒報告（雲端硬碟 1.資訊摘要 的檔名＋連結），個股面板用。見 drive_reports.py。
         "reports": _reports(),
+        # 月營收（接到單）。2026-10-17 本機試做中，上線版不帶。見 _revenue()。
+        "rev": _revenue(),
         # **藏鋒主題降級成族群來源之一。** 它不再是板塊分類（見 load_mdj()），
         # 但 CPO & 矽光子、FOPLP 這些題材有獨特性，當觀測名單還是有價值，
         # 所以把成員另外存一份，不然改掉板塊之後它就整個消失了。

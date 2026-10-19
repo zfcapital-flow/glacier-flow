@@ -53,8 +53,12 @@ def log(m):
 
 def parse(page: str, code: str) -> dict | None:
     """解析明細表。欄位順序沿用 glacier-tdcc-weekly-card skill 已驗證的版本：
-       date, 集保總張數, 總股東人數, 平均, >400張數, >400比例,
-       400-600, 600-800, 800-1000, (保留), >1000張數, >1000比例, 收盤
+       date, 集保總張數, 總股東人數, 平均張數/人, >400張持有張數, >400張持有百分比,
+       400~600張人數, 600~800張人數, 800~1000張人數, >1000張人數, >1000張持有百分比, 收盤價
+       （共 12 個資料欄，加最前面的 date 共 13 格）。
+       第 9 欄（索引 9）是">1000張人數"，常被誤認成">1000張持有張數"，其實不是——
+       真正的">1000張持有張數"這張明細表完全沒有，只在「前期比較」分頁才查得到
+       （且只公布最新 3 週），所以這支函式回傳的 g1 一律是 None。
     """
     body = page[page.find("<body"):] if "<body" in page else page
     name_m = re.search(rf"{code}\s+([^\s<&]+)", re.sub(r"<[^>]+>", " ", body))
@@ -89,14 +93,19 @@ def parse(page: str, code: str) -> dict | None:
         "dates": dates,
         "lots":    [num(r[1]) for r in rows],
         "holders": [num(r[2]) for r in rows],
+        "g4":      [num(r[4]) for r in rows],     # >400張持有張數（明細表這欄是張數，欄位本身正確）
         "p400":    [num(r[5]) for r in rows],     # 站上已是百分比（87.49），不再 ×100
+        "g1":      [None for r in rows],          # 明細表第 10 欄其實是「>1000張人數」不是張數，
+                                                     # 真正的 >1000張持有張數明細表沒有，只能從「前期比較」
+                                                     # 分頁拿（該分頁只公布最新 3 週）——這支函式沒抓那個
+                                                     # 分頁，所以一律留空，不要拿人數冒充張數。
         "p1000":   [num(r[11]) for r in rows],
         "src": "twsthr",
     }
     rec["hchg"] = [None if (rec["holders"][k] is None or k + 1 >= len(rows)
                             or rec["holders"][k + 1] is None)
                    else rec["holders"][k] - rec["holders"][k + 1] for k in range(len(rows))]
-    for key in ("p400", "p1000"):
+    for key in ("g4", "p400", "g1", "p1000"):
         seq = rec[key]
         rec[key + "_chg"] = [None if (seq[k] is None or k + 1 >= len(seq) or seq[k + 1] is None)
                              else round(seq[k] - seq[k + 1], 2) for k in range(len(seq))]
@@ -195,14 +204,14 @@ def _recalc(rec: dict) -> dict:
     n = len(rec["dates"])
     rec["hchg"] = [None if (rec["holders"][k] is None or k + 1 >= n or rec["holders"][k + 1] is None)
                    else rec["holders"][k] - rec["holders"][k + 1] for k in range(n)]
-    for key in ("p400", "p1000"):
+    for key in ("g4", "p400", "g1", "p1000"):
         seq = rec[key]
         rec[key + "_chg"] = [None if (seq[k] is None or k + 1 >= n or seq[k + 1] is None)
                              else round(seq[k] - seq[k + 1], 2) for k in range(n)]
     return rec
 
 
-FIELDS = ("lots", "holders", "p400", "p1000")
+FIELDS = ("lots", "holders", "g4", "p400", "g1", "p1000")
 
 
 def merge() -> None:
@@ -220,26 +229,37 @@ def merge() -> None:
         for f in sorted(WEB_DIR.glob("*.json")):
             web[f.stem] = json.loads(f.read_text(encoding="utf-8"))
 
+    def _val(rec, k, j):
+        # 2026-10-24 加 g4/g1 之前寫的 sheet.json／web/<代號>.json 沒有這兩個鍵，
+        # 缺的一律當 None，不要讓舊檔案把整支腳本炸掉——下次那個來源重新產出時會自己補上。
+        seq = rec.get(k)
+        return seq[j] if seq is not None and j < len(seq) else None
+
     merged, spliced = {}, 0
     for code in sorted(set(sheet) | set(web)):
         w, sh = web.get(code), sheet.get(code)
         if w and not sh:
+            for k in FIELDS:
+                w.setdefault(k, [None] * len(w.get("dates", [])))
             merged[code] = w
             continue
         if sh and not w:
             sh["src"] = "sheet"
+            for k in FIELDS:
+                sh.setdefault(k, [None] * len(sh.get("dates", [])))
             merged[code] = sh
             continue
 
         # 兩邊都有：以日期為鍵拼接，Sheet 的值優先
         bag = {}
         for j, d in enumerate(w["dates"]):
-            bag[d] = {k: w[k][j] for k in FIELDS}
+            bag[d] = {k: _val(w, k, j) for k in FIELDS}
         for j, d in enumerate(sh["dates"]):
             cell = bag.setdefault(d, {k: None for k in FIELDS})
             for k in FIELDS:
-                if sh[k][j] is not None:
-                    cell[k] = sh[k][j]
+                v = _val(sh, k, j)
+                if v is not None:
+                    cell[k] = v
         dates = sorted(bag, reverse=True)[:KEEP_WEEKS]
         rec = {"name": sh.get("name") or w.get("name") or code,
                "dates": dates, "src": "sheet+web"}
@@ -272,7 +292,12 @@ def official_week() -> tuple[str, dict] | None:
     欄位對應（10/16 官方 vs 10/08 norway，1,934 檔比對：中位數比值 1.000、差異都是一週的正常變動）：
       持股分級 17（合計）的人數 → holders；股數 ÷ 1000 → lots
       分級 12~15（400 張以上）的比例加總 → p400；分級 15（1000 張以上）→ p1000
-    回傳 (週次 YYYY-MM-DD, {代號: {lots, holders, p400, p1000}})；抓不到回 None。
+      分級 12~15 的股數加總 ÷ 1000 → g4（>400張持有張數）；分級 15 的股數 ÷ 1000 → g1（>1000張持有張數）
+      —— g4、g1 跟 p400、p1000 一樣是官方原始股數/比例直接加總，不是用比例回推的估計值
+      （2026-10-24 補上這兩欄：glacier-tdcc-weekly-card 的集保週報圖卡要畫這兩個柱狀圖，
+      norway 的明細表完全沒有 >1000張持有張數，只能在只公布最新 3 週的「前期比較」分頁才查得到；
+      改用這份官方資料後，>400、>1000 張的張數每週都能拿到精確值，不再受那 3 週限制）
+    回傳 (週次 YYYY-MM-DD, {代號: {lots, holders, g4, p400, g1, p1000}})；抓不到回 None。
     """
     import csv
     import io
@@ -319,7 +344,9 @@ def official_week() -> tuple[str, dict] | None:
         out[code] = {
             "lots": round(g[17][1] / 1000),
             "holders": float(g[17][0]),
+            "g4": round(sum(g[k][1] for k in (12, 13, 14, 15) if k in g) / 1000),
             "p400": round(sum(g[k][2] for k in (12, 13, 14, 15) if k in g), 2),
+            "g1": round(g[15][1] / 1000) if 15 in g else None,
             "p1000": round(g[15][2], 2) if 15 in g else 0.0,
         }
     return wk, out
@@ -347,6 +374,11 @@ def apply_official(wk: str, data: dict, scope: set) -> tuple[int, int]:
             new += 1
         else:
             upd += 1
+            # 舊檔案（2026-10-24 加 g4/g1 欄位之前寫的）沒有這兩個鍵，補成跟其他欄位
+            # 一樣長的 None 陣列，不然下面 rec[k][0] / rec[k].insert(0, …) 會 KeyError
+            for k in FIELDS:
+                if k not in rec:
+                    rec[k] = [None] * len(rec["dates"])
         if rec["dates"] and rec["dates"][0] == wk:
             for k in FIELDS:
                 rec[k][0] = v[k]
