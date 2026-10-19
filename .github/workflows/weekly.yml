@@ -59,3 +59,5 @@ jobs:
           git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 每週集保"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
           exit 1
+
+# 2026-10-19：重新推送讓 GitHub 重新登記排程（10/17～10/19 排程一次都沒觸發）
