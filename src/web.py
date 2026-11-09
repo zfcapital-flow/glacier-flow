@@ -74,7 +74,7 @@ def _hashed(d_dir: Path, stem: str, expr: str) -> tuple:
 # 資料檔已經是指紋檔名＋永久快取，第二次打開本來就快。
 # manifest 連結要加 crossorigin="use-credentials"：瀏覽器抓 manifest 預設不帶 cookie，會被 Access 擋成登入頁。
 MANIFEST = {
-    "name": "藏鋒 投資系統", "short_name": "藏鋒投資系統", "lang": "zh-Hant",
+    "name": "藏鋒 資訊整合系統", "short_name": "藏鋒資訊整合系統", "lang": "zh-Hant",
     "start_url": "./", "scope": "./", "display": "standalone",
     "background_color": "#f6f4ef", "theme_color": "#0c2443",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
@@ -87,7 +87,7 @@ PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest" crossorigin="use-c
             '<link rel="icon" type="image/png" href="icon-192.png">\n'
             '<meta name="apple-mobile-web-app-capable" content="yes">\n'
             '<meta name="mobile-web-app-capable" content="yes">\n'
-            '<meta name="apple-mobile-web-app-title" content="藏鋒投資系統">\n'
+            '<meta name="apple-mobile-web-app-title" content="藏鋒資訊整合系統">\n'
             '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n')
 
 
