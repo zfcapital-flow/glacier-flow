@@ -1551,6 +1551,7 @@ def main(argv: list) -> int:
         # 季 EPS／季營收／利潤率（2026-10-29，個股頁「價值面」）。見 _fin()／eps.py。
         "fin": _fin(),
         "news": _news(),
+        "usq": __import__("us_quotes").load(),   # 大盤觀測美股那排（對外版：建置時抓的那一份，見 us_quotes.py）
         "infonews": _infonews(),
         "policy": _policy(),
         "tr": _title_tr(),

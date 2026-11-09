@@ -1,0 +1,59 @@
+# 對外版：只重建、上架（不抓資料）。改了畫面或程式（src/、cf_pages/）推上來就自動跑，約 3 分鐘網站就換新；
+# 每日更新要 9 分鐘左右，其中 6 分鐘在抓資料——只改畫面時用不到。
+# 也可以在 Actions 頁面手動按 Run workflow。不存資料回倉庫（沒抓新資料）。
+name: 重建上架
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'cf_pages/**'
+      - '.github/workflows/rebuild.yml'
+  workflow_dispatch:
+
+# 連續推好幾次只跑最後一次
+concurrency:
+  group: rebuild
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Taipei
+      PYTHONIOENCODING: utf-8
+      FLOW_CLOUD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 寫出設定（有 Secrets 才寫）
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          ACCESS_TEAM: ${{ vars.ACCESS_TEAM }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+        run: python .github/scripts/write_config.py
+
+      - name: 安裝 wrangler（要上架才裝）
+        if: env.FLOW_DEPLOY == '1'
+        run: npm install -g wrangler@4.149.0
+
+      - name: 重建、上架
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python -X utf8 -c "import sys; sys.path.insert(0, 'src'); import selfbuilt, daily; selfbuilt.main([]); daily.deploy()"

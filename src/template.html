@@ -402,7 +402,7 @@ html{scroll-padding-top:calc(var(--tb,0px) + 8px)}
 /* 美股即時那排（2026-11-04） */
 .usqrow:empty{display:none}
 /* 交接版（HANDOVER）：最新資訊只留重大新聞、政策專區；個股頁不提供的區塊、自選星號、K 線選股條件開關 */
-.ifbox[data-ik="藏鋒 AI 報告"],.ifbox[data-ik="券商報告"],.ifbox[data-ik="機構報告"],.usqrow,.twqrow,.pfavw,label.pkmall:has(#pkpick){display:none!important}
+.ifbox[data-ik="藏鋒 AI 報告"],.ifbox[data-ik="券商報告"],.ifbox[data-ik="機構報告"],.twqrow,label.pkmall:has(#pkpick){display:none!important}
 .psec:has(> .psech[data-nav="藏鋒 AI 報告"]),.psec:has(> .psech[data-nav="券商報告"]),.psec:has(> .psech[data-nav="獲利預期"]),.psec:has(> .psech[data-nav="買賣訊號"]),.psec:has(> .psech[data-nav="選股條件歷史"]),.psec:has(> .psech[data-nav="產業輪動觀測"]),.psec:has(> .psech[data-nav="同業損益基期比較"]),.psec:has(> .psech[data-nav="個股筆記"]),.psec:has(> .psech[data-nav="主力分點"]){display:none!important}.usqrow{margin:0 0 12px}
 .signote{font-size:14.5px;color:var(--text-mid);margin:2px 2px 8px}
 .sigdays{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.sigdays b{font-weight:400;opacity:.75;margin-left:2px}
@@ -4215,7 +4215,7 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 個股頁：基本資訊、企業價值（財報法說、企業重訊）、資金心理（量價型態不含選股條件色帶、法人買賣、大戶持股、融資融券、主力分點、個股新聞）。
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
-TABS = TABS.filter(function(t){ return ['info', 'market', 'rank'].indexOf(t[0]) >= 0; });
+TABS = TABS.filter(function(t){ return ['fav', 'info', 'market', 'rank'].indexOf(t[0]) >= 0; });   // 自選清單（2026-11-09 使用者加回）：只存在各自的瀏覽器，不共用
 view = 'info';
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
@@ -5966,8 +5966,10 @@ function favCardHTML(){
       // 2026-11-05 使用者：盤中漲跌後面改成這 6 欄（原本股名後面的獲利、大戶標籤搬進來）；20 日漲幅、法人近 5 日買超金額、在榜條件拿掉；
       // 股名後面清空，其他標籤（在榜、ETF、籌碼集中、短沖、券商報告、趨勢、乖離過熱）併成最後一欄「其他標籤」
       // 2026-11-05 使用者：獲利預期前面加「選股條件」——想知道自選股今天有沒有新進、回鍋、消失（跟今日訊號同一套 pickState、同樣的標籤）
+      // 對外版（HANDOVER）：沒有選股條件、獲利預期這兩欄（不提供選股站、法人預估）
+      ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' :
       th('ps', '選股條件', '今天有入選選股站：寫入選原因（強勢、新高、三線開花、量大強漲）；沒入選、前 19 個交易日內在過：寫消失幾天', 1) +
-      th('fc', '獲利預期', '法人預估 EPS 近 7 天上修／下修（≥5%）。點一下排序') +
+      th('fc', '獲利預期', '法人預估 EPS 近 7 天上修／下修（≥5%）。點一下排序')) +
       th('st', '法人買賣超天數', '三大法人連續買超（連買）或連續賣超（連賣）的天數。點一下排序') +
       // 2026-11-05 使用者：欄位定成 股票｜子產業｜即時價｜盤中漲跌｜選股條件｜獲利預期｜法人買賣超天數｜400 張大戶單週變化｜400 張大戶趨勢｜其他標籤（1000 張兩欄拿掉）
       th('b4', '400 張大戶週增減', '集保最新一週：400 張以上大戶持股比例比上週多（少）多少；±' + BH_TH + ' 以上標箭頭。點一下排序') +
@@ -5981,11 +5983,12 @@ function favCardHTML(){
           '<td class="l favsec">' + secJumpHTML(secOfStock(i)) + '</td>' +
           '<td>' + (r.price != null ? r.price.toLocaleString('en-US', {maximumFractionDigits: 2}) + (r.lim === 'up' ? '<em class="rtlim">漲停</em>' : r.lim === 'down' ? '<em class="rtlim g">跌停</em>' : '') : '<span class="zero">—</span>') + '</td>' +
           '<td>' + pc(r.chg, cBench) + '</td>' + favRelTd(i, r.relR) +
+          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' :
           '<td class="l favc">' + (r.pst || z0) + '</td>' +
-          '<td class="favc">' + (r.fch || z0) + '</td>' +
+          '<td class="favc">' + (r.fch || z0) + '</td>') +
           '<td class="favc">' + streakHTML(r.st) + '</td>' +
           bhChgTdHTML(r.bh.p400) + bhTrendTdHTML(r.bh.p400) +
-          '<td class="l favo">' + otherTagsHTML(i, curDate, !!h[i]) + '</td>' +
+          '<td class="l favo">' + otherTagsHTML(i, curDate, !!h[i] && !(typeof HANDOVER !== 'undefined' && HANDOVER)) + '</td>' +   // 對外版：不標「在榜」（選股站）
           '<td><button class="favx" data-favrm="' + esc(i) + '" title="移出這張表單">★</button></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
@@ -8409,7 +8412,10 @@ function usqStart(){
   if (!USQ.timer) USQ.timer = setInterval(function(){ if (view !== 'market' || !document.getElementById('usqrow')){ usqStop(); return; } usqLoad(); }, 60000);
 }
 function usqLoad(){
-  if (typeof HANDOVER !== 'undefined' && HANDOVER) return;   // 交接版：沒有美股即時
+  if (typeof HANDOVER !== 'undefined' && HANDOVER){            // 對外版：沒有即時報價，用建置時抓的那一份（BUNDLE.usq，見 us_quotes.py）
+    if (!USQ.j && BUNDLE.usq && BUNDLE.usq.rows && BUNDLE.usq.rows.length){ USQ.j = BUNDLE.usq; usqPaint(); }
+    return;
+  }
   fetch(usqUrl(), {cache: 'no-store'}).then(function(r){ return r.json(); })
     .then(function(j){ if (j && j.rows && j.rows.length){ USQ.j = j; usqPaint(); } }).catch(function(){});
 }
@@ -8442,7 +8448,7 @@ function usqPaint(){
     return o + '<div class="twqax">' + tk.map(function(m){ return '<span style="left:' + (P(m) * 100).toFixed(2) + '%">' + Math.floor(((m + 480) % 1440) / 60) + ':00</span>'; }).join('') + '</div>';
   };
   var S = j.sess || {}, full = S.pre && S.post ? [S.pre[0], S.post[1]] : null;
-  el.innerHTML = '<div class="usqhd"><b>美股即時</b><span class="usqst ' + esc(j.state || '') + '">' + (ST[j.state] || '') + '</span><span class="usqt">更新 ' + esc(j.time || '') + '</span></div>' +
+  el.innerHTML = '<div class="usqhd"><b>' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '美股行情' : '美股即時') + '</b><span class="usqst ' + esc(j.state || '') + '">' + (ST[j.state] || '') + '</span><span class="usqt">更新 ' + esc(j.time || '') + '</span></div>' +
     '<div class="usqg">' + j.rows.map(function(r){
       var main = reg ? r.idx : (r.etf || r.idx), useEtf = main && r.etf && main === r.etf;
       return '<div class="usqc"><div class="usqn">' + esc(r.name) + '<span>' + (main ? esc(main[0]) : '') + '</span></div>' +

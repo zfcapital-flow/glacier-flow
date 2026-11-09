@@ -250,6 +250,12 @@ def main(argv: list) -> int:
                 market_extra.daily()
             except Exception as e:
                 print(f"  [注意] 市場儀表資料失敗（{e}），沿用既有資料。")
+            # 大盤觀測美股那排（道瓊、標普、那斯達克、費半的指數／ETF／期貨＋走勢）：每次建置抓一份，抓不到沿用上一份
+            try:
+                import us_quotes
+                us_quotes.update()
+            except Exception as e:                                   # noqa: BLE001
+                print(f"  [注意] 美股行情失敗（{e}），沿用上一份。")
 
         if do_tide:
             n += 1; step(n, total, "Tide 版成品")
