@@ -45,7 +45,7 @@ jobs:
           git config user.name "flow-bot"
           git config user.email "flow-bot@users.noreply.github.com"
           git add -A data/_mediakw data/_policy
-          [ -d data/_tr ] && git add -A data/_tr
+          if [ -d data/_tr ]; then git add -A data/_tr; fi
           if git diff --cached --quiet; then echo "沒有新的新聞"; exit 0; fi
           git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 重大新聞"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
