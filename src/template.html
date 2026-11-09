@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>藏鋒 資訊整合系統 __DATE__</title>
+<title>藏鋒 資訊整合 系統 __DATE__</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -3109,7 +3109,7 @@ table.sdtb tbody tr.stk:hover>td{background:#FFF3DF}
 <div class="wrap">
 <!-- 2026-10-30 使用者：「藏鋒資訊整合系統」＋功能列永遠置頂；日期移到功能列下方（每一頁都在） -->
 <div class="topbar" id="topbar">
-  <h1>藏鋒 資訊整合系統<span id="vtag"></span><span id="livetag"></span></h1>
+  <h1>藏鋒 資訊整合 系統<span id="vtag"></span><span id="livetag"></span></h1>
   <div class="tabs" id="tabs"></div>
 </div>
 <header>
@@ -9239,9 +9239,9 @@ function rtTsLoad(){
 // 內部版放到網路上（2026-10-30，手機看）：盤中即時靠電腦上的 127.0.0.1:8795，網路上連不到 → 不去連，改顯示說明
 var NO_LIVE = true;   // 交接版：沒有盤中即時（報價伺服器、即時 API 都拿掉了）
 // 盤中版本標示（2026-11-09 使用者：live 版左上角要明顯看得出來）：只有 live.your-live-domain.example 顯示
-if (/(^|\.)your-live-domain\.example$/.test(location.hostname) && document.getElementById('livetag')) { document.getElementById('livetag').innerHTML = '<i class="livetag"><b></b>盤中版本</i>'; document.title = '🔴 盤中版本｜藏鋒 資訊整合系統'; }   // 分頁標題也標（2026-11-09 使用者）；日期拿掉，live 一直是最新的
+if (/(^|\.)your-live-domain\.example$/.test(location.hostname) && document.getElementById('livetag')) { document.getElementById('livetag').innerHTML = '<i class="livetag"><b></b>盤中版本</i>'; document.title = '🔴 盤中版本｜藏鋒 資訊整合 系統'; }   // 分頁標題也標（2026-11-09 使用者）；日期拿掉，live 一直是最新的
 // 雲端版（pages.dev）分頁標題（2026-11-09 使用者）：日期拿掉（那是建置日，週末會停在舊日期像過期），標明是雲端版、盤中請開 live
-else if (/\.pages\.dev$/.test(location.hostname)) document.title = '【雲端版】｜藏鋒 資訊整合系統';   // 2026-11-09 ☁️ 在分頁上顯示成淡色小泡泡、看不清楚 → 改用括號
+else if (/\.pages\.dev$/.test(location.hostname)) document.title = '【雲端版】｜藏鋒 資訊整合 系統';   // 2026-11-09 ☁️ 在分頁上顯示成淡色小泡泡、看不清楚 → 改用括號
 var NO_LIVE_MSG = '這個版本只有收盤後的資料';   // 2026-10-30 同事也看這一版
 // 線上版的盤中觀測（2026-10-30 使用者）：每晚把當天的掃描紀錄匯出成 internal/live.json（internal_web.py），這裡讀進來，就看得到全市場盤中訊號、興櫃、盤中走勢的紀錄
 function liveLoad(){
