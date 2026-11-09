@@ -88,6 +88,13 @@ def deploy() -> None:
     fn_dir = web.parent / "cf_pages"
     (web / "_routes.json").write_text(
         '{"version":1,"include":["/internal/*"],"exclude":[]}', encoding="utf-8")
+    # 第一次上架時 Pages 專案還不存在：先建（已經有就只是回一個錯誤，不影響）。
+    # --force：新版 wrangler 會把新專案轉成 Workers，加了才是一般的 Pages 專案（2026-11-09 實測）。
+    try:
+        subprocess.run([exe, "pages", "project", "create", proj, "--production-branch", "main", "--force"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, cwd=str(fn_dir))
+    except Exception:                                          # noqa: BLE001
+        pass
     print(f"  wrangler pages deploy → {proj}")
     try:
         r = subprocess.run([exe, "pages", "deploy", str(web), "--project-name", proj],

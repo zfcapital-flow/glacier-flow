@@ -6,7 +6,7 @@
 //
 // 能走到這裡的都已通過 _middleware.js 的 Access 驗證，ctx.data.email 是驗過簽章的 Email，每個人只讀寫得到自己的線。
 // 資料在 D1「glacier-lines」（綁定名 DB）：mylines 現在的線、mylines_hist 每次存都留一筆（畫錯、誤刪救得回來）。
-// 共用線（lines.js，指定人員畫的那份）不動；本機版 realtime.py /mylines 寫的是同一張表（記在使用者本人的 Email 下）。
+// 對外版只有這份（每個人自己的線，記在本人 Email 下）；沒有共用畫線。
 const MAX = 100000;      // 一檔的線最多這麼多字（一條線約 150 字）
 
 const J = (o, status = 200) => new Response(JSON.stringify(o), {

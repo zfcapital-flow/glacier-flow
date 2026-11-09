@@ -1535,7 +1535,7 @@ var PANEL = (function(){
   // 線上版 /internal/api/notes（cf_pages/functions/internal/api/notes.js，用 Access 登入的 Email 分人）；
   // 本機版 realtime.py /notes（記在使用者本人的帳號下，所以電腦和手機看到同一份）。打字停 2 秒、離開輸入框、關掉面板都會存。
   var NOTE = {id: null, saved: '', busy: false, again: false, t: null, loaded: false};
-  function noteApi(){ return typeof UL_API === 'string' ? UL_API.replace(/lines$/, 'notes') : null; }
+  function noteApi(){ return (typeof HANDOVER !== 'undefined' && HANDOVER) ? null : typeof UL_API === 'string' ? UL_API.replace(/lines$/, 'notes') : null; }   // 對外版：沒有個股筆記
   function noteHTML(){
     // 2026-11-05 使用者：一個區塊＋圖示，框是白色
     if (!noteApi()) return '<div class="psec fnsec" data-fk="note"><div class="psech" data-nav="個股筆記"><b class="fnt"><i class="fnico"></i>個股筆記</b></div><div class="pempty">這個版本不能存筆記（要登入網站版或用電腦上的本機版）。</div></div>';

@@ -57,19 +57,26 @@ data/           公開資料（見下）
 
 ## 第一次設定
 
-1. 把這個資料夾推到一個**私人** GitHub 倉庫。
-2. Cloudflare：建一個 Pages 專案、一個 D1 資料庫（畫線用），把 ID 填進下表的 `YOUR_…`。
-3. GitHub 倉庫 → Settings → Secrets and variables → Actions：
+倉庫：`zfcapital2025-tech/glacier-flow`（私人）。網站放在 **ZFC 的 Cloudflare 帳號**。
+
+1. Cloudflare（ZFC 帳號）：Pages 專案**不用手動建**，第一次上架時會自己建（名稱照 `PAGES_PROJECT`）。
+   要畫線存雲端才需要建一個 D1 資料庫（Workers & Pages → D1 → Create），表格第一次用到時自己建。
+2. GitHub 倉庫 → Settings → Secrets and variables → Actions：
 
 | 種類 | 名稱 | 內容 | 沒設會怎樣 |
 |---|---|---|---|
-| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API Token（權限：Pages 編輯） | 只抓資料、建置，不上架 |
-| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 帳號 ID | 上架失敗 |
-| Variable | `PAGES_PROJECT` | Pages 專案名稱 | 不上架 |
+| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API Token（權限：Account → Cloudflare Pages: Edit、D1: Edit） | 只抓資料、建置，不上架 |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 帳號 ID（後台右側 Account ID） | 上架失敗 |
+| Variable | `PAGES_PROJECT` | Pages 專案名稱，網址會是 `<名稱>.pages.dev` | 不上架 |
+| Variable | `D1_DATABASE_ID` | 畫線用的 D1 資料庫 ID | 畫線只存在各自的瀏覽器 |
+| Variable | `ACCESS_TEAM`、`ACCESS_AUD` | Cloudflare Access 團隊名稱（`<這個>.cloudflareaccess.com`）、應用程式的 AUD | 畫線 API 一律 404 |
 | Secret | `GEMINI_API_KEY` | Google Gemini 金鑰（英文新聞標題翻中文）。**跟內部版共用公司帳號那一把**，向系統負責人拿；一天約 24 次請求，免費額度內 | 英文標題不翻譯（其他照常） |
 | Secret | `LINE_URL`、`LINE_SECRET` | LINE 推播（對外版預設不用） | 不推播 |
 
-4. Actions 頁面手動跑一次「每日更新」（Run workflow）確認能上架。
+3. **登入保護一定要在第一次上架前設好**：Cloudflare Zero Trust → Access → Applications → Add an application（Self-hosted），
+   網域填 `<PAGES_PROJECT>.pages.dev` 和 `*.<PAGES_PROJECT>.pages.dev`，Policy 放可以看的人（外部人士可用 Email 名單＋一次性驗證碼）。
+   建好後把團隊名稱、AUD 填進上表的 `ACCESS_TEAM`、`ACCESS_AUD`。
+4. Actions 頁面啟用「每日更新」「每週集保」，手動跑一次「每日更新」（Run workflow）確認能上架。
 
 本機要試跑：
 
@@ -87,13 +94,12 @@ python -X utf8 src/selfbuilt.py
 |---|---|
 | `cf_pages/wrangler.jsonc` | Pages 專案名稱、D1 資料庫 ID |
 | `cf_pages/functions/_middleware.js` | Cloudflare Access 團隊網域、應用程式 AUD |
-| `cf_pages/functions/internal/api/lines.js` | 能改共用畫線的人的 Email |
 | `src/line_msg.py` | 網站網址（只有開 LINE 推播才用到） |
 | `src/forecast.py`、`src/broker_reports.py`、`src/inst_reports.py` | Google Sheet／雲端硬碟 ID（這一版沒用到，留著範本） |
 | `data/sheet_source.json` | 「我的族群」發布成 CSV 的網址 |
 
 登入：網頁要不要登入才看得到，在 Cloudflare Access 後台設定（整個網域套一個 Access 應用）。
-K 線畫線存到雲端（D1）需要登入；沒登入的人畫的線只存在自己的瀏覽器。
+K 線畫線：每個人只看得到自己的線（登入後存在 D1，跟著帳號走；沒登入就只存在自己的瀏覽器）。**沒有共用畫線、藏鋒精選、自訂族群、個股筆記這些多人共用的功能**。
 
 ## data/ 裡的資料
 

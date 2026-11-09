@@ -6743,7 +6743,8 @@ var UL_TRIG_SHARED = false;
 var UL_SH = {lines: {}, by: {}, edit: false};
 // 對外版（2026-11-09）：網站只有一個版本，畫線一律走 /internal/api/（要 Cloudflare Access 登入；沒登入回 404，畫線就只存在這台瀏覽器）。本機直接開檔案（file://）不連 API。
 var UL_API = /^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/internal/api/lines' : null;
-(function(){ try { UL_SH.lines = JSON.parse(localStorage.getItem('glacier_lines_sh') || '{}') || {}; } catch (e) {} })();
+// 對外版（2026-11-09 使用者：共用的功能都不能共用）：沒有共用畫線，只有每個人自己的線
+(function(){ if (typeof HANDOVER !== 'undefined' && HANDOVER) return; try { UL_SH.lines = JSON.parse(localStorage.getItem('glacier_lines_sh') || '{}') || {}; } catch (e) {} })();
 var MYL_API = UL_API ? UL_API.replace(/lines$/, 'mylines') : null;
 // 讀雲端的個人畫線。第一次（這台瀏覽器還沒搬過）：雲端沒有、瀏覽器裡有的那幾檔先搬上去，之後一律以雲端為準；搬失敗就留著瀏覽器的、下次再搬
 function ulMyLoad(){
@@ -6768,7 +6769,7 @@ function ulMyLoad(){
   }).catch(function(){});
 }
 function ulShLoad(){
-  if (!UL_API) return;
+  if (!UL_API || (typeof HANDOVER !== 'undefined' && HANDOVER)) return;   // 對外版：沒有共用畫線
   fetch(UL_API, {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j || !j.lines) return;
     var same = JSON.stringify(j.lines) === JSON.stringify(UL_SH.lines) && !!j.edit === UL_SH.edit;

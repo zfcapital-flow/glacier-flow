@@ -1,5 +1,5 @@
 // 對外版（2026-11-09）：網站只有一個版本，所有人看到的都一樣（沒有 /internal/ 內部版）。
-// 這支只管 /internal/api/*（K 線畫線的 API，存在 D1）：
+// 這支只管 /internal/api/*（個人 K 線畫線、法說簡報預覽）：
 //   · 要通過 Cloudflare Access 登入才能用；驗不過一律 404，畫線就只存在自己的瀏覽器。
 //   · 身分一定要驗 Cloudflare Access 簽發的 JWT（Cf-Access-Jwt-Assertion 標頭或 CF_Authorization cookie）：
 //     簽章用團隊的公鑰驗、aud 要是這個 Access 應用、iss 要是我們的團隊、沒過期。只看 Cf-Access-Authenticated-User-Email
@@ -62,6 +62,6 @@ export async function onRequest(ctx) {
   if (!(path === '/internal' || path.startsWith('/internal/'))) return ctx.next();
   const email = await verifiedEmail(ctx.request);
   if (!email || !path.startsWith('/internal/api/')) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
-  ctx.data.email = email;                                    // 共用畫線 functions/internal/api/lines.js 用這個判斷誰能改
+  ctx.data.email = email;                                    // 個人畫線 functions/internal/api/mylines.js 用這個分人存
   return ctx.next();
 }

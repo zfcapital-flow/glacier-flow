@@ -4,7 +4,7 @@
 **有才寫**，沒有就不寫——程式本來就是「沒設定檔＝略過那一步」：
   LINE_URL + LINE_SECRET                      → data/_line/config.json         （LINE 推播，對外版預設不設）
   CLOUDFLARE_API_TOKEN + PAGES_PROJECT（變數）→ web/deploy.json                （上架到 Cloudflare Pages）
-  D1_DATABASE_ID、ACCESS_TEAM、ACCESS_AUD、LINE_EDITORS（變數）→ 填進 cf_pages/ 的 YOUR_…（見 fill_cf_pages）
+  D1_DATABASE_ID、ACCESS_TEAM、ACCESS_AUD（變數）→ 填進 cf_pages/ 的 YOUR_…（見 fill_cf_pages）
   GEMINI_API_KEY                              → ../_credentials/gemini_translate.json（重大新聞英文標題翻譯）
 
 這些檔案都在 .gitignore 裡或在專案外，不會被存回倉庫。
@@ -30,7 +30,6 @@ def fill_cf_pages(proj: str) -> None:
       D1_DATABASE_ID   畫線用的 D1 資料庫 ID；沒設就拿掉 D1 綁定（畫線只存在各自的瀏覽器）
       ACCESS_TEAM      Cloudflare Access 團隊名稱（https://<這個>.cloudflareaccess.com）
       ACCESS_AUD       Access 應用程式的 AUD
-      LINE_EDITORS     能改共用畫線的人的 Email，逗號分隔
     """
     cf = ROOT / "cf_pages"
     wj = cf / "wrangler.jsonc"
@@ -49,12 +48,6 @@ def fill_cf_pages(proj: str) -> None:
         mw.write_text(m, encoding="utf-8")
     else:
         print("  [注意] 沒有設定變數 ACCESS_TEAM／ACCESS_AUD：畫線 API 一律 404（網站其他部分正常）")
-    eds = [e.strip() for e in (env("LINE_EDITORS") or "").split(",") if e.strip()]
-    if eds:
-        lj = cf / "functions" / "internal" / "api" / "lines.js"
-        s = lj.read_text(encoding="utf-8")
-        s = re.sub(r"const EDITORS = \[[^\]]*\];", "const EDITORS = " + json.dumps([e.lower() for e in eds]) + ";", s)
-        lj.write_text(s, encoding="utf-8")
     print("  已設定：Cloudflare Pages 設定（cf_pages/）")
 
 

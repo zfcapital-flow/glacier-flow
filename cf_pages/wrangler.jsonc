@@ -5,7 +5,7 @@
   "name": "YOUR_PAGES_PROJECT",
   "pages_build_output_dir": "../web",
   "compatibility_date": "2026-10-06",
-  // 共用畫線（2026-10-31）：functions/internal/api/lines.js
+  // 個人畫線（functions/internal/api/mylines.js）；沒設 D1_DATABASE_ID 時建置會把這段拿掉
   "d1_databases": [
     {"binding": "DB", "database_name": "glacier-lines", "database_id": "YOUR_D1_DATABASE_ID"}
   ]
