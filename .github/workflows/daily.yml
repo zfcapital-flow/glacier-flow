@@ -69,6 +69,6 @@ jobs:
           git add -A data
           if git diff --cached --quiet; then echo "資料沒有變動"; exit 0; fi
           git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 每日更新"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && exit 0; sleep 5; done
           exit 1
 
