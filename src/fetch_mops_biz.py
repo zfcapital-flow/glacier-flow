@@ -3,8 +3,8 @@
 import json, re, sys, time, html, os
 import requests
 sys.stdout.reconfigure(encoding='utf-8')
-sys.path.insert(0, r'C:\Users\lindi\Desktop\Claude\A_投資流程\8_資金流向選股對照\src')
-D = r'C:\Users\lindi\Desktop\Claude\A_投資流程\8_資金流向選股對照\data'
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+D = str(__import__('pathlib').Path(__file__).resolve().parent.parent / 'data')
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'mops_biz.json')
 H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"}

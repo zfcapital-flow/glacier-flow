@@ -1,0 +1,5 @@
+{
+  "name": "your-pages-project",
+  "private": true,
+  "description": "讓 wrangler 把這裡當專案根目錄。Mac 家目錄有別的 package.json，少了這份 wrangler 會在家目錄建 .wrangler，改去那裡找登入資料而判定沒登入（2026-11-02）"
+}

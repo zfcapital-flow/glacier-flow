@@ -1,0 +1,52 @@
+# 對外版：重大新聞＋政策專區，每小時抓一次（每小時 07 分，24 小時都跑）。
+# 只抓資料、存回倉庫，不建置、不上架；網站上的新聞在下一次每日更新（08:00／17:50／21:40）時一起更新。
+# 為什麼要每小時：Seeking Alpha 的 RSS 只留最新 7 則，約 1 小時就換一輪，沒抓到就拿不回來。
+# 每次約 1 分鐘，一個月約 700 分鐘（私人倉庫每月免費 2,000 分鐘）。
+name: 重大新聞
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+# 不跟每日更新放同一組：GitHub 同一組只留一個排隊中的工作，新聞每小時一次會把排隊中的每日更新擠掉。
+# 兩邊改的檔案不重疊（這裡只動 data/_mediakw、data/_policy、data/_tr），存回倉庫時用 rebase 合併。
+concurrency:
+  group: news
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Taipei
+      PYTHONIOENCODING: utf-8
+      FLOW_CLOUD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      # 新聞、政策、翻譯只用 Python 內建模組：直接用機器上的 python3，不裝 Python、不跑 pip，
+      # 每次不到 1 分鐘（GitHub 每個工作無條件進位到整分鐘計費，省下安裝時間＝每次少算 1～2 分鐘）。
+      - name: 寫出設定（有 Secrets 才寫）
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 .github/scripts/write_config.py
+
+      - name: 重大新聞、政策專區
+        run: python3 -X utf8 src/info_refresh.py
+
+      - name: 資料存回倉庫
+        if: always()
+        run: |
+          git config user.name "flow-bot"
+          git config user.email "flow-bot@users.noreply.github.com"
+          git add -A data/_mediakw data/_policy
+          [ -d data/_tr ] && git add -A data/_tr
+          if git diff --cached --quiet; then echo "沒有新的新聞"; exit 0; fi
+          git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 重大新聞"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

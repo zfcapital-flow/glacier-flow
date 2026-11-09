@@ -1,9 +1,9 @@
 /* 泡泡圖：資金流向矩陣
    軸與公式完全照 Tide 的定義（已用四象限檔數 65/5/10/30 驗證吻合）
-     X = net_5d_yi              近5日法人買賣超累積（億）
+     X = net_5d_yi              近 5 日法人買賣超累積（億）
      Y = accel                  = net_5d_yi/5 - net_20d_yi/20（億/天）
-                                 正 = 比近20日平均更偏買
-     size = |net_20d_yi|        近20日累積資金規模
+                                 正 = 跟近 20 日比轉強（買得更多或賣得變少；2026-11-03 起畫面上叫「力道變化」）
+     size = |net_20d_yi|        近 20 日累積資金規模
    四象限：
      右上 漲潮(加速流入) │ 右下 輪動(流入但放緩)
      左上 觀望(流出但放緩) │ 左下 退潮(加速流出)
@@ -15,16 +15,33 @@ var CHART = (function(){
     // 資金流入／流出也吃漲跌配色——台股慣例紅＝進、綠＝出。
     // 不然表格的「法人買超 +12.3」是紅的、泡泡圖的「漲潮」是綠的，
     // 同一件事兩個顏色。
-    green:  {label:'漲潮', sub:'加速流入',   color:'var(--rise)'},
-    yellow: {label:'輪動', sub:'流入但放緩', color:'var(--gold)'},
-    gray:   {label:'觀望', sub:'流出但放緩', color:'#8b93a1'},
-    red:    {label:'退潮', sub:'加速流出',   color:'var(--fall)'}
+    // 2026-10-24 使用者：不用潮汐比喻（漲潮／輪動／觀望／退潮），直接寫象限的意思
+    green:  {label:'加速流入', sub:'在流入，而且愈來愈快', color:'var(--rise)'},
+    yellow: {label:'流入放緩', sub:'還在流入，但變慢了',   color:'var(--gold)'},
+    gray:   {label:'流出放緩', sub:'還在流出，但變慢了',   color:'#8b93a1'},
+    red:    {label:'加速流出', sub:'在流出，而且愈來愈快', color:'var(--fall)'}
   };
   var CAT_ORDER = ['green','yellow','gray','red'];
 
   function accelOf(d){
     if (d == null || d.n5 == null || d.n20 == null) return null;
     return d.n5/5 - d.n20/20;
+  }
+  // 滑鼠提示的「力道變化」（2026-11-03 使用者：近 20 日大賣、近 5 日小賣卻寫成「買盤加速」很不 OK）：
+  // 不再用「買盤加速」這種名字，直接寫兩個每天平均＋一句結論。還在賣、只是賣得少，寫「賣壓減輕」，不會看起來像在買。
+  // 2026-11-03 使用者：結論統一用泡泡圖的四個名稱（跟 catOf 同一個分法）；正負號反過來的另外加註
+  function flowWord(n5, n20){
+    var d5 = n5/5, d20 = n20/20, a = d5 - d20;
+    if (n5 > 0) return a > 0 ? '加速流入' + (d20 < 0 ? '（由賣轉買）' : '') : '流入放緩';
+    return a > 0 ? '流出放緩' : '加速流出' + (d20 > 0 ? '（由買轉賣）' : '');
+  }
+  function flowAvg(n5, n20){
+    var w = function(v){ return (v >= 0 ? '買 ' : '賣 ') + Math.abs(v).toFixed(1) + ' 億'; };
+    return '每天平均：近 5 日' + w(n5/5) + '，近 20 日' + w(n20/20);
+  }
+  function flowTip(n5, n20){
+    if (n5 == null || n20 == null) return '';
+    return flowAvg(n5, n20) + ' → <b>' + flowWord(n5, n20) + '</b>';
   }
   function catOf(n5, a){
     if (n5 > 0 && a > 0)  return 'green';
@@ -80,6 +97,9 @@ var CHART = (function(){
   function n2(v){ return v==null ? '—' : (v>0?'+':'')+v.toFixed(2); }
 
   /* items: [{id,label,x,y,size,cat,ring,ringText,tip}] */
+  // 每張圖（opts.keep 當名字）最後看的範圍與點選的象限：點泡泡展開成分股會整張重畫，
+  // 2026-11-04 起放大到某個象限後點泡泡，重畫完要停在原本的位置（opts.restore），不要跳回全景
+  var SAVED = {};
   function draw(host, items, opts){
     opts = opts || {};
     var W = 1200, H = 620;
@@ -110,6 +130,13 @@ var CHART = (function(){
     var V = {x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1};
     var PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
     var MIN_FRAC = 0.04;                       // 最多放大 25 倍
+    var curQ = null;                           // 目前點選的象限（上方四張卡片），null＝沒選
+    var sv = opts.keep && opts.restore ? SAVED[opts.keep] : null;
+    if (sv){
+      V = {x0: Math.max(B.x0, sv.V.x0), x1: Math.min(B.x1, sv.V.x1), y0: Math.max(B.y0, sv.V.y0), y1: Math.min(B.y1, sv.V.y1)};
+      if (!(V.x1 > V.x0 && V.y1 > V.y0)) V = {x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1};
+      else curQ = sv.q;
+    }
     function px(v){ return PAD.l + (symlog(v) - V.x0) / (V.x1 - V.x0) * PW; }
     function py(v){ return H - PAD.b - (symlog(v) - V.y0) / (V.y1 - V.y0) * PH; }
     function invS(u){ return (u < 0 ? -1 : 1) * (Math.pow(10, Math.abs(u)) - 1); }
@@ -118,7 +145,7 @@ var CHART = (function(){
     var rMin = opts.rMin || 3.5, rMax = opts.rMax || 30;
     function rad(s){ return rMin + (rMax - rMin) * Math.sqrt((s||0)/maxSize); }
 
-    function render(){
+    function render(quick){
     var L = PAD.l, R = W - PAD.r, T = PAD.t, Bt = H - PAD.b;
     function clampv(v, a, b){ return Math.max(a, Math.min(b, v)); }
     var x0 = px(0), y0 = py(0), s = [];
@@ -157,13 +184,17 @@ var CHART = (function(){
     if (y0 >= T && y0 <= Bt) s.push('<line x1="'+PAD.l+'" x2="'+(W-PAD.r)+'" y1="'+y0+'" y2="'+y0+'" class="zl"/>');
 
     // 象限標籤
+    var qboxes = [];      // 象限標籤的範圍：名字標籤不能壓上去（2026-10-28 使用者：鴻海、伺服器 ODM 蓋住「加速流入 ★」）
     function ql(t, x, y, anchor, c){
+      var qw = 0; for (var qi = 0; qi < t.length; qi++) qw += t.charCodeAt(qi) > 255 ? 14.5 : 14.5 * 0.62;
+      var qx0 = anchor === 'end' ? x - qw : x;
+      qboxes.push([qx0 - 4, qx0 + qw + 4, y - 16, y + 5]);
       return '<text x="'+x+'" y="'+y+'" class="ql" text-anchor="'+anchor+'" fill="'+c+'">'+t+'</text>';
     }
-    if (x0 < R && y0 > T)  s.push(ql('漲潮 · 加速流入 ★', W-PAD.r-10, PAD.t+18, 'end',   CAT.green.color));
-    if (x0 > L && y0 > T)  s.push(ql('觀望 · 流出但放緩', PAD.l+10,   PAD.t+18, 'start', CAT.gray.color));
-    if (x0 < R && y0 < Bt) s.push(ql('輪動 · 流入但放緩', W-PAD.r-10, H-PAD.b-10, 'end',   CAT.yellow.color));
-    if (x0 > L && y0 < Bt) s.push(ql('退潮 · 加速流出',   PAD.l+10,   H-PAD.b-10, 'start', CAT.red.color));
+    if (x0 < R && y0 > T)  s.push(ql('加速流入 ★', W-PAD.r-10, PAD.t+18, 'end',   CAT.green.color));
+    if (x0 > L && y0 > T)  s.push(ql('流出放緩', PAD.l+10,   PAD.t+18, 'start', CAT.gray.color));
+    if (x0 < R && y0 < Bt) s.push(ql('流入放緩', W-PAD.r-10, H-PAD.b-10, 'end',   CAT.yellow.color));
+    if (x0 > L && y0 < Bt) s.push(ql('加速流出',   PAD.l+10,   H-PAD.b-10, 'start', CAT.red.color));
 
     // 軸名
     // 橫軸標題跟縱軸同一個寫法：箭頭＋中間講「量的是什麼」，置中放在繪圖區下方。
@@ -175,7 +206,7 @@ var CHART = (function(){
     // writing-mode:vertical-rl + text-orientation:upright 才是中文的直排，
     // 字保持正立、由上往下讀。箭頭也要跟著改成 ↑↓，← → 直排會指錯方向。
     // 直排標題以繪圖區垂直中心為錨點（text-anchor:middle 在直排時就是上下置中）
-    s.push('<text class="axn axv" x="18" y="'+(PAD.t + PH/2)+'" text-anchor="middle">↑ 更偏買　　比近20日平均　　更偏賣 ↓</text>');
+    s.push('<text class="axn axv" x="18" y="'+(PAD.t + PH/2)+'" text-anchor="middle">↑ 轉強　　力道變化（跟近 20 日比）　　轉弱 ↓</text>');
 
     // 繪製順序（由下而上）：背景 → 其餘大到小 → **當天前 TOP_N 名**。
     //
@@ -202,14 +233,16 @@ var CHART = (function(){
     // .bt / .bl 在 CSS 已經是 pointer-events:none，移出來不影響 hover。
     var labels = [];
 
-    // 粗估文字寬度：中日韓字元約等於字級，ASCII 約 0.55 倍。
+    // 粗估文字寬度：中日韓字元約等於字級，ASCII 約 0.6 倍（粗體）。
+    // 2026-10-28：原本用 11.5px 估，但 CSS 的 .bl 是 13px 粗體 → 每個標籤估窄了一截，防重疊漏掉（使用者回報標籤疊在一起）
     function textW(t, fs){
       var w = 0;
-      for (var i = 0; i < t.length; i++) w += t.charCodeAt(i) > 255 ? fs : fs * 0.55;
+      for (var i = 0; i < t.length; i++) w += t.charCodeAt(i) > 255 ? fs : fs * 0.62;
       return w;
     }
     // 已放置的標籤框，用來擋重疊。依名次由前往後放，所以衝突時大的贏。
-    var placed = [];
+    // 一開始先放：四角的象限標籤、半徑 ≥ 10 的大泡泡（標籤不要蓋在大泡泡上，看不清楚）
+    var placed = qboxes.slice();
     function fits(x0b, x1b, y0b, y1b){
       if (x0b < PAD.l || x1b > W - PAD.r) return false;   // 超出繪圖區就不畫
       for (var i = 0; i < placed.length; i++){
@@ -251,12 +284,17 @@ var CHART = (function(){
     // 所以改成：全部都送進來排，依金額由大到小放，放得下就放、疊到了就跳過。
     // 大的先放代表衝突時讓位的一定是比較不重要的那顆，而且標出來的保證讀得到
     // ——Tide 是每顆都標，但它沒有防重疊，標籤互相壓住的地方其實也讀不到。
+    var bigs = [];                                   // 大泡泡的範圍（自己的標籤本來就排在泡泡外圍，不會撞到自己）
+    if (!quick) real.forEach(function(d){
+      var r0 = rad(d.size), bx = px(d.x), by = py(d.y);
+      if (r0 >= 10 && !d.bg) bigs.push([bx - r0 * 0.8, bx + r0 * 0.8, by - r0 * 0.8, by + r0 * 0.8, d]);
+    });
     real.forEach(function(d, i){
-      if (!d.label) return;
+      if (quick || !d.label) return;          // 動畫影格不排名字，停下來才排（2026-10-24 平滑縮放）
       var r = rad(d.size);
       var cx = px(d.x), cy = py(d.y);
       if (cx < L || cx > R || cy < T || cy > Bt) return;
-      var w = textW(String(d.label), 11.5), h = 13;
+      var w = textW(String(d.label), 13) + 4, h = 15;
 
       // **八個方位 × 兩圈距離，不是只有上下。**
       //
@@ -286,6 +324,12 @@ var CHART = (function(){
         var x1b = x0b + w;
         var y0b = ty - h + 2, y1b = ty + 3;
         if (y0b < PAD.t || y1b > H - PAD.b) continue;   // 上下也要留在繪圖區內
+        var hitBig = false;
+        for (var bi = 0; bi < bigs.length; bi++){
+          var bg0 = bigs[bi];
+          if (bg0[4] !== d && x0b < bg0[1] && x1b > bg0[0] && y0b < bg0[3] && y1b > bg0[2]){ hitBig = true; break; }
+        }
+        if (hitBig) continue;
         if (!fits(x0b, x1b, y0b, y1b)) continue;
         if (c0.lead){
           // 引線：從泡泡邊緣拉到標籤靠泡泡的那一側，細且淡，不要搶過資料。
@@ -308,11 +352,14 @@ var CHART = (function(){
       '<div class="zctl">'+
         '<button type="button" data-z="in" title="放大">＋</button>'+
         '<button type="button" data-z="out" title="縮小">－</button>'+
-        (zoomed ? '<button type="button" data-z="reset" title="回到全景">重設</button>' : '')+
+        // 2026-11-05 使用者：用一用會停在某一區 → 「全部顯示」一直放著（沒放大時淡一點）
+        '<button type="button" data-z="reset" class="zall'+(zoomed?'':' off')+'" title="回到全景，四個區域都看得到">全部顯示</button>'+
       '</div>'+
       '<div class="zhint">滾輪或右上按鈕縮放　拖曳平移　連點兩下重設</div>'+
       '<div class="tip" id="bubtip"></div></div>';
 
+    if (quick) return;                          // 動畫影格：不綁事件，最後一格（quick=false）才綁
+    if (opts.keep) SAVED[opts.keep] = {V: {x0: V.x0, x1: V.x1, y0: V.y0, y1: V.y1}, q: zoomed ? curQ : null};
     // hover tooltip
     var tip = host.querySelector('#bubtip');
     var wrap = host.querySelector('.chartwrap');
@@ -353,23 +400,96 @@ var CHART = (function(){
       return [Math.max(bLo, nlo), Math.min(bHi, nhi)];
     }
     // fx / fy：游標在繪圖區裡的相對位置（0~1，fy 由下往上）
-    function zoomBy(f, fx, fy){
-      var a = zoomAxis(V.x0, V.x1, B.x0, B.x1, f, fx);
-      var b = zoomAxis(V.y0, V.y1, B.y0, B.y1, f, fy);
-      V.x0 = a[0]; V.x1 = a[1]; V.y0 = b[0]; V.y1 = b[1];
-      render();
+    // ── 平滑過渡（2026-10-24 使用者：縮放和拖曳不要一格一格跳）──
+    // 縮放：不直接跳到新範圍，而是設定「目標範圍 G」，每一影格把 V 往 G 靠一段（約 0.2 秒到位）。
+    // 連續滾動時目標會一直往前推，畫面跟著滑過去，不會一格一格頓。
+    // 中間影格用 render(true)：只畫泡泡和格線，名字等停下來再一次排好（不然名字會一路亂跳）。
+    var G = null, raf = 0, settleT = 0;
+    var DUR = 200;
+    // 排下一個影格：requestAnimationFrame 為主；分頁在背景、視窗被遮住時瀏覽器會暫停它，
+    // 所以另外排一個 20ms 的 setTimeout 當備援，哪個先到用哪個（不會因此卡住不動）。
+    function tick(){
+      if (raf) return;
+      var fired = false;
+      var go = function(){ if (fired) return; fired = true; frame(); };
+      raf = requestAnimationFrame(go);
+      setTimeout(go, 20);
     }
-    function resetView(){ V.x0 = B.x0; V.x1 = B.x1; V.y0 = B.y0; V.y1 = B.y1; render(); }
+    function frame(){
+      raf = 0;
+      if (G){
+        var k = Math.min(1, (performance.now() - G.t0) / DUR);
+        var e = 1 - Math.pow(1 - k, 3);                     // easeOutCubic
+        V.x0 = G.s.x0 + (G.x0 - G.s.x0) * e; V.x1 = G.s.x1 + (G.x1 - G.s.x1) * e;
+        V.y0 = G.s.y0 + (G.y0 - G.s.y0) * e; V.y1 = G.s.y1 + (G.y1 - G.s.y1) * e;
+        if (k < 1){ render(true); tick(); return; }
+        G = null;
+      }
+      render(true);
+      settle();
+    }
+    // 停下來 120ms 後才完整重畫（排名字、綁 hover／點擊）
+    function settle(){
+      clearTimeout(settleT);
+      settleT = setTimeout(function(){ if (!G && !drag) render(false); }, 120);
+    }
+    function animateTo(t){
+      var from = G ? {x0: G.x0, x1: G.x1, y0: G.y0, y1: G.y1} : null;   // 連續滾動：以目前目標為基準往前推
+      G = {s: {x0: V.x0, x1: V.x1, y0: V.y0, y1: V.y1}, x0: t.x0, x1: t.x1, y0: t.y0, y1: t.y1,
+           t0: performance.now()};
+      tick();
+      return from;
+    }
+    function zoomBy(f, fx, fy){
+      var base = G ? {x0: G.x0, x1: G.x1, y0: G.y0, y1: G.y1} : V;
+      var a = zoomAxis(base.x0, base.x1, B.x0, B.x1, f, fx);
+      var b = zoomAxis(base.y0, base.y1, B.y0, B.y1, f, fy);
+      animateTo({x0: a[0], x1: a[1], y0: b[0], y1: b[1]});
+    }
+    function resetView(){ curQ = null; markQ(); animateTo({x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1}); }
+    // 點上方四張象限卡片（2026-11-04 使用者）：放大到那個象限——從零軸到那一區最遠的泡泡，四周留一點邊（含泡泡半徑）；
+    // 那一區沒有泡泡就放大成整個象限。再點同一張回到全景
+    function quadTo(k){
+      if (!k || k === curQ){ resetView(); return; }
+      curQ = k;
+      var right = k === 'green' || k === 'yellow', top = k === 'green' || k === 'gray';
+      var pts = items.filter(function(d){ return !d.bg && d.cat === k; });
+      var xs = pts.map(function(d){ return symlog(d.x); }), ys = pts.map(function(d){ return symlog(d.y); });
+      var xa = right ? 0 : (xs.length ? Math.min.apply(null, xs) : B.x0), xb = right ? (xs.length ? Math.max.apply(null, xs) : B.x1) : 0;
+      var ya = top ? 0 : (ys.length ? Math.min.apply(null, ys) : B.y0), yb = top ? (ys.length ? Math.max.apply(null, ys) : B.y1) : 0;
+      var minX = (B.x1 - B.x0) * MIN_FRAC * 2, minY = (B.y1 - B.y0) * MIN_FRAC * 2;
+      if (xb - xa < minX){ if (right) xb = xa + minX; else xa = xb - minX; }
+      if (yb - ya < minY){ if (top) yb = ya + minY; else ya = yb - minY; }
+      var fx = 0.05 + (rMax + 12) / PW, fy = 0.07 + (rMax + 12) / PH;
+      var dx = (xb - xa) * fx, dy = (yb - ya) * fy;
+      animateTo({x0: Math.max(B.x0, xa - dx), x1: Math.min(B.x1, xb + dx), y0: Math.max(B.y0, ya - dy), y1: Math.min(B.y1, yb + dy)});
+      markQ();
+    }
+    function cards(){ return host.parentNode ? host.parentNode.querySelectorAll('.qcard[data-q]') : []; }
+    function markQ(){ [].forEach.call(cards(), function(c){ c.classList.toggle('on', c.getAttribute('data-q') === curQ); }); }
+    [].forEach.call(cards(), function(c){
+      c.onclick = function(){
+        // 先把四張卡片拉到視窗上方（2026-11-05 使用者：原本對齊圖的上緣，卡片被推出視窗外），圖的高度已限制成卡片＋圖一個畫面放得下
+        var tb = document.getElementById('topbar'), hb = tb ? tb.getBoundingClientRect().bottom : 60;
+        var row = c.parentNode, r = (row || host).getBoundingClientRect(), y = r.top + window.pageYOffset - hb - 8;
+        window.scrollTo(0, y < 0 ? 0 : y);
+        quadTo(c.getAttribute('data-q'));
+      };
+    });
+    markQ();
+    // 拖曳：滑鼠移動只改範圍，一個影格最多畫一次（requestAnimationFrame 合併），放開才完整重畫
     function panBy(dxFrac, dyFrac){
+      G = null;
       var sx = V.x1 - V.x0, sy = V.y1 - V.y0;
       var nx0 = Math.max(B.x0, Math.min(B.x1 - sx, V.x0 - dxFrac * sx));
       var ny0 = Math.max(B.y0, Math.min(B.y1 - sy, V.y0 + dyFrac * sy));
       V.x0 = nx0; V.x1 = nx0 + sx; V.y0 = ny0; V.y1 = ny0 + sy;
-      render();
+      tick();
     }
     function relPos(ev){
       var svg = host.querySelector('svg'); if (!svg) return null;
       var r = svg.getBoundingClientRect();
+      if (!r.width || !r.height) return null;          // 還沒排版好（寬高 0）就不處理，不然會算出 NaN 讓整張圖壞掉
       var fx = (ev.clientX - r.left) * W / r.width, fy = (ev.clientY - r.top) * H / r.height;
       return {fx: Math.max(0, Math.min(1, (fx - PAD.l) / PW)),
               fy: Math.max(0, Math.min(1, 1 - (fy - PAD.t) / PH)),
@@ -402,18 +522,20 @@ var CHART = (function(){
       drag = {x: ev.clientX, y: ev.clientY};
     };
     host.onmouseup = host.onmouseleave = function(){
+      var was = !!drag && moved;
       drag = null;
+      if (was) settle();                        // 拖曳結束：補上名字與 hover
       // click 在 mouseup 之後才觸發；下一輪事件再清掉，這樣拖曳結束不會誤開面板。
       setTimeout(function(){ host._moved = false; }, 0);
     };
     host.ondblclick = function(){ resetView(); };
 
-    render();
+    render(false);
   }
 
   function legend(counts, unit){
     return '<div class="qcards">' + CAT_ORDER.map(function(k){
-      return '<div class="qcard" style="--qc:'+CAT[k].color+'">'+
+      return '<div class="qcard" data-q="'+k+'" style="--qc:'+CAT[k].color+'">'+
              '<div class="qn">'+CAT[k].label+'</div>'+
              '<div class="qv">'+(counts[k]||0)+'<span>'+unit+'</span></div>'+
              '<div class="qs">'+CAT[k].sub+'</div></div>';
@@ -421,7 +543,7 @@ var CHART = (function(){
   }
 
   return {
-    accelOf: accelOf, catOf: catOf, CAT: CAT, CAT_ORDER: CAT_ORDER,
+    accelOf: accelOf, catOf: catOf, flowTip: flowTip, flowWord: flowWord, flowAvg: flowAvg, CAT: CAT, CAT_ORDER: CAT_ORDER,
     draw: draw, legend: legend, n1: n1, n2: n2, esc: esc
   };
 })();

@@ -395,6 +395,18 @@ def apply_official(wk: str, data: dict, scope: set) -> tuple[int, int]:
     return upd, new
 
 
+def local_latest_week() -> str | None:
+    """本機集保最新週次（看 2330 的網站紀錄；沒有就看任一檔）。"""
+    for f in [WEB_DIR / "2330.json", *sorted(WEB_DIR.glob("*.json"))[:5]]:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8")).get("dates") or []
+            if d:
+                return d[0]
+        except (OSError, ValueError):
+            continue
+    return None
+
+
 def latest_week() -> str | None:
     """用一檔大型股探測站上最新的集保週次，避免整批抓完才發現沒更新。"""
     rec = fetch_one("2330")
@@ -412,6 +424,19 @@ def weekly(gap: float, include_sheet: bool, all_market: bool = False) -> int:
 
     # 先走集保官方開放資料（全市場一次到位、不落後）。成功就結束；失敗才退回 norway 逐檔抓。
     off = official_week()
+    # **開放資料可能比我們手上的還舊**（2026-10-23 實測：官網查詢頁已是 10/16，開放資料卻退回 10/08）。
+    # 以前只要拿到東西就算成功、也不退回 norway，結果整週卡在舊資料（10/16 那週拖到週日才抓到）。
+    # 現在：官方週次沒有比本機新 → 看 norway 有沒有比本機新；都沒有就當「還沒公布」，
+    # 回非 0 讓下一次排程（週五 21:30 → 週六 09:00 → 週六 10:00 補跑）繼續重試，不上架舊東西。
+    have = local_latest_week()
+    if off and have and off[0] <= have:
+        log(f"集保官方開放資料仍是 {off[0]}，沒有比本機的 {have} 新。")
+        off_wk, off = off[0], None
+        import os as _os
+        nw = None if _os.environ.get("FLOW_CLOUD") == "1" else latest_week()
+        if not nw or nw <= have:
+            raise SystemExit(f"集保這週還沒公布（官方開放資料 {off_wk}、norway {nw or '查不到'}、本機已有 {have}），下一次排程再試。")
+        log(f"  norway 已經有 {nw}，改用 norway 逐檔更新。")
     if off:
         wk, data = off
         log(f"集保官方開放資料：{wk}　{len(data)} 檔")

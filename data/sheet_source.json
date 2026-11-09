@@ -1,4 +1,4 @@
 {
   "_說明": "「每日投資組合觀測輪動表 · 輪動總表」分頁用 Google Sheet 的『發布到網路 → CSV』產生的公開網址。daily.py 每天會抓這個來同步『我的族群』。重新發布或換分頁時要更新這裡。",
-  "csv_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzO8N9SmUzu4gY568KgsGFqFe5WsiJHDYflGYMVO8XY4wGA2Oh7oXlym8HNAG1j6oLbYr4xW_biT0m/pub?gid=1160352130&single=true&output=csv"
+  "csv_url": "https://docs.google.com/spreadsheets/d/e/YOUR_PUBLISHED_SHEET_ID/pub?output=csv"
 }

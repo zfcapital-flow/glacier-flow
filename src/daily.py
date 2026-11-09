@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-每日更新流程（兩個版本一起更新）
-================================
-1. Tide 版資料   — 抓 Tide 最新交易日
-2. 自建版資料     — 抓證交所／櫃買最近缺的交易日
-3. 集保增量      — 補「今天新出現、以前沒抓過」的股票
-4. Tide 版成品   — output/資金流向選股對照.html
-5. 自建版成品     — output/資金流向選股對照_自建.html
+每日更新流程（對外版）
+======================
+由 GitHub Actions（.github/workflows/daily.yml）一天跑三次：08:00 盤前、17:50 盤後、21:40 晚上。
+1. 自建版資料   — 證交所／櫃買最近缺的交易日、開高低收、月營收、EPS、企業重訊、法說會清單
+2. 集保         — 週五晚上試抓本週集保
+3. 股票期貨、大盤觀測
+4. 自建版成品   — output/資金流向選股對照_自建.html ＋ web/
+5. 上架         — web/deploy.json 存在才推到 Cloudflare Pages
 
-由 `每日更新.bat` 呼叫。**流程寫在這裡而不是寫在 .bat 裡**，因為 cmd.exe 讀 .bat
-是用系統 ANSI 編碼（Big5）而非 UTF-8，中文寫進 .bat 會變亂碼並被當成指令執行。
-.bat 只留純 ASCII，所有中文由 Python 印。
+重大新聞、政策專區不在這裡抓：由每小時的 news.yml（info_refresh.py）負責，這裡建置時直接用它存好的那份。
+本機要手動跑也可以：python -X utf8 src/daily.py
 
 用法：
     python daily.py
@@ -28,14 +28,9 @@ import sys
 import time
 from pathlib import Path
 
-# 排程只部署 release/ 裡已核准的版本；src/ 的修改要跑 release.py 才會上線（2026-10-16）
-os.environ.setdefault("FLOW_RELEASE", "1")
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build            # noqa: E402
 import selfbuilt        # noqa: E402
-import etf_pcf          # noqa: E402
-import drive_reports    # noqa: E402
 import futures          # noqa: E402
 import line_push        # noqa: E402
 import sheet_sync       # noqa: E402
@@ -43,12 +38,10 @@ import tdcc_fetch       # noqa: E402
 import twse             # noqa: E402
 
 TWSE_BACK = 7          # 自建版每次往前檢查幾個平日（已快取的會跳過）
-ETF_BACK = 10          # 主動 ETF 往前檢查幾個交易日。已抓過的會跳過，
-                       # 設 10 是為了補「某天流程沒跑」留下的洞。
 
 # 上架設定檔。**存在才部署**，所以沒要分享的人完全不受影響，
-# 也不必在排程或 .bat 上多掛參數——那種要記得加的旗標遲早會漏掉。
-#   web/deploy.json  →  {"project": "glacier-flow"}
+# 也不必在排程上多掛參數——那種要記得加的旗標遲早會漏掉。雲端由 write_config.py 依 Secrets 寫出這個檔。
+#   web/deploy.json  →  {"project": "YOUR_PAGES_PROJECT"}
 DEPLOY_CFG = Path(__file__).resolve().parent.parent / "web" / "deploy.json"
 
 
@@ -90,11 +83,16 @@ def deploy() -> None:
         print("  找不到 wrangler，略過上架。安裝：npm install -g wrangler")
         return
     web = DEPLOY_CFG.parent
+    # wrangler 從 cwd 底下的 functions/ 打包畫線 API（cf_pages/functions/），所以 cwd 用 cf_pages/。
+    # 只有 /internal/api/* 走 functions，其他都是靜態檔（不用每次開頁都跑一次 function）。
+    fn_dir = web.parent / "cf_pages"
+    (web / "_routes.json").write_text(
+        '{"version":1,"include":["/internal/*"],"exclude":[]}', encoding="utf-8")
     print(f"  wrangler pages deploy → {proj}")
     try:
         r = subprocess.run([exe, "pages", "deploy", str(web), "--project-name", proj],
                            capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=900)
+                           errors="replace", timeout=900, cwd=str(fn_dir))
     except Exception as e:
         print(f"  [注意] 上架失敗（{e}），本機成品不受影響。")
         return
@@ -144,8 +142,6 @@ def main(argv: list) -> int:
     if do_tdcc:
         steps.append("tdcc")
     if do_self:
-        steps.append("etf")
-    if do_self:
         steps.append("fut")
     if do_tide:
         steps.append("tide_out")
@@ -160,10 +156,8 @@ def main(argv: list) -> int:
 
     rule("資金流向 × 藏鋒選股 — 每日更新")
     print("")
-    print("  藏鋒選股約 16:00 更新、Tide 約 18:30 更新，")
-    print("  證交所與櫃買的法人資料約 16:00~18:00 陸續出。")
-    print("  Tide 版一律以 Tide 的日期為準，所以 18:30 前跑會拿到前一個交易日，")
-    print("  這是正常的；自建版不受 Tide 影響，官方資料一出就抓得到。")
+    print("  證交所與櫃買：收盤約 15:40、三大法人約 17:45、融資約 21:00 公布。")
+    print("  還沒公布的會跳過，下一輪再補。")
 
     n = 0
     try:
@@ -185,6 +179,26 @@ def main(argv: list) -> int:
             print(f"  檢查最近 {TWSE_BACK} 個平日，已快取的會跳過。")
             print("")
             twse.main(["--back", str(TWSE_BACK)])
+            # 開高低收（K 線、大盤觀測「站上均線比例／MMTH」）。補最近 10 個平日、已抓過的跳過。
+            # data/_ohlc 有進倉庫，雲端也有歷史，照常抓。
+            try:
+                import ohlc
+                print("")
+                print("  開高低收（K 線、站上均線比例、MMTH）：")
+                ohlc.main(["--backfill", "10"])
+            except Exception as e:                                   # noqa: BLE001
+                print(f"  [注意] 開高低收抓取失敗（{e}），K 線與市場寬度會停在前一天。")
+            # 月營收、EPS（個股頁「基本資訊」）：只補沒抓過的、重抓公布中的那一期，平常幾秒就跑完。
+            # 企業重訊（個股頁「企業價值」）、法說會簡報清單（「財報法說」）。
+            # 重大新聞、政策專區由每小時的 news.yml 負責，這裡不重複抓（兩邊同時改同一份檔，存回倉庫時會衝突）。
+            for mod, what in (("revenue", "月營收"), ("eps", "EPS／季財報"), ("mops_news", "企業重訊"),
+                              ("conf_slides", "法說會簡報清單")):
+                try:
+                    print("")
+                    print(f"  {what}：")
+                    __import__(mod).main([])
+                except Exception as e:                                   # noqa: BLE001
+                    print(f"  [注意] {what}抓取失敗（{e}），個股頁沿用上次的資料。")
 
         if do_tdcc:
             n += 1; step(n, total, "集保增量")
@@ -211,17 +225,6 @@ def main(argv: list) -> int:
                 except SystemExit as e:
                     print(f"  [注意] 本週集保試抓沒有完成（{e}），週六早上會再抓。")
 
-        # 主動 ETF 的 PCF。**排在成品之前**，不然今天的進出要等明天才看得到。
-        # 失敗不中斷：抓不到就沿用既有的日檔，成品裡那一頁會停在前一天。
-        if do_self:
-            n += 1; step(n, total, "主動 ETF 持股")
-            print("  統一投信 PCF，每個交易日收盤後揭露。只補缺的日子。")
-            print("")
-            try:
-                etf_pcf.main(["--back", str(ETF_BACK)])
-            except Exception as e:
-                print(f"  [注意] 主動 ETF 抓取失敗（{e}），沿用既有資料。")
-
         # 股票期貨成交量（排行榜「成交量」頁右欄）。失敗不中斷。
         # 期交所的日行情收盤後約 15:00 就有，比法人資料早，不會是瓶頸。
         if do_self:
@@ -233,12 +236,13 @@ def main(argv: list) -> int:
             except Exception as e:
                 print(f"  [注意] 股票期貨抓取失敗（{e}），沿用既有資料。")
 
-        # 藏鋒報告索引（雲端硬碟 1.資訊摘要 的清單）。不佔步驟數；沒設定就略過，失敗沿用舊清單。
+        # 大盤觀測：指數季線、融資維持率、費半、MMTH／NDTH。不佔步驟數，失敗沿用舊資料。
         if do_self:
             try:
-                drive_reports.main([])
+                import market_extra
+                market_extra.daily()
             except Exception as e:
-                print(f"  [注意] 藏鋒報告索引失敗（{e}），沿用既有清單。")
+                print(f"  [注意] 市場儀表資料失敗（{e}），沿用既有資料。")
 
         if do_tide:
             n += 1; step(n, total, "Tide 版成品")
@@ -261,6 +265,7 @@ def main(argv: list) -> int:
                 line_push.main([])
             except Exception as e:                            # noqa: BLE001
                 print(f"  [注意] LINE 推播失敗（{e}），不影響其他步驟。")
+
 
     except SystemExit as e:
         if e.code not in (0, None):

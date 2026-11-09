@@ -1,21 +1,17 @@
-# 資金流向 × 藏鋒選股：每日更新（取代本機 Windows 排程）
+# 對外版：每日更新。抓資料 → 建置 → 推到 Cloudflare Pages（有 CLOUDFLARE_API_TOKEN 才上架）→ 資料存回倉庫。
 #
-# 時間是 UTC（台灣 = UTC+8）。GitHub 的排程常晚 5～30 分鐘才開始，所以選在資料公布之後留一點餘裕：
-#   15:45  選股站名單、收盤價（約 15:00～15:40 公布）
-#   16:45  三大法人、主動 ETF（約 16:30～17:45 陸續公布）
-#   17:45  法人補齊
-#   19:00  保險再跑一次
-#   21:30  融資（約 21:00 公布）；週五順便抓本週集保
-# 每次都是完整的 daily.py：已抓過的會跳過、LINE 同一天同一則只送一次，重跑不會重複。
+# 對外版只看盤前、盤後，一天三次就夠（時間是 UTC，台灣 = UTC+8；GitHub 的排程常晚 5～30 分鐘才開始）：
+#   08:00  盤前：美股收盤、費半、站上均線比例（重大新聞、政策專區由 news.yml 每小時抓）
+#   17:50  盤後：收盤價（約 15:40）、三大法人（約 17:45）
+#   21:40  晚上：融資融券、融資維持率（約 21:00）；週五順便抓本週集保
+# 每次都是完整的 daily.py：已抓過的會跳過，晚一點跑也會補齊，不會缺日子。
 name: 每日更新
 
 on:
   schedule:
-    - cron: '45 7 * * 1-5'
-    - cron: '45 8 * * 1-5'
-    - cron: '45 9 * * 1-5'
-    - cron: '0 11 * * 1-5'
-    - cron: '30 13 * * 1-5'
+    - cron: '0 0 * * 1-5'
+    - cron: '50 9 * * 1-5'
+    - cron: '40 13 * * 1-5'
   workflow_dispatch:
 
 # 跟每週集保共用同一組：一次只跑一個，不會兩個同時改資料、互相蓋掉
@@ -48,9 +44,12 @@ jobs:
         env:
           LINE_URL: ${{ secrets.LINE_URL }}
           LINE_SECRET: ${{ secrets.LINE_SECRET }}
-          REPORT_URL: ${{ secrets.REPORT_URL }}
-          REPORT_SECRET: ${{ secrets.REPORT_SECRET }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          ACCESS_TEAM: ${{ vars.ACCESS_TEAM }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+          LINE_EDITORS: ${{ vars.LINE_EDITORS }}
         run: python .github/scripts/write_config.py
 
       - name: 安裝 wrangler（要上架才裝）
@@ -74,4 +73,3 @@ jobs:
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
           exit 1
 
-# 2026-10-19：重新推送讓 GitHub 重新登記排程（10/17～10/19 排程一次都沒觸發）

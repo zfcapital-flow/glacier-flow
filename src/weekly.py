@@ -5,7 +5,7 @@
 ================
 集保每週五結算。先探測站上最新週次，只重抓落後的股票，再重建成品。
 
-由 `每週更新.bat` 呼叫。中文一律由 Python 印，理由見 daily.py 的說明。
+由 GitHub Actions（.github/workflows/weekly.yml）每週六 09:00 呼叫。
 
 用法：
     python weekly.py

@@ -1,6 +1,5 @@
 # ── 密碼：絕對不能進倉庫（雲端由 GitHub Secrets 在執行時寫出來）──
 data/_line/config.json
-data/_reports/config.json
 /web/deploy.json
 .dev.vars
 .env
@@ -18,9 +17,20 @@ __pycache__/
 # ── 本機才需要的 ──
 _backup/
 logs/
-data/_line/watch*.log
-data/_line/check_*.txt
-data/_etf_按生效日_備份/
 
 # ── Tide 快照：依規格 §2 不可外流，即使是私人倉庫也不放；自建版不需要它 ──
 data/20*-*-*/
+
+# ── 主力分點：對外版不提供，不進倉庫 ──
+data/_branch/
+data/_lines/
+
+# ── LINE 推播（建置時組的訊息、送出紀錄）：對外版不提供，不進倉庫 ──
+data/_line/
+
+# ── 集保官方原始 CSV：只是留存（每週約 2.4 MB），建置不讀，不進倉庫 ──
+data/_tdcc/official/
+
+# ── 企業重訊全文：每次由 data/_news 重新產生（mops_news.export_full），不進倉庫 ──
+# data/_news（重訊）、data/_rev（月營收）要進倉庫：雲端每次都從倉庫開始，沒存就沒有歷史。
+data/_newsfull/

@@ -158,10 +158,58 @@ def merge_map() -> dict:
     return dict(adj.get("merge", {})) if adj else {}
 
 
-def excluded_ids() -> set:
-    """分類調整表「從頁面排除」填 Y 的股號。排除的股票不出現在任何頁面、族群統計、LINE 訊息。"""
+HID_KEEP: set = set()   # 近 20 天入選過的隱藏股；main 每次建置前重算
+
+# 自動解除隱藏（2026-11-04 使用者：「被選到的隱藏股改成自動解除隱藏」）：
+# 被選股站選到的隱藏股記進 data/_dash/auto_unhide.json，從此不再隱藏（過了 20 天也不會藏回去），子產業用 hidden_class.json 的建議。
+# 分類調整表、custom_class.json 不動：那兩個是 LG 手動維護、push 會蓋掉；這個檔在 Mac 上自己長。
+# 手動整批解除的先例：11/04 那 178 檔（data/_dash/restored_20261104.json）。
+AUTO_UNHIDE = DATA_DIR / "_dash" / "auto_unhide.json"
+# hidden_class 的子產業有些是 10/28 合併前的舊名，改成現名
+SUB_RENAME = {"連接器｜傳統連接器": "連接器｜傳統連接器與線材", "連接器｜連接線材": "連接器｜傳統連接器與線材",
+              "企業軟體｜軟體代理與通路": "企業軟體", "雲端與資安｜代理與支付": "雲端與資安"}
+_AUTO = None
+
+
+def auto_unhide() -> dict:
+    """{股號: {date 第一次被選到, name, sub, theme}}"""
+    global _AUTO
+    if _AUTO is None:
+        try:
+            _AUTO = json.loads(AUTO_UNHIDE.read_text(encoding="utf-8"))
+        except Exception:                                      # noqa: BLE001
+            _AUTO = {}
+    return _AUTO
+
+
+def _update_auto_unhide(picks: dict, usable: list) -> None:
+    """近 20 個交易日被選股站選到的隱藏股，加進自動解除名單。"""
+    global _MDJ
     adj = _adjust()
-    return set(adj.get("exclude", set())) if adj else set()
+    ex = set(adj.get("exclude", set())) if adj else set()
+    auto = auto_unhide()
+    try:
+        hc = json.loads((DATA_DIR / "_dash" / "hidden_class.json").read_text(encoding="utf-8"))
+    except Exception:                                          # noqa: BLE001
+        hc = {}
+    new = {}
+    for d in usable[-20:]:
+        for sid in (picks.get(d) or {}):
+            if sid in ex and sid not in auto and sid not in new:
+                h = hc.get(sid) or {}
+                new[sid] = {"date": d, "name": h.get("name", ""), "sub": SUB_RENAME.get(h.get("sub", ""), h.get("sub", "")), "theme": h.get("theme", "")}
+    if new:
+        auto.update(new)
+        AUTO_UNHIDE.parent.mkdir(parents=True, exist_ok=True)
+        AUTO_UNHIDE.write_text(json.dumps(auto, ensure_ascii=False, indent=1), encoding="utf-8")
+        log(f"  自動解除隱藏：新增 {len(new)} 檔（{'、'.join(v['name'] or k for k, v in list(new.items())[:8])}{'…' if len(new) > 8 else ''}），累計 {len(auto)} 檔")
+    _MDJ = None                                                # 分類要用新名單重算
+
+
+def excluded_ids() -> set:
+    """分類調整表「從頁面排除」填 Y 的股號，扣掉自動解除隱藏的。排除的股票不出現在任何頁面、族群統計、LINE 訊息。"""
+    adj = _adjust()
+    return (set(adj.get("exclude", set())) if adj else set()) - set(auto_unhide())
 
 
 def promoted_subs() -> list:
@@ -319,6 +367,27 @@ def load_mdj() -> dict:
                 continue
             _MDJ["primary"][sid] = sub
             n_set += 1
+        # 自動解除隱藏的：custom_class 沒寫到的，用 hidden_class 建議的子產業；子產業還不存在就新開一組（只在這次建置裡）
+        n_au = 0
+        for sid, v in auto_unhide().items():
+            if sid in cc["primary"] or not v.get("sub"):
+                continue
+            if v["sub"] not in cc["sub_theme"] and v.get("theme"):
+                cc["sub_theme"][v["sub"]] = v["theme"]
+            _MDJ["primary"][sid] = v["sub"]
+            n_au += 1
+        if n_au:
+            log(f"  自動解除隱藏：{n_au} 檔歸到建議子產業")
+        # 沒寫在 primary 的股票（新股、平常隱藏的）還是 MoneyDJ 名稱：用 mdj_map 歸到自訂子產業，
+        # 不然會冒出只有一檔的舊名稱產業別。
+        mm = cc.get("mdj_map", {})
+        n_map = 0
+        for sid, p in list(_MDJ["primary"].items()):
+            if p not in cc["sub_theme"] and mm.get(p) in cc["sub_theme"]:
+                _MDJ["primary"][sid] = mm[p]
+                n_map += 1
+        if n_map:
+            log(f"  自訂分類：{n_map} 檔 MoneyDJ 舊名稱改歸自訂子產業")
         seg = {}
         for s in cc.get("seg", []):
             mem = [i for i in s["members"] if i not in ex2]
@@ -396,21 +465,26 @@ def _revenue() -> dict:
     訊號字串：h＝創 12 個月以上新高、a＝年增加速（近 3 月平均年增 ≥20% 且比前 3 月高 5 個百分點以上）、
     t＝年增轉正（前 3 個月都衰退、本月成長）。
 
-    **上線版（FLOW_RELEASE=1）先不帶**：畫面還在本機試做，帶了只會讓網站多下載 0.3 MB 用不到的資料。
+    2026-10-25 使用者說「營收圖上架」：上線版也帶（個股面板的月營收柱狀圖＋歷年單月營收折線圖）。
     """
-    import os
-    if os.environ.get("FLOW_RELEASE") == "1":
-        return {}
     base = DATA_DIR / "_rev"
     fs = sorted(base.glob("20??-??.json")) if base.exists() else []
     if len(fs) < 13:
         return {}
-    months = [f.stem for f in fs][-37:]
+    months = [f.stem for f in fs][-38:]                    # 訊號只看近 37 個月（回補到 2021 只給歷年折線圖用）；多抓 1 個月給公布中的月份
     tab = {mo: json.loads((base / f"{mo}.json").read_text(encoding="utf-8")) for mo in months}
     last = months[-1]
+    # 2026-11-04 使用者「月營收不見」：每月 1～10 號新月份檔只有已公布的幾十家（11/03 只有 55 家），
+    # 原本拿最新月份當名單，其他 1800 家整個消失。新月份家數不到上個月一半＝還在公布中：
+    # 已公布的用到新月份，還沒公布的照舊停在上個月（row[4]=1，面板改讀 mp 那組月份）。
+    partial = len(months) >= 2 and len(tab[last]) < len(tab[months[-2]]) * 0.5
+    full_m = months[:-1] if partial else months
     out = {}
-    for code, row in tab[last].items():
-        series = [(tab[mo].get(code) or [None, None, None, None]) for mo in months]
+    codes = list(tab[last]) + ([c for c in tab[full_m[-1]] if c not in tab[last]] if partial else [])
+    for code in codes:
+        late = partial and code not in tab[last]
+        win = (full_m if late else months)[-37:]
+        series = [(tab[mo].get(code) or [None, None, None, None]) for mo in win]
         rev = [r[1] for r in series]
         yoy = [r[3] for r in series]
         cur = rev[-1]
@@ -431,9 +505,387 @@ def _revenue() -> dict:
                 flags += "a"
             if y[-1] > 0 and all(v < 0 for v in y[-4:-1]):
                 flags += "t"
-        out[code] = [[None if v is None else round(v / 1e5, 2) for v in rev[-13:]],
-                     [None if v is None else round(v, 1) for v in yoy[-13:]], hi, flags]
-    return {"m": months[-13:], "s": out}
+        out[code] = [[None if v is None else round(v / 1e5, 4) for v in rev[-13:]],   # 4 位＝到萬（2026-11-09 小公司改用萬顯示，原本 2 位只到百萬，萬會變成 9,100 這種假整數）
+                     [None if v is None else round(v, 1) for v in yoy[-13:]], hi, flags] + ([1] if late else [])
+    # 歷年單月營收（2026-10-25 使用者：每一年一條線、橫軸 1～12 月；先只開 REV_YEARLY_IDS 試）
+    # data/_rev 回補到 2021-01；只取最近 5 個年度。{代號: {年: [12 個月，億，沒資料 null]}}
+    yr = {}
+    all_m = sorted(f.stem for f in fs)
+    years = sorted({mo[:4] for mo in all_m})[-5:]
+    ids = REV_YEARLY_IDS or list(out)
+    cache = {mo: (tab.get(mo) or json.loads((base / f"{mo}.json").read_text(encoding="utf-8"))) for mo in all_m if mo[:4] in years}
+    for code in ids:
+        per = {}
+        for y in years:
+            row = []
+            for k in range(1, 13):
+                r = (cache.get(f"{y}-{k:02d}") or {}).get(code)
+                row.append(None if not r or r[1] is None else round(r[1] / 1e5, 4))
+            if any(v is not None for v in row):
+                per[y] = row
+        if per:
+            yr[code] = per
+    res = {"m": months[-13:], "s": out, "y": yr}
+    if partial:
+        res["mp"] = full_m[-13:]
+    return res
+
+
+FIN_Q = 12      # 個股頁「價值面」季資料顯示幾季（3 年）
+
+
+def _fin() -> dict:
+    """季 EPS／季營收／利潤率（2026-10-29 使用者：個股頁價值面要 EPS、季 EPS 與季營收，毛利率、營益率一併處理）。
+
+    來源 data/_eps/<YYYY>Q<n>.json（eps.py，觀測站綜合損益表彙總表，年初累計），單季＝本季累計 − 上季累計。
+    最新一季財報還沒出來時，季營收先用月營收三個月加總（data/_rev）補上、EPS 與利潤率留空，畫面標「月營收加總」。
+    回傳 {"q": [季別], "s": {代號: [EPS, 營收(億), 營收年增%, 毛利率, 營業費用率, 營益率, 淨利率, 月營收補的(1/0)]}（每項 FIN_Q 個）,
+          "y": {代號: [[年, 全年或累計 EPS, 幾季], …近 5 年]}}
+    """
+    base = DATA_DIR / "_eps"
+    fs = sorted(base.glob("20??Q?.json")) if base.exists() else []
+    if not fs:
+        return {}
+    cum = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in fs}
+    qs = sorted(cum)
+
+    def prev(q):
+        y, n = int(q[:4]), int(q[5])
+        return f"{y}Q{n - 1}" if n > 1 else None
+
+    def single(code, q, k):
+        """單季值：第 k 欄（0 EPS、1 營收、2 毛利、3 營業費用、4 營業利益、5 稅前、6 母公司淨利）。"""
+        r = (cum.get(q) or {}).get(code)
+        if not r or r[k] is None:
+            return None
+        p = prev(q)
+        if p is None:
+            return r[k]
+        rp = (cum.get(p) or {}).get(code)
+        if not rp or rp[k] is None:
+            return None
+        return r[k] - rp[k]
+
+    # 季營收備援：財報還沒出來的季（最新一季陸續公布中，例：10 月底 2026Q3 只有 42 家）用月營收三個月加總
+    rev_dir = DATA_DIR / "_rev"
+    _mq = {}
+
+    def mq(q):
+        if q not in _mq:
+            yy, nn = int(q[:4]), int(q[5])
+            mfs = [rev_dir / f"{yy}-{m:02d}.json" for m in range(3 * nn - 2, 3 * nn + 1)]
+            d = None
+            if all(f.exists() for f in mfs):
+                mm = [json.loads(f.read_text(encoding="utf-8")) for f in mfs]
+                d = {c: sum(t[c][1] for t in mm) for c in mm[-1] if all(c in t and t[c][1] is not None for t in mm)}
+            _mq[q] = d or {}
+        return _mq[q]
+
+    last = qs[-1]
+    nxt = f"{last[:4]}Q{int(last[5]) + 1}" if last[5] != "4" else f"{int(last[:4]) + 1}Q1"
+    show = (qs + ([nxt] if mq(nxt) else []))[-FIN_Q:]
+    codes = set(cum[qs[-2]] if len(qs) > 1 else {}) | set(cum[last]) | set(mq(show[-1]))
+
+    def qrev(code, q):
+        """(單季營收 千元, 是不是月營收補的)"""
+        v = single(code, q, 1)
+        if v is not None:
+            return v, 0
+        v = mq(q).get(code)
+        return (v, 1) if v is not None else (None, 0)
+
+    out, yr, ann = {}, {}, {}
+    ya = sorted({q[:4] for q in qs})[-6:]
+    for code in codes:
+        row = [[] for _ in range(8)]
+        for q in show:
+            e = single(code, q, 0)
+            rv, filled = qrev(code, q)
+            rv0, _ = qrev(code, f"{int(q[:4]) - 1}Q{q[5]}")
+
+            def ratio(k):
+                v = None if filled or not rv or rv <= 0 else single(code, q, k)
+                return None if v is None else (round(v / rv * 100, 1) or 0.0)      # or 0.0：不要出現 -0.0
+            row[0].append(None if e is None else round(e, 2))
+            row[1].append(None if rv is None else round(rv / 1e5, 4))
+            row[2].append(None if (rv is None or not rv0 or rv0 <= 0) else (round((rv / rv0 - 1) * 100, 1) or 0.0))
+            row[3].append(ratio(2)); row[4].append(ratio(3)); row[5].append(ratio(4)); row[6].append(ratio(6))
+            row[7].append(filled)
+        # 金融業（銀行、證券、保險、金控）彙總表沒有毛利、營業利益，「收入」定義也跟一般公司不同（含投資損益，單季可以差好幾倍）
+        # → 只留 EPS，營收與利潤率清空，畫面就只畫 EPS（2026-10-29：富邦金單季「收入」38 億～1,246 億）
+        fin_co = all(single(code, q, 2) is None and single(code, q, 4) is None for q in qs[-8:] if code in cum.get(q, {}))
+        if fin_co:
+            for k in range(1, 8):
+                row[k] = [None] * len(show)
+        # 2026-11-04 使用者：EPS 要能看「近四季」→ 第 9 欄＝每季往回加總四季的 EPS（本季累計＋去年全年−去年同期累計）
+        tt = []
+        for q in show:
+            a_, y0 = (cum.get(q) or {}).get(code), int(q[:4]) - 1
+            b_, c_ = (cum.get(f"{y0}Q4") or {}).get(code), (cum.get(f"{y0}Q{q[5]}") or {}).get(code)
+            if not a_ or a_[0] is None:
+                tt.append(None)
+            elif q[5] == "4":
+                tt.append(round(a_[0], 2))
+            else:
+                tt.append(None if not (b_ and c_) or None in (b_[0], c_[0]) else round(a_[0] + b_[0] - c_[0], 2))
+        row.append(tt)
+        if any(v is not None for v in row[0]) or any(v is not None for v in row[1]):
+            out[code] = row
+        # 年度（2026-11-04 使用者：利潤率、費用率、EPS 要能切「年」）：該年最後一季的年初累計，當年還沒結束＝前 N 季
+        ar = []
+        for yy in ya:
+            got = [q for q in qs if q[:4] == yy and (cum[q].get(code) or [None])[0] is not None]
+            if not got:
+                ar.append(None)
+                continue
+            q = got[-1]
+            r = cum[q][code]
+            r0 = (cum.get(f"{int(yy) - 1}Q{q[5]}") or {}).get(code)
+            rv = None if fin_co else r[1]
+
+            def ar_ratio(k):
+                return None if not rv or rv <= 0 or r[k] is None else (round(r[k] / rv * 100, 1) or 0.0)
+            ar.append([round(r[0], 2), None if rv is None else round(rv / 1e5, 4),
+                       None if (rv is None or not r0 or not r0[1] or r0[1] <= 0) else (round((rv / r0[1] - 1) * 100, 1) or 0.0),
+                       ar_ratio(2), ar_ratio(3), ar_ratio(4), ar_ratio(6), int(q[5])])
+        if any(ar):
+            ann[code] = ar
+        # 年度 EPS：該年最後一個有資料的季的累計值（Q4＝全年）
+        ys = []
+        for yy in sorted({q[:4] for q in qs})[-5:]:
+            got = [q for q in qs if q[:4] == yy and code in cum[q] and cum[q][code][0] is not None]
+            if got:
+                ys.append([int(yy), cum[got[-1]][code][0], int(got[-1][5])])
+        if ys:
+            yr[code] = ys
+    # 同業損益基期比較（2026-10-31 同事同事）：只吃財報。全年＝Q4 累計；近四季＝最近一季累計＋去年全年−去年同期累計。
+    # 「最近一季」取已有上千家公布的那季，整組才比得起來（季報公布期間只有少數幾家的新一季）。
+    yrs = [y_ for y_ in sorted({q[:4] for q in qs}) if f"{y_}Q4" in cum][-5:]
+    lq = [q for q in qs if len(cum[q]) >= 1000][-1]
+
+    def peer(vals):
+        if not vals or vals[1] is None or vals[1] <= 0:
+            return None
+        return [round(vals[1] / 1e5, 1)] + [None if vals[k] is None else (round(vals[k] / vals[1] * 100, 1) or 0.0) for k in (2, 4, 6)]
+
+    def ttm(code):
+        a_ = cum[lq].get(code)
+        if lq[5] == "4":
+            return a_
+        y0 = int(lq[:4]) - 1
+        b_, c_ = cum.get(f"{y0}Q4", {}).get(code), cum.get(f"{y0}Q{lq[5]}", {}).get(code)
+        if not (a_ and b_ and c_):
+            return None
+        return [None if None in (a_[k], b_[k], c_[k]) else a_[k] + b_[k] - c_[k] for k in range(7)]
+
+    pv = {}
+    for code, row in out.items():
+        if all(v is None for v in row[1]):                    # 金融業上面清空了
+            continue
+        r_ = [peer(cum[f"{y_}Q4"].get(code)) for y_ in yrs] + [peer(ttm(code))]
+        if any(r_):
+            pv[code] = r_
+    y1, n1 = int(lq[:4]), int(lq[5])
+    t0 = f"{y1 - 1}Q{n1 + 1}" if n1 < 4 else f"{y1}Q1"
+    try:
+        import margin_cost
+        mgc = margin_cost.latest()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 融資推估算不出來（{e}），個股頁這段不顯示。")
+        mgc = {}
+    try:                                                      # 每天一份（2026-11-07 使用者：頁面跟著頁首日期），近 60 個交易日
+        import margin_cost
+        mgh = margin_cost.history(110)   # 2026-11-08 頁首放寬到 7/1 起，涵蓋整段
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 融資逐日推估算不出來（{e}），看舊日期時融資維持率不顯示。")
+        mgh = {}
+    return {"q": show, "s": out, "y": yr, "py": yrs + ["近四季"], "pv": pv, "pt": f"{t0}～{lq}", "mgc": mgc, "mgh": mgh, "ya": ya, "a": ann}
+
+
+# 歷年單月營收折線圖開給哪些股票（空 list＝全部）。2026-10-25 使用者：先 3017 試，同天改成全部股票。
+REV_YEARLY_IDS = []
+
+
+def _branches() -> dict:
+    """主力分點（2026-10-20 本機試做，上線版不帶）。見 branch_fetch.py／branch_flip.py。
+
+    {"n": [分點名稱...],                                 名稱只存一次，下面用編號（省一半以上）
+     "d": {日期: {代號: [買方Top15, 賣方Top15]}},        最近 KEEP_DAYS 個有分點資料的交易日（使用者要能切日期看）
+     "f": {分點: [隔日沖率, 短沖率, 大買次數]},         branch_flip.rank() 的結果，畫面用來掛「短沖」標
+     "k": {日期: {代號: [1日集中度%, 5日集中度%]}}}     2026-10-21 加：1 日／5 日籌碼標（5 日只有 1 日達標的才抓，其餘 null）
+    買方／賣方每列：[分點編號, 買進, 賣出, 買超(或賣超)]，單位張。
+    """
+    import os
+    if os.environ.get("FLOW_RELEASE") == "1":
+        return {}
+    base = DATA_DIR / "_branch"
+    if not base.exists():
+        return {}
+    KEEP_DAYS = 10
+    days = sorted(p.name for p in base.glob("20??-??-??") if p.is_dir())[-KEEP_DAYS:]
+    names, nid, d_out = [], {}, {}
+
+    def enc(rows):
+        out = []
+        for r in rows or []:
+            if r[0] not in nid:
+                nid[r[0]] = len(names)
+                names.append(r[0])
+            out.append([nid[r[0]], r[1], r[2], r[3]])
+        return out
+
+    for d in days:
+        dd = {}
+        for f in (base / d).glob("*.json"):
+            try:
+                r = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:                                  # noqa: BLE001
+                continue
+            dd[f.stem] = [enc(r.get("buy")), enc(r.get("sell"))]
+        d_out[d] = dd
+    k_out = {}
+    try:
+        import branch_fetch as bfx
+        twse = sorted(p.stem for p in (DATA_DIR / "_twse").glob("*.json"))
+        for d in days:
+            if d not in twse:
+                continue
+            w5 = twse[max(0, twse.index(d) - 4): twse.index(d) + 1]
+            kk = {}
+            for f in (base / d).glob("*.json"):
+                sid = f.stem
+                c1 = bfx.conc(json.loads(f.read_text(encoding="utf-8")), bfx._vol(d, sid))
+                c5 = None
+                f5 = base / "c5" / d / f.name
+                if f5.exists() and len(w5) == 5:
+                    vs = [bfx._vol(x, sid) for x in w5]
+                    if all(vs):
+                        c5 = bfx.conc(json.loads(f5.read_text(encoding="utf-8")), sum(vs))
+                if c1 is not None:
+                    kk[sid] = [round(c1, 1), None if c5 is None else round(c5, 1)]
+            k_out[d] = kk
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 1 日／5 日籌碼算不出來（{e}），不掛標。")
+    fl = {}
+    try:
+        import branch_flip
+        for r in branch_flip.rank():
+            fl[r["branch"]] = [r["rate"], r["rate5"], r["events"]]
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 隔日沖排行算不出來（{e}），面板不掛標。")
+    return {"n": names, "d": d_out, "f": fl, "k": k_out}
+
+
+def _flip() -> dict:
+    """隔日沖分點（本機試做，上線版不帶）：flip_branch.analyze() 的結果。沒資料回 {}。"""
+    import os
+    if os.environ.get("FLOW_RELEASE") == "1":
+        return {}
+    if not (DATA_DIR / "_branch" / "by_branch").exists():
+        return {}
+    try:
+        import flip_branch
+        return flip_branch.analyze()
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 隔日沖分點算不出來（{e}），不顯示那一頁。")
+        return {}
+
+
+def _broker() -> dict:
+    """券商報告（LINE 機器人收的報告）。見 broker_reports.py。2026-10-24 使用者核准上架（線上版也帶）。
+    {"asof": 來源時間, "s": {代號: [[日期, 券商, 評等, 評等原文, 動作, 目標價, 前值, 摘要, FileId], ...]}}"""
+    f = DATA_DIR / "_broker" / "reports.json"
+    if not f.exists():
+        return {}
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 券商報告讀不到（{e}），不顯示。")
+        return {}
+
+
+def _mkt(dates: list) -> dict:
+    """首頁市場儀表：{日期: {tx, otc, sox, mr, mmth, ndth, b60, b200, ...}}。見 market_extra.bundle()。
+    2026-10-24 使用者核准上架（線上版也帶）。"""
+    try:
+        import market_extra
+        return market_extra.bundle(dates)
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 市場儀表算不出來（{e}），首頁不顯示。")
+        return {}
+
+
+def _mkix() -> dict:
+    out = {}
+    for k, f in (("tx", "taiex"), ("otc", "otc"), ("sox", "sox"), ("spx", "spx"), ("dji", "dji"), ("ixic", "ixic")):
+        try:
+            d = json.loads((DATA_DIR / "_mkt" / f"{f}.json").read_text(encoding="utf-8"))
+            out[k] = [[x, round(float(d[x]), 2)] for x in sorted(d)[-260:] if d[x]]
+        except Exception as e:                                # noqa: BLE001
+            log(f"  [注意] 指數歷史 {f} 讀不到（{e}），首頁 {k} 不畫均線。")
+    return out
+
+
+def _trend(dates: list) -> dict:
+    """趨勢小標籤（2026-10-24 本機試做，上線版不帶）：{日期: {代號: 數字}}。見 trend_tags.py。"""
+    import os
+    if os.environ.get("FLOW_RELEASE") == "1":
+        return {}
+    try:
+        import trend_tags
+        return trend_tags.compute(dates)
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 趨勢標籤算不出來（{e}），不顯示。")
+        return {}
+
+
+def _gwatch(dates: list) -> dict:
+    """族群觀察：每檔準備度（離頸線、量比、漲停、突破 60 日高），2026-10-25 本機試做，上線版不帶。見 group_watch.readiness()。只算最近 20 天。"""
+    import os
+    if os.environ.get("FLOW_RELEASE") == "1":
+        return {}
+    try:
+        import group_watch
+        return group_watch.readiness(dates[-20:])
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 族群觀察名單算不出來（{e}），不顯示。")
+        return {}
+
+
+def _fcst() -> dict:
+    """法人預估＋獲利上下修（對內版數字）。見 forecast.py。每次建置重抓，抓不到沿用舊檔。
+    2026-10-25 使用者說上架：上線版也帶（原本 FLOW_RELEASE=1 不帶）。"""
+    try:
+        import forecast
+        return forecast.load(True)
+    except Exception as e:                                     # noqa: BLE001
+        log(f"  [注意] 法人預估讀不到（{e}），不顯示。")
+        return {}
+
+
+def _hidden_supported() -> bool:
+    """這次建置用的網頁範本會處理隱藏股嗎？本機預覽用 src/，上線版用 release/（見 build.py）。"""
+    import os
+    if os.environ.get("FLOW_RELEASE") != "1":
+        return True
+    t = ROOT / "release" / "template.html"
+    return t.exists() and "BUNDLE.hidden" in t.read_text(encoding="utf-8")
+
+
+def _hidden(gindex: dict) -> dict:
+    if not _hidden_supported():
+        return {}
+    hc = {}
+    p = DATA_DIR / "_dash" / "hidden_class.json"
+    if p.exists():
+        try:
+            hc = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:                                      # noqa: BLE001
+            hc = {}
+    st = gindex.get("stocks", {})
+    return {sid: [(hc.get(sid) or {}).get("name") or st.get(sid, {}).get("n", sid),
+                  (hc.get(sid) or {}).get("theme", ""), (hc.get(sid) or {}).get("sub", "")]
+            for sid in sorted(excluded_ids())}
 
 
 def _reports() -> dict:
@@ -465,21 +917,15 @@ def _etf() -> list:
             continue
         cur = json.loads(fs[-1].read_text(encoding="utf-8"))
         prev = json.loads(fs[-2].read_text(encoding="utf-8"))
-        rows = []
-        for sid, v in cur.items():
-            nm, sh, w = v[0], v[1], v[2] or 0
-            if sid in prev:
-                p0 = prev[sid][1]
-                d = sh - p0
-                kind = "up" if d > 0 else "dn" if d < 0 else "flat"
-                pct = (d / p0 * 100) if p0 else None
-                dw = round(w - (prev[sid][2] or 0), 2)
-            else:
-                d, kind, pct, dw = sh, "new", None, round(w, 2)
-            rows.append([sid, nm, sh, round(w, 2), d, (None if pct is None else round(pct, 2)), dw, kind])
-        for sid, v in prev.items():
-            if sid not in cur:
-                rows.append([sid, v[0], 0, 0, -v[1], -100.0, round(-(v[2] or 0), 2), "rm"])
+        rows = _etf_rows(cur, prev)
+        # 每一天的異動（2026-11-06 使用者：切換日期時 ETF 要跟著變）：近 30 個持股日，各自跟前一份比
+        days = {}
+        for a0, b0 in list(zip(fs[:-1], fs[1:]))[-30:]:
+            try:
+                c1 = json.loads(b0.read_text(encoding="utf-8")); p1 = json.loads(a0.read_text(encoding="utf-8"))
+                days[b0.stem] = {"prev": a0.stem, "n": len(c1), "rows": _etf_rows(c1, p1)}
+            except Exception:
+                pass
         # 持股檔數的近期軌跡，看得出經理人是在集中還是分散
         hist = []
         for f in fs[-20:]:
@@ -489,10 +935,62 @@ def _etf() -> list:
                 pass
         out.append({"code": code, "name": name,
                     "date": fs[-1].stem, "prev": fs[-2].stem,
-                    "n": len(cur), "rows": rows, "hist": hist})
+                    "n": len(cur), "rows": rows, "hist": hist, "days": days})
     if out:
         log("  主動 ETF：" + "　".join(
             f"{x['code']} {x['n']} 檔（{x['date']}）" for x in out))
+    return out
+
+
+def _etf_rows(cur: dict, prev: dict) -> list:
+    """一份持股跟前一份比：[代號, 名稱, 張數, 權重, 張數變動, 變動%, 權重變動, 種類 new/up/dn/flat/rm]。"""
+    rows = []
+    for sid, v in cur.items():
+        nm, sh, w = v[0], v[1], v[2] or 0
+        if sid in prev:
+            p0 = prev[sid][1]
+            d = sh - p0
+            kind = "up" if d > 0 else "dn" if d < 0 else "flat"
+            pct = (d / p0 * 100) if p0 else None
+            dw = round(w - (prev[sid][2] or 0), 2)
+        else:
+            d, kind, pct, dw = sh, "new", None, round(w, 2)
+        rows.append([sid, nm, sh, round(w, 2), d, (None if pct is None else round(pct, 2)), dw, kind])
+    for sid, v in prev.items():
+        if sid not in cur:
+            rows.append([sid, v[0], 0, 0, -v[1], -100.0, round(-(v[2] or 0), 2), "rm"])
+    return rows
+
+
+def _etf_daily(keep: int = 60) -> dict:
+    """主動 ETF 每天買了誰（2026-10-27 使用者：小標籤要有「981A買」「403A買」）。
+    {日期: {代號: [[簡稱, 增加張數, 前一份張數（0＝新建倉）], ...]}}；只記買進（新建倉＋加碼），減碼／出清不記。
+    日期＝持股的 TranDate（跟交易日對齊，見 etf_pcf.py 開頭的說明）。"""
+    base = DATA_DIR / "_etf"
+    if not base.exists():
+        return {}
+    import etf_pcf
+    out = {}
+    for fund, (code, _name) in etf_pcf.FUNDS.items():
+        fs = sorted((base / fund).glob("2*.json")) if (base / fund).exists() else []
+        fs = fs[-(keep + 1):]
+        short = code[2:] if code.startswith("00") else code
+        prev = None
+        for f in fs:
+            try:
+                cur = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:                                  # noqa: BLE001
+                prev = None
+                continue
+            if prev is not None:
+                for sid, v in cur.items():
+                    if not (len(sid) == 4 and sid.isdigit()):
+                        continue
+                    p0 = prev.get(sid)
+                    d = v[1] - (p0[1] if p0 else 0)
+                    if d > 0:
+                        out.setdefault(f.stem, {}).setdefault(sid, []).append([short, d, p0[1] if p0 else 0])
+            prev = cur
     return out
 
 
@@ -684,7 +1182,9 @@ def build_model(date: str, days: dict, gindex: dict, picks_by_date: dict,
     rows = {}
     excl = excluded_ids()                 # 分類調整表「從頁面排除」
     for sid, r in cur.items():
-        if sid in excl:
+        # 瘦身隱藏股：一律不進族群與統計。但近 20 個交易日被選股站選中過的（HID_KEEP）
+        # 保留個股資料當「孤兒」，讓搜尋找得到、個股面板打得開（使用者 2026-10-20 選方案 A）。
+        if sid in excl and sid not in HID_KEEP:
             continue
         meta = gstocks.get(sid)
         if not meta or meta.get("m") != "tw":
@@ -749,6 +1249,11 @@ def build_model(date: str, days: dict, gindex: dict, picks_by_date: dict,
     # --- 板塊加總
     buckets = {}
     for sid, x in rows.items():
+        if sid in excl:
+            # 隱藏股：入選旗標清掉，首頁、產業輪動、LINE 用的「在榜」都不會算到它；
+            # 真正的入選紀錄在 BUNDLE.hist，搜尋結果與個股面板從那裡讀。
+            x["hit"], x["types"], x["strong"], x["newhigh"] = False, [], False, False
+            continue                      # 不進任何板塊 → 落在 orphans
         name, group = sector_of(gstocks.get(sid), sid)
         b = buckets.setdefault(name, {"name": name, "group": group, "stocks": []})
         b["stocks"].append(x)
@@ -841,6 +1346,86 @@ def glacier_picks(gindex: dict) -> dict:
     return out
 
 
+def _infonews() -> list:
+    """最新資訊頁的重大新聞（2026-10-31）：見 news_kw.py，新聞只有標題、媒體、時間、連結；重訊帶內文。"""
+    try:
+        import news_kw
+        return news_kw.rows()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 新聞讀不到（{e}），最新資訊這段會是空的。")
+        return []
+
+
+def _esb_names() -> dict:
+    """興櫃股名（2026-11-07 使用者：報告清單裡的興櫃公司只顯示代號）：data/_esb 最新一份日檔 {代號: [名稱, …]}"""
+    fs = sorted((ROOT / "data" / "_esb").glob("20??-??-??.json"))
+    try:
+        return {k: v[0] for k, v in json.loads(fs[-1].read_text(encoding="utf-8")).items() if v and v[0]} if fs else {}
+    except (OSError, ValueError, IndexError, TypeError):
+        return {}
+
+
+def _title_tr() -> dict:
+    """英文標題的中文譯文（2026-11-07 使用者：政策專區、重大新聞 SA、機構報告英文標題下面加一行中文）。
+    src/title_tr.json 是手動確認過的；data/_tr/auto.json 之後給自動翻譯用（有的話一起併進來，手動的優先）"""
+    out = {}
+    for f in (ROOT / "data" / "_tr" / "auto.json", Path(__file__).resolve().parent / "title_tr.json"):
+        try:
+            out.update(json.loads(f.read_text(encoding="utf-8")).get("t") or {})
+        except (OSError, ValueError, AttributeError):
+            pass
+    return out
+
+
+def _policy() -> list:
+    """最新資訊頁的政策專區（2026-11-05）：白宮、S&P Global 的標題與連結，見 policy.py。"""
+    try:
+        import policy
+        return policy.rows()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 政策專區讀不到（{e}），最新資訊這段會是空的。")
+        return []
+
+
+def _idxw() -> dict:
+    """大盤觀測的權值股（2026-11-05）：加權、櫃買成分股比重，推到最新收盤日與前一日。見 index_weights.py。抓不到就用上一次存的。"""
+    try:
+        import index_weights
+        return index_weights.update() or index_weights.load()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 權值股比重讀不到（{e}），大盤觀測不顯示權值股。")
+        return {}
+
+
+def _inst() -> list:
+    """最新資訊頁的機構報告（2026-11-02，外資券商 PDF 的檔名＋連結）：見 inst_reports.py。"""
+    try:
+        import inst_reports
+        return inst_reports.load()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 機構報告讀不到（{e}），最新資訊這段會是空的。")
+        return []
+
+
+def _conf() -> dict:
+    try:
+        import conf_slides
+        return conf_slides.load()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 法說會簡報清單讀不到（{e}），財報法說不顯示簡報。")
+        return {}
+
+
+def _news() -> dict:
+    """企業重訊（2026-10-30）：每檔最新 5 則的日期、時間、標題，跟季財報放同一支快取檔；全文點開才抓（mops_news.export_full）。"""
+    try:
+        import mops_news
+        return {k: [r[:3] for r in v] for k, v in mops_news.latest().items() if len(k) == 4}
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 企業重訊讀不到（{e}），個股頁這段會是空的。")
+        return {}
+
+
 def main(argv: list) -> int:
     limit = 0
     # 預設兩個都產：單檔（本機自用、複製給誰都能開）＋ 拆檔站（上網給同事）。
@@ -885,6 +1470,16 @@ def main(argv: list) -> int:
     log(f"--- 自建版：{len(usable)} 天（{usable[0]} ~ {usable[-1]}）---")
     if partial_days & set(usable):
         log(f"    半天份（法人尚未發布）：{'、'.join(sorted(partial_days & set(usable)))}")
+    _update_auto_unhide(picks, usable)
+    # 近 20 個交易日入選過的隱藏股（見 build_model 開頭）
+    global HID_KEEP
+    _ex = excluded_ids()
+    HID_KEEP = {sid for d in usable[-20:] for sid in (picks.get(d) or {}) if sid in _ex}
+    if not _hidden_supported():
+        # 上線版網頁還不認得隱藏股：舊版 buildStocks() 會把孤兒當一般股票放進排行榜／泡泡圖。
+        # 等 release/template.html 也有 BUNDLE.hidden 的處理（上架之後）才輸出。
+        HID_KEEP = set()
+    log(f"  瘦身隱藏股：{len(_ex)} 檔，近 20 天入選過 {len(HID_KEEP)} 檔（搜尋找得到，不進族群）")
     out_days, empty = {}, []
     for d in usable:
         m = build_model(d, days, gindex, picks, margin, idx_all, partial_days)
@@ -945,10 +1540,48 @@ def main(argv: list) -> int:
         "secoh": _sec_coh(days, idx_all or {}),
         # 主動式 ETF 的每日持股與進出。見 etf_pcf.py。
         "etf": _etf(),
+        # 主動 ETF 每天買進（2026-10-27）：小標籤「981A買」用。見 _etf_daily()。
+        "etfd": _etf_daily(),
         # 藏鋒報告（雲端硬碟 1.資訊摘要 的檔名＋連結），個股面板用。見 drive_reports.py。
         "reports": _reports(),
+        # 瘦身隱藏股：{代號: [名稱, 建議產業, 建議產業別]}。搜尋用，見 build_model 的 HID_KEEP。
+        "hidden": _hidden(gindex),
         # 月營收（接到單）。2026-10-17 本機試做中，上線版不帶。見 _revenue()。
         "rev": _revenue(),
+        # 季 EPS／季營收／利潤率（2026-10-29，個股頁「價值面」）。見 _fin()／eps.py。
+        "fin": _fin(),
+        "news": _news(),
+        "infonews": _infonews(),
+        "policy": _policy(),
+        "tr": _title_tr(),
+        "esbn": _esb_names(),
+        "idxw": _idxw(),
+        "inst": _inst(),
+        # 法說會原始簡報（2026-11-02）：{代號: [YYYYMMDD, 副檔名]}，個股頁「財報法說」用。見 conf_slides.py
+        "conf": _conf(),
+        # 主力分點＋短沖分點（2026-10-20 本機試做，上線版不帶）。見 _branches()。
+        "branch": _branches(),
+        # 隔日沖分點追蹤（2026-10-21 本機試做，仿 ToAlpha）。見 _flip()／flip_branch.py。
+        "flip": _flip(),
+        # 券商報告（2026-10-24 本機試做，B 方案：個股面板時間軸＋股票旁的「報告 N」標）。見 _broker()。
+        "broker": _broker(),
+        # 首頁市場儀表（2026-10-24 本機試做，上線版不帶）。見 _mkt()／market_extra.py。
+        "mkt": _mkt(dates),
+        # 首頁指數小折線的月線／季線（2026-10-29 使用者）：四個指數的長歷史 {鍵: [[日期, 收盤], …近 260 天]}，前端自己算 20／60 日均線
+        "mkix": _mkix(),
+        # 趨勢小標籤＋快速判斷（2026-10-24 本機試做）。見 _trend()／trend_tags.py。
+        "trend": _trend(dates),
+        # 族群觀察名單（2026-10-25 本機試做）。見 _gwatch()／group_watch.py。
+        "gwrd": _gwatch(dates),
+        # 法人預估營收／EPS＋獲利上下修（2026-10-25 本機試做，對內版數字）。見 _fcst()／forecast.py。
+        "fcst": _fcst(),
+        # 個股面板 K 線（2026-10-25 本機試做）：資料是 output/k/<代號>.js，面板點開才載。上線版不帶（沒有這把鑰匙面板就不畫）。
+        # 2026-10-27 使用者：K 線圖（含測量、比較、畫線）開放到上線版 → 兩版都帶；上線版的 K 線檔另外寫到 web/k/
+        # 沒有 data/_ohlc（雲端建置）就不帶，免得 web/k/ 被清空
+        "kline": ({"base": "k/"} if any((DATA_DIR / "_ohlc").glob("20??-??-??.json")) else {}),
+        # 畫面功能開關（2026-10-24）：上架版只開使用者核准的。資料型功能（隔日沖、分點、月營收）靠上面的資料閘門，
+        # 這裡只管「同一份資料、兩種排法」的——ETF 異動欄位對齊還沒核准上架。
+        "feat": {"etf_align": __import__("os").environ.get("FLOW_RELEASE") != "1"},
         # **藏鋒主題降級成族群來源之一。** 它不再是板塊分類（見 load_mdj()），
         # 但 CPO & 矽光子、FOPLP 這些題材有獨特性，當觀測名單還是有價值，
         # 所以把成員另外存一份，不然改掉板塊之後它就整個消失了。
@@ -976,9 +1609,21 @@ def main(argv: list) -> int:
     except Exception as e:                                    # noqa: BLE001
         log(f"  [注意] LINE 訊息組不出來（{e}），不影響成品。")
 
-    build.OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = build.OUT_DIR / OUT_FILE
+    # 上線版建置（FLOW_RELEASE=1：上架、每天 19:00 排程）**不寫 output/**，改寫 release/output/。
+    # 2026-10-28 使用者：「又不見了，為什麼有時候會這樣」——output/ 是本機版（盯盤、盤中即時）的網頁，
+    # 上線版寫進去會把它蓋掉，要等最後 _preview_build 重建回來，中間 10～20 分鐘盯盤頁消失。上線版只需要 web/。
+    import os as _osr
+    _rel = _osr.environ.get("FLOW_RELEASE") == "1"
+    out_dir = (build.OUT_DIR.parent / "release" / "output") if _rel else build.OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / OUT_FILE
     out.write_text(build.render(bundle), encoding="utf-8")
+    if bundle.get("kline") and not _rel:                     # 上線版的 K 線檔另外寫 web/k/（下面 web_too 那段）
+        try:
+            import kline
+            log(f"  -> output/k/  K 線 {kline.export(build.OUT_DIR)} 檔")
+        except Exception as e:                                # noqa: BLE001
+            log(f"  [注意] K 線資料寫不出來（{e}），面板不畫 K 線。")
     # 快速預覽用：只改畫面（template.html）時不必重抓資料，fast_render.py 讀這份直接重畫（約幾秒）。
     try:
         import os as _os
@@ -987,10 +1632,14 @@ def main(argv: list) -> int:
         (DATA_DIR / "_cache").mkdir(parents=True, exist_ok=True)
         (DATA_DIR / "_cache" / "last_bundle.json").write_text(
             json.dumps(bundle, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        # 盤中族群熱度（2026-10-29）：本機報價伺服器每輪掃描後自己算族群共振、記第一次共振的時間，要知道每檔屬於哪個產業別
+        (DATA_DIR / "_rt").mkdir(parents=True, exist_ok=True)
+        (DATA_DIR / "_rt" / "sec_map.json").write_text(
+            json.dumps(load_mdj()["primary"], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     except Exception as e:                                    # noqa: BLE001
         log(f"  [注意] 預覽快取寫不出來（{e}），不影響成品。")
     log(f"  集保 {len(tdcc)} 檔　入選紀錄 {len(hist['picks'])} 檔　融資融券 {len(margin)} 天")
-    log(f"  -> output/{OUT_FILE}  ({out.stat().st_size/1024/1024:.1f} MB，{len(dates)} 天)")
+    log(f"  -> {'release/output' if _rel else 'output'}/{OUT_FILE}  ({out.stat().st_size/1024/1024:.1f} MB，{len(dates)} 天)")
 
     # 拆檔版（給同事看的託管站）。單檔版照舊產出，兩個都要——
     # 單檔是本機自用與「複製給誰都能開」，拆檔是上網用的。
@@ -1001,6 +1650,22 @@ def main(argv: list) -> int:
             f"集保 {z['tdcc']/1e6:.2f} MB　日檔 {z['dates']} 支共 {z['days']/1e6:.2f} MB")
         log(f"     每日只需重傳：骨架 + core + 當天日檔 約  "
             f"{(z['shell']+z['core']+z['days']/max(1,z['dates']))/1e6:.2f} MB")
+        # K 線檔（每檔一支 .js，面板點開才載）：上線版放 web/k/。每天每檔都多一根 → 全部重傳，約 40 MB
+        if bundle.get("kline"):
+            try:
+                import kline
+                log(f"  -> web/k/  K 線 {kline.export(webmod.WEB_DIR)} 檔")
+            except Exception as e:                            # noqa: BLE001
+                log(f"  [注意] 上線版 K 線資料寫不出來（{e}），線上面板不畫 K 線。")
+        # 企業重訊全文（個股頁點標題才抓，約 18 MB）：mops_news 產在 data/_newsfull/，複製到 web/newsfull/
+        nf = ROOT / "data" / "_newsfull"
+        if nf.exists():
+            import shutil
+            (webmod.WEB_DIR / "newsfull").mkdir(parents=True, exist_ok=True)
+            n_nf = 0
+            for f in nf.glob("*.json"):
+                shutil.copyfile(f, webmod.WEB_DIR / "newsfull" / f.name); n_nf += 1
+            log(f"  -> web/newsfull/  企業重訊全文 {n_nf} 檔")
     return 0
 
 

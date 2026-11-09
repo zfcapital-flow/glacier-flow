@@ -1,0 +1,12 @@
+// Cloudflare Pages 設定（對外版）。daily.deploy 在 cf_pages/ 底下跑 wrangler pages deploy ../web，
+// functions/ 裡的登入驗證（_middleware.js）與畫線 API（internal/api/）會一起打包。
+// 要用 .jsonc 放在這裡：wrangler 依檔名往上層找設定，放別處 functions 可能不會被打包。
+{
+  "name": "YOUR_PAGES_PROJECT",
+  "pages_build_output_dir": "../web",
+  "compatibility_date": "2026-10-06",
+  // 共用畫線（2026-10-31）：functions/internal/api/lines.js
+  "d1_databases": [
+    {"binding": "DB", "database_name": "glacier-lines", "database_id": "YOUR_D1_DATABASE_ID"}
+  ]
+}

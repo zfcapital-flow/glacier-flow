@@ -25,9 +25,24 @@
   改用 fetch 的話整個初始化要改成非同步，那是沒必要的風險。
 
   50 支 script 看起來很多，但 HTTP/2 會並行下載，而且沒變的日檔會直接吃瀏覽器快取。
+
+2026-10-28 載入瘦身（使用者選優化第 1 項）：
+  量過實際下載量：Cloudflare 會自動壓縮，第一次打開約 7.3 MB（原始 21.5 MB），60 支日檔佔 5.6 MB。
+  問題在「每次打開都要跟伺服器確認 63 個檔有沒有變」。改成：
+    - 資料檔名加內容指紋（d/2026-10-27.3f9a1c2b7e.js）：內容一變檔名就變，所以可以放心叫瀏覽器「永久快取」
+      （web/_headers 設 d/* immutable）。之後每天打開只下載新的那天＋core＋骨架，約 0.8 MB。
+      不能只用日期當檔名永久快取：分類調整、補資料都會改到舊日期的內容。
+    - 骨架 index.html 設 no-cache（每次都拿最新的，裡面列著這次該載哪些指紋檔）。
+    - 載入時畫面上顯示「載入資料 n／63」，不會只看到一片白。
+
+2026-11-06 使用者選做法一（打開越來越慢，70 支日檔要全部讀完畫面才出來）：
+  同步只載最近 RECENT 天，更舊的日檔列在 window.OLD_DAYS，主程式跑完、畫面出來後才在背景載入
+  （template 結尾那段：補齊後把日期接回去、清掉暫存、重畫）。常用的畫面只用到近 20 天，打開就能看；
+  補完之前日期選單只列得到最近 RECENT 天。單檔版（自建.html）照舊全部內嵌。
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -37,6 +52,7 @@ import build
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
 DATA_SUB = "d"
+RECENT = 25          # 同步載入的最近天數（20 日漲幅要 21 天，多留幾天）
 
 
 def _js(path: Path, expr: str) -> int:
@@ -45,8 +61,53 @@ def _js(path: Path, expr: str) -> int:
     return len(expr.encode("utf-8"))
 
 
-def render_web(bundle: dict, out_dir: Path = WEB_DIR) -> dict:
-    """把 bundle 拆成 index.html + d/*.js，回傳各部分大小。"""
+def _hashed(d_dir: Path, stem: str, expr: str) -> tuple:
+    """檔名加內容指紋：<stem>.<sha1 前 10 碼>.js。回傳（檔名, 位元組數）。"""
+    b = expr.encode("utf-8")
+    name = f"{stem}.{hashlib.sha1(b).hexdigest()[:10]}.js"
+    (d_dir / name).write_bytes(b)
+    return name, len(b)
+
+
+# 手機「加到主畫面」（PWA，2026-10-28 使用者選優化第 2 項）：manifest＋圖示（src/pwa/），只放在網頁版。
+# 沒做 Service Worker：網站前面有 Cloudflare Access 登入，登入逾時會被轉址，SW 快取容易卡在舊畫面；
+# 資料檔已經是指紋檔名＋永久快取，第二次打開本來就快。
+# manifest 連結要加 crossorigin="use-credentials"：瀏覽器抓 manifest 預設不帶 cookie，會被 Access 擋成登入頁。
+MANIFEST = {
+    "name": "藏鋒 投資系統", "short_name": "藏鋒投資系統", "lang": "zh-Hant",
+    "start_url": "./", "scope": "./", "display": "standalone",
+    "background_color": "#f6f4ef", "theme_color": "#0c2443",
+    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+              {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+}
+PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">\n'
+            '<meta name="theme-color" content="#0c2443">\n'
+            '<link rel="apple-touch-icon" href="icon-180.png">\n'
+            '<link rel="icon" type="image/png" href="icon-192.png">\n'
+            '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '<meta name="mobile-web-app-capable" content="yes">\n'
+            '<meta name="apple-mobile-web-app-title" content="藏鋒投資系統">\n'
+            '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n')
+
+
+# Cloudflare Pages 的快取規則（web/_headers）。d/ 底下全是指紋檔名 → 永久快取；骨架每次都問。
+HEADERS = """/d/*
+  Cache-Control: public, max-age=31536000, immutable
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/k/*
+  Cache-Control: public, max-age=0, must-revalidate
+"""
+
+
+def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, tpl: tuple | None = None) -> dict:
+    """把 bundle 拆成 index.html + d/*.js，回傳各部分大小。
+
+    data_url：index.html 裡載資料檔用的路徑（內部版放在 /internal/，但首頁網址是 /，要寫絕對路徑 /internal/d）。
+    tpl：（template, chart, panel）路徑；不給就用 build 的（上線版建置時是 release/ 那份）。"""
     d_dir = out_dir / DATA_SUB
     # 舊的日檔如果不清掉會越積越多（資料視窗往前滾，最舊那天會被淘汰），
     # 部署時那些殭屍檔還是會被一起上傳。
@@ -61,32 +122,72 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR) -> dict:
     def dump(o) -> str:
         return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 
-    sizes = {}
+    sizes, files = {}, []
+    # 歷年單月營收（全部股票 5 年×12 月）一個月才變一次，拆出來讓瀏覽器快取，不要每天跟 core.js 一起重下載
+    revy = (core.get("rev") or {}).get("y")
+    if revy:
+        core["rev"] = {k: v for k, v in core["rev"].items() if k != "y"}
+    # 季 EPS／營收／利潤率（2026-10-29）也是一季才變一次，跟歷年營收放同一支快取檔
+    fin = core.pop("fin", None) or {}
+    news = core.pop("news", None) or {}          # 企業重訊（2026-10-30）：一天才變一次，也放快取檔
+    infonews = core.pop("infonews", None) or []  # 最新資訊頁的重大新聞（2026-10-31），也放快取檔
+    policy = core.pop("policy", None) or []      # 最新資訊頁的政策專區（2026-11-05），跟重大新聞一起
+    inst = core.pop("inst", None) or []          # 最新資訊頁的機構報告（2026-11-02），一天才變一次
+    conf = core.pop("conf", None) or {}          # 個股頁的法說會簡報（2026-11-02），一天才變一次
+    # 主力分點（2026-11-04 使用者：載入加速）：內部版 core 約 10 MB，其中 6.5 MB 是 branch，而且每天都變、每天都要重下載。
+    # 拆成自己一支，不放在同步載入的清單裡：畫面先出來，branch 在背景下載完再補上（template 的 __brDone 會重畫一次）。
+    # 只有網頁版這樣做；單檔版（自建.html）照舊內嵌。
+    branch = core.pop("branch", None)
     # core 先建立 BUNDLE，之後每支日檔往裡面塞一天。順序由 index.html 保證。
-    sizes["core"] = _js(d_dir / "core.js",
-                        "var BUNDLE=" + dump(core) + ";BUNDLE.days={};BUNDLE.tdcc={};\n")
-    sizes["tdcc"] = _js(d_dir / "tdcc.js", "BUNDLE.tdcc=" + dump(tdcc) + ";\n")
+    for stem, expr in (("core", "var BUNDLE=" + dump(core) + ";BUNDLE.days={};BUNDLE.tdcc={};\n"),
+                       ("tdcc", "BUNDLE.tdcc=" + dump(tdcc) + ";\n"),
+                       ("revy", "if(BUNDLE.rev)BUNDLE.rev.y=" + dump(revy or {}) + ";BUNDLE.fin=" + dump(fin) + ";BUNDLE.news=" + dump(news) + ";BUNDLE.infonews=" + dump(infonews) + ";BUNDLE.policy=" + dump(policy) + ";BUNDLE.inst=" + dump(inst) + ";BUNDLE.conf=" + dump(conf) + ";\n")):
+        name, sizes[stem] = _hashed(d_dir, stem, expr)
+        files.append(name)
+
+    br_name = None
+    if branch:
+        br_name, sizes["branch"] = _hashed(d_dir, "branch", "BUNDLE.branch=" + dump(branch) + ";if(window.__brDone)window.__brDone();\n")
 
     dates = bundle.get("dates") or []
     sizes["days"] = 0
-    for d in dates:
-        sizes["days"] += _js(d_dir / (d + ".js"),
-                             "BUNDLE.days[" + dump(d) + "]=" + dump(days.get(d, {})) + ";\n")
+    old_files, cut = [], max(0, len(dates) - RECENT)
+    for k, d in enumerate(dates):
+        name, n = _hashed(d_dir, d, "BUNDLE.days[" + dump(d) + "]=" + dump(days.get(d, {})) + ";\n")
+        sizes["days"] += n
+        (old_files if k < cut else files).append(name)
 
     # 骨架：把 __DATA_SCRIPTS__ 換成依序載入的 script 標籤，__DATA__ 留空物件
     # （那一行永遠不會被 parse，但留著讓單檔版與網頁版共用同一份 template）。
-    tpl = build.TEMPLATE_PATH.read_text(encoding="utf-8")
-    tpl = tpl.replace("__CHART_JS__", build.CHART_PATH.read_text(encoding="utf-8"))
-    tpl = tpl.replace("__PANEL_JS__", build.PANEL_PATH.read_text(encoding="utf-8"))
-    tags = ['<script src="%s/core.js"></script>' % DATA_SUB,
-            '<script src="%s/tdcc.js"></script>' % DATA_SUB]
-    tags += ['<script src="%s/%s.js"></script>' % (DATA_SUB, d) for d in dates]
+    tp, cp, pp = tpl or (build.TEMPLATE_PATH, build.CHART_PATH, build.PANEL_PATH)
+    tpl = tp.read_text(encoding="utf-8")
+    tpl = tpl.replace("__CHART_JS__", cp.read_text(encoding="utf-8"))
+    tpl = tpl.replace("__PANEL_JS__", pp.read_text(encoding="utf-8"))
+    # 載入進度（同步 script 下載時瀏覽器會先把前面的畫面畫出來，所以看得到數字在跑）
+    tags = ['<div id="ldbar" style="position:fixed;left:50%%;top:42%%;transform:translateX(-50%%);z-index:99;background:#fff;'
+            'border:1px solid rgba(12,36,67,.15);border-radius:12px;padding:14px 22px;font:15px/1.5 sans-serif;color:#0c2443;'
+            'box-shadow:0 10px 30px rgba(12,36,67,.15)">載入資料中… <b id="ldn">0</b> / %d</div>' % len(files),
+            '<script>var __ldn=0;function __ld(){var e=document.getElementById("ldn");if(e)e.textContent=++__ldn;}</script>']
+    if br_name:
+        # preload：跟同步那批一起開始下載，等主程式跑完才真的掛上去執行（掛上去時直接吃快取）
+        tags += ['<link rel="preload" as="script" href="%s/%s">' % (data_url, br_name),
+                 '<script>window.BR_SRC="%s/%s";</script>' % (data_url, br_name)]
+    if old_files:
+        tags.append('<script>window.OLD_DAYS=%s;</script>' % json.dumps(["%s/%s" % (data_url, f) for f in old_files]))
+    tags += ['<script src="%s/%s" onload="__ld()"></script>' % (data_url, f) for f in files]
     latest = dates[-1] if dates else ""
     html = (tpl.replace("__DATE__", latest)
                .replace("__DATA_SCRIPTS__", "\n".join(tags))
                .replace("__DATA__", "{}"))
+    html = html.replace("</head>", PWA_HEAD + "</head>", 1)
+    html = html.replace("</body>", '<script>(function(){var b=document.getElementById("ldbar");if(b)b.remove();})();</script>\n</body>')
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
+    (out_dir / "_headers").write_text(HEADERS, encoding="utf-8")
+    (out_dir / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=1), encoding="utf-8")
+    for f in (Path(__file__).resolve().parent / "pwa").glob("icon-*.png"):
+        shutil.copy(f, out_dir / f.name)
     sizes["shell"] = len(html.encode("utf-8"))
     sizes["dates"] = len(dates)
+    sizes["old"] = len(old_files)
     return sizes

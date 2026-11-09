@@ -34,9 +34,12 @@ jobs:
 
       - name: 寫出設定（有 Secrets 才寫）
         env:
-          REPORT_URL: ${{ secrets.REPORT_URL }}
-          REPORT_SECRET: ${{ secrets.REPORT_SECRET }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          ACCESS_TEAM: ${{ vars.ACCESS_TEAM }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+          LINE_EDITORS: ${{ vars.LINE_EDITORS }}
         run: python .github/scripts/write_config.py
 
       - name: 安裝 wrangler（要上架才裝）
@@ -60,4 +63,3 @@ jobs:
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
           exit 1
 
-# 2026-10-19：重新推送讓 GitHub 重新登記排程（10/17～10/19 排程一次都沒觸發）

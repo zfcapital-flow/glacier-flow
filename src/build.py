@@ -299,7 +299,8 @@ def compact(m: dict) -> dict:
     }
 
 
-HIST_MONTHS = 12         # 入選紀錄回溯幾個月（每月檔約 1~2MB，一次抓完永久快取）
+HIST_MONTHS = 60         # 入選紀錄回溯幾個月（每月檔約 1~2MB，一次抓完永久快取）
+HIST_FROM = "2024-01"   # 2026-11-06 使用者：全部統一從 2024-01 開始（選股站最早就是 2024-01；原本只抓最近 12 個月，「首次入選」會被截在 2025-12）
 # 為什麼是 12 不是 6：選股站的新舊判斷要往回看 20 個交易日（NEW_STOCK_LOOKBACK），
 # 只讀 6 個月的話，最早那 20 個交易日湊不滿回看視窗，該段的新舊「無法判斷」。
 # 而且一檔股票可能好幾個月才出現一次（實測志聖的三線開花上一次在 4 月以前），
@@ -319,7 +320,7 @@ def build_history(index: dict, months: int = HIST_MONTHS, force: bool = False) -
     日期存索引而非字串，避免成品 HTML 過胖。
     """
     gstocks = index.get("stocks", {})
-    avail = index.get("months", [])[:months]
+    avail = [m for m in index.get("months", [])[:months] if m >= HIST_FROM]
     gdir = DATA_DIR / "_glacier"
 
     # 當月月檔每天都在長（選股站每個交易日往裡面追加紀錄），
@@ -357,7 +358,11 @@ def build_history(index: dict, months: int = HIST_MONTHS, force: bool = False) -
     di = {d: i for i, d in enumerate(all_dates)}
     picks = {sid: sorted(([di[d], v] for d, v in v0.items()), key=lambda x: x[0])
              for sid, v0 in by_stock.items()}
-    return {"months": sorted(avail), "dates": all_dates, "picks": picks}
+    # 選股站自己的篩選日（2026-10-30 使用者問 6865 為什麼不是「新」）：all_dates 只算台股紀錄，
+    # 台股休市、美股開盤那幾天（10/9、10/23、10/26）只有美股紀錄，就被漏掉 → 「新」往回看 20 天時多看了 3 天。
+    # 選股站的 isNewStock 是用全部紀錄的日期算，所以另外存一份給 screenerNew 用（dates 維持原樣，其他功能不受影響）。
+    sdays = sorted({r.get("d") for r in recs if r.get("d")})
+    return {"months": sorted(avail), "dates": all_dates, "picks": picks, "sdays": sdays}
 
 
 def available_dates() -> list:

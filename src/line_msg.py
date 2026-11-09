@@ -35,7 +35,7 @@ import datetime as _dt
 
 SIG_BACK = 10
 SIG_MIN_COH = 0.30
-URL = "https://glacier-flow.pages.dev"
+URL = "https://YOUR_PAGES_PROJECT.pages.dev"
 WEEK = "一二三四五六日"
 NL = chr(10)
 
@@ -142,14 +142,63 @@ def _use_v2() -> bool:
         return True
     f = Path(__file__).resolve().parent.parent / "release" / "line_version.txt"
     try:
-        return f.read_text(encoding="utf-8").strip() == "v2"
+        return f.read_text(encoding="utf-8").strip() in ("v2", "v3", "v4")
     except OSError:
         return False
 
 
+def _use_marks() -> bool:
+    """族群名前面加標示圖案（2026-10-21 使用者：文字擠在一起不好讀）。
+    跟 _use_v2 一樣受上架閘門管：本機一律用；排程要 release/line_version.txt＝v3（release.py 會寫）。"""
+    import os
+    from pathlib import Path
+    if os.environ.get("FLOW_RELEASE") != "1":
+        return True
+    f = Path(__file__).resolve().parent.parent / "release" / "line_version.txt"
+    try:
+        return f.read_text(encoding="utf-8").strip() in ("v3", "v4")
+    except OSError:
+        return False
+
+
+def _use_v4() -> bool:
+    """訊號那則依「大產業 → 子產業」分段（2026-10-23 使用者：先產業別再子產業比較快懂，①～⑬ 優先）。
+    跟前面兩個一樣受上架閘門管：本機一律用；排程要 release/line_version.txt＝v4（release.py 會寫）。"""
+    import os
+    from pathlib import Path
+    if os.environ.get("FLOW_RELEASE") != "1":
+        return True
+    f = Path(__file__).resolve().parent.parent / "release" / "line_version.txt"
+    try:
+        return f.read_text(encoding="utf-8").strip() == "v4"
+    except OSError:
+        return False
+
+
+def _new_back(bundle: dict, today: str) -> tuple:
+    """今天新進／今天回鍋（2026-10-31 同事同事定義），跟網頁 template.html pickState() 同一套：
+    強勢、新高、三線開花三擇一才算進入系統，量大強漲不算（2026-11-02 深夜使用者改回；
+    同日稍早曾改成四擇一）。b＝0 是舊紀錄沒分條件，當強勢。
+      新進＝前 20 個交易日都沒進入過，今天進入
+      回鍋＝前 20 個交易日內進入過、前一個交易日沒有，今天又進入
+    回看用完整入選紀錄（BUNDLE.hist.picks），隱藏股也算進回看。回傳 (新進 set, 回鍋 set)。"""
+    H = bundle.get("hist") or {}
+    dates = H.get("dates") or []
+    if today not in dates:
+        return set(), set()
+    di = dates.index(today)
+    fresh, back = set(), set()
+    for sid, prs in (H.get("picks") or {}).items():
+        core = {i for i, b in prs if not b or b & 7}
+        if di not in core or di - 1 in core:
+            continue
+        (back if any(di - 20 <= i < di - 1 for i in core) else fresh).add(sid)
+    return fresh, back
+
+
 def _signal_v2(bundle: dict, ds: list, hits: dict, names: dict, D: dict) -> list:
     """新版訊號（2026-10-16，跟網頁首頁「今天誰進入系統」同一套）：
-      今天新進＝今天在榜、前一個交易日不在榜。依主分類產業別分組，
+      今天新進、今天回鍋見 _new_back()。依主分類產業別分組，
       每組寫「近 10 天進過幾檔 / 族群總檔數」；「10 天來第一個」（這組近 10 天第一次有人進來）
       單獨放最前面——那是新題材的起點，也是使用者最想先看到的。
     手機閱讀：每組固定兩行（名稱＋比例／縮排的股名），超過上限寫「見網頁」。"""
@@ -171,22 +220,25 @@ def _signal_v2(bundle: dict, ds: list, hits: dict, names: dict, D: dict) -> list
         members[name] = m
     # hits 是 set，迭代順序每次執行都不同（Python 字串雜湊每個行程隨機）——
     # 2026-10-17 雲端／本機並行比對時才發現同一組股名順序會變。一律照股號排，結果才可重現。
-    new = sorted(i for i in hits[today] if i not in hits[yday] and _isdigit4(i))
+    fresh, back = _new_back(bundle, today)
+    new = sorted(i for i in hits[today] & fresh if _isdigit4(i))
+    bak = sorted(i for i in hits[today] & back if _isdigit4(i))
     by = {}
-    for i in new:
+    for i in new + bak:
         by.setdefault(prim.get(i, "未分類"), []).append(i)
     groups = []
     for sec, ids in by.items():
         mem = members.get(sec, set(ids)) | set(ids)
         seen = {i for i in mem if any(i in hits[d] for d in ds)}
         others = len(seen - set(ids))
-        groups.append({"sec": sec, "sup": sup.get(sec, "其他"), "news": ids,
+        groups.append({"sec": sec, "sup": sup.get(sec, "其他"), "news": [i for i in ids if i in fresh],
+                       "backs": [i for i in ids if i in back],
                        "seen": len(seen), "total": len(mem), "first": others == 0,
                        "on_y": sum(1 for i in mem if i in hits[yday]),
                        "on_t": sum(1 for i in mem if i in hits[today]),
                        "out": sorted(i for i in mem if i in hits[yday] and i not in hits[today])})
     rank = {k: n for n, k in enumerate(order)}
-    groups.sort(key=lambda g: (rank.get(g["sup"], 99), -len(g["news"]), g["total"]))
+    groups.sort(key=lambda g: (rank.get(g["sup"], 99), -len(g["news"]) - len(g["backs"]), g["total"]))
 
     def nm(i):
         return names.get(i, i)
@@ -198,22 +250,46 @@ def _signal_v2(bundle: dict, ds: list, hits: dict, names: dict, D: dict) -> list
     #   晶圓製程材料
     #   　10/14 1/12 → 10/15 2/12（+1）
     #   　新進：鑫科
+    # 族群名前的標示：⭐ 區（10 天來第一個）用 🔸、📈 區（跟進）用 🔹，一眼分得出每組從哪裡開始
+    marks = _use_marks()
+
+    def who(g, k):
+        """「新進：甲｜回鍋：乙」，只寫有的那一邊"""
+        return "｜".join(t + "：" + _names([nm(i) for i in L], k) for t, L in (("新進", g["news"]), ("回鍋", g["backs"])) if L)
+
+    # 同一個閘門：組與組之間空一行（使用者 2026-10-21：加強區分）
     def block(g):
         d = g["on_t"] - g["on_y"]
-        return [short(g["sec"]),
+        return ([""] if marks else []) + [(("🔸 " if g["first"] else "🔹 ") if marks else "") + short(g["sec"]),
                 f"　{md(yday)} {g['on_y']}/{g['total']} → {md(today)} {g['on_t']}/{g['total']}"
                 + (f"（{d:+d}）" if d else "（持平）"),
-                "　新進：" + _names([nm(i) for i in g["news"]], 4)
+                "　" + who(g, 4)
                 + ("｜掉出：" + _names([nm(i) for i in g["out"]], 3) if g["out"] else "")]
 
     def short(sec):
         # 手機一行放得下：去掉「大類｜」前綴與括號裡的補充說明
+        # 但「被動元件｜總類」這種後半段單獨看不懂的，保留前綴（2026-10-21 預覽出現「總類：勤凱」）
         import re as _re
-        return _re.sub(r"[（(].*?[）)]", "", sec.split("｜")[-1]).strip()
+        parts = sec.split("｜")
+        tailp = _re.sub(r"[（(].*?[）)]", "", parts[-1]).strip()
+        if len(parts) > 1 and tailp in ("總類", "其他", "綜合"):
+            return _re.sub(r"[（(].*?[）)]", "", parts[-2]).strip() + "｜" + tailp
+        return tailp
+
+    # 超過上限的組（使用者 2026-10-21 選「折衷版」）：不再只寫「另 N 組見網頁」，
+    # 每組濃縮成一行「・族群：股名」，今天新進的每一檔都看得到；跟標示圖案同一個閘門
+    def tail(gs):
+        if not marks:
+            return [f"　另 {len(gs)} 組見網頁"]
+        return ["", f"其他 {len(gs)} 組"] + [
+            f"・{short(g['sec'])}　" + who(g, 4) for g in gs]
+
+    if _use_v4():
+        return _by_sup(groups, today, yday, block, short, who, len(new), len(bak), order)
 
     S = [_head("🔔", "藏鋒選股　今天誰進入系統", today)]
     S.append("")
-    S.append(f"今天新進 {len(new)} 檔，分在 {len(groups)} 個產業別")
+    S.append(f"今天新進 {len(new)} 檔、今天回鍋 {len(bak)} 檔，分在 {len(groups)} 個子產業")
     firsts = [g for g in groups if g["first"]]
     if firsts:
         S.append("")
@@ -221,7 +297,7 @@ def _signal_v2(bundle: dict, ds: list, hits: dict, names: dict, D: dict) -> list
         for g in firsts[:8]:
             S += block(g)
         if len(firsts) > 8:
-            S.append(f"　另 {len(firsts) - 8} 組見網頁")
+            S += tail(firsts[8:])
     rest = [g for g in groups if not g["first"]]
     rest.sort(key=lambda g: (-(g["on_t"] - g["on_y"]), -g["on_t"]))
     if rest:
@@ -231,14 +307,54 @@ def _signal_v2(bundle: dict, ds: list, hits: dict, names: dict, D: dict) -> list
         for g in rest[:LIM]:
             S += block(g)
         if len(rest) > LIM:
-            S.append(f"　另 {len(rest) - LIM} 組見網頁")
+            S += tail(rest[LIM:])
     if not groups:
         S.append("")
-        S.append("今天沒有新進系統的股票。")
+        S.append("今天沒有新進或回鍋的股票。")
     S.append("")
-    S.append("數字＝在榜檔數 / 族群總檔數")
+    # 「數字＝在榜檔數 / 族群總檔數」2026-10-22 使用者說不需要，拿掉
     S.append(URL)
     return S
+
+
+def _by_sup(groups, today, yday, block, short, who, n_new, n_back, order):
+    """v4：依大產業分段（①～⑬ 照順序，其他放最後），段內先「10 天來第一個」（🔸）、再跟進（🔹，在榜增加多的在前）。
+    超過 LINE_MAX 字時，段內「跟進且只多 1 檔、或沒變」的組濃縮成一行「・子產業：股名」。"""
+    rank = {k: n for n, k in enumerate(order)}
+    secs = {}
+    for g in groups:
+        secs.setdefault(g["sup"], []).append(g)
+    sup_order = sorted(secs, key=lambda k: (k not in rank, rank.get(k, 99), k))
+
+    def render(compress):
+        S = [_head("🔔", "藏鋒選股　今天誰進入系統", today), "",
+             f"今天新進 {n_new} 檔、今天回鍋 {n_back} 檔，分在 {len(groups)} 個子產業",
+             "🔸＝10 天來第一個　🔹＝跟進"]
+        for k in sup_order:
+            gs = sorted(secs[k], key=lambda g: (not g["first"], -(g["on_t"] - g["on_y"]), -g["on_t"]))
+            nn, nb = sum(len(g["news"]) for g in gs), sum(len(g["backs"]) for g in gs)
+            S += ["", f"━━ {k}（" + "・".join(t for t in (f"新進 {nn} 檔" if nn else "", f"回鍋 {nb} 檔" if nb else "") if t) + "）━━"]
+            small = []
+            for g in gs:
+                if compress and not g["first"] and g["on_t"] - g["on_y"] <= 1:
+                    small.append(g)
+                else:
+                    S += block(g)
+            if small:
+                S.append("")
+                S += [f"・{short(g['sec'])}　" + who(g, 4) for g in small]
+        if not groups:
+            S += ["", "今天沒有新進或回鍋的股票。"]
+        S += ["", URL]
+        return S
+
+    S = render(False)
+    if len("\n".join(S)) > LINE_MAX:
+        S = render(True)
+    return S
+
+
+LINE_MAX = 4500        # LINE 單則上限 5,000 字，留一點餘裕
 
 
 def build(bundle: dict):
@@ -282,7 +398,7 @@ def build(bundle: dict):
     sub_sig = [x for x in sub_sig if x["par"] not in par_names]
 
     # ── 訊號 ────────────────────────────────────────
-    S = [_head("🔔", "藏鋒選股　今日訊號", today)]
+    S = [_head("🔔", "藏鋒選股　台股訊號", today)]
     # 三區（與網頁一致）：多檔跟進／只冒 1 檔（觀察）／原本就有人在榜又增加。
     bands = [
         ("🔴", "多檔上榜（不只一檔）", ("multi", "expand"), 8),

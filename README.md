@@ -1,0 +1,125 @@
+# 藏鋒投資系統（選股 × 資金流向）對外版
+
+2026-11-09 版（取代同日早上的「交接版_1109」，以及 11/03、11/05 那兩版）。
+這一版**只有盤前、盤後的資料，沒有盤中功能**，而且**只用 GitHub Actions ＋ Cloudflare**，不需要一直開著的電腦。
+個人帳號、雲端資源的 ID 都換成了 `YOUR_…` 範本，要接自己的帳號才能上線。
+
+## 這一版有什麼
+
+| 主題 | 細項 |
+|---|---|
+| **最新資訊** | 重大新聞（Seeking Alpha、工商時報國際、科技新報三個 RSS，用關鍵字詞庫篩，見 `src/news_kw.py`）；政策專區（白宮、BIS 的標題與連結，見 `src/policy.py`） |
+| **大盤觀測** | 加權、櫃買、道瓊、標普 500、那斯達克、費半；融資維持率（全市場、上市、上櫃）；站上均線比例（MMTH、S5TH、NDTH、費半 MMTH） |
+| **盤後觀測** | 子產業、個股別：漲跌幅、法人買賣超、力道變化（近 5 日 vs 近 20 日）、法人連續買賣超天數；個股別另有大戶持股（集保週）、融資維持率 |
+| **個股頁** | **基本資訊**：營收（年／季／月／歷年）、利潤率、費用率、EPS<br>**企業價值**：財報法說、企業重訊<br>**資金心理**：量價型態（K 線、均線、畫線、測量、比較，不含選股條件色帶）、法人買賣、大戶持股、融資融券、個股新聞 |
+
+**沒有提供的**：自選清單、台股訊號、美股訊號、產業輪動、法人資金流向、主動 ETF、隔日沖、盤中觀測與所有盤中即時功能；
+最新資訊的藏鋒 AI 報告、券商報告、機構報告；大盤觀測的大盤健康度（選股站新馬舊馬）與即時報價；
+個股頁的選股時機、獲利預期、主力分點、個股筆記、自選星號、K 線的選股條件色帶。
+
+這些在 `src/template.html`、`src/panel.js` 用 `HANDOVER` 開關關掉（搜尋 `HANDOVER` 就看得到關了哪些）。
+
+## 怎麼運作
+
+```
+GitHub Actions（排程、抓資料、建置）──wrangler──▶ Cloudflare Pages（網站、登入、畫線 API＋D1）
+        │
+        └─ 資料存回 GitHub 倉庫（data/ 會一直累積，下次從倉庫接著抓）
+```
+
+| 排程 | 時間（台灣） | 做什麼 |
+|---|---|---|
+| `.github/workflows/daily.yml` 每日更新 | 平日 08:00、17:50、21:40 | 抓證交所／櫃買資料 → 建置 → 上架 → 資料存回倉庫 |
+| `.github/workflows/weekly.yml` 每週集保 | 週六 09:00 | 集保官方開放資料 → 建置 → 上架 |
+| `.github/workflows/news.yml` 重大新聞 | 每小時 07 分 | 只抓重大新聞、政策專區，存回倉庫（不建置、不上架；網站在下一次每日更新時跟著更新） |
+
+- 一天三次的理由：收盤價約 15:40、三大法人約 17:45、融資約 21:00 公布；08:00 那次是盤前看美股收盤。GitHub 排程常晚 5～30 分鐘。
+- 每次都是完整流程，已抓過的跳過、沒公布的下次補，所以少跑一次不會缺資料。
+- 重大新聞要每小時抓：Seeking Alpha 的 RSS 只留最新 7 則，約 1 小時就換一輪，沒抓到就拿不回來。
+- 用量大約：每日更新一個月約 66 次、新聞約 720 次（每次約 1 分鐘）；Cloudflare 上架一個月約 70 次（免費方案上限 500）。
+
+為什麼不全放 Cloudflare：建置要跑好幾分鐘的 Python（pandas 等），還要累積 `data/` 的歷史資料；
+Cloudflare 的程式一次只能跑幾十秒、也沒有地方放這些檔案，所以抓資料與建置交給 GitHub Actions。
+
+## 資料夾
+
+```
+src/            程式。畫面是 template.html＋chart.js＋panel.js，建置時把資料塞進去
+  daily.py      每日更新：抓資料 → 建置 → 上架（沒設定上架就略過）
+  weekly.py     每週集保
+  info_refresh.py 重大新聞＋政策專區（news.yml 每小時跑）
+  selfbuilt.py  建置主程式：讀 data/ → 產出 output/資金流向選股對照_自建.html（單檔）＋ web/（上線用拆檔版）
+  fast_render.py 只改畫面時的快速重畫（用上次建置留下的 data/_cache/last_bundle.json）
+cf_pages/       Cloudflare Pages：wrangler 設定、畫線 API 的登入驗證（_middleware.js）、K 線畫線 API（D1）、法說簡報預覽
+.github/        三個排程（見上）＋ write_config.py（把 Secrets 寫成設定檔）
+data/           公開資料（見下）
+```
+
+## 第一次設定
+
+1. 把這個資料夾推到一個**私人** GitHub 倉庫。
+2. Cloudflare：建一個 Pages 專案、一個 D1 資料庫（畫線用），把 ID 填進下表的 `YOUR_…`。
+3. GitHub 倉庫 → Settings → Secrets and variables → Actions：
+
+| 種類 | 名稱 | 內容 | 沒設會怎樣 |
+|---|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API Token（權限：Pages 編輯） | 只抓資料、建置，不上架 |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 帳號 ID | 上架失敗 |
+| Variable | `PAGES_PROJECT` | Pages 專案名稱 | 不上架 |
+| Secret | `GEMINI_API_KEY` | Google Gemini 金鑰（英文新聞標題翻中文）。**跟內部版共用公司帳號那一把**，向系統負責人拿；一天約 24 次請求，免費額度內 | 英文標題不翻譯（其他照常） |
+| Secret | `LINE_URL`、`LINE_SECRET` | LINE 推播（對外版預設不用） | 不推播 |
+
+4. Actions 頁面手動跑一次「每日更新」（Run workflow）確認能上架。
+
+本機要試跑：
+
+```bash
+pip install -r requirements.txt
+python -X utf8 src/selfbuilt.py
+```
+
+建好後打開 `output/資金流向選股對照_自建.html`。建置會連到藏鋒選股站（公開的 GitHub Pages，`src/build.py` 的 `GLACIER`）抓最新名單當日期基準；
+要換別的站，設環境變數 `GLACIER_SITE`。連不到時會改用 `data/_glacier/` 裡附的快取。
+
+## 要換成自己帳號的地方（搜尋 `YOUR_`）
+
+| 位置 | 要填的 |
+|---|---|
+| `cf_pages/wrangler.jsonc` | Pages 專案名稱、D1 資料庫 ID |
+| `cf_pages/functions/_middleware.js` | Cloudflare Access 團隊網域、應用程式 AUD |
+| `cf_pages/functions/internal/api/lines.js` | 能改共用畫線的人的 Email |
+| `src/line_msg.py` | 網站網址（只有開 LINE 推播才用到） |
+| `src/forecast.py`、`src/broker_reports.py`、`src/inst_reports.py` | Google Sheet／雲端硬碟 ID（這一版沒用到，留著範本） |
+| `data/sheet_source.json` | 「我的族群」發布成 CSV 的網址 |
+
+登入：網頁要不要登入才看得到，在 Cloudflare Access 後台設定（整個網域套一個 Access 應用）。
+K 線畫線存到雲端（D1）需要登入；沒登入的人畫的線只存在自己的瀏覽器。
+
+## data/ 裡的資料
+
+只放公開資料，而且**都要進倉庫**（雲端每次從倉庫開始，沒存的就沒有歷史）：
+
+| 資料夾 | 內容 |
+|---|---|
+| `_twse` `_margin` `_margin_flow` `_fut` | 三大法人、收盤、融資融券、期貨（2026-06 起） |
+| `_ohlc` | 開高低收（K 線、MMTH）＋`market.json`（上市／上櫃別），2024-10 起 |
+| `_rev` `_eps` | 月營收、季財報，2021 年起 |
+| `_tdcc` | 集保（大戶持股） |
+| `_news` | 企業重訊（公開資訊觀測站）；全文 `_newsfull` 每次建置重新產生，不進倉庫 |
+| `_mediakw` | 重大新聞標題與連結、關鍵字詞庫、公司名誤認名單 |
+| `_policy` | 政策專區標題與連結（不含內文） |
+| `_mkt` | 大盤觀測（指數、融資維持率、美股），已算好的結果 |
+| `_conf` | 法說會清單 |
+| `_glacier` | 藏鋒選股站快取（建置用的日期基準） |
+| `_idxw` `_mdj` `_tpex` `_dash` | 權值股比重、產業分類、產業鏈、建置用的分類設定 |
+| `custom_class.json` 等 | 產業分類（人工維護） |
+
+**沒有放的**：主力分點（`_branch`，資料來源是第三方網站，不轉給別人）、
+券商報告、機構報告、法人預估、新聞全文、LINE 推播紀錄、共用畫線、盤中紀錄、建置快取。
+
+集保：雲端機房連不到 norway（國外 IP 被擋），新上市的股票改由每週官方開放資料帶進來，從那一週開始累積。
+
+## 注意
+
+- 這套系統沒有投顧執照，內容是內部參考，不構成投資建議。
+- 不要把這份程式或資料轉給公司以外的人。

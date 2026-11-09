@@ -38,6 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "_twse"
 MARGIN_DIR = ROOT / "data" / "_margin"   # 融資融券另存，現有法人資料不必重抓
+MARGIN_FLOW = ROOT / "data" / "_margin_flow"   # 每天融資買進、賣出、現償（margin_cost.py 重播推估成本用）
 
 UA = {"User-Agent": "Mozilla/5.0 (glacier-selfbuilt; local analysis)"}
 GAP = 3.0            # 證交所會限流，請求間隔放保守一點
@@ -222,7 +223,8 @@ def parse_twse_margin(j) -> dict:
             if len(r) < 13:
                 continue
             out[r[0].strip()] = {"mg": num(r[6]), "mg_prev": num(r[5]),
-                                 "sh": num(r[12]), "sh_prev": num(r[11])}
+                                 "sh": num(r[12]), "sh_prev": num(r[11]),
+                                 "buy": num(r[2]), "sell": num(r[3]), "repay": num(r[4])}
     return out
 
 
@@ -236,14 +238,22 @@ def parse_tpex_margin(j) -> dict:
             if len(r) < 15:
                 continue
             out[r[0].strip()] = {"mg": num(r[6]), "mg_prev": num(r[2]),
-                                 "sh": num(r[14]), "sh_prev": num(r[10])}
+                                 "sh": num(r[14]), "sh_prev": num(r[10]),
+                                 "buy": num(r[3]), "sell": num(r[4]), "repay": num(r[5])}
     return out
+
+
+def save_margin_flow(d: str, tw: dict, otc: dict) -> None:
+    """{"t": 上市, "o": 上櫃}，每市場 {代號: [買進, 賣出, 現償, 餘額]}，單位張，只收 4 碼。"""
+    pick = lambda src: {s: [v["buy"], v["sell"], v["repay"], v["mg"]] for s, v in src.items() if s.isdigit() and len(s) == 4}
+    MARGIN_FLOW.mkdir(parents=True, exist_ok=True)
+    (MARGIN_FLOW / f"{d}.json").write_text(json.dumps({"t": pick(tw), "o": pick(otc)}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def fetch_margin_day(d: str, force: bool = False) -> dict | None:
     """融資融券。單位張。非交易日回 None。"""
     cache = MARGIN_DIR / f"{d}.json"
-    if cache.exists() and not force:
+    if cache.exists() and not force and (MARGIN_FLOW / f"{d}.json").exists():
         return json.loads(cache.read_text(encoding="utf-8"))
 
     tw = parse_twse_margin(get(TWSE_MARGN.format(d=d.replace("-", ""))))
@@ -260,6 +270,7 @@ def fetch_margin_day(d: str, force: bool = False) -> dict | None:
             stocks[sid] = [v["mg"], v["sh"], v["mg_prev"], v["sh_prev"]]
     if not stocks:
         return None
+    save_margin_flow(d, tw, otc)
     rec = {"date": d, "stocks": stocks}
     MARGIN_DIR.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(rec, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
