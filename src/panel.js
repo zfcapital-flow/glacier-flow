@@ -2521,13 +2521,15 @@ var PANEL = (function(){
         if (C.CA[k] == null && C.CL[k] == null) continue;
         g += '<g class="hcpt" data-k="' + k + '">' + stack(A, k, x - cw - 1) + stack(B, k, x + 1) + '</g>';
       }
-      var all = A.concat(B), f2 = function(v){ return v == null ? '—' : v.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' 億'; };
+      var all = A.concat(B), f2 = function(v){ return v == null ? '—' : nfx(v, 1) + ' 億'; };
       return '<div class="rylg">' + all.map(function(d){ return '<span class="rybtn"><i style="background:' + d[2] + '"></i>' + d[0] + '</span>'; }).join('') + '</div>' +
         hcChart(W2, H, PT, PB, xs, g, function(k){
           var sa = (C.CA[k] || 0) + (C.NCA[k] || 0);
-          return '<div class="ryth">' + esc(C.tt(k)) + '</div>' + all.map(function(d){
+          // 2026-11-10 使用者：資產＝負債＋權益 → 非流動資產下面一條分隔線；名稱、數值、百分比三欄對齊
+          return '<div class="ryth">' + esc(C.tt(k)) + '</div><table class="stt"><tbody>' + all.map(function(d, j){
             var v = C[d[1]][k];
-            return '<div class="r4"><span><i class="fndot" style="background:' + d[2] + '"></i>' + d[0] + '</span><b>' + f2(v) + '</b>' + (v != null && sa > 0 ? '<span class="tqk">' + (v / sa * 100).toFixed(1) + '%</span>' : '') + '</div>'; }).join('');
+            return (j === 2 ? '<tr class="sttl"><td colspan="3"></td></tr>' : '') + '<tr><td><span class="sttn"><i class="fndot" style="background:' + d[2] + '"></i>' + d[0] + '</span></td><td class="sv">' + f2(v) + '</td><td class="sp"><span>' + (v != null && sa > 0 ? nfx(v / sa * 100, 1) + '%' : '—') + '</span></td></tr>';
+          }).join('') + '</tbody></table>';
         }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), (function(){
           // 2026-11-10 使用者：表格分「資產」一欄、「負債權益」一欄，各加總計；百分比（佔總資產）預設隱藏，按左上角的鈕才出現
           var TA = C.CA.map(function(v, k){ return v == null && C.NCA[k] == null ? null : (v || 0) + (C.NCA[k] || 0); });

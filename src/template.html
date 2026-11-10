@@ -1804,6 +1804,12 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .pnavbar .pntop{margin-left:auto;color:var(--gold-deep)}
 /* 基本資訊分組選單（2026-11-10 使用者：獲利能力／現金流量／財務體質，跳轉列最左邊、右邊一條分隔線） */
 .fngrp.off{display:none}
+.stt{border-collapse:separate;border-spacing:0 5px;margin-top:2px}
+.stt td{padding:0 6px;white-space:nowrap;vertical-align:middle}
+.stt td:first-child{text-align:left}.stt .sttn{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#eef2f6;font-size:13px;min-width:104px;box-sizing:border-box}
+.stt td.sv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.stt td.sp span{display:inline-block;min-width:52px;text-align:right;padding:2px 8px;border-radius:999px;background:#eef2f6;font-size:13px;font-variant-numeric:tabular-nums}
+.stt tr.sttl td{padding:0;border-top:1px solid #c9c2b4;height:1px}
 /* 選股專區（2026-11-10 使用者設計稿） */
 .zpwrap{display:flex;flex-direction:column;gap:14px}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -1833,8 +1839,26 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
 .zptrv{width:58px;font:inherit;font-size:14px;padding:1px 4px;margin:0 3px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
 .zptra{display:flex;justify-content:flex-end;padding-top:8px}.zpaddt{width:auto!important;padding:0 12px;height:30px!important}
-.zpmf .zphb{margin-left:auto;background:#fff;border:1px dashed var(--border-hover);color:var(--navy)}.zpmf .zphb.on{background:#e3eefb;border-style:solid;color:var(--navy);font-weight:700}
+
 .zphwrap{border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+/* 選股專區的藍 BAR（2026-11-10 使用者：跟個股頁卡片一樣，前面都要有圖示） */
+.zpbox>.zpbar{display:flex;align-items:center;gap:10px;margin:-14px -16px 14px;padding:12px 16px;border-radius:14px 14px 0 0;background:linear-gradient(100deg,var(--frame),var(--frame2));color:#fff;font-size:18px;font-weight:800}
+.zpbar small{font-size:14px;font-weight:400;color:rgba(255,255,255,.75)}
+.zpbar .zpico{width:26px;height:26px;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}
+.zpbar .zpbr{margin-left:auto;display:flex;gap:8px}
+.zpbar .zphb{font:inherit;font-size:14px;font-weight:700;padding:5px 14px;border-radius:999px;border:0;background:#fff;color:var(--navy);cursor:pointer}
+.zpbar .zphb.on{background:#F3D9A4}
+.zpico.pick{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M4 5h20l-7.5 9v8l-5 3v-11z' fill='%23C9A048' stroke='%23A8832F' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.zpico.set{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke-linecap='round'%3E%3Cpath d='M4 8h20M4 14h20M4 20h20' stroke='%23A8832F' stroke-width='2'/%3E%3Ccircle cx='10' cy='8' r='3' fill='%23C9A048'/%3E%3Ccircle cx='18' cy='14' r='3' fill='%23C9A048'/%3E%3Ccircle cx='12' cy='20' r='3' fill='%23C9A048'/%3E%3C/svg%3E")}
+.zpico.cond{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='5' y='4' width='18' height='21' rx='2.5' fill='%23C9A048'/%3E%3Crect x='10' y='2' width='8' height='5' rx='1.5' fill='%23A8832F'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12.5l1.6 1.6 2.8-3'/%3E%3Cpath d='M9 19l1.6 1.6 2.8-3'/%3E%3Cpath d='M16 13h3.5M16 19.5h3.5'/%3E%3C/g%3E%3C/svg%3E")}
+.zpico.res{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='12' cy='12' r='7.5' fill='none' stroke='%23C9A048' stroke-width='3'/%3E%3Cpath d='M17.5 17.5l6 6' stroke='%23A8832F' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+.zpico.m{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='4' y='4' width='20' height='20' rx='4' fill='%232563a8'/%3E%3Cpath d='M9 18l4-5 3 3 4-6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.zpacc{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.zpacc>button{width:100%;font:inherit;font-size:15px;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.zpacc>button.on{background:#fbf1de;font-weight:700}.zpacc>button span{color:var(--text-dim);transition:transform .15s}.zpacc>button.on span{transform:rotate(90deg)}
+.zpacc .zpms{border-bottom:1px solid var(--border);padding:4px 6px 6px 18px;background:#fffdf8}
+.zpmh2{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:#e3eefb;border:1px solid #c5d8f1;font-weight:700;color:var(--navy);font-size:15px;margin-bottom:6px}
+.zpmh2 .zpico{width:20px;height:20px;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}
 .zpmh{margin-top:6px;padding:8px 10px;border-radius:8px;background:#e3eefb;font-weight:700;color:var(--navy);font-size:15px}
 .zpmh small{font-weight:400;color:var(--text-dim);margin-left:6px;font-size:13px}
 .zprow{display:flex;align-items:center;gap:6px;padding:6px 6px;border-bottom:1px solid var(--border);font-size:14px}
@@ -1881,11 +1905,11 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .fnsec > .psech{align-items:center;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border)}
 .fnsec .fnt{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--navy)}
 .fnico{width:28px;height:28px;flex:none;background:no-repeat center/contain}
-.fnsec[data-fk="rev"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='3' y='15' width='6' height='10' rx='1.2' fill='%23C9A048'/%3E%3Crect x='11' y='9' width='6' height='16' rx='1.2' fill='%23B8913C'/%3E%3Crect x='19' y='3' width='6' height='22' rx='1.2' fill='%23A8832F'/%3E%3C/svg%3E")}
-.fnsec[data-fk="ry"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4v20h22' stroke='%23A8832F' stroke-width='2'/%3E%3Cpath d='M6 19l5-6 4 3 7-9' stroke='%23C9A048' stroke-width='2.4'/%3E%3Cpath d='M6 22l5-3 4 1 7-4' stroke='%2393BBCD' stroke-width='2.2'/%3E%3C/svg%3E")}
-.fnsec[data-fk="mg"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cg fill='%23C9A048' stroke='%23fff' stroke-width='1'%3E%3Cellipse cx='9' cy='21' rx='7' ry='3'/%3E%3Cellipse cx='9' cy='17.5' rx='7' ry='3'/%3E%3Cellipse cx='9' cy='14' rx='7' ry='3'/%3E%3Cellipse cx='19' cy='18' rx='7' ry='3' fill='%23B8913C'/%3E%3Cellipse cx='19' cy='14.5' rx='7' ry='3' fill='%23B8913C'/%3E%3Cellipse cx='19' cy='11' rx='7' ry='3' fill='%23B8913C'/%3E%3Cellipse cx='19' cy='7.5' rx='7' ry='3' fill='%23B8913C'/%3E%3C/g%3E%3C/svg%3E")}
+.fnsec[data-fk="rev"] .fnico,.fnsec[data-fk="ocf"] .fnico,.fnsec[data-fk="cpx"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='3' y='15' width='6' height='10' rx='1.2' fill='%23C9A048'/%3E%3Crect x='11' y='9' width='6' height='16' rx='1.2' fill='%23B8913C'/%3E%3Crect x='19' y='3' width='6' height='22' rx='1.2' fill='%23A8832F'/%3E%3C/svg%3E")}
+.fnsec[data-fk="ry"] .fnico,.fnsec[data-fk="roe"] .fnico,.fnsec[data-fk="ocn"] .fnico,.fnsec[data-fk="dr"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4v20h22' stroke='%23A8832F' stroke-width='2'/%3E%3Cpath d='M6 19l5-6 4 3 7-9' stroke='%23C9A048' stroke-width='2.4'/%3E%3Cpath d='M6 22l5-3 4 1 7-4' stroke='%2393BBCD' stroke-width='2.2'/%3E%3C/svg%3E")}
+.fnsec[data-fk="mg"] .fnico,.fnsec[data-fk="bst"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cg fill='%23C9A048' stroke='%23fff' stroke-width='1'%3E%3Cellipse cx='9' cy='21' rx='7' ry='3'/%3E%3Cellipse cx='9' cy='17.5' rx='7' ry='3'/%3E%3Cellipse cx='9' cy='14' rx='7' ry='3'/%3E%3Cellipse cx='19' cy='18' rx='7' ry='3' fill='%23B8913C'/%3E%3Cellipse cx='19' cy='14.5' rx='7' ry='3' fill='%23B8913C'/%3E%3Cellipse cx='19' cy='11' rx='7' ry='3' fill='%23B8913C'/%3E%3Cellipse cx='19' cy='7.5' rx='7' ry='3' fill='%23B8913C'/%3E%3C/g%3E%3C/svg%3E")}
 .fnsec[data-fk="ox"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M6 3h16v22l-2.7-1.8L16.7 25 14 23.2 11.3 25l-2.6-1.8L6 25Z' fill='%23C9A048'/%3E%3Cg stroke='%23fff' stroke-width='1.8' stroke-linecap='round' fill='none'%3E%3Cpath d='M10 17l8-8'/%3E%3Ccircle cx='10.5' cy='9.5' r='1.6'/%3E%3Ccircle cx='17.5' cy='16.5' r='1.6'/%3E%3C/g%3E%3C/svg%3E")}
-.fnsec[data-fk="hist"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='5' y='4' width='18' height='21' rx='2.5' fill='%23C9A048'/%3E%3Crect x='10' y='2' width='8' height='5' rx='1.5' fill='%23A8832F'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12.5l1.6 1.6 2.8-3'/%3E%3Cpath d='M9 19l1.6 1.6 2.8-3'/%3E%3Cpath d='M16 13h3.5M16 19.5h3.5'/%3E%3C/g%3E%3C/svg%3E")}
+.fnsec[data-fk="hist"] .fnico,.fnsec[data-fk="clb"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='5' y='4' width='18' height='21' rx='2.5' fill='%23C9A048'/%3E%3Crect x='10' y='2' width='8' height='5' rx='1.5' fill='%23A8832F'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12.5l1.6 1.6 2.8-3'/%3E%3Cpath d='M9 19l1.6 1.6 2.8-3'/%3E%3Cpath d='M16 13h3.5M16 19.5h3.5'/%3E%3C/g%3E%3C/svg%3E")}
 .fnsec[data-fk="rot"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22.5 11A9 9 0 0 0 6.2 8.6' stroke='%23C9A048' stroke-width='2.6'/%3E%3Cpath d='M5.5 4v5h5' stroke='%23C9A048' stroke-width='2.6'/%3E%3Cpath d='M5.5 17a9 9 0 0 0 16.3 2.4' stroke='%23A8832F' stroke-width='2.6'/%3E%3Cpath d='M22.5 24v-5h-5' stroke='%23A8832F' stroke-width='2.6'/%3E%3C/svg%3E")}
 .fnsec[data-fk="peer"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='3' y='15' width='6' height='10' rx='1.2' fill='%23C9A048'/%3E%3Crect x='11' y='9' width='6' height='16' rx='1.2' fill='%23B8913C'/%3E%3Crect x='19' y='3' width='6' height='22' rx='1.2' fill='%23A8832F'/%3E%3C/svg%3E")}
 .fnsec[data-fk="mops"] .fnico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M4 11h4l10-6v18l-10-6H4z' fill='%23C9A048' stroke='%23A8832F' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M8 17l1.8 6h3l-1.6-6' fill='%23B8913C'/%3E%3Cpath d='M21.5 10.5a5 5 0 0 1 0 7M23.8 8a8.5 8.5 0 0 1 0 12' fill='none' stroke='%23C9A048' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
@@ -13501,7 +13525,7 @@ function zpDefRules(k){ return (ZP_TR[k] || []).map(function(R){ var p = {}; for
 var ZP_PER = [['q', '近一季數據'], ['y1', '近一年數據'], ['y2', '近二年平均'], ['y3', '近三年平均'], ['y5', '近五年平均']];
 function zpLoad(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function zpSave(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-var ZP = {sub: zpLoad('glacier_zp_sub', 'build'), cat: 0, grp: 0, chk: zpLoad('glacier_zp_chk', {}), conds: zpLoad('glacier_zp_draft', []),
+var ZP = {sub: zpLoad('glacier_zp_sub', 'build'), cat: 0, grp: 0, sel: zpLoad('glacier_zp_sel', null), conds: zpLoad('glacier_zp_draft', []),
           ran: false, sort: null, mine: zpLoad('glacier_zp_mine', {cur: 0, lists: []}), mf: 'today', hist: zpLoad('glacier_zp_hist', false)};
 function zpPerName(p){
   if (p === 'now') return '目前';
@@ -13611,41 +13635,43 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 條件選股 ──
 function zpBuildHTML(){
-  var cat = ZP_CATS[ZP.cat] || ZP_CATS[0], grp = cat.g[ZP.grp] || cat.g[0];
-  var pick = '<div class="zpbox zppick"><div class="zph"><i>1</i>選擇指標</div>' +
+  // 2026-11-10 使用者：①分組改成跟整塊一樣寬、點開後下面條列指標；②一次只顯示一個選的指標（像 EPS 那張），沒有打勾框；三塊都是藍 BAR
+  var cat = ZP_CATS[ZP.cat] || ZP_CATS[0];
+  var pick = '<div class="zpbox zppick"><div class="zpbar"><i class="zpico pick"></i>選擇指標</div>' +
     '<div class="zpcats">' + ZP_CATS.map(function(c, i){ return '<button class="' + (i === ZP.cat ? 'on' : '') + '" data-zpcat="' + i + '">' + c.n + '</button>'; }).join('') + '</div>' +
-    '<div class="zp2"><div class="zpgrps">' + cat.g.map(function(g, i){ return '<button class="' + (g === grp ? 'on' : '') + '" data-zpgrp="' + i + '">' + g.n + '<span>›</span></button>'; }).join('') + '</div>' +
-    '<div class="zpms">' + grp.m.map(function(k){
-      var m = ZP_M[k];
-      return '<button class="zpmi' + (ZP.chk[k] ? ' on' : '') + '" data-zpchk="' + k + '" title="' + (ZP.chk[k] ? '再點一次從設定條件拿掉' : '點一下放到設定條件') + '">' + esc(m.n) + '</button>';   // 2026-11-10 使用者：不要打勾框，點了就到右邊
-    }).join('') + '</div></div></div>';
-  var ks = Object.keys(ZP.chk).filter(function(k){ return ZP.chk[k] && ZP_M[k]; });
+    '<div class="zpacc">' + cat.g.map(function(g, i){
+      var open = i === ZP.grp;
+      return '<button class="' + (open ? 'on' : '') + '" data-zpgrp="' + i + '">' + g.n + '<span>›</span></button>' +
+        (open ? '<div class="zpms">' + g.m.map(function(k){ return '<button class="zpmi' + (ZP.sel === k ? ' on' : '') + '" data-zpchk="' + k + '">' + esc(ZP_M[k].n) + '</button>'; }).join('') + '</div>' : '');
+    }).join('') + '</div></div>';
   var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
-  var per = '<div class="zpbox zpper"><div class="zph"><i>2</i>設定條件</div>' + (ks.length ? ks.map(function(k){
+  var k = ZP_M[ZP.sel] ? ZP.sel : null, body = '<div class="pempty">先在左邊點選指標。</div>';
+  if (k){
     var m = ZP_M[k], ps = m.now ? [['now', '目前']] : ZP_PER;
+    body = '<div class="zpmh2"><i class="zpico m"></i>' + esc(m.n) + '</div>';
     if (m.b){
       var cur = ZP.conds.filter(function(x){ return x.k === k; })[0], rs = cur && cur.r ? cur.r : zpDefRules(k);
-      return '<div class="zpmh">' + esc(m.n) + '</div><div class="zptr" data-zpk="' + k + '">' + rs.map(function(R, q){
-        return '<label class="zptrr"><input type="checkbox" data-zptron="' + q + '"' + (R.on ? ' checked' : '') + '><span>' +
-          esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + q + ':' + x + '" value="' + R.p[x] + '">'; }) + '</span></label>';
+      body += '<div class="zptr" data-zpk="' + k + '">' + rs.map(function(R, q){
+        return '<div class="zptrr"><span>' + esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + q + ':' + x + '" value="' + R.p[x] + '">'; }) + '</span></div>';
       }).join('') + '<div class="zptra"><button class="zpadd zpaddt" title="加入條件">▶ 加入條件</button></div></div>';
+    } else {
+      body += ps.map(function(p){
+        return '<div class="zprow" data-zpk="' + k + '" data-zpp="' + p[0] + '"><span class="zppn">' + p[1] + '</span>' +
+          '<select class="zpop"><option value="gt">大於</option><option value="lt">小於</option></select><input class="zpv" type="number" step="any" value="' + dv(k) + '"><span class="zpu">' + m.u + '</span>' +
+          '<button class="zpadd" title="加入條件">▶</button></div>';
+      }).join('');
     }
-    return '<div class="zpmh">' + esc(m.n) + '</div>' + ps.map(function(p){
-      return '<div class="zprow" data-zpk="' + k + '" data-zpp="' + p[0] + '"><span class="zppn">' + p[1] + '</span>' +
-        '<select class="zpop"><option value="gt">大於</option><option value="lt">小於</option></select><input class="zpv" type="number" step="any" value="' + dv(k) + '"><span class="zpu">' + m.u + '</span>' +
-        '<button class="zpadd" title="加入條件">▶</button></div>';
-    }).join('');
-  }).join('') : '<div class="pempty">先在左邊勾選指標。</div>') + '</div>';
-  // 2026-11-10 使用者：已加入條件放上面、按鈕放下面
+  }
+  var per = '<div class="zpbox zpper"><div class="zpbar"><i class="zpico set"></i>設定條件</div>' + body + '</div>';
   var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button><button class="zpgo" id="zpsave">儲存條件</button><button class="zpclr" id="zpclr">清空</button></div>';
-  var sel = '<div class="zpbox zpsel">' +
-    (ZP.conds.length ? '<div class="zph"><i>3</i>已加入條件<small>（共 ' + ZP.conds.length + ' 項，全部都要符合）</small></div><div class="zpchips">' + ZP.conds.map(function(c, j){
+  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>共 ' + ZP.conds.length + ' 項，全部都要符合</small>' : '') + '</div>' +
+    (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
       return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
-      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選指標、設定條件，按箭頭加入</li><li>加入後，按下方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + btns + '</div>';
+      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方點選指標、設定條件，按箭頭加入</li><li>加入後，按下方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + btns + '</div>';
   var res = '';
   if (ZP.ran && ZP.conds.length){
     var ids = zpRun(ZP.conds, curDate), wait = zpNeedTech(ZP.conds) && !zpTech();
-    res = '<div class="zpbox zpres"><div class="zph"><i>4</i>選股結果<small>' + esc(curDate) + (wait ? '' : '　共 ' + ids.length + ' 檔個股') + '</small></div>' +
+    res = '<div class="zpbox zpres"><div class="zpbar"><i class="zpico res"></i>選股結果<small>' + esc(curDate) + (wait ? '' : '　共 ' + ids.length + ' 檔個股') + '</small></div>' +
       (wait ? '<div class="pempty">技術面資料下載中…</div>' : zpTable(ids, ZP.conds, 'b')) + helpBox(ZP_HELP) + '</div>';
   }
   return '<div class="zpgrid">' + pick + per + sel + '</div>' + res;
@@ -13661,9 +13687,9 @@ function zpMineHTML(){
   if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「條件選股」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], conds = cur.c || [];
-  var head = '<div class="zpbox"><div class="zph">已加入條件<small>（共 ' + conds.length + ' 項，全部都要符合）</small>' +
-    '<span class="zpact"><button id="zpren">改名</button><button id="zpdel">刪除這組</button><button id="zpedit">拿去條件選股修改</button></span></div>' +
-    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div></div>';
+  var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>共 ' + conds.length + ' 項，全部都要符合</small></div>' +
+    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>' +
+    '<div class="zpbtns"><button class="zpgo" id="zpedit">拿去條件選股修改</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除這組</button></div></div>';
   if (!conds.length) return head;
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
   var H = zpHist(conds), ti = H.length - 1;
@@ -13699,9 +13725,9 @@ function zpMineHTML(){
   var F = {today: [T.ids, '本日符合'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
   if (!F[ZP.mf]) ZP.mf = 'today';
   // 2026-11-10 使用者：我的條件不要編號圈、不要那排統計卡片（檔數看下面膠囊）
-  var res = '<div class="zpbox"><div class="zph">篩選結果<small>' + esc(T.d) + '</small></div>' +
-    '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') +
-      '<button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">符合數量趨勢' + (ZP.hist ? ' ▴' : ' ▾') + '</button></div>' +
+  var res = '<div class="zpbox"><div class="zpbar"><i class="zpico res"></i>篩選結果<small>' + esc(T.d) + '</small>' +
+      '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">符合數量趨勢' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
+    '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') + '</div>' +
     chart + zpTable(F[ZP.mf][0], conds, 'm') +
     helpBox(['本日符合＝這一天符合全部條件；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。',
              '歷史每一天的基本面都用目前已公布的財報（財報一季才變一次）；技術面、大戶持股、股價用那一天的資料。連續符合最多只算到近 20 個交易日。'].concat(ZP_HELP.slice(0, 2))) + '</div>';
@@ -13718,19 +13744,17 @@ function renderPick(){
 document.addEventListener('click', function(e){
   var t = e.target, b;
   if (!t.closest || !t.closest('.zpwrap')) return;
-  var save = function(){ zpSave('glacier_zp_chk', ZP.chk); zpSave('glacier_zp_draft', ZP.conds); zpSave('glacier_zp_mine', ZP.mine); };
+  var save = function(){ zpSave('glacier_zp_sel', ZP.sel); zpSave('glacier_zp_draft', ZP.conds); zpSave('glacier_zp_mine', ZP.mine); };
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave('glacier_zp_sub', ZP.sub); renderPick(); return; }
   if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; renderPick(); return; }
-  if ((b = t.closest('[data-zpgrp]'))){ ZP.grp = +b.getAttribute('data-zpgrp'); renderPick(); return; }
+  if ((b = t.closest('[data-zpgrp]'))){ var gi = +b.getAttribute('data-zpgrp'); ZP.grp = ZP.grp === gi ? -1 : gi; renderPick(); return; }
   if ((b = t.closest('[data-zpchk]'))){
-    var ck = b.getAttribute('data-zpchk');
-    if (ZP.chk[ck]) delete ZP.chk[ck]; else ZP.chk[ck] = 1;
+    ZP.sel = b.getAttribute('data-zpchk');
     save(); renderPick(); return;
   }
   if (t.closest('.zptrv')) return;
   if ((b = t.closest('.zpaddt'))){
-    var box = b.closest('.zptr'), kt = box.getAttribute('data-zpk'), rs = zpDefRules(kt), bad = false;
-    [].forEach.call(box.querySelectorAll('[data-zptron]'), function(x){ rs[+x.getAttribute('data-zptron')].on = x.checked ? 1 : 0; });
+    var box = b.closest('.zptr'), kt = box.getAttribute('data-zpk'), rs = zpDefRules(kt), bad = false;   // 規則全部套用（2026-11-10 使用者：不要打勾）
     [].forEach.call(box.querySelectorAll('[data-zptrp]'), function(x){
       var s = x.getAttribute('data-zptrp').split(':'), v = parseFloat(x.value);
       if (isNaN(v)) bad = true; else rs[+s[0]].p[s[1]] = v;
