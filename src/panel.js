@@ -2640,16 +2640,16 @@ var PANEL = (function(){
       {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fq2(function(C){ return cpx2(C, 'cpx'); }))}], 'q');
     // 2026-11-10 使用者：合約負債＝金額（上圖）＋合約負債佔營收 %（下圖）
     var clbH = ['合約負債＝客戶先付、公司還沒交貨的錢（預收貨款、工程預收款），季底餘額，流動加非流動。增加通常代表訂單變多。',
-                '合約負債佔營收＝合約負債 ÷ 營收（季＝單季營收、年＝全年營收，今年還沒過完的是前幾季累計）。比例越高，代表手上已收錢、還沒認列的訂單相對越多。',
+                '合約負債金額看左軸（億）；合約負債佔營收（虛線，看右軸）＝合約負債 ÷ 營收（季＝單季營收、年＝全年營收，今年還沒過完的是前幾季累計）。比例越高，代表手上已收錢、還沒認列的訂單相對越多。',
                 '財報裡沒有單獨列這個科目的公司不畫。', xsrc];
-    var clb2 = function(C, a, b){
+    // 2026-11-10 使用者：合約負債金額（左軸）＋合約負債佔營收 %（右軸，虛線）一張圖一張表，同資本支出
+    var clb2 = function(C, a){
       if (!(C.CLB && C.CLB.some(function(v){ return v; }))) return '';
-      var x = brChart(C, a, '合約負債', 'CLB'), y = lnChart(C, b, [['佔營收', 'CLR', '#c97b2a']]);
-      return x + (y ? '<div class="fnsubt">合約負債佔營收 %</div>' + y : '');
+      return lnChart(C, a, [['合約負債', 'CLB', '#c97b2a'], ['佔營收', 'CLR', '#7a5cc4', 1]], '億');
     };
     var clbHTML = fnCard('clb', {nav: '合約負債', t: '合約負債'}, [
-      {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fy2(function(C){ return clb2(C, 'clby', 'clry'); }))},
-      {v: 'q', lab: '季', sub: '季底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fq2(function(C){ return clb2(C, 'clb', 'clr'); }))}], 'q');
+      {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fy2(function(C){ return clb2(C, 'clby'); }))},
+      {v: 'q', lab: '季', sub: '季底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fq2(function(C){ return clb2(C, 'clb'); }))}], 'q');
     var stH = ['左邊的柱子是資產（流動、非流動），右邊是資產的來源（流動負債、非流動負債、權益），兩根一樣高。滑鼠移上去看各項佔總資產幾 %。', '銀行、保險的資產負債表不分流動、非流動，這張圖不畫。', fsrc];
     var stHTML = fnCard('bst', {nav: '資產負債結構', t: '資產負債結構'}, [
       {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(stH); })(fy2(stChart))},

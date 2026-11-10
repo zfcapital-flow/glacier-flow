@@ -13657,7 +13657,7 @@ function zpMineHTML(){
   if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「條件選股」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], conds = cur.c || [];
-  var head = '<div class="zpbox"><div class="zph"><i>3</i>已加入條件<small>（共 ' + conds.length + ' 項，全部都要符合）</small>' +
+  var head = '<div class="zpbox"><div class="zph">已加入條件<small>（共 ' + conds.length + ' 項，全部都要符合）</small>' +
     '<span class="zpact"><button id="zpren">改名</button><button id="zpdel">刪除這組</button><button id="zpedit">拿去條件選股修改</button></span></div>' +
     '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div></div>';
   if (!conds.length) return head;
@@ -13693,9 +13693,8 @@ function zpMineHTML(){
   var dv = T.ids.length - Y.ids.length;
   var F = {today: [T.ids, '本日符合'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
   if (!F[ZP.mf]) ZP.mf = 'today';
-  var res = '<div class="zpbox"><div class="zph"><i>4</i>篩選結果<small>' + esc(T.d) + '</small></div><div class="zpkpi">' +
-    kpi('◎', '今日符合', T.ids.length, '檔') + kpi('↗', '較前一日', (dv > 0 ? '+' : '') + dv, '檔') + kpi('⊕', '新增符合', add.length, '檔') +
-    kpi('⊖', '退出符合', gone.length, '檔') + kpi('▦', '連續符合最多', mx, '日') + '</div>' +
+  // 2026-11-10 使用者：我的條件不要編號圈、不要那排統計卡片（檔數看下面膠囊）
+  var res = '<div class="zpbox"><div class="zph">篩選結果<small>' + esc(T.d) + '</small></div>' +
     '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') + '</div>' +
     zpTable(F[ZP.mf][0], conds, 'm') +
     helpBox(['本日符合＝這一天符合全部條件；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。',
