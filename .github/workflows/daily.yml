@@ -61,6 +61,16 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python src/daily.py
 
+      # 同事共用的量化數據 CSV（2026-11-10 使用者）：只讀 data/，產生月營收.csv、季報.csv，送到 ZFC 雲端硬碟的 GAS。
+      # 沒設 SHARED_CSV_URL／SHARED_CSV_SECRET 就只產檔不上傳；上傳失敗也不影響每日更新（程式本身只印警告＋continue-on-error）。
+      - name: 共用 CSV
+        if: always()
+        continue-on-error: true
+        env:
+          SHARED_CSV_URL: ${{ secrets.SHARED_CSV_URL }}
+          SHARED_CSV_SECRET: ${{ secrets.SHARED_CSV_SECRET }}
+        run: python -X utf8 tools/export_csv.py data out_csv --upload
+
       - name: 資料存回倉庫
         if: always()
         run: |

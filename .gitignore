@@ -6,6 +6,7 @@ data/_line/config.json
 
 # ── 建置產物：每次都重建 ──
 /output/
+/out_csv/
 # 只排除根目錄的成品；data/_tdcc/web/ 是集保歷史，要進倉庫（開頭的 / 不能拿掉）
 /web/
 data/_cache/
