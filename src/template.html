@@ -13443,7 +13443,7 @@ var ZP_CATS = [
                     {n: '營運動能', m: ['cpx', 'clb', 'clr']}]},
   {n: '籌碼面', g: [{n: '大戶持股', m: ['h400', 'h1000']}]},
   {n: '技術面', g: [{n: '技術指標', m: ['t_ma', 't_range', 't_rs', 't_vol']}]},
-  {n: '其他', g: [{n: '其他指標', m: ['price', 'age']}, {n: '觀測指標', m: ['o_strong', 'o_high', 'o_sx', 'o_vol']}]}];   // 2026-11-10 使用者：觀測指標固定條件、點了直接加入
+  {n: '其他', g: [{n: '觀測指標', fx: 1, m: ['o_strong', 'o_high', 'o_sx', 'o_vol']}, {n: '其他指標', m: ['price', 'age']}]}];   // 2026-11-10 使用者：觀測指標放上面，點了四項直接出現在設定條件，按 ▶ 加入；固定條件、點了直接加入
 var ZP_M = {
   gm: {n: '毛利率', u: '%'}, om: {n: '營業利益率', u: '%'}, nm: {n: '稅後淨利率', u: '%'}, roa: {n: 'ROA', u: '%'}, roe: {n: 'ROE', u: '%'},
   dr: {n: '負債比', u: '%'}, ocn: {n: '營業現金流對淨利比', u: '%'},
@@ -13682,7 +13682,7 @@ function zpTable(ids, conds, tag){
 var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季（ROE、ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均，有一年沒有資料就不算。',
   '成長率都跟去年同期比（季＝去年同一季、年＝前一年），基期小於等於 0 不算。每股營收、每股營業利益用股本換算股數（面額 10 元）。',
   '技術面（均線趨勢、股價區間、股價強弱、成交量能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」上市股比加權指數、上櫃股比櫃買指數。',
-  '觀測指標（潛在強勢、股價漲幅、均線組合、成交量能）是固定條件，點一下直接加入。',
+  '觀測指標（潛在強勢、股價漲幅、均線組合、成交量能）是固定條件，點開後在設定條件按 ▶ 加入。',
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 條件選股 ──
 function zpBuildHTML(){
@@ -13692,6 +13692,7 @@ function zpBuildHTML(){
     '<div class="zpcats">' + ZP_CATS.map(function(c, i){ return '<button class="' + (i === ZP.cat ? 'on' : '') + '" data-zpcat="' + i + '">' + c.n + '</button>'; }).join('') + '</div>' +
     '<div class="zpacc">' + cat.g.map(function(g, i){
       var open = i === ZP.grp;
+      if (g.fx) return '<button class="' + (ZP.sel === '__obs' ? 'on' : '') + '" data-zpgrp="' + i + '">' + g.n + '<span>›</span></button>';
       return '<button class="' + (open ? 'on' : '') + '" data-zpgrp="' + i + '">' + g.n + '<span>›</span></button>' +
         (open ? '<div class="zpms">' + g.m.map(function(k){
           var on = ZP_M[k].fix ? ZP.conds.some(function(c){ return c.k === k; }) : ZP.sel === k;
@@ -13700,6 +13701,12 @@ function zpBuildHTML(){
     }).join('') + '</div></div>';
   var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
   var k = ZP_M[ZP.sel] ? ZP.sel : null, body = '<div class="pempty">先在左邊點選指標。</div>';
+  if (ZP.sel === '__obs'){
+    body = '<div class="zpmh2"><i class="zpico m"></i>觀測指標</div>' + ['o_strong', 'o_high', 'o_sx', 'o_vol'].map(function(fk){
+      var on = ZP.conds.some(function(c){ return c.k === fk; });
+      return '<div class="zprow"><span class="zppn">' + esc(ZP_M[fk].n) + '</span><span class="zpu">' + (on ? '已加入' : '') + '</span><button class="zpadd" data-zpfix="' + fk + '" title="加入條件">▶</button></div>';
+    }).join('');
+  }
   if (k){
     var m = ZP_M[k], ps = m.now ? [['now', '目前']] : ZP_PER;
     body = '<div class="zpmh2"><i class="zpico m"></i>' + esc(m.n) + '</div>';
@@ -13810,6 +13817,12 @@ document.addEventListener('click', function(e){
   var save = function(){ zpSave('glacier_zp_sel', ZP.sel); zpSave('glacier_zp_draft', ZP.conds); zpSave('glacier_zp_mine', ZP.mine); };
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave('glacier_zp_sub', ZP.sub); renderPick(); return; }
   if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; renderPick(); return; }
+  if ((b = t.closest('[data-zpgrp]')) && ((ZP_CATS[ZP.cat] || {}).g || [])[+b.getAttribute('data-zpgrp')].fx){ ZP.grp = +b.getAttribute('data-zpgrp'); ZP.sel = '__obs'; save(); renderPick(); return; }
+  if ((b = t.closest('[data-zpfix]'))){
+    var fx = b.getAttribute('data-zpfix');
+    ZP.conds = ZP.conds.filter(function(x){ return x.k !== fx; }).concat([{k: fx, p: 'now', op: 'is', r: zpDefRules(fx)}]);
+    save(); renderPick(); return;
+  }
   if ((b = t.closest('[data-zpgrp]'))){ var gi = +b.getAttribute('data-zpgrp'); ZP.grp = ZP.grp === gi ? -1 : gi; renderPick(); return; }
   if ((b = t.closest('[data-zpchk]'))){
     var fk = b.getAttribute('data-zpchk');
