@@ -749,7 +749,8 @@ var PANEL = (function(){
   var LAB_N = [[0, '不標'], [5, '近 5 '], [10, '近 10 '], [99, '畫面全部']];
   // 2026-11-06 使用者：基本資訊的圖（營收、月營收、利潤率、費用率、EPS）下面有表格了 → 圖上數值預設「不標」，滑鼠移過去看；
   // 這幾張換一組存檔名（lab2），之前選過的「近 5 期」不沿用，大家一律從不標開始，要標再自己選
-  var LAB_QUIET = {rev: 1, revm: 1, mg: 1, ox: 1, eps: 1, td: 1};   // td＝大戶持股（2026-11-06 使用者：圖上百分比移除，下面有表格）
+  var LAB_QUIET = {rev: 1, revm: 1, mg: 1, ox: 1, eps: 1, td: 1,
+                   roe: 1, roey: 1, cfs: 1, cfsy: 1, ocn: 1, ocny: 1, cpx: 1, cpxy: 1, dr: 1, dry: 1, clb: 1, clby: 1, clr: 1, clry: 1};   // 2026-11-10 使用者：新加的財務圖也預設不標數值（參考獲利能力）   // td＝大戶持股（2026-11-06 使用者：圖上百分比移除，下面有表格）
   function labKey(key){ return (LAB_QUIET[key] ? 'glacier_lab2_' : 'glacier_lab_') + key; }
   function labGet(key, offDef){
     var o = null; try { o = JSON.parse(localStorage.getItem(labKey(key)) || 'null'); } catch (e) {}
@@ -759,7 +760,7 @@ var PANEL = (function(){
     var o = labGet(key, offDef);
     return '<span class="labctl" data-labk="' + key + '"' + (offDef ? " data-labdef='" + esc(JSON.stringify(offDef)) + "'" : '') + '>數值 <select data-labn>' +
       LAB_N.map(function(x){ return '<option value="' + x[0] + '"' + (o.n === x[0] ? ' selected' : '') + '>' + (x[0] && x[0] < 99 ? x[1] + unit : x[1]) + '</option>'; }).join('') + '</select>' +
-      (names.length > 1 ? names.map(function(nm){ return '<label><input type="checkbox" data-labs="' + esc(nm) + '"' + (o.off[nm] ? '' : ' checked') + '>' + esc(nm) + '</label>'; }).join('') : '') + '</span>';
+      (names.length > 1 && o.n ? names.map(function(nm){ return '<label><input type="checkbox" data-labs="' + esc(nm) + '"' + (o.off[nm] ? '' : ' checked') + '>' + esc(nm) + '</label>'; }).join('') : '') + '</span>';
   }
   // 第 k 點（共 N 點、點距 sp px）要不要標：在最近 n 點內、這個數列有勾；點太密就隔幾點標一個（標籤約 56px 寬）
   function labOn(o, nm, k, N, sp){
@@ -2408,47 +2409,61 @@ var PANEL = (function(){
 
     // ── 資本報酬、現金流量、財務體質（2026-11-10 使用者）：三種圖，畫法、表格、浮動框都跟利潤率那幾張一樣 ──
     // lnChart：幾條 % 線（defs＝[[名稱, C 的欄位, 顏色]]），tg＝圖例開關、數值標籤記在哪個名字
-    var lnChart = function(C, tg, defs, u){   // u＝'億' 時畫金額（可正可負、軸不帶 %），沒給＝百分比
-      var isM = u === '億', fv = function(v){ return isM ? v.toLocaleString('en-US', {maximumFractionDigits: 0}) : v.toFixed(1) + '%'; };
+    // defs＝[[名稱, C 的欄位, 顏色, r]]；r＝這條畫在右邊的 % 軸（2026-11-10 資本支出：金額三條在左軸、資本支出% 在右軸，一張圖一張表）
+    var lnChart = function(C, tg, defs, u){   // u＝'億' 時左軸畫金額（可正可負、軸不帶 %），沒給＝百分比
+      var isM = u === '億';
       var S0 = defs.filter(function(d){ return fHas(C[d[1]]); });
       if (!S0.length) return '';
       C = fnTrim(C, S0.map(function(d){ return C[d[1]]; }));
-      var S = S0.map(function(d){ return [d[0], C[d[1]], d[2]]; });
-      var N = C.N, H = 230, PL = FN_PL, PR = 20, PT = 30, PB = 30, hid = tgHidden(tg);   // PT 30：最高點上方的數值標籤不會被切掉（2026-11-10）
+      var S = S0.map(function(d){ return [d[0], C[d[1]], d[2], !!d[3]]; });
+      var pc = function(s){ return !isM || s[3]; };
+      var fv = function(s, v){ return pc(s) ? nfx(v, 1) + '%' : nfx(v, 1); };
+      var hasR = S.some(function(s){ return s[3]; });
+      var N = C.N, H = 240, PL = FN_PL, PR = hasR ? 60 : 20, PT = 30, PB = 30, hid = tgHidden(tg);   // PT 30：最高點上方的數值標籤不會被切掉
       if (S.every(function(s){ return hid[s[0]]; })) hid = {};
-      var draw = function(hide){
-        var V = S.filter(function(s){ return !hide[s[0]]; }), all = [];
+      var ax = function(V){
+        var all = [];
         V.forEach(function(s){ s[1].forEach(function(v){ if (v != null) all.push(v); }); });
+        if (!all.length) return null;
         var lo0 = Math.min.apply(null, all.concat([0])), hi0 = Math.max.apply(null, all.concat([0]));
         var t = niceTicks(lo0 < 0 ? lo0 - (hi0 - lo0) * 0.12 : lo0, hi0 + (hi0 - lo0) * 0.08, 4);   // 上下多留一點：最高點不貼頂線、負值的標籤不壓到下面的季別
-        var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
+        return {t: t, Y: function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); }};
+      };
+      var draw = function(hide){
+        var V = S.filter(function(s){ return !hide[s[0]]; }), A = ax(V.filter(function(s){ return !s[3]; })), B = ax(V.filter(function(s){ return s[3]; }));
+        var YY = function(s){ return (s[3] ? B : A).Y; };
         var bw = (W2 - PL - PR) / N, g = '', y;
-        for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
-          g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
-               '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (isM ? (+y.toFixed(0)).toLocaleString('en-US') : (+y.toFixed(1)) + '%') + '</text>';
-        if (t[0] < 0) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="rv0"/>';
+        if (A) for (y = A.t[0]; y <= A.t[1] + A.t[2] / 2; y += A.t[2])
+          g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + A.Y(y).toFixed(1) + '" y2="' + A.Y(y).toFixed(1) + '" class="ryg"/>' +
+               '<text x="' + (PL - 8) + '" y="' + (A.Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (isM ? (+y.toFixed(0)).toLocaleString('en-US') : (+y.toFixed(1)) + '%') + '</text>';
+        if (B) for (y = B.t[0]; y <= B.t[1] + B.t[2] / 2; y += B.t[2]){
+          if (!A) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + B.Y(y).toFixed(1) + '" y2="' + B.Y(y).toFixed(1) + '" class="ryg"/>';
+          g += '<text x="' + (W2 - PR + 8) + '" y="' + (B.Y(y) + 4).toFixed(1) + '" class="rya rvr">' + (+y.toFixed(0)) + '%</text>';
+        }
+        if (A && A.t[0] < 0) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + A.Y(0).toFixed(1) + '" y2="' + A.Y(0).toFixed(1) + '" class="rv0"/>';
         for (var k = 0; k < N; k++)
           if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + C.X(k, PL, PR).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
         V.forEach(function(s){
-          var P = [];
+          var P = [], Y = YY(s);
           s[1].forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), Y(v)]); });
-          if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round"/>';
+          if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round"' + (s[3] ? ' stroke-dasharray="6 4"' : '') + '/>';
           s[1].forEach(function(v, k){ if (v != null) g += '<circle class="hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="' + s[2] + '" stroke="var(--surface)" stroke-width="2"/>'; });
         });
         var LO = labGet(tg);
         for (var kk = 0; kk < N; kk++)
           g += labStack(C.X(kk, PL, PR), V.filter(function(s){ return s[1][kk] != null && labOn(LO, s[0], kk, N, bw); })
-            .map(function(s){ return {y: Y(s[1][kk]), txt: fv(s[1][kk]), col: s[2]}; }), PL, W2 - PR);
+            .map(function(s){ return {y: YY(s)(s[1][kk]), txt: fv(s, s[1][kk]), col: s[2]}; }), PL, W2 - PR);
         return g;
       };
       _tg[tg] = {hide: hid, keys: S.map(function(s){ return s[0]; }), redraw: function(b){ b.parentNode.nextElementSibling.querySelector('.hcin').innerHTML = draw(hid); }};
       var xs = []; for (var k = 0; k < N; k++) xs.push(C.X(k, PL, PR));
       var dq = C.lag === 1 ? '年增減' : '季增減';
-      return '<div class="rylg">' + (S.length > 1 ? S.map(function(s){ return tgBtn(tg, s[0], hid, '<i style="background:' + s[2] + '"></i>' + s[0]); }).join('') : '') + labCtl(tg, S.map(function(s){ return s[0]; }), '期') + '</div>' +
+      return '<div class="rylg">' + (S.length > 1 ? S.map(function(s){ return tgBtn(tg, s[0], hid, '<i style="background:' + s[2] + '"></i>' + s[0] + (s[3] ? '（右軸）' : '')); }).join('') : '') + labCtl(tg, S.map(function(s){ return s[0]; }), '期') + '</div>' +
         hcChart(W2, H, PT, PB, xs, '<g class="hcin">' + draw(hid) + '</g>', function(k){
           return '<div class="ryth">' + esc(C.tt(k)) + '</div>' + S.filter(function(s){ return !hid[s[0]]; }).map(function(s){
-            return '<div class="r4"><span><i class="fndot" style="background:' + s[2] + '"></i>' + s[0] + '</span><b>' + (s[1][k] == null ? '—' : isM ? s[1][k].toLocaleString('en-US', {maximumFractionDigits: 1}) + ' 億' : s[1][k].toFixed(1) + '%') + '</b>' + (isM ? '' : tipCmp(dq, s[1][k], k ? s[1][k - 1] : null)) + '</div>'; }).join('');
-        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return isM ? {n: s[0], v: s[1], f: 'rev', dqk: 'none'} : {n: s[0], v: s[1], f: 'pct'}; }), isM ? null : dq, {W: W2, PL: PL, PR: PR});
+            return '<div class="r4"><span><i class="fndot" style="background:' + s[2] + '"></i>' + s[0] + '</span><b>' + (s[1][k] == null ? '—' : fv(s, s[1][k]) + (pc(s) ? '' : ' 億')) + '</b>' +
+              (pc(s) && !isM ? tipCmp(dq, s[1][k], k ? s[1][k - 1] : null) : '') + '</div>'; }).join('');
+        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return pc(s) ? {n: s[0], v: s[1], f: 'pct', dqk: isM ? 'none' : undefined} : {n: s[0], v: s[1], f: 'rev', dqk: 'none'}; }), isM ? null : dq, {W: W2, PL: PL, PR: PR});
     };
     // brChart：有正有負的柱狀圖（億），紅＝流入、綠＝流出（台股慣例），從 0 起算
     var brChart = function(C, tg, name, key){
@@ -2468,11 +2483,11 @@ var PANEL = (function(){
         if (v == null) return;
         var y0 = Y(0), y1 = Y(v), top = Math.min(y0, y1), h = Math.max(2, Math.abs(y1 - y0));
         g += '<rect class="fneb hcpt ' + (v >= 0 ? 'fnpos' : 'fnneg') + '" data-k="' + k + '" x="' + (x - rbw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + rbw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
-        if (labOn(LO, name, k, N, bw)) g += '<text x="' + x.toFixed(1) + '" y="' + (v >= 0 ? top - 6 : top + h + 14).toFixed(1) + '" class="rvv" text-anchor="middle">' + v.toLocaleString('en-US', {maximumFractionDigits: 1}) + '</text>';
+        if (labOn(LO, name, k, N, bw)) g += '<text x="' + x.toFixed(1) + '" y="' + (v >= 0 ? top - 6 : top + h + 14).toFixed(1) + '" class="rvv" text-anchor="middle">' + nfx(v, 1) + '</text>';
       });
       var dq = C.lag === 1 ? '年增率' : '季增率';
       return '<div class="rylg">' + labCtl(tg, [name], '期') + '</div>' + hcChart(W2, H, PT, PB, xs, g, function(k){
-        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div class="r4"><span>' + name + '</span><b>' + (V[k] == null ? '—' : V[k].toLocaleString('en-US', {maximumFractionDigits: 2}) + ' 億') + '</b></div>';
+        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div class="r4"><span>' + name + '</span><b>' + (V[k] == null ? '—' : nfx(V[k], 2) + ' 億') + '</b></div>';
       }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), [{n: name, v: V, f: 'rev', dqk: 'none'}], null, {W: W2, PL: PL, PR: PR});   // 單位（億）寫在標題右邊，列名欄放不下
     };
     // stChart：資產負債結構——每一期兩根並排的堆疊柱：左＝資產（流動、非流動），右＝負債＋權益（流動負債、非流動負債、權益），單位億
@@ -2616,13 +2631,13 @@ var PANEL = (function(){
     var xsrc = '資料來源：公開資訊觀測站 財務報告 XBRL（每週更新一次）。';
     // 2026-11-10 使用者：資本支出這段＝營業現金流、資本支出、自由現金流（金額一張圖）＋資本支出%（下面一張圖）
     var CPS = [['營業現金流', 'OCF', '#e0b03a'], ['資本支出', 'CPA', '#7a5cc4'], ['自由現金流', 'FCF', '#3a9a4a']];
-    var cpxH = ['資本支出＝取得不動產、廠房及設備（蓋廠、買設備）；自由現金流＝營業現金流 − 資本支出，是本業賺的現金扣掉擴產之後還剩多少。',
-                '資本支出%＝資本支出 ÷ 營業現金流；超過 100% 表示要靠借錢或現金存量來擴產。營業現金流是負的那一期不算。',
+    var cpxH = ['資本支出＝取得不動產、廠房及設備（蓋廠、買設備）；自由現金流＝營業現金流 − 資本支出，是本業賺的現金扣掉擴產之後還剩多少。金額看左軸（億）。',
+                '資本支出%（虛線，看右軸）＝資本支出 ÷ 營業現金流；超過 100% 表示要靠借錢或現金存量來擴產。營業現金流是負的那一期不算。',
                 '財報公布的是年初累計，單季＝這季累計減上季累計。', xsrc];
-    var cpx2 = function(C, a, b){ var x = lnChart(C, a, CPS, '億'), y = lnChart(C, b, [['資本支出%', 'CPX', '#7a5cc4']]); return x || y ? x + (y ? '<div class="fnsubt">資本支出%（資本支出 ÷ 營業現金流）</div>' + y : '') : ''; };
+    var cpx2 = function(C, a){ return lnChart(C, a, CPS.concat([['資本支出%', 'CPX', '#d0679d', 1]]), '億'); };   // 2026-11-10 使用者：兩張圖整合成一張
     var cpxHTML = fnCard('cpx', {nav: '資本支出', t: '資本支出'}, [
-      {v: 'y', lab: '年', sub: '全年（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fy2(function(C){ return cpx2(C, 'cpay', 'cpxy'); }))},
-      {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fq2(function(C){ return cpx2(C, 'cpa', 'cpx'); }))}], 'q');
+      {v: 'y', lab: '年', sub: '全年（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fy2(function(C){ return cpx2(C, 'cpxy'); }))},
+      {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fq2(function(C){ return cpx2(C, 'cpx'); }))}], 'q');
     // 2026-11-10 使用者：合約負債＝金額（上圖）＋合約負債佔營收 %（下圖）
     var clbH = ['合約負債＝客戶先付、公司還沒交貨的錢（預收貨款、工程預收款），季底餘額，流動加非流動。增加通常代表訂單變多。',
                 '合約負債佔營收＝合約負債 ÷ 營收（季＝單季營收、年＝全年營收，今年還沒過完的是前幾季累計）。比例越高，代表手上已收錢、還沒認列的訂單相對越多。',
@@ -4429,9 +4444,20 @@ var PANEL = (function(){
   }
   function fnQoqOn(){ try { return localStorage.getItem('glacier_fnqoq') === '1'; } catch (e) { return false; } }
   // al＝{W, PL, PR}（2026-11-06 使用者：利潤率、費用率的表格欄位要跟上面圖的時間軸對齊）：左邊列名欄＝圖的左邊界、每一期一欄＝圖上每一期的寬度、右邊留圖的右邊界
+  // 2026-11-10 使用者：數值兩位數以上（絕對值 ≥ 10）一律不要小數點；EPS 除外
+  function nfx(v, d){ return Math.abs(v) >= 10 ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}); }
   function fnTbl(labs, rows, dq, al){
     var fm = function(v, f){
       if (v == null || isNaN(v)) return '<td>—</td>';
+      var sg = function(x){ return x > 0 ? '+' : ''; }, cl = function(x){ return x > 0 ? 'up' : x < 0 ? 'down' : ''; };
+      if (f === 'rev') return '<td>' + nfx(v, 2) + '</td>';
+      if (f === 'pct') return '<td>' + nfx(v, 1) + '%</td>';
+      if (f === 'pct2') return '<td>' + nfx(v, 2) + '%</td>';
+      if (f === 'pctc') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 1) + '%</td>';
+      if (f === 'pctc2') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 2) + '%</td>';
+      if (f === 'pp') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 1) + '</td>';
+      if (f === 'pp2') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 2) + '</td>';
+      if (f === 'num2') return '<td>' + nfx(v, 2) + '</td>';
       if (f === 'pp') return '<td class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</td>';   /* 2026-11-06 使用者選 A：比例的變化寫「季增減／年增減」，數字不帶 %（不寫 pp） */
       if (f === 'rev') return '<td>' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</td>';
       if (f === 'revw') return '<td>' + Math.round(v * 1e4).toLocaleString('en-US') + '</td>';   // 營收改用萬（revUnit）

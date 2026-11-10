@@ -1582,6 +1582,44 @@ def _conf() -> dict:
         return {}
 
 
+TECH_N = 300      # 選股專區技術面：最近幾個交易日（200MA 要 200 天＋往前 20 天比上彎＋歷史 20 天）
+
+
+def _tech() -> dict:
+    """選股專區技術面（2026-11-10 使用者：潛在強勢、股價漲幅、均線組合、成交量能改成自己算，所有數字都能調）。
+
+    畫面上的條件（均線天數、區間天數、倍數、漲幅範圍）都由瀏覽器即時算，所以這裡只給原始資料：
+      {"d": [最近 TECH_N 個交易日], "s": {代號: [收盤[], 最高[], 最低[], 成交量[]]}（缺的日子是 null），
+       "ix": {"tse": 加權指數收盤[], "otc": 櫃買指數收盤[]}, "mk": {代號: "tse"/"otc"}}
+    網頁版拆成獨立一支、打開選股專區技術面才下載（web.py），不拖慢平常開頁。
+    """
+    od = DATA_DIR / "_ohlc"
+    fs = sorted(od.glob("20??-??-??.json"))[-TECH_N:]
+    if not fs:
+        return {}
+    ds = [f.stem for f in fs]
+    days = [json.loads(f.read_text(encoding="utf-8")) for f in fs]
+    try:
+        mk = json.loads((od / "market.json").read_text(encoding="utf-8"))
+    except Exception:                                         # noqa: BLE001
+        mk = {}
+    ids = sorted({c for d in days for c in d if len(c) == 4 and c.isdigit() and not c.startswith("00")})
+    s = {}
+    for c in ids:
+        rows = [d.get(c) for d in days]
+        if sum(1 for r in rows if r) < 60:
+            continue
+        s[c] = [[None if not r else r[k] for r in rows] for k in (3, 1, 2)] + [[None if not r else int(r[4]) for r in rows]]
+    ix = {}
+    for k, f in (("tse", "taiex.json"), ("otc", "otc.json")):
+        try:
+            m = json.loads((DATA_DIR / "_mkt" / f).read_text(encoding="utf-8"))
+        except Exception:                                     # noqa: BLE001
+            m = {}
+        ix[k] = [m.get(d) for d in ds]
+    return {"d": ds, "s": s, "ix": ix, "mk": {c: mk.get(c) for c in s if mk.get(c)}}
+
+
 def _news() -> dict:
     """企業重訊（2026-10-30）：每檔最新 5 則的日期、時間、標題，跟季財報放同一支快取檔；全文點開才抓（mops_news.export_full）。"""
     try:
@@ -1716,6 +1754,7 @@ def main(argv: list) -> int:
         "rev": _revenue(),
         # 季 EPS／季營收／利潤率（2026-10-29，個股頁「價值面」）。見 _fin()／eps.py。
         "fin": _fin(),
+        "tech": _tech(),                         # 選股專區技術面的原始資料（網頁版拆成獨立一支、用到才載入）
         "news": _news(),
         "usq": __import__("us_quotes").load(),   # 大盤觀測美股那排（對外版：建置時抓的那一份，見 us_quotes.py）
         "infonews": _infonews(),

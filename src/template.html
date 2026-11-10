@@ -1827,8 +1827,13 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpgrps button{font:inherit;font-size:15px;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;display:flex;justify-content:space-between}
 .zpgrps button.on{background:#fbf1de;font-weight:700}.zpgrps button span{color:var(--text-dim)}
 .zpms{display:flex;flex-direction:column;padding:6px}
-.zpms label{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:8px;font-size:15px;cursor:pointer}
-.zpms label.on{background:#fbf1de;font-weight:700}.zpms input{width:17px;height:17px;accent-color:#c08a2c}
+.zpms .zpmi{font:inherit;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;font-size:15px;color:var(--text);cursor:pointer}
+.zpms .zpmi:hover{background:#f6efe2}.zpms .zpmi.on{background:#fbf1de;font-weight:700;color:#5b4011;box-shadow:inset 3px 0 0 #c08a2c}
+.zptr{padding:4px 2px 8px}.zptrr{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.9;cursor:pointer}
+.zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
+.zptrv{width:58px;font:inherit;font-size:14px;padding:1px 4px;margin:0 3px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
+.zptra{display:flex;justify-content:flex-end;padding-top:8px}.zpaddt{width:auto!important;padding:0 12px;height:30px!important}
+.zplists .zphb{background:#fff;border-style:dashed;color:var(--navy)}.zplists .zphb.on{background:#e3eefb;border-style:solid}
 .zpmh{margin-top:6px;padding:8px 10px;border-radius:8px;background:#e3eefb;font-weight:700;color:var(--navy);font-size:15px}
 .zpmh small{font-weight:400;color:var(--text-dim);margin-left:6px;font-size:13px}
 .zprow{display:flex;align-items:center;gap:6px;padding:6px 6px;border-bottom:1px solid var(--border);font-size:14px}
@@ -13417,11 +13422,85 @@ var ZP_M = {
   h400: {n: '400 張以上持股', u: '%', now: 1}, h1000: {n: '1000 張以上持股', u: '%', now: 1},
   t_strong: {n: '潛在強勢', b: 1}, t_high: {n: '股價漲幅', b: 1}, t_sx: {n: '均線組合', b: 1}, t_vol: {n: '成交量能', b: 1},   // 2026-11-10 使用者：畫面上不要出現任何選股站的字
   price: {n: '股價金額', u: '元', now: 1}, age: {n: '上市櫃時間', u: '年', now: 1}};
+// 技術面四項（2026-11-10 使用者給的條件表）：每條規則可勾選、裡面的數字都能改；資料是 BUNDLE.tech（最近 300 個交易日開高低收量，網頁版用到才下載）
+var ZP_TR = {
+  t_strong: [{t: '收盤價 > {a}MA > {b}MA > {c}MA（均線多頭排列）', p: {a: 50, b: 150, c: 200}, f: 'maStack'},
+             {t: '目前 {a}MA > {n} 個交易日前的 {a}MA（長期均線上彎）', p: {a: 200, n: 20}, f: 'maUp'},
+             {t: '收盤價 > 近 {w} 個交易日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
+             {t: '近 {n} 日股價漲跌幅 > 大盤漲跌幅', p: {n: 20}, f: 'beatMkt'},
+             {t: '近 {n} 日股價漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
+  t_high: [{t: '近 {a} 日最高價 ＝ 近 {w} 個交易日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
+           {t: '收盤價 > 近 {w} 個交易日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
+           {t: '近 {n} 日股價漲跌幅 > 大盤漲跌幅', p: {n: 20}, f: 'beatMkt'},
+           {t: '近 {n} 日股價漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
+  t_sx: [{t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 8, b: 21, c: 55}, f: 'maStack'},
+         {t: '收盤價 > 前 {w} 日最高價，且 {a}MA、{b}MA、{c}MA 都上揚', p: {w: 55, a: 8, b: 21, c: 55}, f: 'breakRise'},
+         {t: '近 {n} 日股價漲跌幅 > 大盤漲跌幅', p: {n: 20}, f: 'beatMkt'},
+         {t: '近 {n} 日股價漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
+  t_vol: [{t: '成交量 > 近 {n} 日成交均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'}]};
+function zpRuleText(tpl, p){ return tpl.replace(/\{(\w+)\}/g, function(m, k){ return p[k]; }); }
+var ZP_TI = null;
+function zpTech(){
+  var T = BUNDLE.tech;
+  if (!T || !T.d) return null;
+  if (!ZP_TI){ ZP_TI = {}; T.d.forEach(function(d, i){ ZP_TI[d] = i; }); }
+  return T;
+}
+function zpTechLoad(){
+  if (zpTech() || !window.TECH_SRC || window.__techLoading) return;
+  window.__techLoading = true;
+  window.__techDone = function(){ ZP_TI = null; if (view === 'pick') renderPick(); };
+  var s = document.createElement('script');
+  s.src = window.TECH_SRC;
+  document.head.appendChild(s);
+}
+function zpTechCheck(id, c, date){
+  var T = zpTech(), i = T ? ZP_TI[date] : null, S = T ? T.s[id] : null;
+  if (i == null || !S) return false;
+  var C = S[0], Hh = S[1], Lw = S[2], V = S[3], rules = c.r || [];
+  var ma = function(n, j){
+    if (j - n + 1 < 0) return null;
+    var s = 0, k = 0;
+    for (var x = j - n + 1; x <= j; x++) if (C[x] != null){ s += C[x]; k++; }
+    return k >= n * 0.8 ? s / k : null;
+  };
+  var mx = function(A, a, b){ if (a < 0) return null; var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] > m)) m = A[x]; return m; };
+  var mn = function(A, a, b){ if (a < 0) return null; var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] < m)) m = A[x]; return m; };
+  var ret = function(A, n){ return i - n >= 0 && A[i] != null && A[i - n] ? A[i] / A[i - n] - 1 : null; };
+  if (C[i] == null) return false;
+  var any = false;
+  for (var q = 0; q < rules.length; q++){
+    var R = rules[q], P = R.p || {}, ok = false, a, b, d0;
+    if (!R.on) continue;
+    any = true;
+    if (R.f === 'maStack'){ a = ma(+P.a, i); b = ma(+P.b, i); d0 = ma(+P.c, i); ok = a != null && b != null && d0 != null && C[i] > a && a > b && b > d0; }
+    else if (R.f === 'maUp'){ a = ma(+P.a, i); b = ma(+P.a, i - +P.n); ok = a != null && b != null && a > b; }
+    else if (R.f === 'aboveLow'){ a = mn(Lw, i - +P.w + 1, i); ok = a != null && C[i] > a * +P.k / 100; }
+    else if (R.f === 'beatMkt'){
+      var mi = (T.ix || {})[(T.mk || {})[id] === 'otc' ? 'otc' : 'tse'] || [];
+      a = ret(C, +P.n); b = ret(mi, +P.n); ok = a != null && b != null && a > b;
+    }
+    else if (R.f === 'retRange'){ a = ret(C, +P.n); ok = a != null && a * 100 >= +P.lo && a * 100 <= +P.hi; }
+    else if (R.f === 'newHigh'){ a = mx(Hh, i - +P.a + 1, i); b = mx(Hh, i - +P.w + 1, i); ok = a != null && b != null && a >= b; }
+    else if (R.f === 'breakRise'){
+      a = mx(Hh, i - +P.w, i - 1);
+      ok = a != null && C[i] > a && [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; });
+    }
+    else if (R.f === 'volX'){
+      var s = 0, k = 0;
+      for (var x = i - +P.n; x < i; x++) if (x >= 0 && V[x] != null){ s += V[x]; k++; }
+      ok = k > 0 && V[i] != null && V[i] > s / k * +P.k;
+    }
+    if (!ok) return false;
+  }
+  return any;
+}
+function zpDefRules(k){ return (ZP_TR[k] || []).map(function(R){ var p = {}; for (var x in R.p) p[x] = R.p[x]; return {f: R.f, t: R.t, on: 1, p: p}; }); }
 var ZP_PER = [['q', '近一季數據'], ['y1', '近一年數據'], ['y2', '近二年平均'], ['y3', '近三年平均'], ['y5', '近五年平均']];
 function zpLoad(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function zpSave(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 var ZP = {sub: zpLoad('glacier_zp_sub', 'build'), cat: 0, grp: 0, chk: zpLoad('glacier_zp_chk', {}), conds: zpLoad('glacier_zp_draft', []),
-          ran: false, sort: null, mine: zpLoad('glacier_zp_mine', {cur: 0, lists: []}), mf: 'today'};
+          ran: false, sort: null, mine: zpLoad('glacier_zp_mine', {cur: 0, lists: []}), mf: 'today', hist: zpLoad('glacier_zp_hist', false)};
 function zpPerName(p){
   if (p === 'now') return '目前';
   for (var i = 0; i < ZP_PER.length; i++) if (ZP_PER[i][0] === p) return ZP_PER[i][1];
@@ -13429,7 +13508,7 @@ function zpPerName(p){
 }
 function zpCondText(c){
   var m = ZP_M[c.k] || {n: c.k};
-  if (m.b) return m.n + '：符合';
+  if (m.b) return m.n + '：' + (c.r || []).filter(function(R){ return R.on; }).map(function(R){ return zpRuleText(R.t.replace(/（.*）$/, ''), R.p); }).join('、');
   return m.n + (m.now ? '' : zpPerName(c.p)) + (c.op === 'lt' ? '小於 ' : '大於 ') + c.v + (m.u === '%' ? '%' : ' ' + m.u);
 }
 function zpColName(c){
@@ -13446,12 +13525,7 @@ function zpTd(id, date, key){
 function zpVal(id, c, date){
   var m = ZP_M[c.k], a = ((BUNDLE.days[date] || {}).stocks || {})[id];
   if (!m) return null;
-  if (m.b){
-    if (!a) return null;
-    if (c.k === 't_strong') return !!a[10];
-    if (c.k === 't_high') return !!a[11];
-    return (a[9] || []).indexOf(c.k === 't_sx' ? 'sx' : 'vol') >= 0;
-  }
+  if (m.b) return zpTechCheck(id, c, date);
   if (c.k === 'h400') return zpTd(id, date, 'p400');
   if (c.k === 'h1000') return zpTd(id, date, 'p1000');
   if (c.k === 'price') return a ? a[1] : null;
@@ -13473,17 +13547,20 @@ function zpPass(id, c, date){
 function zpUniverse(date){
   return Object.keys((BUNDLE.days[date] || {}).stocks || {}).filter(function(id){ return /^\d{4}$/.test(id) && !/^00/.test(id); });
 }
+function zpNeedTech(conds){ return conds.some(function(c){ return (ZP_M[c.k] || {}).b; }); }
 function zpRun(conds, date){
   if (!conds.length) return [];
+  if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return []; }
   return zpUniverse(date).filter(function(id){ return conds.every(function(c){ return zpPass(id, c, date); }); });
 }
 function zpFmt(v, c){
   var m = ZP_M[c.k] || {};
   if (m.b) return v ? '<span class="zpok">符合</span>' : '—';
   if (v == null || isNaN(v)) return '—';
-  if (c.k === 'age') return v.toFixed(1);
-  return v.toLocaleString('en-US', {maximumFractionDigits: 2});
+  return zpN(v, c.k === 'age' ? 1 : 2);
 }
+// 2026-11-10 使用者：兩位數以上（絕對值 ≥ 10）不要小數點
+function zpN(v, d){ return Math.abs(v) >= 10 ? Math.round(v).toLocaleString('en-US') : (+v.toFixed(d)).toLocaleString('en-US', {maximumFractionDigits: d}); }
 function zpPct(id, n){
   var ds = BUNDLE.dates, i = ds.indexOf(curDate);
   if (i < n) return null;
@@ -13513,7 +13590,7 @@ function zpTable(ids, conds, tag){
   };
   var pc = function(v){
     if (v == null) return '<span class="zero">—</span>';
-    return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
+    return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + zpN(v, 2) + '%</span>';
   };
   var head = '<tr><th>編號</th><th class="l">股票</th><th class="l">子產業</th>' + th('px', '收盤') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
     conds.map(function(c, j){ return th(j, esc(zpColName(c))); }).join('') + '<th>加入追蹤</th></tr>';
@@ -13528,6 +13605,7 @@ function zpTable(ids, conds, tag){
 }
 var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季（ROE、ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均，有一年沒有資料就不算。',
   '成長率都跟去年同期比（季＝去年同一季、年＝前一年），基期小於等於 0 不算。每股營收、每股營業利益用股本換算股數（面額 10 元）。',
+  '技術面用最近 300 個交易日的開高低收與成交量即時計算，勾選的規則全部成立才算符合；「大盤」上市股比加權指數、上櫃股比櫃買指數。',
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 條件選股 ──
 function zpBuildHTML(){
@@ -13537,15 +13615,22 @@ function zpBuildHTML(){
     '<div class="zp2"><div class="zpgrps">' + cat.g.map(function(g, i){ return '<button class="' + (g === grp ? 'on' : '') + '" data-zpgrp="' + i + '">' + g.n + '<span>›</span></button>'; }).join('') + '</div>' +
     '<div class="zpms">' + grp.m.map(function(k){
       var m = ZP_M[k];
-      return '<label class="' + (ZP.chk[k] ? 'on' : '') + '"' + (m.tip ? ' title="' + esc(m.tip) + '"' : '') + '><input type="checkbox" data-zpchk="' + k + '"' + (ZP.chk[k] ? ' checked' : '') + '>' + esc(m.n) + '</label>';
+      return '<button class="zpmi' + (ZP.chk[k] ? ' on' : '') + '" data-zpchk="' + k + '" title="' + (ZP.chk[k] ? '再點一次從設定條件拿掉' : '點一下放到設定條件') + '">' + esc(m.n) + '</button>';   // 2026-11-10 使用者：不要打勾框，點了就到右邊
     }).join('') + '</div></div></div>';
   var ks = Object.keys(ZP.chk).filter(function(k){ return ZP.chk[k] && ZP_M[k]; });
   var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
   var per = '<div class="zpbox zpper"><div class="zph"><i>2</i>設定條件</div>' + (ks.length ? ks.map(function(k){
-    var m = ZP_M[k], ps = m.b ? [['now', '今日符合']] : m.now ? [['now', '目前']] : ZP_PER;
-    return '<div class="zpmh">' + esc(m.n) + (m.tip ? '<small>' + esc(m.tip) + '</small>' : '') + '</div>' + ps.map(function(p){
+    var m = ZP_M[k], ps = m.now ? [['now', '目前']] : ZP_PER;
+    if (m.b){
+      var cur = ZP.conds.filter(function(x){ return x.k === k; })[0], rs = cur && cur.r ? cur.r : zpDefRules(k);
+      return '<div class="zpmh">' + esc(m.n) + '</div><div class="zptr" data-zpk="' + k + '">' + rs.map(function(R, q){
+        return '<label class="zptrr"><input type="checkbox" data-zptron="' + q + '"' + (R.on ? ' checked' : '') + '><span>' +
+          esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + q + ':' + x + '" value="' + R.p[x] + '">'; }) + '</span></label>';
+      }).join('') + '<div class="zptra"><button class="zpadd zpaddt" title="加入條件">▶ 加入條件</button></div></div>';
+    }
+    return '<div class="zpmh">' + esc(m.n) + '</div>' + ps.map(function(p){
       return '<div class="zprow" data-zpk="' + k + '" data-zpp="' + p[0] + '"><span class="zppn">' + p[1] + '</span>' +
-        (m.b ? '<span class="zpsp"></span>' : '<select class="zpop"><option value="gt">大於</option><option value="lt">小於</option></select><input class="zpv" type="number" step="any" value="' + dv(k) + '"><span class="zpu">' + m.u + '</span>') +
+        '<select class="zpop"><option value="gt">大於</option><option value="lt">小於</option></select><input class="zpv" type="number" step="any" value="' + dv(k) + '"><span class="zpu">' + m.u + '</span>' +
         '<button class="zpadd" title="加入條件">▶</button></div>';
     }).join('');
   }).join('') : '<div class="pempty">先在左邊勾選指標。</div>') + '</div>';
@@ -13555,8 +13640,9 @@ function zpBuildHTML(){
       : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選指標、設定條件，按箭頭加入</li><li>加入後，按上方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
   var res = '';
   if (ZP.ran && ZP.conds.length){
-    var ids = zpRun(ZP.conds, curDate);
-    res = '<div class="zpbox zpres"><div class="zph"><i>4</i>選股結果<small>' + esc(curDate) + '　共 ' + ids.length + ' 檔個股</small></div>' + zpTable(ids, ZP.conds, 'b') + helpBox(ZP_HELP) + '</div>';
+    var ids = zpRun(ZP.conds, curDate), wait = zpNeedTech(ZP.conds) && !zpTech();
+    res = '<div class="zpbox zpres"><div class="zph"><i>4</i>選股結果<small>' + esc(curDate) + (wait ? '' : '　共 ' + ids.length + ' 檔個股') + '</small></div>' +
+      (wait ? '<div class="pempty">技術面資料下載中…</div>' : zpTable(ids, ZP.conds, 'b')) + helpBox(ZP_HELP) + '</div>';
   }
   return '<div class="zpgrid">' + pick + per + sel + '</div>' + res;
 }
@@ -13575,6 +13661,7 @@ function zpMineHTML(){
     '<span class="zpact"><button id="zpren">改名</button><button id="zpdel">刪除這組</button><button id="zpedit">拿去條件選股修改</button></span></div>' +
     '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div></div>';
   if (!conds.length) return head;
+  if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
   var H = zpHist(conds), ti = H.length - 1;
   for (var i = 0; i < H.length; i++) if (H[i].d === curDate) ti = i;
   var T = H[ti], Y = ti ? H[ti - 1] : {ids: []};
@@ -13601,7 +13688,7 @@ function zpMineHTML(){
     if (k % 2 === (H.length - 1) % 2 || k === ti) g += '<text x="' + X(k).toFixed(1) + '" y="' + (Yv(h.ids.length) - 8).toFixed(1) + '" class="rvv" text-anchor="middle">' + h.ids.length + '</text>';
     if (k % 3 === (H.length - 1) % 3) g += '<text x="' + X(k).toFixed(1) + '" y="' + (Hh - PB + 16) + '" class="rya" text-anchor="middle">' + h.d.slice(5).replace('-', '/') + '</text>';
   });
-  var chart = '<div class="zpbox"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small></div><svg class="zphist" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg></div>';
+  var chart = !ZP.hist ? '' : '<div class="zpbox"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small></div><svg class="zphist" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg></div>';
   var kpi = function(ic, lab, v, u){ return '<div class="zpk"><i>' + ic + '</i><span>' + lab + '</span><b>' + v + '<small>' + u + '</small></b></div>'; };
   var dv = T.ids.length - Y.ids.length;
   var F = {today: [T.ids, '本日符合'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
@@ -13616,7 +13703,10 @@ function zpMineHTML(){
   return head + chart + res;
 }
 function renderPick(){
-  var lists = ZP.sub === 'mine' ? '<span class="zplists">' + ZP.mine.lists.map(function(L, k){ return '<button class="' + (k === ZP.mine.cur ? 'on' : '') + '" data-zpl="' + k + '">' + esc(L.n) + '</button>'; }).join('') + '</span>' : '';
+  // 2026-11-10 使用者：存起來的清單做成膠囊，跟「我的條件／條件選股」放同一排（兩個分頁都看得到，點了切到那一組）；
+  // 歷史符合數量趨勢預設收起，這排多一顆膠囊切換
+  var lists = '<span class="zplists">' + ZP.mine.lists.map(function(L, k){ return '<button class="' + (ZP.sub === 'mine' && k === ZP.mine.cur ? 'on' : '') + '" data-zpl="' + k + '">' + esc(L.n) + '</button>'; }).join('') +
+    (ZP.sub === 'mine' && ZP.mine.lists.length ? '<button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">符合數量趨勢' + (ZP.hist ? ' ▴' : ' ▾') + '</button>' : '') + '</span>';
   var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">條件選股</button>' + lists + '</div>';
   document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
 }
@@ -13627,15 +13717,27 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave('glacier_zp_sub', ZP.sub); renderPick(); return; }
   if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; renderPick(); return; }
   if ((b = t.closest('[data-zpgrp]'))){ ZP.grp = +b.getAttribute('data-zpgrp'); renderPick(); return; }
-  if ((b = t.closest('input[data-zpchk]'))){
+  if ((b = t.closest('[data-zpchk]'))){
     var ck = b.getAttribute('data-zpchk');
-    if (b.checked) ZP.chk[ck] = 1; else delete ZP.chk[ck];
+    if (ZP.chk[ck]) delete ZP.chk[ck]; else ZP.chk[ck] = 1;
+    save(); renderPick(); return;
+  }
+  if (t.closest('.zptrv')) return;
+  if ((b = t.closest('.zpaddt'))){
+    var box = b.closest('.zptr'), kt = box.getAttribute('data-zpk'), rs = zpDefRules(kt), bad = false;
+    [].forEach.call(box.querySelectorAll('[data-zptron]'), function(x){ rs[+x.getAttribute('data-zptron')].on = x.checked ? 1 : 0; });
+    [].forEach.call(box.querySelectorAll('[data-zptrp]'), function(x){
+      var s = x.getAttribute('data-zptrp').split(':'), v = parseFloat(x.value);
+      if (isNaN(v)) bad = true; else rs[+s[0]].p[s[1]] = v;
+    });
+    if (bad || !rs.some(function(R){ return R.on; })) return;
+    ZP.conds = ZP.conds.filter(function(x){ return x.k !== kt; }).concat([{k: kt, p: 'now', op: 'is', r: rs}]);
     save(); renderPick(); return;
   }
   if ((b = t.closest('.zpadd'))){
-    var row = b.closest('.zprow'), k2 = row.getAttribute('data-zpk'), p = row.getAttribute('data-zpp'), m = ZP_M[k2];
-    var c = m.b ? {k: k2, p: 'now', op: 'is'} : {k: k2, p: p, op: row.querySelector('.zpop').value, v: parseFloat(row.querySelector('.zpv').value)};
-    if (!m.b && isNaN(c.v)) return;
+    var row = b.closest('.zprow'), k2 = row.getAttribute('data-zpk'), p = row.getAttribute('data-zpp');
+    var c = {k: k2, p: p, op: row.querySelector('.zpop').value, v: parseFloat(row.querySelector('.zpv').value)};
+    if (isNaN(c.v)) return;
     ZP.conds = ZP.conds.filter(function(x){ return !(x.k === c.k && x.p === c.p); }).concat([c]);
     save(); renderPick(); return;
   }
@@ -13656,7 +13758,8 @@ document.addEventListener('click', function(e){
     L.push({n: (nm.trim() || ('清單 ' + (L.length + 1))).slice(0, 20), c: ZP.conds.slice()});
     ZP.mine.cur = L.length - 1; ZP.sub = 'mine'; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return;
   }
-  if ((b = t.closest('[data-zpl]'))){ ZP.mine.cur = +b.getAttribute('data-zpl'); save(); renderPick(); return; }
+  if ((b = t.closest('[data-zpl]'))){ ZP.mine.cur = +b.getAttribute('data-zpl'); ZP.sub = 'mine'; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return; }
+  if (t.closest('[data-zphist]')){ ZP.hist = !ZP.hist; zpSave('glacier_zp_hist', ZP.hist); renderPick(); return; }
   if ((b = t.closest('[data-zpmrm]'))){ ZP.mine.lists[ZP.mine.cur].c.splice(+b.getAttribute('data-zpmrm'), 1); save(); renderPick(); return; }
   if (t.closest('#zpren')){
     var L2 = ZP.mine.lists[ZP.mine.cur], n2 = prompt('新的名稱', L2.n);

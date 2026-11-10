@@ -138,6 +138,7 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     # 拆成自己一支，不放在同步載入的清單裡：畫面先出來，branch 在背景下載完再補上（template 的 __brDone 會重畫一次）。
     # 只有網頁版這樣做；單檔版（自建.html）照舊內嵌。
     branch = core.pop("branch", None)
+    tech = core.pop("tech", None)                # 選股專區技術面（2026-11-10）：幾 MB，打開技術面才下載，不放同步清單
     # core 先建立 BUNDLE，之後每支日檔往裡面塞一天。順序由 index.html 保證。
     for stem, expr in (("core", "var BUNDLE=" + dump(core) + ";BUNDLE.days={};BUNDLE.tdcc={};\n"),
                        ("tdcc", "BUNDLE.tdcc=" + dump(tdcc) + ";\n"),
@@ -145,6 +146,9 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
         name, sizes[stem] = _hashed(d_dir, stem, expr)
         files.append(name)
 
+    tech_name = None
+    if tech:
+        tech_name, sizes["tech"] = _hashed(d_dir, "tech", "BUNDLE.tech=" + dump(tech) + ";if(window.__techDone)window.__techDone();\n")
     br_name = None
     if branch:
         br_name, sizes["branch"] = _hashed(d_dir, "branch", "BUNDLE.branch=" + dump(branch) + ";if(window.__brDone)window.__brDone();\n")
@@ -172,6 +176,8 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
         # preload：跟同步那批一起開始下載，等主程式跑完才真的掛上去執行（掛上去時直接吃快取）
         tags += ['<link rel="preload" as="script" href="%s/%s">' % (data_url, br_name),
                  '<script>window.BR_SRC="%s/%s";</script>' % (data_url, br_name)]
+    if tech_name:
+        tags.append('<script>window.TECH_SRC="%s/%s";</script>' % (data_url, tech_name))
     if old_files:
         tags.append('<script>window.OLD_DAYS=%s;</script>' % json.dumps(["%s/%s" % (data_url, f) for f in old_files]))
     tags += ['<script src="%s/%s" onload="__ld()"></script>' % (data_url, f) for f in files]
