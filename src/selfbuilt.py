@@ -638,15 +638,16 @@ def _fin() -> dict:
     def avg2(a, b):
         return (a + b) / 2 if a is not None and b is not None else b
 
-    def cfv(code, q, single_q):
+    def cfv(code, q, single_q, k=0):
+        """現金流量表第 k 欄（0 營業、1 投資、2 籌資），單季＝本季累計 − 上季累計"""
         r = (CF.get(q) or {}).get(code)
-        if not r or r[0] is None:
+        if not r or r[k] is None:
             return None
         p = prev(q) if single_q else None
         if p is None:
-            return r[0]
+            return r[k]
         rp = (CF.get(p) or {}).get(code)
-        return None if not rp or rp[0] is None else r[0] - rp[0]
+        return None if not rp or rp[k] is None else r[k] - rp[k]
 
     def pct(a, b):
         return None if a is None or not b or b <= 0 else round(a / b * 100, 1) or 0.0
@@ -656,20 +657,23 @@ def _fin() -> dict:
 
     def more(code, q, single_q, n_q):
         """[ROE, ROA（年化 %）, 營業現金流（億）, 營業現金流對淨利比 %, 負債比 %, 流動資產, 非流動資產, 流動負債, 非流動負債, 權益總計（億）,
-            資本支出 ÷ 營收 %, 合約負債（億）]"""
+            資本支出 ÷ 營業現金流 %, 合約負債（億）, 投資現金流, 籌資現金流, 自由現金流, 淨現金流（億）]"""
         if single_q:
             nip, ni, k, base = single(code, q, 6), ni_all(code, q, True), 4, qprev(q)
         else:
             nip, ni, k, base = cumv(code, q, 6), ni_all(code, q, False), 4 / n_q, f"{int(q[:4]) - 1}Q4"
         eq, ta = avg2(bsv(code, base, 6), bsv(code, q, 6)), avg2(bsv(code, base, 2), bsv(code, q, 2))
-        ocf = cfv(code, q, single_q)
-        rv = single(code, q, 1) if single_q else cumv(code, q, 1)
+        ocf, icf, fnc = cfv(code, q, single_q, 0), cfv(code, q, single_q, 1), cfv(code, q, single_q, 2)
         capex = xbv(code, q, 0, single_q)
+        # 2026-11-10 使用者（同事意見）：自由現金流＝營業＋投資現金流、淨現金流＝營業＋投資＋籌資（不含匯率影響）；資本支出% 改成 ÷ 營業現金流
+        fcf = None if ocf is None or icf is None else ocf + icf
+        ncf = None if fcf is None or fnc is None else fcf + fnc
         return [pct(None if nip is None else nip * k, eq), pct(None if ni is None else ni * k, ta),
                 oku(ocf), pct(ocf, ni) if ni and ni > 0 else None,
                 pct(bsv(code, q, 5), bsv(code, q, 2)),
                 oku(bsv(code, q, 0)), oku(bsv(code, q, 1)), oku(bsv(code, q, 3)), oku(bsv(code, q, 4)), oku(bsv(code, q, 7)),
-                pct(capex, rv), oku(xbv(code, q, 1, single_q))]
+                pct(capex, ocf), oku(xbv(code, q, 1, single_q)),
+                oku(icf), oku(fnc), oku(fcf), oku(ncf)]
 
     out, yr, ann = {}, {}, {}
     ya = sorted({q[:4] for q in qs})[-6:]
@@ -708,7 +712,7 @@ def _fin() -> dict:
         row.append(tt)
         # 第 10～19 欄（2026-11-10）：ROE、ROA、營業現金流、營業現金流對淨利比、負債比、流動資產、非流動資產、流動負債、非流動負債、權益總計
         mq_ = [more(code, q, True, 1) for q in show]
-        for j in range(12):
+        for j in range(16):
             row.append([m[j] for m in mq_])
         if any(v is not None for v in row[0]) or any(v is not None for v in row[1]):
             out[code] = row

@@ -9,7 +9,8 @@
 
 取的標籤（金額單位千元，scale=3）：
   資本支出  ifrs-full:PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities（取得不動產、廠房及設備，年初累計，存正數）
-  合約負債  ifrs-full:CurrentContractLiabilities ＋ ifrs-full:NoncurrentContractLiabilities（季底餘額；沒有這個科目的公司＝0）
+  合約負債  ifrs-full:CurrentContractLiabilities ＋ ifrs-full:NoncurrentContractLiabilities（季底餘額）
+           資產負債表沒有單獨列這個科目的公司（例：台積電併在其他負債）＝null，不是 0（2026-11-10 改；只寫在附註表格、沒有標籤的抓不到）
 同一家有合併（-cr-）也有個體（-ir-）報表時用合併的。
 
 ── 存法 ──
@@ -56,7 +57,7 @@ def _num(txt: str, attrs: dict) -> float | None:
 
 def parse_one(html_text: str, y: int, s: int) -> list | None:
     ytd, inst = f"From{y}0101To{y}{END[s]}", f"AsOf{y}{END[s]}"
-    capex, cl, seen = None, 0.0, False
+    capex, cl, seen = None, 0.0, False                          # seen：財報上真的有這個科目
     for m in FACT.finditer(html_text):
         a = dict(ATTR.findall(m.group(1)))
         nm, ctx = a.get("name"), a.get("contextRef")
@@ -71,7 +72,7 @@ def parse_one(html_text: str, y: int, s: int) -> list | None:
                 seen = True
     if capex is None and not seen:
         return None
-    return [capex, cl]
+    return [capex, cl if seen else None]
 
 
 def download(y: int, s: int, dest: str) -> bool:
@@ -99,7 +100,9 @@ def fetch_season(y: int, s: int) -> dict | None:
     os.close(fd)
     try:
         if not download(y, s, tmp):
-            return None
+            time.sleep(60)                                     # 觀測站偶爾一次沒回 zip（2026-11-10 實測 2024Q4），隔一分鐘再試一次
+            if not download(y, s, tmp):
+                return None
         pick = {}
         with zipfile.ZipFile(tmp) as z:
             for n in z.namelist():
@@ -145,7 +148,7 @@ def main(argv: list | None = None) -> int:
             log(f"  {y}Q{s}：還沒有資料，略過")
             continue
         (DATA_DIR / f"{y}Q{s}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        log(f"  {y}Q{s}：{len(d)} 家（有資本支出 {sum(1 for v in d.values() if v[0] is not None)}、有合約負債 {sum(1 for v in d.values() if v[1])}）")
+        log(f"  {y}Q{s}：{len(d)} 家（有資本支出 {sum(1 for v in d.values() if v[0] is not None)}、有合約負債 {sum(1 for v in d.values() if v[1] is not None)}）")
     return 0
 
 
