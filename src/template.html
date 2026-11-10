@@ -1815,7 +1815,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;padding:9px 24px;border-radius:999px;border:0;background:#d5dce4;color:#2b3a4d;cursor:pointer}
 .zpsub>button.on{background:#f6e3c6;color:#5b4011;font-weight:700}
-.zplists{display:flex;flex-wrap:wrap;gap:6px;margin-left:10px}
+.zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-mid);cursor:pointer}
 .zplists button.on{background:var(--navy);border-color:var(--navy);color:#F3D9A4;font-weight:700}
 .zpgrid{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(260px,1.1fr) minmax(240px,1fr);gap:14px;align-items:start}
@@ -13736,9 +13736,10 @@ function zpMineHTML(){
 function renderPick(){
   // 2026-11-10 使用者：存起來的清單做成膠囊，跟「我的條件／條件選股」放同一排（兩個分頁都看得到，點了切到那一組）；
   // 歷史符合數量趨勢預設收起，這排多一顆膠囊切換
-  var lists = '<span class="zplists">' + ZP.mine.lists.map(function(L, k){ return '<button class="' + (ZP.sub === 'mine' && k === ZP.mine.cur ? 'on' : '') + '" data-zpl="' + k + '">' + esc(L.n) + '</button>'; }).join('') +
-    '</span>';
-  var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">條件選股</button>' + lists + '</div>';
+  // 2026-11-10 使用者：清單膠囊放在「我的條件／條件選股」下面一行
+  var lists = !ZP.mine.lists.length ? '' : '<div class="zplists">' + ZP.mine.lists.map(function(L, k){ return '<button class="' + (ZP.sub === 'mine' && k === ZP.mine.cur ? 'on' : '') + '" data-zpl="' + k + '">' + esc(L.n) + '</button>'; }).join('') +
+    '</div>';
+  var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">條件選股</button></div>' + lists;
   document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
 }
 document.addEventListener('click', function(e){
