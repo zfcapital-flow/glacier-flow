@@ -477,7 +477,8 @@ def _revenue() -> dict:
     # 2026-11-04 使用者「月營收不見」：每月 1～10 號新月份檔只有已公布的幾十家（11/03 只有 55 家），
     # 原本拿最新月份當名單，其他 1800 家整個消失。新月份家數不到上個月一半＝還在公布中：
     # 已公布的用到新月份，還沒公布的照舊停在上個月（row[4]=1，面板改讀 mp 那組月份）。
-    partial = len(months) >= 2 and len(tab[last]) < len(tab[months[-2]]) * 0.5
+    # 2026-11-10：門檻原本是「不到一半」，結果 10 號前已經過半時，還沒公布的 680 家月營收整個消失（年、歷年也跟著沒了）→ 改成「比上個月少」就算公布中
+    partial = len(months) >= 2 and len(tab[last]) < len(tab[months[-2]])
     full_m = months[:-1] if partial else months
     out = {}
     codes = list(tab[last]) + ([c for c in tab[full_m[-1]] if c not in tab[last]] if partial else [])

@@ -2870,6 +2870,9 @@ var PANEL = (function(){
         '</div>' +
         // 個股筆記（2026-11-03 使用者：放在資金心理後面，跟著帳號存）
         '<div class="pvpane' + (pView() === 'note' ? '' : ' off') + '" data-pane="note">' + noteHTML() + '</div>' +
+        // 2026-11-10 使用者：資料來源統一放在頁面最下面
+        '<div class="psrcall"><b>資料來源</b>公開資訊觀測站（每月營業收入、綜合損益表／資產負債表／現金流量表彙總表、財務報告 XBRL、重大訊息、法說會）、' +
+          '證交所、櫃買中心（股價、三大法人、融資融券）、集保結算所（股權分散）、期交所</div>' +
       '</div></div>';
 
     document.body.style.overflow = 'hidden';

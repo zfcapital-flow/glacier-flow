@@ -1804,6 +1804,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .pnavbar .pntop{margin-left:auto;color:var(--gold-deep)}
 /* 基本資訊分組選單（2026-11-10 使用者：獲利能力／現金流量／財務體質，跳轉列最左邊、右邊一條分隔線） */
 .fngrp.off{display:none}
+.psrcall{margin:22px 4px 6px;padding-top:12px;border-top:1px solid var(--border);font-size:13.5px;color:var(--text-dim);line-height:1.8}.psrcall b{color:var(--text-mid);margin-right:8px}
 .stt{border-collapse:separate;border-spacing:0 5px;margin-top:2px}
 .stt td{padding:0 6px;white-space:nowrap;vertical-align:middle}
 .stt td:first-child{text-align:center}.stt .sttn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:3px 10px;border-radius:999px;background:#eef2f6;font-size:13px;min-width:116px;box-sizing:border-box}
@@ -4151,6 +4152,9 @@ catch (e) { noteOpen = {}; }
 // 說明收合（2026-10-25 使用者：說明改條列式、可以開關、預設關閉）。用原生 <details>，點「說明」展開。
 // items＝每一點一個字串（可含 HTML）。只放「怎麼看／名詞意思」的說明；資料缺漏、錯誤這類提醒照舊直接顯示。
 function helpBox(items, title){
+  // 2026-11-10 使用者：說明裡的資料來源統一移到頁面最下面（個股頁底部、首頁頁尾），說明欄不再逐段寫
+  items = items.filter(function(x){ return x && !/^資料來源[：:]/.test(String(x)); });
+  if (!items.length) return '';
   return '<details class="hbox"><summary>' + (title || '說明') + '</summary><ul>' +
     items.filter(Boolean).map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></details>';
 }
