@@ -13806,7 +13806,7 @@ function zpMineHTML(){
   T.ids.forEach(function(x){ ts[x] = 1; });
   H.slice(0, Math.max(0, ti - 1)).forEach(function(h){ h.ids.forEach(function(x){ before[x] = 1; }); });
   var keep = T.ids.filter(function(x){ return ys[x]; }), add = T.ids.filter(function(x){ return !ys[x]; });
-  var back = add.filter(function(x){ return before[x]; }), gone = Y.ids.filter(function(x){ return !ts[x]; });
+  var back = add.filter(function(x){ return before[x]; }), fresh = add.filter(function(x){ return !before[x]; }), gone = Y.ids.filter(function(x){ return !ts[x]; });
   var streak = function(id){ var n = 0; for (var j = ti; j >= 0; j--){ if (H[j].ids.indexOf(id) >= 0) n++; else break; } return n; };
   var mx = T.ids.reduce(function(m, x){ return Math.max(m, streak(x)); }, 0);
   // 歷史符合數量趨勢（近 20 個交易日；正在看的那天反白）
@@ -13828,14 +13828,14 @@ function zpMineHTML(){
   var chart = !ZP.hist ? '' : '<div class="zphwrap"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small></div><svg class="zphist" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg></div>';
   var kpi = function(ic, lab, v, u){ return '<div class="zpk"><i>' + ic + '</i><span>' + lab + '</span><b>' + v + '<small>' + u + '</small></b></div>'; };
   var dv = T.ids.length - Y.ids.length;
-  var F = {today: [T.ids, '本日新進'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
+  var F = {today: [fresh, '本日新進'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
   if (!F[ZP.mf]) ZP.mf = 'today';
   // 2026-11-10 使用者：我的條件不要編號圈、不要那排統計卡片（檔數看下面膠囊）
   var res = '<div class="zpbox"><div class="zpbar"><i class="zpico res"></i>篩選結果<small>' + esc(T.d) + '</small>' +
       '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">歷史統計' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
     '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') + '</div>' +
     chart + zpTable(F[ZP.mf][0], conds, 'm') +
-    helpBox(['本日新進＝這一天符合全部條件；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。',
+    helpBox(['本日新進＝前一天不符合、近 20 個交易日內也沒符合過，這一天才符合；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。新進＋持續＋回歸＝這一天符合的全部股票。',
              '歷史每一天的基本面都用目前已公布的財報（財報一季才變一次）；技術面、大戶持股、股價用那一天的資料。連續符合最多只算到近 20 個交易日。'].concat(ZP_HELP.slice(0, 2))) + '</div>';
   return head + res;
 }
