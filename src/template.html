@@ -1841,7 +1841,8 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zprow select,.zprow input{font:inherit;font-size:14px;padding:3px 4px;border:1px solid var(--border);border-radius:6px;background:#fff}
 .zprow input{width:70px}.zpu{flex:1;color:var(--text-dim)}
 .zpadd{font:inherit;border:0;background:#4a5563;color:#fff;border-radius:5px;width:26px;height:26px;cursor:pointer}
-.zpbtns{display:flex;gap:8px;margin-bottom:14px}
+.zpbtns{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.fntb td.fnng{color:#d0362f}
 .zpgo{font:inherit;font-size:15px;font-weight:700;padding:8px 16px;border:0;border-radius:8px;background:#1f7ae0;color:#fff;cursor:pointer}
 .zpclr{font:inherit;font-size:15px;font-weight:700;padding:8px 16px;border:0;border-radius:8px;background:#1f7ae0;color:#fff;cursor:pointer;margin-left:auto}
 .zpguide b{display:block;font-size:22px;color:var(--navy);margin:10px 0 12px}.zpguide ol{margin:0;padding-left:22px;line-height:2.1;font-size:15px}
@@ -13634,10 +13635,12 @@ function zpBuildHTML(){
         '<button class="zpadd" title="加入條件">▶</button></div>';
     }).join('');
   }).join('') : '<div class="pempty">先在左邊勾選指標。</div>') + '</div>';
-  var sel = '<div class="zpbox zpsel"><div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button><button class="zpgo" id="zpsave">儲存條件</button><button class="zpclr" id="zpclr">清空</button></div>' +
+  // 2026-11-10 使用者：已加入條件放上面、按鈕放下面
+  var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button><button class="zpgo" id="zpsave">儲存條件</button><button class="zpclr" id="zpclr">清空</button></div>';
+  var sel = '<div class="zpbox zpsel">' +
     (ZP.conds.length ? '<div class="zph"><i>3</i>已加入條件<small>（共 ' + ZP.conds.length + ' 項，全部都要符合）</small></div><div class="zpchips">' + ZP.conds.map(function(c, j){
       return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
-      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選指標、設定條件，按箭頭加入</li><li>加入後，按上方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
+      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選指標、設定條件，按箭頭加入</li><li>加入後，按下方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + btns + '</div>';
   var res = '';
   if (ZP.ran && ZP.conds.length){
     var ids = zpRun(ZP.conds, curDate), wait = zpNeedTech(ZP.conds) && !zpTech();

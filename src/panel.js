@@ -2625,7 +2625,7 @@ var PANEL = (function(){
       {v: 'y', lab: '年', sub: '全年（億）', body: (function(b){ return b && b + helpBox(ocfH); })(fy2(function(C){ return lnChart(C, 'cfsy', CFS, '億'); }))},
       {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(ocfH); })(fq2(function(C){ return lnChart(C, 'cfs', CFS, '億'); }))}], 'q');
     var ocnH = ['盈餘品質＝營業現金流 ÷ 本期淨利。長期在 100% 上下代表帳上的獲利有收到現金；明顯偏低要留意應收帳款、存貨。', '淨利是負的那一期不算。單季波動大，看年比較準。', fsrc];
-    var ocnHTML = fnCard('ocn', {nav: '盈餘品質', t: '盈餘品質（營業現金流 ÷ 淨利）'}, [
+    var ocnHTML = fnCard('ocn', {nav: '盈餘品質', t: '盈餘品質'}, [
       {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(ocnH); })(fy2(function(C){ return lnChart(C, 'ocny', [['盈餘品質', 'OCN', '#2a8c6e']]); }))},
       {v: 'q', lab: '季', sub: '單季', body: (function(b){ return b && b + helpBox(ocnH); })(fq2(function(C){ return lnChart(C, 'ocn', [['盈餘品質', 'OCN', '#2a8c6e']]); }))}], 'y');
     var xsrc = '資料來源：公開資訊觀測站 財務報告 XBRL（每週更新一次）。';
@@ -4450,14 +4450,17 @@ var PANEL = (function(){
     var fm = function(v, f){
       if (v == null || isNaN(v)) return '<td>—</td>';
       var sg = function(x){ return x > 0 ? '+' : ''; }, cl = function(x){ return x > 0 ? 'up' : x < 0 ? 'down' : ''; };
-      if (f === 'rev') return '<td>' + nfx(v, 2) + '</td>';
-      if (f === 'pct') return '<td>' + nfx(v, 1) + '%</td>';
-      if (f === 'pct2') return '<td>' + nfx(v, 2) + '%</td>';
+      // 2026-11-10 使用者：負值用紅色、不顯示負號（金額、比例；季增減／年增減那種變化列照舊帶正負號）
+      var ng = function(s){ return v < 0 ? '<td class="fnng">' + s.replace(/^-/, '') + '</td>' : '<td>' + s + '</td>'; };
+      if (f === 'rev') return ng(nfx(v, 2));
+      if (f === 'pct') return ng(nfx(v, 1) + '%');
+      if (f === 'pct2') return ng(nfx(v, 2) + '%');
+      if (f === 'int') return ng(Math.round(v).toLocaleString('en-US'));
       if (f === 'pctc') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 1) + '%</td>';
       if (f === 'pctc2') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 2) + '%</td>';
       if (f === 'pp') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 1) + '</td>';
       if (f === 'pp2') return '<td class="' + cl(v) + '">' + sg(v) + nfx(v, 2) + '</td>';
-      if (f === 'num2') return '<td>' + nfx(v, 2) + '</td>';
+      if (f === 'num2') return ng(nfx(v, 2));
       if (f === 'pp') return '<td class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</td>';   /* 2026-11-06 使用者選 A：比例的變化寫「季增減／年增減」，數字不帶 %（不寫 pp） */
       if (f === 'rev') return '<td>' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</td>';
       if (f === 'revw') return '<td>' + Math.round(v * 1e4).toLocaleString('en-US') + '</td>';   // 營收改用萬（revUnit）
