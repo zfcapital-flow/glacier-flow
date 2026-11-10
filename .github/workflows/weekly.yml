@@ -17,7 +17,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120   # 2026-11-10：加了財報 XBRL（一季下載約 15 分鐘）
     env:
       TZ: Asia/Taipei
       PYTHONIOENCODING: utf-8

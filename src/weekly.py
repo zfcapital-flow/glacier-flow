@@ -43,6 +43,13 @@ def main(argv: list) -> int:
         # Tide 版——新抓的集保根本沒進到現在在用的成品裡。
         # 實務上晚上 19:00 的 daily 會補上，但「跑完週更卻看不到新集保」
         # 本身就是會讓人懷疑資料沒抓到的那種錯。
+        # 資本支出、合約負債（2026-11-10）：觀測站 XBRL 一季要下載十幾分鐘，放每週跑；公布期間更新最新一季，其他時候沒事做
+        try:
+            import xbrl_more
+            xbrl_more.main([])
+        except Exception as e:                                 # noqa: BLE001
+            print(f"  [注意] 資本支出／合約負債失敗（{e}），沿用上次的資料。")
+
         step(2, 3, "重建成品（自建版）")
         selfbuilt.main([])
 

@@ -1802,6 +1802,11 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .palsochip{opacity:.9}
 .palsochip i{font-style:normal;font-size:12px;color:var(--text-dim);margin-left:2px}
 .pnavbar .pntop{margin-left:auto;color:var(--gold-deep)}
+/* 基本資訊分組選單（2026-11-10 使用者：獲利能力／現金流量／財務體質，跳轉列最左邊、右邊一條分隔線） */
+.fngrp.off{display:none}
+.pnavbar .fngsel{flex:0 0 auto;display:flex;align-items:center;padding-right:10px;margin-right:4px;border-right:1px solid var(--border)}
+.pnavbar .fngsel select{font:inherit;font-size:14px;font-weight:700;color:var(--navy);background:transparent;border:0;padding:4px 2px;cursor:pointer}
+.pnavbar .fngsel select:focus{outline:2px solid var(--border-hover);border-radius:6px}
 .pnavbar button.on{background:var(--navy);border-color:var(--navy);color:#F3D9A4}   /* 2026-11-05 使用者：選到的＝藍底金字（跟上面「選股時機」那排一樣） */
 .psech{display:flex;justify-content:space-between;align-items:baseline;
   font-size:18px;font-weight:700;color:var(--navy);letter-spacing:.03em;margin-bottom:8px}
@@ -9247,7 +9252,7 @@ var NO_LIVE = true;   // 交接版：沒有盤中即時（報價伺服器、即�
 // 盤中版本標示（2026-11-09 使用者：live 版左上角要明顯看得出來）：只有 live.your-live-domain.example 顯示
 if (/(^|\.)your-live-domain\.example$/.test(location.hostname) && document.getElementById('livetag')) { document.getElementById('livetag').innerHTML = '<i class="livetag"><b></b>盤中版本</i>'; document.title = '🔴 盤中版本｜藏鋒 資訊整合 系統'; }   // 分頁標題也標（2026-11-09 使用者）；日期拿掉，live 一直是最新的
 // 雲端版（pages.dev）分頁標題（2026-11-09 使用者）：日期拿掉（那是建置日，週末會停在舊日期像過期），標明是雲端版、盤中請開 live
-else if (/\.pages\.dev$/.test(location.hostname)) document.title = '【雲端版】｜藏鋒 資訊整合 系統';   // 2026-11-09 ☁️ 在分頁上顯示成淡色小泡泡、看不清楚 → 改用括號
+else if (/\.pages\.dev$/.test(location.hostname)) document.title = '藏鋒 資訊整合 系統';   // 2026-11-10 使用者：對外版分頁名稱只要系統名，不要「【雲端版】」   // 2026-11-09 ☁️ 在分頁上顯示成淡色小泡泡、看不清楚 → 改用括號
 var NO_LIVE_MSG = '這個版本只有收盤後的資料';   // 2026-10-30 同事也看這一版
 // 線上版的盤中觀測（2026-10-30 使用者）：每晚把當天的掃描紀錄匯出成 internal/live.json（internal_web.py），這裡讀進來，就看得到全市場盤中訊號、興櫃、盤中走勢的紀錄
 function liveLoad(){

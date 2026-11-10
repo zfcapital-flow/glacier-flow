@@ -594,6 +594,83 @@ def _fin() -> dict:
         v = mq(q).get(code)
         return (v, 1) if v is not None else (None, 0)
 
+    # ── 資本報酬、現金流、財務體質（2026-11-10 使用者）：fin_more.py 的資產負債表（季底餘額）、現金流量表（年初累計） ──
+    import fin_more
+    BS, CF = fin_more.load("bs"), fin_more.load("cf")
+    import xbrl_more
+    XB = xbrl_more.load()          # 資本支出（年初累計）、合約負債（季底），見 xbrl_more.py
+
+    def xbv(code, q, k, single_q):
+        r = (XB.get(q) or {}).get(code)
+        if not r or r[k] is None:
+            return None
+        if k == 1 or not single_q:
+            return r[k]
+        p = prev(q)
+        if p is None:
+            return r[k]
+        rp = (XB.get(p) or {}).get(code)
+        return None if not rp or rp[k] is None else r[k] - rp[k]
+
+    def qprev(q):
+        """上一季（Q1 的上一季是去年 Q4）；資產負債表是餘額，平均要用上一季季底"""
+        y, n = int(q[:4]), int(q[5])
+        return f"{y}Q{n - 1}" if n > 1 else f"{y - 1}Q4"
+
+    def cumv(code, q, k):
+        r = (cum.get(q) or {}).get(code)
+        return r[k] if r and len(r) > k else None
+
+    def ni_all(code, q, single_q):
+        """本期淨利（含非控制權益）；舊資料沒有這欄就用母公司淨利"""
+        if single_q:
+            a, p = cumv(code, q, 7), prev(q)
+            if a is not None and (p is None or cumv(code, p, 7) is not None):
+                return a - (cumv(code, p, 7) if p else 0)
+            return single(code, q, 6)
+        v = cumv(code, q, 7)
+        return v if v is not None else cumv(code, q, 6)
+
+    def bsv(code, q, k):
+        r = (BS.get(q) or {}).get(code)
+        return r[k] if r else None
+
+    def avg2(a, b):
+        return (a + b) / 2 if a is not None and b is not None else b
+
+    def cfv(code, q, single_q):
+        r = (CF.get(q) or {}).get(code)
+        if not r or r[0] is None:
+            return None
+        p = prev(q) if single_q else None
+        if p is None:
+            return r[0]
+        rp = (CF.get(p) or {}).get(code)
+        return None if not rp or rp[0] is None else r[0] - rp[0]
+
+    def pct(a, b):
+        return None if a is None or not b or b <= 0 else round(a / b * 100, 1) or 0.0
+
+    def oku(v):
+        return None if v is None else round(v / 1e5, 2)
+
+    def more(code, q, single_q, n_q):
+        """[ROE, ROA（年化 %）, 營業現金流（億）, 營業現金流對淨利比 %, 負債比 %, 流動資產, 非流動資產, 流動負債, 非流動負債, 權益總計（億）,
+            資本支出 ÷ 營收 %, 合約負債（億）]"""
+        if single_q:
+            nip, ni, k, base = single(code, q, 6), ni_all(code, q, True), 4, qprev(q)
+        else:
+            nip, ni, k, base = cumv(code, q, 6), ni_all(code, q, False), 4 / n_q, f"{int(q[:4]) - 1}Q4"
+        eq, ta = avg2(bsv(code, base, 6), bsv(code, q, 6)), avg2(bsv(code, base, 2), bsv(code, q, 2))
+        ocf = cfv(code, q, single_q)
+        rv = single(code, q, 1) if single_q else cumv(code, q, 1)
+        capex = xbv(code, q, 0, single_q)
+        return [pct(None if nip is None else nip * k, eq), pct(None if ni is None else ni * k, ta),
+                oku(ocf), pct(ocf, ni) if ni and ni > 0 else None,
+                pct(bsv(code, q, 5), bsv(code, q, 2)),
+                oku(bsv(code, q, 0)), oku(bsv(code, q, 1)), oku(bsv(code, q, 3)), oku(bsv(code, q, 4)), oku(bsv(code, q, 7)),
+                pct(capex, rv), oku(xbv(code, q, 1, single_q))]
+
     out, yr, ann = {}, {}, {}
     ya = sorted({q[:4] for q in qs})[-6:]
     for code in codes:
@@ -629,6 +706,10 @@ def _fin() -> dict:
             else:
                 tt.append(None if not (b_ and c_) or None in (b_[0], c_[0]) else round(a_[0] + b_[0] - c_[0], 2))
         row.append(tt)
+        # 第 10～19 欄（2026-11-10）：ROE、ROA、營業現金流、營業現金流對淨利比、負債比、流動資產、非流動資產、流動負債、非流動負債、權益總計
+        mq_ = [more(code, q, True, 1) for q in show]
+        for j in range(12):
+            row.append([m[j] for m in mq_])
         if any(v is not None for v in row[0]) or any(v is not None for v in row[1]):
             out[code] = row
         # 年度（2026-11-04 使用者：利潤率、費用率、EPS 要能切「年」）：該年最後一季的年初累計，當年還沒結束＝前 N 季
@@ -647,7 +728,7 @@ def _fin() -> dict:
                 return None if not rv or rv <= 0 or r[k] is None else (round(r[k] / rv * 100, 1) or 0.0)
             ar.append([round(r[0], 2), None if rv is None else round(rv / 1e5, 4),
                        None if (rv is None or not r0 or not r0[1] or r0[1] <= 0) else (round((rv / r0[1] - 1) * 100, 1) or 0.0),
-                       ar_ratio(2), ar_ratio(3), ar_ratio(4), ar_ratio(6), int(q[5])])
+                       ar_ratio(2), ar_ratio(3), ar_ratio(4), ar_ratio(6), int(q[5])] + more(code, q, False, int(q[5])))
         if any(ar):
             ann[code] = ar
         # 年度 EPS：該年最後一個有資料的季的累計值（Q4＝全年）
