@@ -13828,14 +13828,14 @@ function zpMineHTML(){
   var chart = !ZP.hist ? '' : '<div class="zphwrap"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small></div><svg class="zphist" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg></div>';
   var kpi = function(ic, lab, v, u){ return '<div class="zpk"><i>' + ic + '</i><span>' + lab + '</span><b>' + v + '<small>' + u + '</small></b></div>'; };
   var dv = T.ids.length - Y.ids.length;
-  var F = {today: [T.ids, '本日符合'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
+  var F = {today: [T.ids, '本日新進'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
   if (!F[ZP.mf]) ZP.mf = 'today';
   // 2026-11-10 使用者：我的條件不要編號圈、不要那排統計卡片（檔數看下面膠囊）
   var res = '<div class="zpbox"><div class="zpbar"><i class="zpico res"></i>篩選結果<small>' + esc(T.d) + '</small>' +
       '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">歷史統計' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
     '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') + '</div>' +
     chart + zpTable(F[ZP.mf][0], conds, 'm') +
-    helpBox(['本日符合＝這一天符合全部條件；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。',
+    helpBox(['本日新進＝這一天符合全部條件；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。',
              '歷史每一天的基本面都用目前已公布的財報（財報一季才變一次）；技術面、大戶持股、股價用那一天的資料。連續符合最多只算到近 20 個交易日。'].concat(ZP_HELP.slice(0, 2))) + '</div>';
   return head + res;
 }
@@ -14433,7 +14433,7 @@ function footHTML(){
   if (typeof HANDOVER !== 'undefined' && HANDOVER) src = src.filter(function(s){ return s !== '藏鋒選股站'; });   // 2026-11-10 使用者：對外版不要出現任何選股站的內容
   // 2026-11-05 使用者給的全文（一字不改，只把兩句重點加粗）：免責聲明與使用規範
   return '<div class="fdisc"><b>【免責聲明與使用規範】</b>　本系統僅供藏鋒內部人員研究使用，非屬證券投資顧問業務，' +
-      '系統內之標籤與提示（' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '如條件篩選結果、本日符合、本日回歸、本日消失等' : '如量大強漲、今天新進、今天回鍋、今天消失等') + '）均係依公開資料以固定演算法計算產出，經回測並不具備穩定之預測能力；' +
+      '系統內之標籤與提示（' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '如條件篩選結果、本日新進、本日回歸、本日消失等' : '如量大強漲、今天新進、今天回鍋、今天消失等') + '）均係依公開資料以固定演算法計算產出，經回測並不具備穩定之預測能力；' +
       '本系統所有內容<b>不構成任何投資建議、推介或買賣有價證券之要約</b>，資料如有延遲或錯誤請以官方正式公告為準，使用者應自行判斷並自負投資風險與損益。' +
       '同時，本系統內容屬公司營業秘密與智慧財產權，<b>嚴禁未經授權截圖、轉載、重製或散布給任何第三方</b>，違者公司將依法追究相關民刑事法律責任與損益賠償。' +
       // 2026-11-03 使用者：免責聲明跟資料來源合成同一塊
