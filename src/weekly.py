@@ -43,6 +43,13 @@ def main(argv: list) -> int:
         # Tide 版——新抓的集保根本沒進到現在在用的成品裡。
         # 實務上晚上 19:00 的 daily 會補上，但「跑完週更卻看不到新集保」
         # 本身就是會讓人懷疑資料沒抓到的那種錯。
+        # 上市櫃日期（2026-11-10：選股專區「上市櫃時間」），幾乎不會變，一週更新一次
+        try:
+            import listing
+            listing.main([])
+        except Exception as e:                                 # noqa: BLE001
+            print(f"  [注意] 上市櫃日期失敗（{e}），沿用上一份。")
+
         # 資本支出、合約負債（2026-11-10）：觀測站 XBRL 一季要下載十幾分鐘，放每週跑；公布期間更新最新一季，其他時候沒事做
         try:
             import xbrl_more

@@ -1804,6 +1804,57 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .pnavbar .pntop{margin-left:auto;color:var(--gold-deep)}
 /* 基本資訊分組選單（2026-11-10 使用者：獲利能力／現金流量／財務體質，跳轉列最左邊、右邊一條分隔線） */
 .fngrp.off{display:none}
+/* 選股專區（2026-11-10 使用者設計稿） */
+.zpwrap{display:flex;flex-direction:column;gap:14px}
+.zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.zpsub>button{font:inherit;font-size:16px;padding:9px 24px;border-radius:999px;border:0;background:#d5dce4;color:#2b3a4d;cursor:pointer}
+.zpsub>button.on{background:#f6e3c6;color:#5b4011;font-weight:700}
+.zplists{display:flex;flex-wrap:wrap;gap:6px;margin-left:10px}
+.zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-mid);cursor:pointer}
+.zplists button.on{background:var(--navy);border-color:var(--navy);color:#F3D9A4;font-weight:700}
+.zpgrid{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(260px,1.1fr) minmax(240px,1fr);gap:14px;align-items:start}
+@media (max-width:1000px){.zpgrid{grid-template-columns:1fr}}
+.zpbox{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(12,36,67,.06)}
+.zph{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:10px;flex-wrap:wrap}
+.zph>i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#d7a54a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.zph small{font-size:14px;font-weight:400;color:var(--text-dim)}
+.zpact{margin-left:auto;display:flex;gap:6px}.zpact button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-mid);cursor:pointer}
+.zpcats{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.zpcats button{font:inherit;font-size:15px;padding:7px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--navy);cursor:pointer}
+.zpcats button.on{background:#0f4c5c;border-color:#0f4c5c;color:#fff;font-weight:700}
+.zp2{display:grid;grid-template-columns:120px 1fr;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.zpgrps{display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.zpgrps button{font:inherit;font-size:15px;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;display:flex;justify-content:space-between}
+.zpgrps button.on{background:#fbf1de;font-weight:700}.zpgrps button span{color:var(--text-dim)}
+.zpms{display:flex;flex-direction:column;padding:6px}
+.zpms label{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:8px;font-size:15px;cursor:pointer}
+.zpms label.on{background:#fbf1de;font-weight:700}.zpms input{width:17px;height:17px;accent-color:#c08a2c}
+.zpmh{margin-top:6px;padding:8px 10px;border-radius:8px;background:#e3eefb;font-weight:700;color:var(--navy);font-size:15px}
+.zpmh small{font-weight:400;color:var(--text-dim);margin-left:6px;font-size:13px}
+.zprow{display:flex;align-items:center;gap:6px;padding:6px 6px;border-bottom:1px solid var(--border);font-size:14px}
+.zppn{flex:0 0 88px;color:var(--text-mid)}.zpsp{flex:1}
+.zprow select,.zprow input{font:inherit;font-size:14px;padding:3px 4px;border:1px solid var(--border);border-radius:6px;background:#fff}
+.zprow input{width:70px}.zpu{flex:1;color:var(--text-dim)}
+.zpadd{font:inherit;border:0;background:#4a5563;color:#fff;border-radius:5px;width:26px;height:26px;cursor:pointer}
+.zpbtns{display:flex;gap:8px;margin-bottom:14px}
+.zpgo{font:inherit;font-size:15px;font-weight:700;padding:8px 16px;border:0;border-radius:8px;background:#1f7ae0;color:#fff;cursor:pointer}
+.zpclr{font:inherit;font-size:15px;font-weight:700;padding:8px 16px;border:0;border-radius:8px;background:#1f7ae0;color:#fff;cursor:pointer;margin-left:auto}
+.zpguide b{display:block;font-size:22px;color:var(--navy);margin:10px 0 12px}.zpguide ol{margin:0;padding-left:22px;line-height:2.1;font-size:15px}
+.zpchips{display:flex;flex-wrap:wrap;gap:8px}
+.zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:15px}
+.zpchip b{cursor:pointer;color:var(--text-dim);font-weight:400}.zpchip b:hover{color:#d33f3f}
+.zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:#1f7ae0}
+.zpok{color:#2a8c6e;font-weight:700}
+.zpfav{font:inherit;width:28px;height:28px;border-radius:6px;border:0;background:#4a5563;color:#fff;cursor:pointer}.zpfav.on{background:#c9a048}
+.zphist{width:100%;height:auto;max-height:260px;display:block}.zphl{fill:rgba(31,122,224,.08)}
+.zpkpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media (max-width:800px){.zpkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zpk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fffdf8}
+.zpk i{grid-row:span 2;font-style:normal;font-size:28px;color:#c08a2c;align-self:center}.zpk span{color:var(--text-mid);font-size:14px}
+.zpk b{font-size:28px;color:var(--navy)}.zpk b small{font-size:14px;margin-left:3px;color:var(--text-mid)}
+.zpmf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.zpmf button{font:inherit;font-size:15px;padding:7px 18px;border-radius:999px;border:0;background:#d5dce4;color:#2b3a4d;cursor:pointer}
+.zpmf button.on{background:var(--navy);color:#F3D9A4;font-weight:700}.zpmf button i{font-style:normal;margin-left:6px;opacity:.8}
 .fntb tr.fnsum td{font-weight:700;color:var(--navy);border-bottom:2px solid rgba(168,131,47,.35)}   /* 資產負債結構的總計列 */
 .fnsubt{margin:22px 0 4px;padding-top:14px;border-top:1px dashed var(--border);font-weight:700;color:var(--navy);font-size:15px}   /* 同一段裡第二張圖的小標（2026-11-10 資本支出%） */
 /* 跳轉列兩行（2026-11-10 使用者設計稿）：第一行 基本資訊／企業價值／資金心理，下面一條淡線，第二行 組別選單＋段落鈕＋頂端 */
@@ -4227,7 +4278,8 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 個股頁：基本資訊、企業價值（財報法說、企業重訊）、資金心理（量價型態不含選股條件色帶、法人買賣、大戶持股、融資融券、主力分點、個股新聞）。
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
-TABS = TABS.filter(function(t){ return ['fav', 'info', 'market', 'rank'].indexOf(t[0]) >= 0; });   // 自選清單（2026-11-09 使用者加回）：只存在各自的瀏覽器，不共用
+TABS = TABS.filter(function(t){ return ['fav', 'info', 'market', 'rank'].indexOf(t[0]) >= 0; });
+TABS.push(['pick', '選股專區']);   // 2026-11-10 使用者：選股專區（我的條件、條件選股），條件只存在各自的瀏覽器   // 自選清單（2026-11-09 使用者加回）：只存在各自的瀏覽器，不共用
 view = 'info';
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
@@ -4295,7 +4347,7 @@ function buildControls(){
   // **不能在這裡 return 字串就算了。** h 要到函式最後一行才寫進 #controls，
   // 提前 return 等於什麼都沒做，畫面上留著的是前一頁的控制列——
   // 「直接點進去是乾淨的，先去排行榜再回來就冒出三個下拉」就是這樣來的。
-  var bare = (view === 'signal' || view === 'entry' || view === 'etf' || view === 'flip' || view === 'watch' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys');
+  var bare = (view === 'signal' || view === 'entry' || view === 'etf' || view === 'flip' || view === 'watch' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick');
   if (bare) h = h.replace('<span class="sep"></span>', '');
   if (bare){
     // 先寫 DOM、綁好條件籤，再 return——下面那些綁定都是針對不存在的元素。
@@ -4381,7 +4433,7 @@ function buildControls(){
        '<span class="ctl-label ctl-gap">搜尋</span><span class="kwwrap"><input type="search" id="kw" autocomplete="off" '+
        'placeholder="搜尋子產業 / 股號 / 股名" value="'+esc(kw)+'">'+
        '<div class="kwsug" id="kwsug" style="display:none"></div></span>';
-  if (view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys') h = '';   // 這幾頁不要選股條件那排
+  if (view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick') h = '';   // 這幾頁不要選股條件那排
   document.getElementById('controls').innerHTML = h;
   // 排行榜、資金流向的工具欄位放大（2026-10-29 使用者）
   document.getElementById('controls').classList.toggle('bigctl', view === 'rank' || isFlowView(view));
@@ -13345,6 +13397,289 @@ function renderOrphans(){
     : '';
 }
 
+// ── 選股專區（2026-11-10 使用者設計稿）：「我的條件」＋「條件選股」 ─────────────────────────────
+// 最高原則：對外版一律不共用。條件草稿、存起來的條件清單（最多 5 組）都只存在這台瀏覽器（localStorage），不送到任何伺服器。
+// 基本面數字由建置時算好（selfbuilt._fin 的 scr：每個指標 [近一季, 近一年, 近二年平均, 近三年平均, 近五年平均]）；
+// 籌碼面＝集保 400／1000 張以上持股；技術面＝選股站四個條件（強勢、新高、三線開花、量大強漲）；其他＝收盤價、上市櫃年數。
+var ZP_CATS = [
+  {n: '基本面', g: [{n: '獲利能力', m: ['gm', 'om', 'nm', 'roa', 'roe']}, {n: '財務體質', m: ['dr', 'ocn']},
+                    {n: '成長表現', m: ['g_rev', 'g_rps', 'g_oi', 'g_ops', 'g_ni', 'g_eps', 'g_roa', 'g_roe', 'g_ocf']},
+                    {n: '營運動能', m: ['cpx', 'clb', 'clr']}]},
+  {n: '籌碼面', g: [{n: '大戶持股', m: ['h400', 'h1000']}]},
+  {n: '技術面', g: [{n: '技術指標', m: ['t_strong', 't_high', 't_sx', 't_vol']}]},
+  {n: '其他', g: [{n: '其他指標', m: ['price', 'age']}]}];
+var ZP_M = {
+  gm: {n: '毛利率', u: '%'}, om: {n: '營業利益率', u: '%'}, nm: {n: '稅後淨利率', u: '%'}, roa: {n: 'ROA', u: '%'}, roe: {n: 'ROE', u: '%'},
+  dr: {n: '負債比', u: '%'}, ocn: {n: '營業現金流對淨利比', u: '%'},
+  g_rev: {n: '營收成長率', u: '%'}, g_rps: {n: '每股營收成長率', u: '%'}, g_oi: {n: '營業利益成長率', u: '%'}, g_ops: {n: '每股營業利益成長率', u: '%'},
+  g_ni: {n: '稅後淨利成長率', u: '%'}, g_eps: {n: 'EPS 成長率', u: '%'}, g_roa: {n: 'ROA 成長率', u: '%'}, g_roe: {n: 'ROE 成長率', u: '%'}, g_ocf: {n: '現金流量成長率', u: '%'},
+  cpx: {n: '資本支出 %', u: '%'}, clb: {n: '合約負債', u: '億'}, clr: {n: '合約負債佔營收', u: '%'},
+  h400: {n: '400 張以上持股', u: '%', now: 1}, h1000: {n: '1000 張以上持股', u: '%', now: 1},
+  t_strong: {n: '潛在強勢', b: 1, tip: '選股站的「強勢」'}, t_high: {n: '股價漲幅', b: 1, tip: '選股站的「新高」'},
+  t_sx: {n: '均線組合', b: 1, tip: '選股站的「三線開花」'}, t_vol: {n: '成交量能', b: 1, tip: '選股站的「量大強漲」'},
+  price: {n: '股價金額', u: '元', now: 1}, age: {n: '上市櫃時間', u: '年', now: 1}};
+var ZP_PER = [['q', '近一季數據'], ['y1', '近一年數據'], ['y2', '近二年平均'], ['y3', '近三年平均'], ['y5', '近五年平均']];
+function zpLoad(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+function zpSave(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var ZP = {sub: zpLoad('glacier_zp_sub', 'build'), cat: 0, grp: 0, chk: zpLoad('glacier_zp_chk', {}), conds: zpLoad('glacier_zp_draft', []),
+          ran: false, sort: null, mine: zpLoad('glacier_zp_mine', {cur: 0, lists: []}), mf: 'today'};
+function zpPerName(p){
+  if (p === 'now') return '目前';
+  for (var i = 0; i < ZP_PER.length; i++) if (ZP_PER[i][0] === p) return ZP_PER[i][1];
+  return p;
+}
+function zpCondText(c){
+  var m = ZP_M[c.k] || {n: c.k};
+  if (m.b) return m.n + '：符合（' + m.tip.replace(/^選股站的/, '') + '）';
+  return m.n + (m.now ? '' : zpPerName(c.p)) + (c.op === 'lt' ? '小於 ' : '大於 ') + c.v + (m.u === '%' ? '%' : ' ' + m.u);
+}
+function zpColName(c){
+  var m = ZP_M[c.k] || {n: c.k};
+  return m.b ? m.n : m.n + (m.now ? '' : zpPerName(c.p)) + (m.u ? '（' + m.u + '）' : '');
+}
+// 某一天、某一檔、某一個條件的值（基本面用目前的財報，不隨日期變）
+function zpTd(id, date, key){
+  var t = (BUNDLE.tdcc || {})[id];
+  if (!t || !t.dates) return null;
+  for (var i = 0; i < t.dates.length; i++) if (t.dates[i] <= date) return t[key] ? t[key][i] : null;
+  return null;
+}
+function zpVal(id, c, date){
+  var m = ZP_M[c.k], a = ((BUNDLE.days[date] || {}).stocks || {})[id];
+  if (!m) return null;
+  if (m.b){
+    if (!a) return null;
+    if (c.k === 't_strong') return !!a[10];
+    if (c.k === 't_high') return !!a[11];
+    return (a[9] || []).indexOf(c.k === 't_sx' ? 'sx' : 'vol') >= 0;
+  }
+  if (c.k === 'h400') return zpTd(id, date, 'p400');
+  if (c.k === 'h1000') return zpTd(id, date, 'p1000');
+  if (c.k === 'price') return a ? a[1] : null;
+  if (c.k === 'age'){
+    var ls = ((BUNDLE.fin || {}).scr || {}).ls || {}, d0 = ls[id];
+    return d0 ? (new Date(date) - new Date(d0)) / (365.25 * 864e5) : null;
+  }
+  var S = (BUNDLE.fin || {}).scr || {}, j = (S.k || []).indexOf(c.k), r = (S.s || {})[id];
+  if (j < 0 || !r || !r[j]) return null;
+  var pj = ZP_PER.map(function(x){ return x[0]; }).indexOf(c.p);
+  return pj < 0 ? null : r[j][pj];
+}
+function zpPass(id, c, date){
+  var v = zpVal(id, c, date);
+  if ((ZP_M[c.k] || {}).b) return v === true;
+  if (v == null || isNaN(v)) return false;
+  return c.op === 'lt' ? v < c.v : v > c.v;
+}
+function zpUniverse(date){
+  return Object.keys((BUNDLE.days[date] || {}).stocks || {}).filter(function(id){ return /^\d{4}$/.test(id) && !/^00/.test(id); });
+}
+function zpRun(conds, date){
+  if (!conds.length) return [];
+  return zpUniverse(date).filter(function(id){ return conds.every(function(c){ return zpPass(id, c, date); }); });
+}
+function zpFmt(v, c){
+  var m = ZP_M[c.k] || {};
+  if (m.b) return v ? '<span class="zpok">符合</span>' : '—';
+  if (v == null || isNaN(v)) return '—';
+  if (c.k === 'age') return v.toFixed(1);
+  return v.toLocaleString('en-US', {maximumFractionDigits: 2});
+}
+function zpPct(id, n){
+  var ds = BUNDLE.dates, i = ds.indexOf(curDate);
+  if (i < n) return null;
+  var a = ((BUNDLE.days[ds[i]] || {}).stocks || {})[id], b = ((BUNDLE.days[ds[i - n]] || {}).stocks || {})[id];
+  return a && b && a[1] && b[1] ? (a[1] / b[1] - 1) * 100 : null;
+}
+// 結果表（條件選股、我的條件共用）：編號、股票、子產業、收盤、今日漲跌、近 20 日漲跌、每個條件一欄、加入追蹤（自選清單）
+function zpTable(ids, conds, tag){
+  if (!ids.length) return '<div class="pempty">沒有符合的股票。</div>';
+  var rows = ids.map(function(id){
+    var a = ((BUNDLE.days[curDate] || {}).stocks || {})[id] || [];
+    return {id: id, nm: a[0] || stockName(id), px: a[1], chg: a[2], r20: zpPct(id, 20), cv: conds.map(function(c){ return zpVal(id, c, curDate); })};
+  });
+  var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : null;
+  if (S){
+    var gv = function(r){ return S.k === 'px' ? r.px : S.k === 'chg' ? r.chg : S.k === 'r20' ? r.r20 : r.cv[+S.k]; };
+    rows.sort(function(x, y){
+      var a = gv(x), b = gv(y);
+      a = a == null || a === false ? -Infinity : +a;
+      b = b == null || b === false ? -Infinity : +b;
+      return S.d * (b - a);
+    });
+  }
+  var th = function(k, lab){
+    var on = S && S.k === String(k);
+    return '<th class="zpsk' + (on ? ' on' : '') + '" data-zpsk="' + k + '" data-zptag="' + tag + '" title="點一下排序">' + lab + (on ? (S.d > 0 ? ' ▼' : ' ▲') : '') + '</th>';
+  };
+  var pc = function(v){
+    if (v == null) return '<span class="zero">—</span>';
+    return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
+  };
+  var head = '<tr><th>編號</th><th class="l">股票</th><th class="l">子產業</th>' + th('px', '收盤') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
+    conds.map(function(c, j){ return th(j, esc(zpColName(c))); }).join('') + '<th>加入追蹤</th></tr>';
+  var body = rows.map(function(r, k){
+    var on = favHas(r.id);
+    return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
+      '<td class="l">' + esc(secOfStock(r.id) || '') + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
+      r.cv.map(function(v, j){ return '<td>' + zpFmt(v, conds[j]) + '</td>'; }).join('') +
+      '<td><button class="zpfav' + (on ? ' on' : '') + '" data-zpfav="' + esc(r.id) + '" title="' + (on ? '已在自選清單（點一下移出）' : '加入目前的自選清單') + '">' + (on ? '★' : '＋') + '</button></td></tr>';
+  }).join('');
+  return '<div class="inner zptw"><table class="zptb tsno"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+}
+var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季（ROE、ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均，有一年沒有資料就不算。',
+  '成長率都跟去年同期比（季＝去年同一季、年＝前一年），基期小於等於 0 不算。每股營收、每股營業利益用股本換算股數（面額 10 元）。',
+  '技術面四項對應選股站的條件：潛在強勢＝強勢、股價漲幅＝新高、均線組合＝三線開花、成交量能＝量大強漲。',
+  '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
+// ── 條件選股 ──
+function zpBuildHTML(){
+  var cat = ZP_CATS[ZP.cat] || ZP_CATS[0], grp = cat.g[ZP.grp] || cat.g[0];
+  var pick = '<div class="zpbox zppick"><div class="zph"><i>1</i>選擇指標</div>' +
+    '<div class="zpcats">' + ZP_CATS.map(function(c, i){ return '<button class="' + (i === ZP.cat ? 'on' : '') + '" data-zpcat="' + i + '">' + c.n + '</button>'; }).join('') + '</div>' +
+    '<div class="zp2"><div class="zpgrps">' + cat.g.map(function(g, i){ return '<button class="' + (g === grp ? 'on' : '') + '" data-zpgrp="' + i + '">' + g.n + '<span>›</span></button>'; }).join('') + '</div>' +
+    '<div class="zpms">' + grp.m.map(function(k){
+      var m = ZP_M[k];
+      return '<label class="' + (ZP.chk[k] ? 'on' : '') + '"' + (m.tip ? ' title="' + esc(m.tip) + '"' : '') + '><input type="checkbox" data-zpchk="' + k + '"' + (ZP.chk[k] ? ' checked' : '') + '>' + esc(m.n) + '</label>';
+    }).join('') + '</div></div></div>';
+  var ks = Object.keys(ZP.chk).filter(function(k){ return ZP.chk[k] && ZP_M[k]; });
+  var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
+  var per = '<div class="zpbox zpper"><div class="zph"><i>2</i>設定條件</div>' + (ks.length ? ks.map(function(k){
+    var m = ZP_M[k], ps = m.b ? [['now', '今日符合']] : m.now ? [['now', '目前']] : ZP_PER;
+    return '<div class="zpmh">' + esc(m.n) + (m.tip ? '<small>' + esc(m.tip) + '</small>' : '') + '</div>' + ps.map(function(p){
+      return '<div class="zprow" data-zpk="' + k + '" data-zpp="' + p[0] + '"><span class="zppn">' + p[1] + '</span>' +
+        (m.b ? '<span class="zpsp"></span>' : '<select class="zpop"><option value="gt">大於</option><option value="lt">小於</option></select><input class="zpv" type="number" step="any" value="' + dv(k) + '"><span class="zpu">' + m.u + '</span>') +
+        '<button class="zpadd" title="加入條件">▶</button></div>';
+    }).join('');
+  }).join('') : '<div class="pempty">先在左邊勾選指標。</div>') + '</div>';
+  var sel = '<div class="zpbox zpsel"><div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button><button class="zpgo" id="zpsave">儲存條件</button><button class="zpclr" id="zpclr">清空</button></div>' +
+    (ZP.conds.length ? '<div class="zph"><i>3</i>已加入條件<small>（共 ' + ZP.conds.length + ' 項，全部都要符合）</small></div><div class="zpchips">' + ZP.conds.map(function(c, j){
+      return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
+      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選指標、設定條件，按箭頭加入</li><li>加入後，按上方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
+  var res = '';
+  if (ZP.ran && ZP.conds.length){
+    var ids = zpRun(ZP.conds, curDate);
+    res = '<div class="zpbox zpres"><div class="zph"><i>4</i>選股結果<small>' + esc(curDate) + '　共 ' + ids.length + ' 檔個股</small></div>' + zpTable(ids, ZP.conds, 'b') + helpBox(ZP_HELP) + '</div>';
+  }
+  return '<div class="zpgrid">' + pick + per + sel + '</div>' + res;
+}
+// ── 我的條件：存起來的清單，看每天符合幾檔、新增、退出、連續符合 ──
+function zpHist(conds){
+  var ds = BUNDLE.dates, n = Math.min(20, ds.length), out = [];
+  for (var i = ds.length - n; i < ds.length; i++) out.push({d: ds[i], ids: zpRun(conds, ds[i])});
+  return out;
+}
+function zpMineHTML(){
+  var M = ZP.mine, L = M.lists;
+  if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「條件選股」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
+  if (M.cur >= L.length) M.cur = 0;
+  var cur = L[M.cur], conds = cur.c || [];
+  var head = '<div class="zpbox"><div class="zph"><i>3</i>已加入條件<small>（共 ' + conds.length + ' 項，全部都要符合）</small>' +
+    '<span class="zpact"><button id="zpren">改名</button><button id="zpdel">刪除這組</button><button id="zpedit">拿去條件選股修改</button></span></div>' +
+    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div></div>';
+  if (!conds.length) return head;
+  var H = zpHist(conds), ti = H.length - 1;
+  for (var i = 0; i < H.length; i++) if (H[i].d === curDate) ti = i;
+  var T = H[ti], Y = ti ? H[ti - 1] : {ids: []};
+  var ys = {}, ts = {}, before = {};
+  Y.ids.forEach(function(x){ ys[x] = 1; });
+  T.ids.forEach(function(x){ ts[x] = 1; });
+  H.slice(0, Math.max(0, ti - 1)).forEach(function(h){ h.ids.forEach(function(x){ before[x] = 1; }); });
+  var keep = T.ids.filter(function(x){ return ys[x]; }), add = T.ids.filter(function(x){ return !ys[x]; });
+  var back = add.filter(function(x){ return before[x]; }), gone = Y.ids.filter(function(x){ return !ts[x]; });
+  var streak = function(id){ var n = 0; for (var j = ti; j >= 0; j--){ if (H[j].ids.indexOf(id) >= 0) n++; else break; } return n; };
+  var mx = T.ids.reduce(function(m, x){ return Math.max(m, streak(x)); }, 0);
+  // 歷史符合數量趨勢（近 20 個交易日；正在看的那天反白）
+  var W = window.innerWidth <= 700 ? 380 : 1150, Hh = window.innerWidth <= 700 ? 200 : 220, PL = 34, PR = 12, PT = 24, PB = 34, vs = H.map(function(h){ return h.ids.length; }), mxv = Math.max.apply(null, vs.concat([1]));
+  var stp = mxv <= 5 ? 1 : mxv <= 10 ? 2 : mxv <= 25 ? 5 : mxv <= 50 ? 10 : Math.pow(10, Math.floor(Math.log10(mxv))) * (mxv / Math.pow(10, Math.floor(Math.log10(mxv))) > 5 ? 2 : 1);
+  var tk = [0, Math.ceil(mxv / stp) * stp, stp], bw = (W - PL - PR) / H.length;
+  var X = function(k){ return PL + (k + .5) * bw; }, Yv = function(v){ return Hh - PB - (v - tk[0]) / (tk[1] - tk[0]) * (Hh - PT - PB); };
+  var g = '', y;
+  for (y = tk[0]; y <= tk[1] + tk[2] / 2; y += tk[2])
+    g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="ryg"/><text x="' + (PL - 6) + '" y="' + (Yv(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(0)) + '</text>';
+  g += '<rect x="' + (X(ti) - bw / 2).toFixed(1) + '" y="' + PT + '" width="' + bw.toFixed(1) + '" height="' + (Hh - PT - PB) + '" class="zphl"/>';
+  g += '<polyline fill="none" stroke="var(--navy)" stroke-width="2" points="' + H.map(function(h, k){ return X(k).toFixed(1) + ',' + Yv(h.ids.length).toFixed(1); }).join(' ') + '"/>';
+  H.forEach(function(h, k){
+    g += '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(h.ids.length).toFixed(1) + '" r="3.5" fill="#fff" stroke="var(--navy)" stroke-width="2"/>';
+    if (k % 2 === (H.length - 1) % 2 || k === ti) g += '<text x="' + X(k).toFixed(1) + '" y="' + (Yv(h.ids.length) - 8).toFixed(1) + '" class="rvv" text-anchor="middle">' + h.ids.length + '</text>';
+    if (k % 3 === (H.length - 1) % 3) g += '<text x="' + X(k).toFixed(1) + '" y="' + (Hh - PB + 16) + '" class="rya" text-anchor="middle">' + h.d.slice(5).replace('-', '/') + '</text>';
+  });
+  var chart = '<div class="zpbox"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small></div><svg class="zphist" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg></div>';
+  var kpi = function(ic, lab, v, u){ return '<div class="zpk"><i>' + ic + '</i><span>' + lab + '</span><b>' + v + '<small>' + u + '</small></b></div>'; };
+  var dv = T.ids.length - Y.ids.length;
+  var F = {today: [T.ids, '本日符合'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
+  if (!F[ZP.mf]) ZP.mf = 'today';
+  var res = '<div class="zpbox"><div class="zph"><i>4</i>篩選結果<small>' + esc(T.d) + '</small></div><div class="zpkpi">' +
+    kpi('◎', '今日符合', T.ids.length, '檔') + kpi('↗', '較前一日', (dv > 0 ? '+' : '') + dv, '檔') + kpi('⊕', '新增符合', add.length, '檔') +
+    kpi('⊖', '退出符合', gone.length, '檔') + kpi('▦', '連續符合最多', mx, '日') + '</div>' +
+    '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') + '</div>' +
+    zpTable(F[ZP.mf][0], conds, 'm') +
+    helpBox(['本日符合＝這一天符合全部條件；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。',
+             '歷史每一天的基本面都用目前已公布的財報（財報一季才變一次）；技術面、大戶持股、股價用那一天的資料。連續符合最多只算到近 20 個交易日。'].concat(ZP_HELP.slice(0, 3))) + '</div>';
+  return head + chart + res;
+}
+function renderPick(){
+  var lists = ZP.sub === 'mine' ? '<span class="zplists">' + ZP.mine.lists.map(function(L, k){ return '<button class="' + (k === ZP.mine.cur ? 'on' : '') + '" data-zpl="' + k + '">' + esc(L.n) + '</button>'; }).join('') + '</span>' : '';
+  var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">條件選股</button>' + lists + '</div>';
+  document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
+}
+document.addEventListener('click', function(e){
+  var t = e.target, b;
+  if (!t.closest || !t.closest('.zpwrap')) return;
+  var save = function(){ zpSave('glacier_zp_chk', ZP.chk); zpSave('glacier_zp_draft', ZP.conds); zpSave('glacier_zp_mine', ZP.mine); };
+  if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave('glacier_zp_sub', ZP.sub); renderPick(); return; }
+  if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; renderPick(); return; }
+  if ((b = t.closest('[data-zpgrp]'))){ ZP.grp = +b.getAttribute('data-zpgrp'); renderPick(); return; }
+  if ((b = t.closest('input[data-zpchk]'))){
+    var ck = b.getAttribute('data-zpchk');
+    if (b.checked) ZP.chk[ck] = 1; else delete ZP.chk[ck];
+    save(); renderPick(); return;
+  }
+  if ((b = t.closest('.zpadd'))){
+    var row = b.closest('.zprow'), k2 = row.getAttribute('data-zpk'), p = row.getAttribute('data-zpp'), m = ZP_M[k2];
+    var c = m.b ? {k: k2, p: 'now', op: 'is'} : {k: k2, p: p, op: row.querySelector('.zpop').value, v: parseFloat(row.querySelector('.zpv').value)};
+    if (!m.b && isNaN(c.v)) return;
+    ZP.conds = ZP.conds.filter(function(x){ return !(x.k === c.k && x.p === c.p); }).concat([c]);
+    save(); renderPick(); return;
+  }
+  if ((b = t.closest('[data-zprm]'))){ ZP.conds.splice(+b.getAttribute('data-zprm'), 1); save(); renderPick(); return; }
+  if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; save(); renderPick(); return; }
+  if (t.closest('#zpgo')){
+    ZP.ran = true; renderPick();
+    var rs = document.querySelector('.zpres');
+    if (rs) rs.scrollIntoView({behavior: 'smooth', block: 'start'});
+    return;
+  }
+  if (t.closest('#zpsave')){
+    if (!ZP.conds.length) return;
+    var L = ZP.mine.lists;
+    if (L.length >= 5){ alert('最多存 5 組條件，請先到「我的條件」刪掉一組。'); return; }
+    var nm = prompt('這組條件的名稱', '清單 ' + (L.length + 1));
+    if (nm == null) return;
+    L.push({n: (nm.trim() || ('清單 ' + (L.length + 1))).slice(0, 20), c: ZP.conds.slice()});
+    ZP.mine.cur = L.length - 1; ZP.sub = 'mine'; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return;
+  }
+  if ((b = t.closest('[data-zpl]'))){ ZP.mine.cur = +b.getAttribute('data-zpl'); save(); renderPick(); return; }
+  if ((b = t.closest('[data-zpmrm]'))){ ZP.mine.lists[ZP.mine.cur].c.splice(+b.getAttribute('data-zpmrm'), 1); save(); renderPick(); return; }
+  if (t.closest('#zpren')){
+    var L2 = ZP.mine.lists[ZP.mine.cur], n2 = prompt('新的名稱', L2.n);
+    if (n2 && n2.trim()){ L2.n = n2.trim().slice(0, 20); save(); renderPick(); }
+    return;
+  }
+  if (t.closest('#zpdel')){
+    if (confirm('刪除「' + ZP.mine.lists[ZP.mine.cur].n + '」這組條件？')){ ZP.mine.lists.splice(ZP.mine.cur, 1); ZP.mine.cur = 0; save(); renderPick(); }
+    return;
+  }
+  if (t.closest('#zpedit')){ ZP.conds = ZP.mine.lists[ZP.mine.cur].c.slice(); ZP.sub = 'build'; ZP.ran = true; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return; }
+  if ((b = t.closest('[data-zpmf]'))){ ZP.mf = b.getAttribute('data-zpmf'); renderPick(); return; }
+  if ((b = t.closest('[data-zpsk]'))){
+    var sk = b.getAttribute('data-zpsk'), tg = b.getAttribute('data-zptag');
+    ZP.sort = ZP.sort && ZP.sort.tag === tg && ZP.sort.k === sk ? {tag: tg, k: sk, d: -ZP.sort.d} : {tag: tg, k: sk, d: 1};
+    renderPick(); return;
+  }
+  if ((b = t.closest('[data-zpfav]'))){ e.stopPropagation(); favToggle(b.getAttribute('data-zpfav')); renderPick(); return; }
+  if ((b = t.closest('tr.stk[data-sid]'))){ PANEL.open(b.getAttribute('data-sid')); return; }
+});
+
 function refresh(){
   viewHash();
   recompute();
@@ -13375,6 +13710,7 @@ function refresh(){
   else if (view === 'replay') renderReplay();
   else if (view === 'info') renderInfo();
   else if (view === 'fav') renderFav();
+  else if (view === 'pick') renderPick();
   else if (view === 'market') document.getElementById('view').innerHTML = '';
   else if (view === 'table') renderTable();
   else if (view === 'bubSector') renderBubbleSector();

@@ -788,7 +788,84 @@ def _fin() -> dict:
     except Exception as e:                                    # noqa: BLE001
         log(f"  [注意] 融資逐日推估算不出來（{e}），看舊日期時融資維持率不顯示。")
         mgh = {}
-    return {"q": show, "s": out, "y": yr, "py": yrs + ["近四季"], "pv": pv, "pt": f"{t0}～{lq}", "mgc": mgc, "mgh": mgh, "ya": ya, "a": ann}
+    # ── 選股專區（2026-11-10 使用者）：每檔基本面指標的 [近一季, 近一年, 近二年平均, 近三年平均, 近五年平均] ──
+    # 近一季＝最新一季（單季，ROE／ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均（有一年缺就不算）。
+    # 成長率一律跟去年同期比（季＝去年同季、年＝前一年），基期 ≤ 0 不算；每股營收／每股營業利益用 data/_xd 的股本（÷ 面額 10 元）換算股數。
+    XDQ = {}
+    for f in sorted((DATA_DIR / "_xd").glob("20??Q?.json")):
+        try:
+            XDQ[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:                                     # noqa: BLE001
+            pass
+
+    def shares(code, q):
+        r = (XDQ.get(q) or {}).get(code)
+        return r[13] / 10 if r and len(r) > 13 and r[13] else None
+
+    def gr(a, b):
+        return None if a is None or b is None or b <= 0 else (a / b - 1) * 100
+
+    def div(a, b):
+        return None if a is None or not b or b <= 0 else a / b
+
+    SK = ["gm", "om", "nm", "roa", "roe", "dr", "ocn", "g_rev", "g_rps", "g_oi", "g_ops", "g_ni", "g_eps", "g_roa", "g_roe", "g_ocf", "cpx", "clb", "clr"]
+
+    def level(code, q, single_q, fin_co):
+        """一期的水準值＋算成長率要的金額"""
+        if single_q:
+            rv, gp, oi, ni, ep = (single(code, q, k) for k in (1, 2, 4, 6, 0))
+        else:
+            rv, gp, oi, ni, ep = (cumv(code, q, k) for k in (1, 2, 4, 6, 0))
+        m = more(code, q, single_q, 4 if not single_q else 1)
+        sh = shares(code, q)
+        rr = None if fin_co or rv is None or rv <= 0 else rv
+        return {"gm": None if rr is None or gp is None else gp / rr * 100, "om": None if rr is None or oi is None else oi / rr * 100,
+                "nm": None if rr is None or ni is None else ni / rr * 100, "roa": m[1], "roe": m[0], "dr": m[4], "ocn": m[3],
+                "cpx": m[10], "clb": m[11], "clr": m[17],
+                "_rev": None if fin_co else rv, "_oi": None if fin_co else oi, "_ni": ni, "_eps": ep, "_ocf": m[2],
+                "_rps": None if fin_co else div(rv, sh), "_ops": None if fin_co else div(oi, sh)}
+
+    def growth(a, b):
+        return {"g_rev": gr(a["_rev"], b["_rev"]), "g_rps": gr(a["_rps"], b["_rps"]), "g_oi": gr(a["_oi"], b["_oi"]),
+                "g_ops": gr(a["_ops"], b["_ops"]), "g_ni": gr(a["_ni"], b["_ni"]), "g_eps": gr(a["_eps"], b["_eps"]),
+                "g_roa": gr(a["roa"], b["roa"]), "g_roe": gr(a["roe"], b["roe"]), "g_ocf": gr(a["_ocf"], b["_ocf"])}
+
+    scr = {}
+    for code in codes:
+        qd = [q for q in qs if (cum.get(q) or {}).get(code)]
+        if not qd:
+            continue
+        fin_co = all(single(code, q, 2) is None and single(code, q, 4) is None for q in qd[-8:])
+        qL = qd[-1]
+        a = level(code, qL, True, fin_co)
+        a.update(growth(a, level(code, f"{int(qL[:4]) - 1}Q{qL[5]}", True, fin_co)))
+        ys = [int(q[:4]) for q in qd if q[5] == "4"]
+        yl = {}
+        for y_ in ys[-6:]:
+            v = level(code, f"{y_}Q4", False, fin_co)
+            v.update(growth(v, level(code, f"{y_ - 1}Q4", False, fin_co)) if (y_ - 1) in ys else {k: None for k in SK if k.startswith("g_")})
+            yl[y_] = v
+        yk = sorted(yl)
+
+        def avg(k, n):
+            if len(yk) < n:
+                return None
+            vs = [yl[y_][k] for y_ in yk[-n:]]
+            return None if any(v is None for v in vs) else sum(vs) / n
+
+        row = []
+        for k in SK:
+            vals = [a.get(k), yl[yk[-1]].get(k) if yk else None, avg(k, 2), avg(k, 3), avg(k, 5)]
+            row.append([None if v is None else round(v, 2) for v in vals])
+        if any(v is not None for r_ in row for v in r_):
+            scr[code] = row
+    try:
+        import listing
+        lsd = listing.load()
+    except Exception:                                         # noqa: BLE001
+        lsd = {}
+    return {"q": show, "s": out, "y": yr, "py": yrs + ["近四季"], "pv": pv, "pt": f"{t0}～{lq}", "mgc": mgc, "mgh": mgh, "ya": ya, "a": ann,
+            "scr": {"k": SK, "s": scr, "ls": lsd}}
 
 
 # 歷年單月營收折線圖開給哪些股票（空 list＝全部）。2026-10-25 使用者：先 3017 試，同天改成全部股票。
