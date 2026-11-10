@@ -1875,7 +1875,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpguide b{display:block;font-size:22px;color:var(--navy);margin:10px 0 12px}.zpguide ol{margin:0;padding-left:22px;line-height:2.1;font-size:15px}
 .zpchips{display:flex;flex-wrap:wrap;gap:8px}
 .zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:15px}
-.zpchip b{cursor:pointer;color:var(--text-dim);font-weight:400}.zpchip b:hover{color:#d33f3f}
+.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:var(--text-dim);font-weight:400}.zpchip b:hover{color:#d33f3f}
 .zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:#1f7ae0}
 .zpok{color:#2a8c6e;font-weight:700}
 .zpfav{font:inherit;width:28px;height:28px;border-radius:6px;border:0;background:#4a5563;color:#fff;cursor:pointer}.zpfav.on{background:#c9a048}
@@ -13728,7 +13728,7 @@ function zpBuildHTML(){
   // 2026-11-10 使用者：三個按鈕放在條件前面
   var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>共 ' + ZP.conds.length + ' 項，全部都要符合</small>' : '') + '</div>' + btns +
     (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
-      return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
+      return '<span class="zpchip"><i class="zpico m"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
       : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方點選指標、設定條件，按箭頭加入</li><li>加入後，按上方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
   var res = '';
   if (ZP.ran && ZP.conds.length){
@@ -13750,8 +13750,8 @@ function zpMineHTML(){
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], conds = cur.c || [];
   var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>共 ' + conds.length + ' 項，全部都要符合</small></div>' +
-    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>' +
-    '<div class="zpbtns"><button class="zpgo" id="zpedit">拿去條件選股修改</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除這組</button></div></div>';
+    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip"><i class="zpico m"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>' +
+    '<div class="zpbtns"><button class="zpgo" id="zpedit">修改條件</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除清單</button></div></div>';
   if (!conds.length) return head;
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
   var H = zpHist(conds), ti = H.length - 1;
@@ -13788,7 +13788,7 @@ function zpMineHTML(){
   if (!F[ZP.mf]) ZP.mf = 'today';
   // 2026-11-10 使用者：我的條件不要編號圈、不要那排統計卡片（檔數看下面膠囊）
   var res = '<div class="zpbox"><div class="zpbar"><i class="zpico res"></i>篩選結果<small>' + esc(T.d) + '</small>' +
-      '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">符合數量趨勢' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
+      '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">歷史統計' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
     '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') + '</div>' +
     chart + zpTable(F[ZP.mf][0], conds, 'm') +
     helpBox(['本日符合＝這一天符合全部條件；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。',
