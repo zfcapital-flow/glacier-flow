@@ -1836,7 +1836,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpgrps button.on{background:#fbf1de;font-weight:700}.zpgrps button span{color:var(--text-dim)}
 .zpms{display:flex;flex-direction:column;padding:6px}
 .zpms .zpmi{font:inherit;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;font-size:15px;color:var(--text);cursor:pointer}
-.zpms .zpmi:hover{background:var(--zl)}.zpms .zpmi.on{background:var(--zc);font-weight:700;color:#fff;box-shadow:none}
+.zpms .zpmi:hover{background:var(--zl)}.zpms .zpmi.on{background:var(--zl);font-weight:700;color:var(--zc);box-shadow:inset 3px 0 0 var(--zc)}
 .zptr{padding:4px 2px 8px}.zptrr{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.9;cursor:pointer}
 .zptrr>span{flex:1}.zptrr .zpadd{flex:none;margin-top:3px}.zptrr.added>span{opacity:.4}.zptrr.added .zpadd{background:#c9c9c9}
 .zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
@@ -1870,7 +1870,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zprow{display:flex;align-items:center;gap:6px;padding:6px 6px;border-bottom:1px solid var(--border);font-size:14px}
 .zppn{flex:0 0 88px;color:var(--text-mid)}.zpsp{flex:1}
 .zprow select,.zprow input{font:inherit;font-size:14px;padding:3px 4px;border:1px solid var(--border);border-radius:6px;background:#fff}
-.zprow input{width:70px}.zprow .zpn{width:52px;text-align:center}.zprow2 span{color:var(--text-mid)}.zprow2 .zppn{flex:0 0 auto}.zpu{flex:1;color:var(--text-dim)}
+.zprow input{width:70px}.zprow select.zplv{width:70px}.zprow .zpn{width:52px;text-align:center}.zprow2 span{color:var(--text-mid)}.zprow2 .zppn{flex:0 0 auto}.zpu{flex:1;color:var(--text-dim)}
 .zpadd{font:inherit;border:0;background:#4a5563;color:#fff;border-radius:5px;width:26px;height:26px;cursor:pointer}
 .zpbtns{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .zpsel .zpbtns{margin:0 0 14px;padding:0 0 14px;border-top:0;border-bottom:1px solid var(--border)}
@@ -13448,7 +13448,7 @@ function renderOrphans(){
 var ZP_CATS = [
   {n: '基本面', g: [{n: '獲利能力', ic: 'prof', m: ['gm', 'om', 'nm', 'roa', 'roe']}, {n: '財務體質', ic: 'health', m: ['dr', 'ocn']},
                     {n: '成長表現', ic: 'growth', m: ['g_rev', 'g_oi', 'g_ni', 'g_eps', 'g_roa', 'g_roe', 'g_ocf']},
-                    {n: '營運動能', ic: 'mom', m: ['cpx', 'clb', 'clr']}]},
+                    {n: '營運動能', ic: 'mom', m: ['cpx', 'clr']}]},
   {n: '籌碼面', g: [{n: '大戶持股', ic: 'chip', m: ['h400', 'h1000']}]},
   {n: '技術面', g: [{n: '技術指標', ic: 'tech', m: ['t_ma', 't_range', 't_rs', 't_vol']}]},
   {n: '其他', g: [{n: '觀測指標', ic: 'obs', fx: 1, m: ['o_strong', 'o_high', 'o_sx', 'o_vol']}, {n: '其他指標', ic: 'misc', m: ['price', 'age']}]}];   // 2026-11-10 使用者：觀測指標放上面，點了四項直接出現在設定條件，按 ▶ 加入；固定條件、點了直接加入
@@ -13713,6 +13713,15 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // 分類配色（2026-11-10 使用者配色規範）：選取＝主色填滿＋白字，未選取＝淡色底＋深色字；設定條件、已加入條件跟著指標所屬分類
 var ZP_CC = [['#155766', '#E9F1F2'], ['#98713B', '#F5EFE4'], ['#416F8E', '#EAF1F6'], ['#647781', '#EEF1F2']];
 // 2026-11-10 使用者：每股營收成長率併進營收成長率、每股營業利益成長率併進營業利益成長率（左邊一項，設定條件兩組）
+// 2026-11-10 使用者：基本面的數字改成級距下拉
+var ZP_LV = (function(){
+  var r = function(a, b, s){ var o = []; for (var x = a; x <= b; x += s) o.push(x); return o; }, L = {};
+  ['gm', 'om', 'nm', 'roa', 'roe'].forEach(function(k){ L[k] = r(5, 50, 5); });
+  L.dr = r(50, 100, 10); L.ocn = r(50, 100, 10);
+  ['g_rev', 'g_rps', 'g_oi', 'g_ops', 'g_ni', 'g_eps', 'g_roa', 'g_roe', 'g_ocf'].forEach(function(k){ L[k] = r(-50, 50, 10); });
+  L.cpx = r(0, 90, 10); L.clr = r(0, 90, 10);
+  return L;
+})();
 var ZP_PAIR = {g_rev: 'g_rps', g_oi: 'g_ops'}, ZP_PAIRB = {g_rps: 'g_rev', g_ops: 'g_oi'};
 function zpOrd(k){
   if (k === '__obs') k = 'o_strong';
@@ -13739,6 +13748,13 @@ function zpSortConds(cs){
   for (var i = 0; i < a.length; i++) cs[i] = a[i].c;
   return cs;
 }
+function zpValBox(k, d){
+  var L = ZP_LV[k];
+  if (!L) return '<input class="zpv" type="number" step="any" value="' + d + '">';
+  var pick = L.reduce(function(b, x){ return Math.abs(x - d) < Math.abs(b - d) ? x : b; }, L[0]);
+  return '<select class="zpv zplv">' + L.map(function(x){ return '<option value="' + x + '"' + (x === pick ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
+}
+function zpCur(k, p){ return ZP.conds.filter(function(c){ return c.k === k && c.p === p; })[0] || {}; }   // 已加入的那列顯示加入時的數字
 function zpHas(k, p){ return ZP.conds.some(function(c){ return c.k === k && c.p === p; }); }   // 已加入的條件在設定條件裡反灰（2026-11-10 使用者）
 function zpBuildHTML(){
   // 2026-11-10 使用者：①分組改成跟整塊一樣寬、點開後下面條列指標；②一次只顯示一個選的指標（像 EPS 那張），沒有打勾框；三塊都是藍 BAR
@@ -13787,7 +13803,7 @@ function zpBuildHTML(){
       var rowsOf = function(kk){
         return ps.map(function(p){
           return '<div class="zprow' + (zpHas(kk, p[0]) ? ' added' : '') + '" data-zpk="' + kk + '" data-zpp="' + p[0] + '"><span class="zppn">' + p[1] + '</span>' +
-            '<select class="zpop"><option value="gt">大於</option><option value="lt">小於</option></select><input class="zpv" type="number" step="any" value="' + dv(kk) + '"><span class="zpu">' + ZP_M[kk].u + '</span>' +
+            '<select class="zpop"><option value="gt">大於</option><option value="lt"' + (zpCur(kk, p[0]).op === 'lt' ? ' selected' : '') + '>小於</option></select>' + zpValBox(kk, zpCur(kk, p[0]).v != null ? zpCur(kk, p[0]).v : dv(kk)) + '<span class="zpu">' + ZP_M[kk].u + '</span>' +
             '<button class="zpadd" title="加入條件">▶</button></div>';
         }).join('');
       };
