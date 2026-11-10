@@ -2788,7 +2788,8 @@ var PANEL = (function(){
     var pinfo = (function(){
       var ev = (typeof trendTagHTML === 'function' ? trendTagHTML(x.id, ctx.date) : '') +
                (typeof eventTagsHTML === 'function' ? eventTagsHTML(x.id, ctx.date) : '');
-      var sig = (x.hit ? tags : '') + ev + (x.hit && x.r20!=null ? '<span class="pr20 '+sgn(x.r20)+'">20 日 '+n(x.r20,2)+'%</span>' : '');
+      var HO_ = typeof HANDOVER !== 'undefined' && HANDOVER;   // 對外版（2026-11-10 使用者）：不顯示選股站的條件標籤和「20 日 %」
+      var sig = (x.hit && !HO_ ? tags : '') + ev + (x.hit && !HO_ && x.r20!=null ? '<span class="pr20 '+sgn(x.r20)+'">20 日 '+n(x.r20,2)+'%</span>' : '');
       if (!chips && !sig) return '';
       return '<div class="pinfo" id="pinfo">' + (chips ? '<span class="pilab">所屬產業</span>' + chips : '') +
         (sig ? (chips ? '<i class="pisep"></i>' : '') + sig : '') + '</div>';   // 「訊號」小標 2026-11-06 使用者拿掉，只留標籤

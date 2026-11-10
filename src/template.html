@@ -1806,9 +1806,9 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .fngrp.off{display:none}
 .stt{border-collapse:separate;border-spacing:0 5px;margin-top:2px}
 .stt td{padding:0 6px;white-space:nowrap;vertical-align:middle}
-.stt td:first-child{text-align:left}.stt .sttn{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#eef2f6;font-size:13px;min-width:104px;box-sizing:border-box}
+.stt td:first-child{text-align:center}.stt .sttn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:3px 10px;border-radius:999px;background:#eef2f6;font-size:13px;min-width:116px;box-sizing:border-box}
 .stt td.sv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.stt td.sp span{display:inline-block;min-width:52px;text-align:right;padding:2px 8px;border-radius:999px;background:#eef2f6;font-size:13px;font-variant-numeric:tabular-nums}
+.stt td.sp span{display:inline-block;min-width:52px;text-align:center;padding:2px 8px;border-radius:999px;background:#eef2f6;font-size:13px;font-variant-numeric:tabular-nums}
 .stt tr.sttl td{padding:0;border-top:1px solid #c9c2b4;height:1px}
 /* 選股專區（2026-11-10 使用者設計稿） */
 .zpwrap{display:flex;flex-direction:column;gap:14px}
@@ -1867,6 +1867,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zprow input{width:70px}.zpu{flex:1;color:var(--text-dim)}
 .zpadd{font:inherit;border:0;background:#4a5563;color:#fff;border-radius:5px;width:26px;height:26px;cursor:pointer}
 .zpbtns{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.zpsel .zpbtns{margin:0 0 14px;padding:0 0 14px;border-top:0;border-bottom:1px solid var(--border)}
 .fntb td.fnng{color:#d0362f}
 .zpgo{font:inherit;font-size:15px;font-weight:700;padding:8px 16px;border:0;border-radius:8px;background:#1f7ae0;color:#fff;cursor:pointer}
 .zpclr{font:inherit;font-size:15px;font-weight:700;padding:8px 16px;border:0;border-radius:8px;background:#1f7ae0;color:#fff;cursor:pointer;margin-left:auto}
@@ -13664,10 +13665,11 @@ function zpBuildHTML(){
   }
   var per = '<div class="zpbox zpper"><div class="zpbar"><i class="zpico set"></i>設定條件</div>' + body + '</div>';
   var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button><button class="zpgo" id="zpsave">儲存條件</button><button class="zpclr" id="zpclr">清空</button></div>';
-  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>共 ' + ZP.conds.length + ' 項，全部都要符合</small>' : '') + '</div>' +
+  // 2026-11-10 使用者：三個按鈕放在條件前面
+  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>共 ' + ZP.conds.length + ' 項，全部都要符合</small>' : '') + '</div>' + btns +
     (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
       return '<span class="zpchip">' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
-      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方點選指標、設定條件，按箭頭加入</li><li>加入後，按下方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + btns + '</div>';
+      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方點選指標、設定條件，按箭頭加入</li><li>加入後，按上方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
   var res = '';
   if (ZP.ran && ZP.conds.length){
     var ids = zpRun(ZP.conds, curDate), wait = zpNeedTech(ZP.conds) && !zpTech();
