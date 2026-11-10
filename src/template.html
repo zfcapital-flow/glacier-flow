@@ -13590,9 +13590,21 @@ function zpTdStreak(id, date, key, dir){
   }
   return k;
 }
+// 觀測指標直接用原本每日訊號的結果（2026-11-10 使用者：數字要跟原本對得起來），不用價格重算
+var ZP_SIGBIT = {o_strong: 1, o_high: 2, o_sx: 4, o_vol: 8};
+function zpSig(id, date, bit){
+  var H = BUNDLE.hist || {}, L = (H.picks || {})[id];
+  if (!H.dates || !L) return false;
+  if (!H._ix){ H._ix = {}; H.dates.forEach(function(d, i){ H._ix[d] = i; }); }
+  var di = H._ix[date];
+  if (di == null) return false;
+  for (var j = 0; j < L.length; j++) if (L[j][0] === di) return !!(L[j][1] & bit);
+  return false;
+}
 function zpVal(id, c, date){
   var m = ZP_M[c.k], a = ((BUNDLE.days[date] || {}).stocks || {})[id];
   if (!m) return null;
+  if (ZP_SIGBIT[c.k]) return zpSig(id, date, ZP_SIGBIT[c.k]);
   if (m.b) return zpTechCheck(id, c, date);
   if (c.k === 'h400' || c.k === 'h1000'){
     var tk = c.k === 'h400' ? 'p400' : 'p1000';
