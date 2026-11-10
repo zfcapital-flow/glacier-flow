@@ -1863,7 +1863,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpacc>button:not(.on){color:var(--text-dim)}.zpms .zpmi:not(.on){color:var(--text-dim)}
 .zpsubh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--zc);background:var(--zl);border:1px solid var(--zc);border-radius:8px;padding:9px 12px;margin:12px 0 4px}.zpsubh:first-child{margin-top:0}
 .zpacc .zpms{border-bottom:1px solid var(--border);padding:4px 6px 6px 18px;background:#fffdf8}
-.zpmh2{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:var(--zc,#155766);border:1px solid var(--zc,#155766);font-weight:700;color:#fff;font-size:15px;margin-bottom:6px}
+.zpmh2{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:var(--zl,#E9F1F2);border:1px solid var(--zc,#155766);font-weight:700;color:var(--zc,#155766);font-size:15px;margin-bottom:6px}
 .zpmh2 .zpico{width:20px;height:20px;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}
 .zpmh{margin-top:6px;padding:8px 10px;border-radius:8px;background:#e3eefb;font-weight:700;color:var(--navy);font-size:15px}
 .zpmh small{font-weight:400;color:var(--text-dim);margin-left:6px;font-size:13px}
@@ -1880,8 +1880,8 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpclr{font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text-mid);cursor:pointer;margin-left:auto}
 .zpsel{display:flex;flex-direction:column}.zpguide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0 60px}.zpguide b{display:block;font-size:24px;color:var(--navy);margin:0 0 18px}.zpguide ol{margin:0;padding:0;list-style:none;counter-reset:zpg;font-size:15px;font-weight:700;color:var(--text)}.zpguide li{counter-increment:zpg;display:flex;align-items:center;gap:12px;margin:0 0 12px}.zpguide li::before{content:counter(zpg);flex:none;width:30px;height:30px;border:1.5px solid var(--text);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
 .zpchips{display:flex;flex-wrap:wrap;gap:8px}
-.zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--zc,var(--border));border-radius:999px;background:var(--zc,#155766);color:#fff;font-size:15px;font-weight:700}
-.zpchip .zpgi{width:18px;height:18px}.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:rgba(255,255,255,.75);font-weight:400}.zpchip b:hover{color:#fff}
+.zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--zc,var(--border));border-radius:999px;background:var(--zl,#E9F1F2);color:var(--zc,#155766);font-size:15px;font-weight:700}
+.zpchip .zpgi{width:18px;height:18px}.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:var(--zc);opacity:.7;font-weight:400}.zpchip b:hover{opacity:1}
 .zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:#1f7ae0}
 .zpok{color:#2a8c6e;font-weight:700}
 .zpfav{font:inherit;width:28px;height:28px;border-radius:6px;border:0;background:#4a5563;color:#fff;cursor:pointer}.zpfav.on{background:#c9a048}
@@ -13687,7 +13687,10 @@ function zpTable(ids, conds, tag){
   }
   var th = function(k, lab, cl){
     var on = S && S.k === String(k);
-    return '<th class="zpsk' + (cl ? ' ' + cl : '') + (on ? ' on' : '') + '" data-zpsk="' + k + '" data-zptag="' + tag + '" title="點一下排序">' + lab + (on ? (S.d > 0 ? ' ▼' : ' ▲') : '') + '</th>';
+    // 2026-11-10 使用者：排序符號比照其他表格（⇅；靠右的欄放字前面）
+    var si = on ? (S.d > 0 ? '▼' : '▲') : '⇅', pre = cl !== 'l';
+    return '<th class="zpsk tssort' + (cl ? ' ' + cl : '') + (on ? ' on tson' : '') + '" data-zpsk="' + k + '" data-zptag="' + tag + '" title="點一下排序">' +
+      (pre ? '<i class="tsi pre">' + si + ' </i>' + lab : lab + '<i class="tsi"> ' + si + '</i>') + '</th>';
   };
   var pc = function(v){
     if (v == null) return '<span class="zero">—</span>';
