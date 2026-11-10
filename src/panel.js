@@ -1140,11 +1140,12 @@ var PANEL = (function(){
     if (hs.length < 3 && !panes) return;
     var lab = function(h){ var g = h.closest('.pgrp'), t = ''; if (g) return g.getAttribute('data-nav'); if (h.getAttribute('data-nav')) return h.getAttribute('data-nav'); [].forEach.call(h.childNodes, function(n){ if (n.nodeType === 3) t += n.textContent; }); return t.replace(/^.*·\s*/, '').trim(); };
     var nav = document.createElement('div');
-    nav.className = 'pnavbar'; nav.id = 'pnav';
+    nav.className = 'pnavbar' + (panes ? ' two' : ''); nav.id = 'pnav';   // 2026-11-10 使用者：分頁（基本資訊…）一行、下面一條線、組別選單＋段落鈕另一行
     // 2026-11-02 使用者：基本面改名「基本資訊」放最前面；同日再改順序 基本資訊、選股時機、企業價值、資金心理
     // 2026-11-03 使用者：資金心理後面加「個股筆記」
     nav.innerHTML = (panes ? '<span class="pvsw">' + [['basic', '基本資訊'], ['time', '選股時機'], ['val', '企業價值'], ['fund', '資金心理'], ['note', '個股筆記']].filter(function(v){ return !(typeof HANDOVER !== 'undefined' && HANDOVER) || /^(basic|val|fund)$/.test(v[0]); }).map(function(v){
         return '<button class="pvbtn' + (pView() === v[0] ? ' on' : '') + '" data-pv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</span>' : '') +
+      (panes ? '<div class="pnr2" id="pnr2">' : '') +
       (function(){
         var gs = pView() === 'basic' ? [].slice.call(card.querySelectorAll('[data-pane="basic"] .fngrp')) : [];
         if (gs.length < 2) return '';
@@ -1152,7 +1153,7 @@ var PANEL = (function(){
         return '<span class="fngsel"><select id="fngsel" title="切換要看哪一組">' + gs.map(function(g){ var n = g.getAttribute('data-grp'); return '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></span>';
       })() +
       hs.map(function(h, k){ return '<button data-pn="' + k + '">' + esc(lab(h) || ('第 ' + (k + 1) + ' 段')) + '</button>'; }).join('') +
-      '<button class="pntop" data-pn="top" title="回到最上面">↑ 頂端</button>';
+      '<button class="pntop" data-pn="top" title="回到最上面">↑ 頂端</button>' + (panes ? '</div>' : '');
     var head = card.querySelector('.phead');
     // 2026-11-03 使用者：代號／股名／收盤價／漲跌／星號＋這一排跳轉鈕要永久置頂 → 兩個一起包進 .pstick 黏在頂端
     var stick = document.getElementById('pstick');
@@ -1216,7 +1217,8 @@ var PANEL = (function(){
       if (k === cur) return;
       cur = k;
       bts.forEach(function(b, j){ b.classList.toggle('on', j === k); });
-      if (k >= 0 && bts[k].scrollIntoView) { var nl = nav.scrollLeft, bl = bts[k].offsetLeft; if (bl < nl || bl + bts[k].offsetWidth > nl + nav.clientWidth) nav.scrollLeft = bl - 8; }
+      var sc = document.getElementById('pnr2') || nav;   // 兩行時第二行自己左右捲
+      if (k >= 0 && bts[k].scrollIntoView) { var nl = sc.scrollLeft, bl = bts[k].offsetLeft - (sc === nav ? 0 : sc.offsetLeft); if (bl < nl || bl + bts[k].offsetWidth > nl + sc.clientWidth) sc.scrollLeft = bl - 8; }
     };
     if (bg._pnavScroll) bg.removeEventListener('scroll', bg._pnavScroll);
     bg._pnavScroll = mark; bg.addEventListener('scroll', mark, {passive: true}); mark();

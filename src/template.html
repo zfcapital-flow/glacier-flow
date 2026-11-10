@@ -1804,6 +1804,11 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .pnavbar .pntop{margin-left:auto;color:var(--gold-deep)}
 /* 基本資訊分組選單（2026-11-10 使用者：獲利能力／現金流量／財務體質，跳轉列最左邊、右邊一條分隔線） */
 .fngrp.off{display:none}
+/* 跳轉列兩行（2026-11-10 使用者設計稿）：第一行 基本資訊／企業價值／資金心理，下面一條淡線，第二行 組別選單＋段落鈕＋頂端 */
+.pnavbar.two{flex-direction:column;align-items:stretch;gap:0;overflow:visible}
+.pnavbar.two .pvsw{border-right:0;padding:0 0 10px;margin:0;border-bottom:1px solid rgba(168,131,47,.3);align-self:stretch}
+.pnavbar.two .pnr2{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-top:10px}
+.pnavbar.two .pnr2::-webkit-scrollbar{display:none}
 .pnavbar .fngsel{flex:0 0 auto;display:flex;align-items:center;padding-right:10px;margin-right:4px;border-right:1px solid var(--border)}
 .pnavbar .fngsel select{font:inherit;font-size:14px;font-weight:700;color:var(--navy);background:transparent;border:0;padding:4px 2px;cursor:pointer}
 .pnavbar .fngsel select:focus{outline:2px solid var(--border-hover);border-radius:6px}
