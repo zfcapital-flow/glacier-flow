@@ -3487,6 +3487,7 @@ function pickStrip(id){
 }
 
 function tagText(x){
+  if (typeof HANDOVER !== 'undefined' && HANDOVER) return '';   // 2026-11-10 使用者：對外版不顯示選股訊號（盤後觀測的強勢、三線開花…）
   return TYPES.filter(function(t){ return t.test(x); })
               .map(function(t){ return t.label; }).join(' · ') || '—';
 }
@@ -12720,8 +12721,8 @@ function renderBubbleStock(){
       tip:'<b>'+CHART.esc(x.id)+' '+CHART.esc(x.name)+'</b>'+
           '<br>近 5 日 '+CHART.n1(x.n5)+' 億　近 20 日 '+CHART.n1(x.n20)+' 億'+
           '<br>'+CHART.flowTip(x.n5, x.n20)+
-          '<br>藏鋒：'+CHART.esc(tagText(x))+
-          (x.r20!=null ? '　20 日 '+CHART.n2(x.r20)+'%' : '')+
+          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (x.r20!=null ? '<br>20 日 '+CHART.n2(x.r20)+'%' : '') :
+            '<br>藏鋒：'+CHART.esc(tagText(x))+(x.r20!=null ? '　20 日 '+CHART.n2(x.r20)+'%' : ''))+
           (x.sectors.length ? '<br><span style="opacity:.7">'+CHART.esc(x.sectors.join(' · '))+'</span>' : '')
     });
   });
