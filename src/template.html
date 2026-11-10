@@ -3837,7 +3837,7 @@ function mkOpen(k){
   // 2026-11-05 使用者：指數（加權、櫃買、美股四大指數）和檔數只要到整數位；百分比的指標（站上年線比例、維持率）照舊兩位
   var INTK = /^(tx|otc|sox|spx|dji|ixic)$/.test(k) || a.every(function(p){ return p[1] == null || Number.isInteger(+p[1]); });
   var fmt = function(v){ return (+v).toLocaleString('en-US', {maximumFractionDigits: INTK ? 0 : 2}); };
-  var L = a[N - 1], unit = ((S[0].match(/（([^（）]+)）$/) || [])[1] || '').replace('檔', ' 檔');   // 標題「（檔）」「（%）」→ 最新一點對話框的單位
+  var L = a[N - 1], unit = ((S[0].match(/（([^（）]+)）$/) || [])[1] || '').split('，').pop().replace('檔', ' 檔');   // 「（上櫃股票站上 200 日均線，%）」只取最後的單位（2026-11-10）   // 標題「（檔）」「（%）」→ 最新一點對話框的單位
   var box = document.createElement('div');
   box.id = 'mkmodal'; box.className = 'mkmodal';
   var hasMA = MK_MAON && a[0].length > 2;
@@ -13742,6 +13742,8 @@ function zpBuildHTML(){
   // 2026-11-10 使用者：①分組改成跟整塊一樣寬、點開後下面條列指標；②一次只顯示一個選的指標（像 EPS 那張），沒有打勾框；三塊都是藍 BAR
   var cat = ZP_CATS[ZP.cat] || ZP_CATS[0];
   zpSortConds(ZP.conds);
+  var g0 = (ZP_CATS[ZP.cat] || {g: []}).g[ZP.grp];
+  if (!ZP.sel && g0) ZP.sel = g0.fx ? '__obs' : g0.m[0];   // 分組開著就帶出第一個指標
   var pick = '<div class="zpbox zppick"' + ' style="--zc:' + ZP_CC[ZP.cat][0] + ';--zl:' + ZP_CC[ZP.cat][1] + '"><div class="zpbar"><i class="zpico pick"></i>選擇指標</div>' +
     '<div class="zpcats">' + ZP_CATS.map(function(c, i){ return '<button class="' + (i === ZP.cat ? 'on' : '') + '" data-zpcat="' + i + '" style="--zc:' + ZP_CC[i][0] + ';--zl:' + ZP_CC[i][1] + '">' + c.n + '</button>'; }).join('') + '</div>' +
     '<div class="zpacc">' + cat.g.map(function(g, i){
@@ -13909,14 +13911,15 @@ document.addEventListener('click', function(e){
   var save = function(){ zpSave('glacier_zp_sel', ZP.sel); zpSave('glacier_zp_draft', ZP.conds); zpSave('glacier_zp_mine', ZP.mine); };
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave('glacier_zp_sub', ZP.sub); renderPick(); return; }
   // 2026-11-10 使用者：點左邊的分類／分組，設定條件先清空，等選了指標才出現
-  if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; ZP.sel = null; save(); renderPick(); return; }
+  if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; ZP.sel = ZP_CATS[ZP.cat].g[0].fx ? '__obs' : ZP_CATS[ZP.cat].g[0].m[0]; save(); renderPick(); return; }
   if ((b = t.closest('[data-zpgrp]')) && ((ZP_CATS[ZP.cat] || {}).g || [])[+b.getAttribute('data-zpgrp')].fx){ ZP.grp = +b.getAttribute('data-zpgrp'); ZP.sel = '__obs'; save(); renderPick(); return; }
   if ((b = t.closest('[data-zpfix]'))){
     var fx = b.getAttribute('data-zpfix');
     ZP.conds = ZP.conds.filter(function(x){ return x.k !== fx; }).concat([{k: fx, p: 'now', op: 'is', r: zpDefRules(fx)}]);
     save(); renderPick(); return;
   }
-  if ((b = t.closest('[data-zpgrp]'))){ var gi = +b.getAttribute('data-zpgrp'); ZP.grp = ZP.grp === gi ? -1 : gi; ZP.sel = null; save(); renderPick(); return; }
+  // 2026-11-10 使用者：點開分組，設定條件自動帶出該組第一個指標；收起來才清空
+  if ((b = t.closest('[data-zpgrp]'))){ var gi = +b.getAttribute('data-zpgrp'); ZP.grp = ZP.grp === gi ? -1 : gi; ZP.sel = ZP.grp < 0 ? null : (ZP_CATS[ZP.cat].g[gi].m[0] || null); save(); renderPick(); return; }
   if ((b = t.closest('[data-zpchk]'))){
     var fk = b.getAttribute('data-zpchk');
     if ((ZP_M[fk] || {}).fix){
