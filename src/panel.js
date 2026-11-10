@@ -2818,7 +2818,7 @@ var PANEL = (function(){
                 '線跟著你的帳號存在雲端，換電腦、換瀏覽器都看得到自己畫的線。',
                 '<b>工具</b>：「測量」在圖上點兩點，看漲跌幅、幾根 K 棒、幾天；「基準100」把畫面最左邊那一根當 100，看漲了幾 %；「比較」輸入代號（最多 5 檔）把別檔疊上來比報酬率，會自動切成基準100（這時均線先藏起來）。',
                 '<b>K 棒高度</b>：滑鼠放在右邊價格軸上滾輪；只改 K 棒高度，時間軸不動。拉高後在 K 棒區按住上下拖曳，可以把 K 棒拖回畫面；按右下角「⟲ 復原」回到剛打開的樣子。',
-                '成交量下面四排色塊＝那天選股站選到的條件：綠＝強勢、金＝新高、紫＝三線開花、橘＝量大強漲。',
+                ((typeof HANDOVER !== 'undefined' && HANDOVER) ? null : '成交量下面四排色塊＝那天選股站選到的條件：綠＝強勢、金＝新高、紫＝三線開花、橘＝量大強漲。'),   // 對外版不提選股站
                 '價格沒有還原權息，除權息日會有缺口。']) + '</div>'
           : '') +
         // 買賣訊號那段 2026-11-04 使用者刪除（sigHTML 留著不呼叫）
@@ -3474,7 +3474,7 @@ var PANEL = (function(){
           // 2026-11-06 使用者：均量線開關＋天數從摘要卡搬到這裡（三盤前面）；摘要卡只留「近 N 日均量」的數字
           '<span class="pkvmw"><label class="pkmal pkmall" title="量的圖上畫均量線"><input type="checkbox" id="pkvmon"' + (kVma.on ? ' checked' : '') + '><s class="pkvms"></s>均量</label>' +
             '<input class="pkvman" id="pkvman" type="number" min="2" max="240" step="1" value="' + kVma.n + '" title="均量天數：摘要卡的「近 N 日均量」和量圖上的均量線一起換"><span class="pkvmu">' + unit + '</span></span>' +
-          '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>' +
+          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
           '<label class="pkmal pkmall pktril" title="帶量三盤過（紅▲）／三盤破（綠▼），條件照藏鋒乖離指標"><input type="checkbox" id="pktri"' + (kTriOn ? ' checked' : '') + '>三盤</label></span>' +
         '<span class="pkseg pkscale"><span class="pkmal">刻度</span>' + [['price', '價格', '一般的股價'], ['pct', '百分比', '畫面最左邊那根＝0%，看漲跌了幾 %（比較股票時用）'], ['idx', '基準100', '畫面最左邊那根＝100，看漲了幾 %']].map(function(o){
             return '<button class="pkmb' + (kScale === o[0] ? ' on' : '') + '" data-ks="' + o[0] + '" title="' + o[2] + '">' + o[1] + '</button>'; }).join('') + '</span>';   // 「恢復 5／20／60」鈕 2026-11-04 使用者拿掉
