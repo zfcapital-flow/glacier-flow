@@ -2413,12 +2413,13 @@ var PANEL = (function(){
       if (!S0.length) return '';
       C = fnTrim(C, S0.map(function(d){ return C[d[1]]; }));
       var S = S0.map(function(d){ return [d[0], C[d[1]], d[2]]; });
-      var N = C.N, H = 220, PL = FN_PL, PR = 20, PT = 16, PB = 30, hid = tgHidden(tg);
+      var N = C.N, H = 230, PL = FN_PL, PR = 20, PT = 30, PB = 30, hid = tgHidden(tg);   // PT 30：最高點上方的數值標籤不會被切掉（2026-11-10）
       if (S.every(function(s){ return hid[s[0]]; })) hid = {};
       var draw = function(hide){
         var V = S.filter(function(s){ return !hide[s[0]]; }), all = [];
         V.forEach(function(s){ s[1].forEach(function(v){ if (v != null) all.push(v); }); });
-        var t = niceTicks(Math.min.apply(null, all.concat([0])), Math.max.apply(null, all.concat([0])), 4);
+        var lo0 = Math.min.apply(null, all.concat([0])), hi0 = Math.max.apply(null, all.concat([0]));
+        var t = niceTicks(lo0, hi0 + (hi0 - lo0) * 0.08, 4);   // 上面多留一點，最高點不會貼在頂線
         var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
         var bw = (W2 - PL - PR) / N, g = '', y;
         for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
@@ -2452,7 +2453,7 @@ var PANEL = (function(){
     var brChart = function(C, tg, name, key){
       if (!fHas(C[key])) return '';
       C = fnTrim(C, [C[key]]);
-      var V = C[key], N = C.N, H = 230, PL = FN_PL, PR = 20, PT = 22, PB = 30, ok = V.filter(function(v){ return v != null; });
+      var V = C[key], N = C.N, H = 240, PL = FN_PL, PR = 20, PT = 32, PB = 30, ok = V.filter(function(v){ return v != null; });
       var t = niceTicks(Math.min.apply(null, ok.concat([0])), Math.max.apply(null, ok.concat([0])), 4);
       var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
       var bw = (W2 - PL - PR) / N, rbw = Math.min(bw * .6, 40), g = '', y, xs = [], LO = labGet(tg);
@@ -2598,8 +2599,8 @@ var PANEL = (function(){
       {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(ocfH); })(fq2(function(C){ return brChart(C, 'ocf', '營業現金流', 'OCF'); }))}], 'q');
     var ocnH = ['營業現金流對淨利比＝營業現金流 ÷ 本期淨利。長期在 100% 上下代表帳上的獲利有收到現金；明顯偏低要留意應收帳款、存貨。', '淨利是負的那一期不算。單季波動大，看年比較準。', fsrc];
     var ocnHTML = fnCard('ocn', {nav: '營業現金流對淨利比', t: '營業現金流對淨利比'}, [
-      {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(ocnH); })(fy2(function(C){ return lnChart(C, 'ocny', [['營業現金流對淨利比', 'OCN', '#2a8c6e']]); }))},
-      {v: 'q', lab: '季', sub: '單季', body: (function(b){ return b && b + helpBox(ocnH); })(fq2(function(C){ return lnChart(C, 'ocn', [['營業現金流對淨利比', 'OCN', '#2a8c6e']]); }))}], 'y');
+      {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(ocnH); })(fy2(function(C){ return lnChart(C, 'ocny', [['現金流÷淨利', 'OCN', '#2a8c6e']]); }))},
+      {v: 'q', lab: '季', sub: '單季', body: (function(b){ return b && b + helpBox(ocnH); })(fq2(function(C){ return lnChart(C, 'ocn', [['現金流÷淨利', 'OCN', '#2a8c6e']]); }))}], 'y');
     var xsrc = '資料來源：公開資訊觀測站 財務報告 XBRL（每週更新一次）。';
     var cpxH = ['資本支出%＝取得不動產、廠房及設備 ÷ 營收。代表公司把多少營收拿去蓋廠、買設備；突然拉高通常是在擴產。', '財報公布的是年初累計，單季＝這季累計減上季累計。', xsrc];
     var cpxHTML = fnCard('cpx', {nav: '資本支出%', t: '資本支出佔營收'}, [
