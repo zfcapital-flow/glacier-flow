@@ -1838,6 +1838,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpms .zpmi{font:inherit;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;font-size:15px;color:var(--text);cursor:pointer}
 .zpms .zpmi:hover{background:var(--zl)}.zpms .zpmi.on{background:var(--zl);font-weight:700;color:var(--zc);box-shadow:inset 3px 0 0 var(--zc)}
 .zptr{padding:4px 2px 8px}.zptrr{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.9;cursor:pointer}
+.zptrr>span{flex:1}.zptrr .zpadd{flex:none;margin-top:3px}.zptrr.added>span{opacity:.4}.zptrr.added .zpadd{background:#c9c9c9}
 .zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
 .zptrv{width:58px;font:inherit;font-size:14px;padding:1px 4px;margin:0 3px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
 .zptra{display:flex;justify-content:flex-end;padding-top:8px}.zpaddt{width:auto!important;padding:0 12px;height:30px!important}
@@ -1860,7 +1861,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpacc>button.on{background:var(--zl);color:var(--zc);font-weight:700}.zpacc>button>span:last-child{color:var(--text-dim);transition:transform .15s}.zpacc>button.on>span:last-child{transform:rotate(90deg)}
 .zpacc>button .zpgn{display:inline-flex;align-items:center;gap:9px}.zpgi{width:20px;height:20px;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}.zpgi.prof{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='%23C9A048'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23A8832F' stroke-width='1.2'/%3E%3Cpath d='M14.6 9.2c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1 2.7.9 2.7 2.1-1.2 2-2.7 2c-1.2 0-2.2-.5-2.7-1.4M12 6.3v11.4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}.zpgi.health{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z' fill='%23C9A048' stroke='%23A8832F' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M8.3 12.2l2.6 2.6 4.9-5.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.zpgi.growth{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='14' width='4' height='7' rx='1' fill='%23C9A048'/%3E%3Crect x='10' y='10' width='4' height='11' rx='1' fill='%23C9A048'/%3E%3Crect x='17' y='6' width='4' height='15' rx='1' fill='%23C9A048'/%3E%3Cpath d='M3.5 10.5l6-5 3.5 2.5 6.5-5' fill='none' stroke='%23A8832F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 3h3.8v3.8' fill='none' stroke='%23A8832F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.zpgi.mom{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 16a9 9 0 0 1 18 0' fill='none' stroke='%23C9A048' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M12 16l4.5-5.5' stroke='%23A8832F' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='16' r='2.2' fill='%23A8832F'/%3E%3C/svg%3E")}.zpgi.chip{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='8' cy='8' r='3.3' fill='%23C9A048'/%3E%3Ccircle cx='16.5' cy='9' r='2.7' fill='%23A8832F'/%3E%3Cpath d='M2 20c0-3.6 2.7-6 6-6s6 2.4 6 6z' fill='%23C9A048'/%3E%3Cpath d='M13.6 20c.2-2.7-.6-4.4-1.6-5.4.9-.8 2.9-1.3 4.5-1.3 3 0 5.5 2.1 5.5 5.6v1.1z' fill='%23A8832F'/%3E%3C/svg%3E")}.zpgi.tech{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3v18M12 5v15M18 2v16' stroke='%23A8832F' stroke-width='1.5' stroke-linecap='round'/%3E%3Crect x='4' y='8' width='4' height='8' rx='.8' fill='%23C9A048'/%3E%3Crect x='10' y='10' width='4' height='6' rx='.8' fill='%23A8832F'/%3E%3Crect x='16' y='5' width='4' height='9' rx='.8' fill='%23C9A048'/%3E%3C/svg%3E")}.zpgi.obs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1.8 12S5.5 5.5 12 5.5 22.2 12 22.2 12 18.5 18.5 12 18.5 1.8 12 1.8 12z' fill='%23C9A048'/%3E%3Ccircle cx='12' cy='12' r='3.8' fill='%23fff'/%3E%3Ccircle cx='12' cy='12' r='2.1' fill='%23A8832F'/%3E%3C/svg%3E")}.zpgi.misc{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='8' height='8' rx='2' fill='%23C9A048'/%3E%3Crect x='13' y='3' width='8' height='8' rx='2' fill='%23A8832F'/%3E%3Crect x='3' y='13' width='8' height='8' rx='2' fill='%23A8832F'/%3E%3Crect x='13' y='13' width='8' height='8' rx='2' fill='%23C9A048'/%3E%3C/svg%3E")}
 .zpacc .zpms{border-bottom:1px solid var(--border);padding:4px 6px 6px 18px;background:#fffdf8}
-.zpmh2{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:var(--zl,#e3eefb);border:1px solid var(--zc,#c5d8f1);font-weight:700;color:var(--zc,var(--navy));font-size:15px;margin-bottom:6px}
+.zpmh2{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:var(--zc,#155766);border:1px solid var(--zc,#155766);font-weight:700;color:#fff;font-size:15px;margin-bottom:6px}
 .zpmh2 .zpico{width:20px;height:20px;flex:none;background-repeat:no-repeat;background-position:center;background-size:contain}
 .zpmh{margin-top:6px;padding:8px 10px;border-radius:8px;background:#e3eefb;font-weight:700;color:var(--navy);font-size:15px}
 .zpmh small{font-weight:400;color:var(--text-dim);margin-left:6px;font-size:13px}
@@ -1877,12 +1878,12 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpclr{font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text-mid);cursor:pointer;margin-left:auto}
 .zpguide b{display:block;font-size:22px;color:var(--navy);margin:10px 0 12px}.zpguide ol{margin:0;padding-left:22px;line-height:2.1;font-size:15px}
 .zpchips{display:flex;flex-wrap:wrap;gap:8px}
-.zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--zc,var(--border));border-radius:999px;background:var(--zl,#fff);color:var(--zc,var(--text));font-size:15px;font-weight:700}
-.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:var(--text-dim);font-weight:400}.zpchip b:hover{color:#d33f3f}
+.zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--zc,var(--border));border-radius:999px;background:var(--zc,#155766);color:#fff;font-size:15px;font-weight:700}
+.zpchip .zpgi{width:18px;height:18px}.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:rgba(255,255,255,.75);font-weight:400}.zpchip b:hover{color:#fff}
 .zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:#1f7ae0}
 .zpok{color:#2a8c6e;font-weight:700}
 .zpfav{font:inherit;width:28px;height:28px;border-radius:6px;border:0;background:#4a5563;color:#fff;cursor:pointer}.zpfav.on{background:#c9a048}
-.zphist{width:100%;height:auto;max-height:260px;display:block}.zphl{fill:rgba(31,122,224,.08)}
+.zphbox{position:relative}.zphist{width:100%;height:auto;max-height:300px;display:block}.zphist .zpgl{stroke:var(--border);stroke-width:1}.zphist .zpax{font-size:14px;fill:var(--text-mid)}.zphist .zphv{stroke:var(--text-dim);stroke-dasharray:3 3}.zphist .zpcall rect,.zphist .zpcall path{fill:var(--navy)}.zphist .zpcall text{fill:#fff;font-size:16px;font-weight:700}.zphtip{position:absolute;top:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(12,36,67,.12);pointer-events:none}
 .zpkpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
 @media (max-width:800px){.zpkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .zpk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fffdf8}
@@ -13563,6 +13564,7 @@ function zpColName(c){
   var m = ZP_M[c.k] || {n: c.k};
   if (c.p === 'chg') return m.n + '近 ' + c.n + ' 週增減（百分點）';
   if (c.p === 'str') return m.n + '連續' + (c.dir === 'dn' ? '減少' : '增加') + '週數';
+  if (m.b && /^r\d/.test(c.p || '') && c.r && c.r[0]) return m.n + '：' + zpRuleText(c.r[0].t, c.r[0].p);
   return m.b ? m.n : m.n + (m.now ? '' : zpPerName(c.p)) + (m.u ? '（' + m.u + '）' : '');
 }
 // 某一天、某一檔、某一個條件的值（基本面用目前的財報，不隨日期變）
@@ -13712,6 +13714,11 @@ function zpOrd(k){
   }
   return {c: ZP_CATS.length - 1, o: 999};
 }
+function zpIc(k){   // 2026-11-10 使用者：設定條件、已加入條件的圖示跟左邊分組的圖示一樣
+  if (k === '__obs') return 'obs';
+  for (var i = 0; i < ZP_CATS.length; i++) for (var g = 0; g < ZP_CATS[i].g.length; g++) if (ZP_CATS[i].g[g].m.indexOf(k) >= 0) return ZP_CATS[i].g[g].ic || '';
+  return '';
+}
 function zpCS(k){ var c = ZP_CC[zpOrd(k).c] || ZP_CC[3]; return ' style="--zc:' + c[0] + ';--zl:' + c[1] + '"'; }
 // 已加入條件照 基本面→籌碼面→技術面→其他、分類裡照指標順序排（同一指標維持加入順序）
 function zpSortConds(cs){
@@ -13739,19 +13746,22 @@ function zpBuildHTML(){
   var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
   var k = ZP_M[ZP.sel] ? ZP.sel : null, body = '<div class="pempty">先在左邊點選指標。</div>';
   if (ZP.sel === '__obs'){
-    body = '<div class="zpmh2"' + zpCS('__obs') + '><i class="zpico m"></i>觀測指標</div>' + ['o_strong', 'o_high', 'o_sx', 'o_vol'].map(function(fk){
+    body = '<div class="zpmh2"' + zpCS('__obs') + '><i class="zpgi obs"></i>觀測指標</div>' + ['o_strong', 'o_high', 'o_sx', 'o_vol'].map(function(fk){
       var on = ZP.conds.some(function(c){ return c.k === fk; });
       return '<div class="zprow' + (on ? ' added' : '') + '"><span class="zppn">' + esc(ZP_M[fk].n) + '</span><span class="zpu"></span><button class="zpadd" data-zpfix="' + fk + '" title="加入條件">▶</button></div>';
     }).join('');
   }
   if (k){
     var m = ZP_M[k], ps = m.now ? [['now', '目前']] : ZP_PER;
-    body = '<div class="zpmh2"' + zpCS(k) + '><i class="zpico m"></i>' + esc(m.n) + '</div>';
+    body = '<div class="zpmh2"' + zpCS(k) + '><i class="zpgi ' + zpIc(k) + '"></i>' + esc(m.n) + '</div>';
     if (m.b){
-      var cur = ZP.conds.filter(function(x){ return x.k === k; })[0], rs = cur && cur.r ? cur.r : zpDefRules(k);
-      body += '<div class="zptr' + (cur ? ' added' : '') + '" data-zpk="' + k + '">' + rs.map(function(R, q){
-        return '<div class="zptrr"><span>' + esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + q + ':' + x + '" value="' + R.p[x] + '">'; }) + '</span></div>';
-      }).join('') + '<div class="zptra"><button class="zpadd zpaddt" title="加入條件">▶ 加入條件</button></div></div>';
+      // 2026-11-10 使用者：每一條規則都是獨立的條件，各自有 ▶ 加入
+      body += '<div class="zptr" data-zpk="' + k + '">' + zpDefRules(k).map(function(R, q){
+        var cur = ZP.conds.filter(function(x){ return x.k === k && x.p === 'r' + q; })[0];
+        if (cur && cur.r && cur.r[0]) R = cur.r[0];
+        return '<div class="zptrr' + (cur ? ' added' : '') + '"><span>' + esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + x + '" value="' + R.p[x] + '">'; }) + '</span>' +
+          '<button class="zpadd zpaddr" data-zpq="' + q + '" title="加入條件">▶</button></div>';
+      }).join('') + '</div>';
     } else {
       if (k === 'h400' || k === 'h1000'){
         var ud = '<select class="zpdir"><option value="up">增加</option><option value="dn">減少</option></select>';
@@ -13772,7 +13782,7 @@ function zpBuildHTML(){
   // 2026-11-10 使用者：三個按鈕放在條件前面
   var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>共 ' + ZP.conds.length + ' 項，全部都要符合</small>' : '') + '</div>' + btns +
     (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
-      return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpico m"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
+      return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
       : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方點選指標、設定條件，按箭頭加入</li><li>加入後，按上方「開始選股」</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
   var res = '';
   if (ZP.ran && ZP.conds.length){
@@ -13794,7 +13804,7 @@ function zpMineHTML(){
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], conds = zpSortConds(cur.c || []);
   var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>共 ' + conds.length + ' 項，全部都要符合</small></div>' +
-    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpico m"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>' +
+    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>' +
     '<div class="zpbtns"><button class="zpgo" id="zpedit">修改條件</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除清單</button></div></div>';
   if (!conds.length) return head;
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
@@ -13809,23 +13819,31 @@ function zpMineHTML(){
   var back = add.filter(function(x){ return before[x]; }), fresh = add.filter(function(x){ return !before[x]; }), gone = Y.ids.filter(function(x){ return !ts[x]; });
   var streak = function(id){ var n = 0; for (var j = ti; j >= 0; j--){ if (H[j].ids.indexOf(id) >= 0) n++; else break; } return n; };
   var mx = T.ids.reduce(function(m, x){ return Math.max(m, streak(x)); }, 0);
-  // 歷史符合數量趨勢（近 20 個交易日；正在看的那天反白）
-  var W = window.innerWidth <= 700 ? 380 : 1150, Hh = window.innerWidth <= 700 ? 200 : 220, PL = 34, PR = 12, PT = 24, PB = 34, vs = H.map(function(h){ return h.ids.length; }), mxv = Math.max.apply(null, vs.concat([1]));
+  // 歷史符合數量趨勢（2026-11-10 使用者：畫法照加權指數那張——線下淡藍漸層、格線、正在看的那天深藍圓點＋對話框、滑鼠移上去顯示日期與檔數）
+  var mob = window.innerWidth <= 700, W = mob ? 380 : 1150, Hh = mob ? 210 : 260, PL = 44, PR = 18, PT = 52, PB = 34, vs = H.map(function(h){ return h.ids.length; }), mxv = Math.max.apply(null, vs.concat([1]));
   var stp = mxv <= 5 ? 1 : mxv <= 10 ? 2 : mxv <= 25 ? 5 : mxv <= 50 ? 10 : Math.pow(10, Math.floor(Math.log10(mxv))) * (mxv / Math.pow(10, Math.floor(Math.log10(mxv))) > 5 ? 2 : 1);
-  var tk = [0, Math.ceil(mxv / stp) * stp, stp], bw = (W - PL - PR) / H.length;
-  var X = function(k){ return PL + (k + .5) * bw; }, Yv = function(v){ return Hh - PB - (v - tk[0]) / (tk[1] - tk[0]) * (Hh - PT - PB); };
-  var g = '', y;
-  for (y = tk[0]; y <= tk[1] + tk[2] / 2; y += tk[2])
-    g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="ryg"/><text x="' + (PL - 6) + '" y="' + (Yv(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(0)) + '</text>';
-  g += '<rect x="' + (X(ti) - bw / 2).toFixed(1) + '" y="' + PT + '" width="' + bw.toFixed(1) + '" height="' + (Hh - PT - PB) + '" class="zphl"/>';
-  g += '<polyline fill="none" stroke="var(--navy)" stroke-width="2" points="' + H.map(function(h, k){ return X(k).toFixed(1) + ',' + Yv(h.ids.length).toFixed(1); }).join(' ') + '"/>';
+  var top = Math.ceil(mxv / stp) * stp, n1 = Math.max(1, H.length - 1);
+  var X = function(k){ return PL + k * (W - PL - PR) / n1; }, Yv = function(v){ return Hh - PB - v / top * (Hh - PT - PB); };
+  var g = '<defs><linearGradient id="zphfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86B4EC" stop-opacity=".75"/><stop offset="1" stop-color="#DCEBFB" stop-opacity=".3"/></linearGradient></defs>', y;
+  for (y = 0; y <= top + stp / 2; y += stp)
+    g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="zpgl"/><text x="' + (PL - 8) + '" y="' + (Yv(y) + 4).toFixed(1) + '" class="zpax" text-anchor="end">' + (+y.toFixed(0)).toLocaleString() + '</text>';
+  var every = Math.max(1, Math.ceil(H.length / 6));
   H.forEach(function(h, k){
-    g += '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(h.ids.length).toFixed(1) + '" r="3.5" fill="#fff" stroke="var(--navy)" stroke-width="2"/>';
-    if (k % 2 === (H.length - 1) % 2 || k === ti) g += '<text x="' + X(k).toFixed(1) + '" y="' + (Yv(h.ids.length) - 8).toFixed(1) + '" class="rvv" text-anchor="middle">' + h.ids.length + '</text>';
-    if (k % 3 === (H.length - 1) % 3) g += '<text x="' + X(k).toFixed(1) + '" y="' + (Hh - PB + 16) + '" class="rya" text-anchor="middle">' + h.d.slice(5).replace('-', '/') + '</text>';
+    if ((H.length - 1 - k) % every === 0)
+      g += '<line x1="' + X(k).toFixed(1) + '" x2="' + X(k).toFixed(1) + '" y1="' + PT + '" y2="' + (Hh - PB) + '" class="zpgl"/><text x="' + X(k).toFixed(1) + '" y="' + (Hh - PB + 20) + '" class="zpax" text-anchor="middle">' + h.d.slice(5).replace('-', '/').replace(/^0/, '') + '</text>';
   });
-  // 2026-11-10 使用者：趨勢圖預設收起；切換鈕放在篩選結果那排膠囊的最右邊，展開後畫在膠囊下面、表格上面
-  var chart = !ZP.hist ? '' : '<div class="zphwrap"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small></div><svg class="zphist" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg></div>';
+  var lp = H.map(function(h, k){ return X(k).toFixed(1) + ',' + Yv(h.ids.length).toFixed(1); }).join(' ');
+  g += '<polygon points="' + X(0).toFixed(1) + ',' + (Hh - PB) + ' ' + lp + ' ' + X(H.length - 1).toFixed(1) + ',' + (Hh - PB) + '" fill="url(#zphfill)"/>' +
+       '<polyline points="' + lp + '" fill="none" stroke="var(--navy)" stroke-width="2.6" stroke-linejoin="round"/>' +
+       H.map(function(h, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(h.ids.length).toFixed(1) + '" r="2.4" fill="var(--navy)"/>'; }).join('');
+  var ex = X(ti), ey = Yv(H[ti].ids.length), ctx = H[ti].ids.length + ' 檔', cbw = ctx.length * 12 + 26, cbx = Math.max(PL, Math.min(W - PR - cbw, ex - cbw / 2)), cby = Math.max(2, ey - 52);
+  g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="6" fill="var(--navy)" stroke="#fff" stroke-width="2.5"/>' +
+       '<g class="zpcall"><rect x="' + cbx.toFixed(1) + '" y="' + cby.toFixed(1) + '" width="' + cbw + '" height="32" rx="8"/>' +
+       '<path d="M' + (Math.max(cbx + 10, Math.min(ex, cbx + cbw - 10)) - 7).toFixed(1) + ',' + (cby + 31) + ' L' + ex.toFixed(1) + ',' + (cby + 41) + ' L' + (Math.max(cbx + 10, Math.min(ex, cbx + cbw - 10)) + 7).toFixed(1) + ',' + (cby + 31) + 'Z"/>' +
+       '<text x="' + (cbx + cbw / 2).toFixed(1) + '" y="' + (cby + 21) + '" text-anchor="middle">' + ctx + '</text></g>';
+  g += '<line class="zphv" x1="0" x2="0" y1="' + PT + '" y2="' + (Hh - PB) + '" style="display:none"/>';
+  var hdat = esc(JSON.stringify({W: W, PL: PL, PR: PR, d: H.map(function(h){ return h.d; }), v: vs}));
+  var chart = !ZP.hist ? '' : '<div class="zphwrap"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small></div><div class="zphbox"><svg class="zphist" data-zph="' + hdat + '" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg><div class="zphtip" style="display:none"></div></div></div>';
   var kpi = function(ic, lab, v, u){ return '<div class="zpk"><i>' + ic + '</i><span>' + lab + '</span><b>' + v + '<small>' + u + '</small></b></div>'; };
   var dv = T.ids.length - Y.ids.length;
   var F = {today: [fresh, '本日新進'], keep: [keep, '持續符合'], back: [back, '本日回歸'], gone: [gone, '本日消失']};
@@ -13848,6 +13866,20 @@ function renderPick(){
   var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">條件選股</button></div>' + lists;
   document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
 }
+document.addEventListener('mousemove', function(e){
+  var s = e.target.closest && e.target.closest('.zphist');
+  var all = document.querySelectorAll('.zphist');
+  [].forEach.call(all, function(sv){ if (sv !== s){ var l = sv.querySelector('.zphv'), tp = sv.parentNode.querySelector('.zphtip'); if (l) l.style.display = 'none'; if (tp) tp.style.display = 'none'; } });
+  if (!s) return;
+  var D = s._zd || (s._zd = JSON.parse(s.getAttribute('data-zph'))), r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * D.W;
+  var n1 = Math.max(1, D.d.length - 1), k = Math.max(0, Math.min(D.d.length - 1, Math.round((x - D.PL) / ((D.W - D.PL - D.PR) / n1)))), px = D.PL + k * (D.W - D.PL - D.PR) / n1;
+  var l = s.querySelector('.zphv'), tp = s.parentNode.querySelector('.zphtip');
+  l.setAttribute('x1', px); l.setAttribute('x2', px); l.style.display = '';
+  tp.innerHTML = '<b>' + D.d[k] + '</b>　' + D.v[k] + ' 檔';
+  tp.style.display = '';
+  var left = px / D.W * r.width;
+  tp.style.left = Math.max(0, Math.min(r.width - tp.offsetWidth, left - tp.offsetWidth / 2)) + 'px';
+});
 document.addEventListener('click', function(e){
   var t = e.target, b;
   if (!t.closest || !t.closest('.zpwrap')) return;
@@ -13871,6 +13903,13 @@ document.addEventListener('click', function(e){
     save(); renderPick(); return;
   }
   if (t.closest('.zptrv')) return;
+  if ((b = t.closest('.zpaddr'))){
+    var rw = b.closest('.zptrr'), kr = b.closest('.zptr').getAttribute('data-zpk'), qi = +b.getAttribute('data-zpq'), R1 = zpDefRules(kr)[qi], bad1 = false;
+    [].forEach.call(rw.querySelectorAll('[data-zptrp]'), function(x){ var v = parseFloat(x.value); if (isNaN(v)) bad1 = true; else R1.p[x.getAttribute('data-zptrp')] = v; });
+    if (bad1) return;
+    ZP.conds = ZP.conds.filter(function(x){ return !(x.k === kr && x.p === 'r' + qi); }).concat([{k: kr, p: 'r' + qi, op: 'is', r: [R1]}]);
+    save(); renderPick(); return;
+  }
   if ((b = t.closest('.zpaddt'))){
     var box = b.closest('.zptr'), kt = box.getAttribute('data-zpk'), rs = zpDefRules(kt), bad = false;   // 規則全部套用（2026-11-10 使用者：不要打勾）
     [].forEach.call(box.querySelectorAll('[data-zptrp]'), function(x){
