@@ -13447,7 +13447,7 @@ function renderOrphans(){
 // 基本面數字由建置時算好（selfbuilt._fin 的 scr：每個指標 [近一季, 近一年, 近二年平均, 近三年平均, 近五年平均]）；
 // 籌碼面＝集保 400／1000 張以上持股；技術面＝選股站四個條件（強勢、新高、三線開花、量大強漲）；其他＝收盤價、上市櫃年數。
 var ZP_CATS = [
-  {n: '基本面', g: [{n: '獲利能力', ic: 'prof', m: ['gm', 'om', 'nm', 'roa', 'roe']}, {n: '財務體質', ic: 'health', m: ['dr', 'ocn']},
+  {n: '基本面', g: [{n: '獲利能力', ic: 'prof', m: ['gm', 'om', 'nm', 'roa']}, {n: '財務體質', ic: 'health', m: ['dr', 'ocn']},
                     {n: '成長表現', ic: 'growth', m: ['g_rev', 'g_oi', 'g_ni', 'g_eps', 'g_roa', 'g_roe', 'g_ocf']},
                     {n: '營運動能', ic: 'mom', m: ['cpx', 'clr']}]},
   {n: '籌碼面', g: [{n: '大戶持股', ic: 'chip', m: ['h400', 'h1000']}]},
@@ -13726,7 +13726,7 @@ var ZP_LV = (function(){
   L.cpx = r(0, 90, 10); L.clr = r(0, 90, 10);
   return L;
 })();
-var ZP_PAIR = {g_rev: 'g_rps', g_oi: 'g_ops'}, ZP_PAIRB = {g_rps: 'g_rev', g_ops: 'g_oi'};
+var ZP_PAIR = {g_rev: 'g_rps', g_oi: 'g_ops', roa: 'roe'}, ZP_PAIRB = {g_rps: 'g_rev', g_ops: 'g_oi', roe: 'roa'}, ZP_PAIRN = {roa: 'ROA／ROE'};   // 2026-11-10 使用者：ROA、ROE 也合併
 function zpOrd(k){
   if (k === '__obs') k = 'o_strong';
   if (ZP_PAIRB[k]){ var o0 = zpOrd(ZP_PAIRB[k]); return {c: o0.c, o: o0.o + 0.5}; }
@@ -13774,7 +13774,7 @@ function zpBuildHTML(){
       return '<button class="' + (open ? 'on' : '') + '" data-zpgrp="' + i + '"><span class="zpgn"><i class="zpgi ' + (g.ic || '') + '"></i>' + g.n + '</span><span>›</span></button>' +
         (open ? '<div class="zpms">' + g.m.map(function(k){
           var on = ZP_M[k].fix ? ZP.conds.some(function(c){ return c.k === k; }) : ZP.sel === k;
-          return '<button class="zpmi' + (on ? ' on' : '') + '" data-zpchk="' + k + '"' + (ZP_M[k].fix ? ' title="點一下直接加入條件"' : '') + '>' + esc(ZP_M[k].n) + (ZP_M[k].fix && on ? '　✓' : '') + '</button>';
+          return '<button class="zpmi' + (on ? ' on' : '') + '" data-zpchk="' + k + '"' + (ZP_M[k].fix ? ' title="點一下直接加入條件"' : '') + '>' + esc(ZP_PAIRN[k] || ZP_M[k].n) + (ZP_M[k].fix && on ? '　✓' : '') + '</button>';
         }).join('') + '</div>' : '');
     }).join('') + '</div></div>';
   var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
