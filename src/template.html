@@ -1814,11 +1814,11 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 /* 選股專區（2026-11-10 使用者設計稿） */
 .zpwrap{display:flex;flex-direction:column;gap:14px}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.zpsub>button{font:inherit;font-size:16px;padding:9px 24px;border-radius:999px;border:0;background:#d5dce4;color:#2b3a4d;cursor:pointer}
-.zpsub>button.on{background:#f6e3c6;color:#5b4011;font-weight:700}
+.zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
+.zpsub>button.on{background:#155766;border-color:#155766;color:#fff}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
-.zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-mid);cursor:pointer}
-.zplists button.on{background:var(--navy);border-color:var(--navy);color:#F3D9A4;font-weight:700}
+.zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
+.zplists button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}
 .zpgrid{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(260px,1.1fr) minmax(240px,1fr);gap:14px;align-items:stretch}   /* 2026-11-10 使用者：三格一樣長 */
 @media (min-width:1001px){.zpgrid>.zpbox{min-height:720px}}   /* 2026-11-10 使用者：三格一開始就大一點、高度固定，不隨指標多寡變動（成長表現全展開約 708） */
 @media (max-width:1000px){.zpgrid{grid-template-columns:1fr}}
@@ -13671,21 +13671,25 @@ function zpTable(ids, conds, tag){
   if (S){
     var gv = function(r){ return S.k === 'px' ? r.px : S.k === 'chg' ? r.chg : S.k === 'r20' ? r.r20 : r.cv[+S.k]; };
     rows.sort(function(x, y){
+      if (S.k === 'id' || S.k === 'sec'){   // 2026-11-10 使用者：所有欄都能排序（股票照代號、子產業照名稱）
+        var sa = S.k === 'id' ? x.id : (secOfStock(x.id) || ''), sb = S.k === 'id' ? y.id : (secOfStock(y.id) || '');
+        return S.d * (sa < sb ? -1 : sa > sb ? 1 : 0);
+      }
       var a = gv(x), b = gv(y);
       a = a == null || a === false ? -Infinity : +a;
       b = b == null || b === false ? -Infinity : +b;
       return S.d * (b - a);
     });
   }
-  var th = function(k, lab){
+  var th = function(k, lab, cl){
     var on = S && S.k === String(k);
-    return '<th class="zpsk' + (on ? ' on' : '') + '" data-zpsk="' + k + '" data-zptag="' + tag + '" title="點一下排序">' + lab + (on ? (S.d > 0 ? ' ▼' : ' ▲') : '') + '</th>';
+    return '<th class="zpsk' + (cl ? ' ' + cl : '') + (on ? ' on' : '') + '" data-zpsk="' + k + '" data-zptag="' + tag + '" title="點一下排序">' + lab + (on ? (S.d > 0 ? ' ▼' : ' ▲') : '') + '</th>';
   };
   var pc = function(v){
     if (v == null) return '<span class="zero">—</span>';
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + zpN(v, 2) + '%</span>';
   };
-  var head = '<tr><th>編號</th><th class="l">股票</th><th class="l">子產業</th>' + th('px', '收盤') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
+  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '子產業', 'l') + th('px', '收盤') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
     conds.map(function(c, j){ return th(j, esc(zpColName(c))); }).join('') + '<th>加入追蹤</th></tr>';
   var body = rows.map(function(r, k){
     var on = favHas(r.id);
