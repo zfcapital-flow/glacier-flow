@@ -1544,7 +1544,7 @@ var PANEL = (function(){
   var PSEC_PANE = {'選股條件歷史': 'time', '產業輪動觀測': 'time', '同業損益基期比較': 'time',
     '量價型態': 'fund', '買賣訊號': 'fund', '法人買賣': 'fund', '大戶持股': 'fund', '融資融券': 'fund', '主力分點': 'fund', '個股新聞': 'fund',
     '營收': 'basic', '月營收': 'basic', '季營收': 'basic', '利潤率': 'basic', '費用率': 'basic', 'EPS': 'basic',
-    '資本報酬': 'basic', '現金流量表': 'basic', '盈餘品質': 'basic', '資本支出%': 'basic', '資產負債結構': 'basic', '負債比': 'basic', '合約負債': 'basic',   // 2026-11-10
+    '資本報酬': 'basic', '現金流量表': 'basic', '盈餘品質': 'basic', '資本支出': 'basic', '資產負債結構': 'basic', '負債比': 'basic', '合約負債': 'basic',   // 2026-11-10
     '藏鋒 AI 報告': 'val', '券商報告': 'val', '獲利預期': 'val', '財報法說': 'val', '企業重訊': 'val', '個股筆記': 'note'};
   var _pvOv = null;
   function pView(){ if (_pvOv) return _pvOv; var v = null; try { v = localStorage.getItem('glacier_pview'); } catch (e) {} if (typeof HANDOVER !== 'undefined' && HANDOVER && (v === 'time' || v === 'note')) v = 'fund'; return v === 'val' || v === 'time' || v === 'basic' || v === 'note' ? v : 'fund'; }
@@ -2230,7 +2230,7 @@ var PANEL = (function(){
       if (last < 0 || last >= C.N - 1) return C;
       var o = {}; for (var k in C) o[k] = C[k];
       o.N = last + 1; o.X = XN(last + 1);
-      ['EP', 'QR', 'QY', 'QF', 'GM', 'OX', 'OM', 'NM', 'ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF'].forEach(function(k){ if (Array.isArray(o[k])) o[k] = o[k].slice(0, o.N); });
+      ['EP', 'QR', 'QY', 'QF', 'GM', 'OX', 'OM', 'NM', 'ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(k){ if (Array.isArray(o[k])) o[k] = o[k].slice(0, o.N); });
       if (o.cur >= o.N) o.cur = o.N - 1;
       return o;
     };
@@ -2506,14 +2506,22 @@ var PANEL = (function(){
         if (C.CA[k] == null && C.CL[k] == null) continue;
         g += '<g class="hcpt" data-k="' + k + '">' + stack(A, k, x - cw - 1) + stack(B, k, x + 1) + '</g>';
       }
-      var all = A.concat(B), f2 = function(v){ return v == null ? '—' : v.toLocaleString('en-US', {maximumFractionDigits: 1}) + ' 億'; };
+      var all = A.concat(B), f2 = function(v){ return v == null ? '—' : v.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' 億'; };
       return '<div class="rylg">' + all.map(function(d){ return '<span class="rybtn"><i style="background:' + d[2] + '"></i>' + d[0] + '</span>'; }).join('') + '</div>' +
         hcChart(W2, H, PT, PB, xs, g, function(k){
           var sa = (C.CA[k] || 0) + (C.NCA[k] || 0);
           return '<div class="ryth">' + esc(C.tt(k)) + '</div>' + all.map(function(d){
             var v = C[d[1]][k];
             return '<div class="r4"><span><i class="fndot" style="background:' + d[2] + '"></i>' + d[0] + '</span><b>' + f2(v) + '</b>' + (v != null && sa > 0 ? '<span class="tqk">' + (v / sa * 100).toFixed(1) + '%</span>' : '') + '</div>'; }).join('');
-        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), all.map(function(d){ return {n: d[0], v: C[d[1]], f: 'rev', dqk: 'none'}; }), null, {W: W2, PL: PL, PR: PR});
+        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), (function(){
+          // 2026-11-10 使用者：表格分「資產」一欄、「負債權益」一欄，各加總計；百分比（佔總資產）預設隱藏，按左上角的鈕才出現
+          var TA = C.CA.map(function(v, k){ return v == null && C.NCA[k] == null ? null : (v || 0) + (C.NCA[k] || 0); });
+          var TL = C.CL.map(function(v, k){ return v == null && C.NCL[k] == null && C.EQ[k] == null ? null : (v || 0) + (C.NCL[k] || 0) + (C.EQ[k] || 0); });
+          var sh = function(V){ return V.map(function(v, k){ return v == null || !TA[k] ? null : v / TA[k] * 100; }); };
+          var row = function(n, V){ return {n: n, v: V, f: 'int', dqk: 'share', sh: sh(V), dqn: '　佔總資產'}; };
+          return [row('流動資產', C.CA), row('非流動資產', C.NCA), {n: '資產總計', v: TA, f: 'int', dqk: 'none', cls: 'fnsum'},
+                  row('流動負債', C.CL), row('非流動負債', C.NCL), row('權益', C.EQ), {n: '負債＋權益', v: TL, f: 'int', dqk: 'none', cls: 'fnsum'}];
+        })(), '佔比', {W: W2, PL: PL, PR: PR});
     };
 
     // 季：觀測站單季（本季累計 − 上季累計）
@@ -2524,7 +2532,7 @@ var PANEL = (function(){
             EP: fr[0], QR: fr[1], QY: fr[2], GM: fr[3], OX: fr[4], OM: fr[5], NM: fr[6], QF: fr[7] || [],
             lag: 4, lagName: '去年同季', epsName: 'EPS', revName: '季營收', fillLeg: '財報未出，用月營收加總', fillTT: '（月營收加總）'};
       // 2026-11-10：資本報酬、現金流量、財務體質（selfbuilt 第 10～19 欄）
-      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF'].forEach(function(nm, j){ CQ[nm] = fr[9 + j] || []; });
+      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(nm, j){ CQ[nm] = fr[9 + j] || []; });
       CQ.cur = -1;
       for (var k0 = CQ.N - 1; k0 >= 0; k0--) if (CQ.EP[k0] != null){ CQ.cur = k0; break; }
       // 近四季：每一季往回加總四季的 EPS（selfbuilt 第 9 欄）
@@ -2539,7 +2547,7 @@ var PANEL = (function(){
       var fcol = function(j){ return FA.map(function(r){ return r ? r[j] : null; }); };
       var fyl = function(k){ var r = FA[k]; return YA[k] + (r && r[7] < 4 ? ' 前 ' + r[7] + ' 季' : ''); };
       CY = {N: YA.length, X: XN(YA.length), lab: fyl, tt: fyl, EP: fcol(0), GM: fcol(3), OX: fcol(4), OM: fcol(5), NM: fcol(6), lag: 1, lagName: '前一年', epsName: 'EPS'};
-      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF'].forEach(function(nm, j){ CY[nm] = fcol(8 + j); });
+      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(nm, j){ CY[nm] = fcol(8 + j); });
       CY.cur = -1;
       for (k0 = CY.N - 1; k0 >= 0; k0--) if (CY.EP[k0] != null){ CY.cur = k0; break; }
     }
@@ -2606,14 +2614,27 @@ var PANEL = (function(){
       {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(ocnH); })(fy2(function(C){ return lnChart(C, 'ocny', [['盈餘品質', 'OCN', '#2a8c6e']]); }))},
       {v: 'q', lab: '季', sub: '單季', body: (function(b){ return b && b + helpBox(ocnH); })(fq2(function(C){ return lnChart(C, 'ocn', [['盈餘品質', 'OCN', '#2a8c6e']]); }))}], 'y');
     var xsrc = '資料來源：公開資訊觀測站 財務報告 XBRL（每週更新一次）。';
-    var cpxH = ['資本支出%＝取得不動產、廠房及設備 ÷ 營業現金流。代表本業賺進來的現金有多少拿去蓋廠、買設備；超過 100% 表示要靠借錢或現金存量來擴產。', '營業現金流是負的那一期不算。財報公布的是年初累計，單季＝這季累計減上季累計。', xsrc];
-    var cpxHTML = fnCard('cpx', {nav: '資本支出%', t: '資本支出佔營業現金流'}, [
-      {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(cpxH); })(fy2(function(C){ return lnChart(C, 'cpxy', [['資本支出%', 'CPX', '#7a5cc4']]); }))},
-      {v: 'q', lab: '季', sub: '單季', body: (function(b){ return b && b + helpBox(cpxH); })(fq2(function(C){ return lnChart(C, 'cpx', [['資本支出%', 'CPX', '#7a5cc4']]); }))}], 'q');
-    var clbH = ['合約負債＝客戶先付、公司還沒交貨的錢（預收貨款、工程預收款），季底餘額，流動加非流動。增加通常代表訂單變多。', '財報裡沒有這個科目的公司不畫。', xsrc];
+    // 2026-11-10 使用者：資本支出這段＝營業現金流、資本支出、自由現金流（金額一張圖）＋資本支出%（下面一張圖）
+    var CPS = [['營業現金流', 'OCF', '#e0b03a'], ['資本支出', 'CPA', '#7a5cc4'], ['自由現金流', 'FCF', '#3a9a4a']];
+    var cpxH = ['資本支出＝取得不動產、廠房及設備（蓋廠、買設備）；自由現金流＝營業現金流 − 資本支出，是本業賺的現金扣掉擴產之後還剩多少。',
+                '資本支出%＝資本支出 ÷ 營業現金流；超過 100% 表示要靠借錢或現金存量來擴產。營業現金流是負的那一期不算。',
+                '財報公布的是年初累計，單季＝這季累計減上季累計。', xsrc];
+    var cpx2 = function(C, a, b){ var x = lnChart(C, a, CPS, '億'), y = lnChart(C, b, [['資本支出%', 'CPX', '#7a5cc4']]); return x || y ? x + (y ? '<div class="fnsubt">資本支出%（資本支出 ÷ 營業現金流）</div>' + y : '') : ''; };
+    var cpxHTML = fnCard('cpx', {nav: '資本支出', t: '資本支出'}, [
+      {v: 'y', lab: '年', sub: '全年（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fy2(function(C){ return cpx2(C, 'cpay', 'cpxy'); }))},
+      {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fq2(function(C){ return cpx2(C, 'cpa', 'cpx'); }))}], 'q');
+    // 2026-11-10 使用者：合約負債＝金額（上圖）＋合約負債佔營收 %（下圖）
+    var clbH = ['合約負債＝客戶先付、公司還沒交貨的錢（預收貨款、工程預收款），季底餘額，流動加非流動。增加通常代表訂單變多。',
+                '合約負債佔營收＝合約負債 ÷ 營收（季＝單季營收、年＝全年營收，今年還沒過完的是前幾季累計）。比例越高，代表手上已收錢、還沒認列的訂單相對越多。',
+                '財報裡沒有單獨列這個科目的公司不畫。', xsrc];
+    var clb2 = function(C, a, b){
+      if (!(C.CLB && C.CLB.some(function(v){ return v; }))) return '';
+      var x = brChart(C, a, '合約負債', 'CLB'), y = lnChart(C, b, [['佔營收', 'CLR', '#c97b2a']]);
+      return x + (y ? '<div class="fnsubt">合約負債佔營收 %</div>' + y : '');
+    };
     var clbHTML = fnCard('clb', {nav: '合約負債', t: '合約負債'}, [
-      {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fy2(function(C){ return C.CLB && C.CLB.some(function(v){ return v; }) ? brChart(C, 'clby', '合約負債', 'CLB') : ''; }))},
-      {v: 'q', lab: '季', sub: '季底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fq2(function(C){ return C.CLB && C.CLB.some(function(v){ return v; }) ? brChart(C, 'clb', '合約負債', 'CLB') : ''; }))}], 'q');
+      {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fy2(function(C){ return clb2(C, 'clby', 'clry'); }))},
+      {v: 'q', lab: '季', sub: '季底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fq2(function(C){ return clb2(C, 'clb', 'clr'); }))}], 'q');
     var stH = ['左邊的柱子是資產（流動、非流動），右邊是資產的來源（流動負債、非流動負債、權益），兩根一樣高。滑鼠移上去看各項佔總資產幾 %。', '銀行、保險的資產負債表不分流動、非流動，這張圖不畫。', fsrc];
     var stHTML = fnCard('bst', {nav: '資產負債結構', t: '資產負債結構'}, [
       {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(stH); })(fy2(stChart))},
@@ -4436,12 +4457,13 @@ var PANEL = (function(){
         (dq ? '<button class="fnqb' + (qq ? ' on' : '') + '" type="button" data-fnqoq="1" title="每一列下面加一列「' + dq + '」：跟上一期比"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>' + dq + '</button>' : '') + '</th>' +
         labs.map(function(l){ return '<th>' + esc(l) + '</th>'; }).join('') + (al ? '<th class="fnpad"></th>' : '') + '</tr></thead><tbody>' +
         rows.map(function(r){
-          var h = '<tr><td class="l">' + esc(r.n) + '</td>' + labs.map(function(l, k){ return fm(r.v[k], r.f); }).join('') + pad + '</tr>';
+          var h = '<tr' + (r.cls ? ' class="' + r.cls + '"' : '') + '><td class="l">' + esc(r.n) + '</td>' + labs.map(function(l, k){ return fm(r.v[k], r.f); }).join('') + pad + '</tr>';
           // dqk＝那一列跟上一期怎麼比：rate＝成長率 %（兩位小數，大戶的張數、人數）、diff2＝相差（兩位小數，大戶比例）、沒寫＝相差（一位小數，利潤率、費用率）
           if (dq && r.dqk !== 'none') h += '<tr class="fnqr"><td class="l">' + (r.dqn || dq) + '</td>' + labs.map(function(l, k){
             var a = r.v[k], b = k ? r.v[k - 1] : null;
             if (r.dqk === 'rate') return fm(a != null && b > 0 ? (a / b - 1) * 100 : null, 'pctc2');
             if (r.dqk === 'rate1') return fm(a != null && b > 0 ? (a / b - 1) * 100 : null, 'pctc');
+            if (r.dqk === 'share') return fm(r.sh ? r.sh[k] : null, 'pct');   // 佔總資產 %（2026-11-10 資產負債結構）
             return fm(a != null && b != null ? a - b : null, r.dqk === 'diff2' ? 'pp2' : 'pp'); }).join('') + pad + '</tr>';
           return h;
         }).join('') +

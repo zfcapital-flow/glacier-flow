@@ -657,7 +657,7 @@ def _fin() -> dict:
 
     def more(code, q, single_q, n_q):
         """[ROE, ROA（年化 %）, 營業現金流（億）, 營業現金流對淨利比 %, 負債比 %, 流動資產, 非流動資產, 流動負債, 非流動負債, 權益總計（億）,
-            資本支出 ÷ 營業現金流 %, 合約負債（億）, 投資現金流, 籌資現金流, 自由現金流, 淨現金流（億）]"""
+            資本支出 ÷ 營業現金流 %, 合約負債（億）, 投資現金流, 籌資現金流, 自由現金流（營業−資本支出）, 淨現金流, 資本支出（億）, 合約負債佔營收 %]"""
         if single_q:
             nip, ni, k, base = single(code, q, 6), ni_all(code, q, True), 4, qprev(q)
         else:
@@ -665,15 +665,19 @@ def _fin() -> dict:
         eq, ta = avg2(bsv(code, base, 6), bsv(code, q, 6)), avg2(bsv(code, base, 2), bsv(code, q, 2))
         ocf, icf, fnc = cfv(code, q, single_q, 0), cfv(code, q, single_q, 1), cfv(code, q, single_q, 2)
         capex = xbv(code, q, 0, single_q)
-        # 2026-11-10 使用者（同事意見）：自由現金流＝營業＋投資現金流、淨現金流＝營業＋投資＋籌資（不含匯率影響）；資本支出% 改成 ÷ 營業現金流
-        fcf = None if ocf is None or icf is None else ocf + icf
-        ncf = None if fcf is None or fnc is None else fcf + fnc
+        # 2026-11-10 使用者：淨現金流＝營業＋投資＋籌資（不含匯率影響）；資本支出% ＝ 資本支出 ÷ 營業現金流；
+        # 自由現金流＝營業現金流 − 資本支出（放在「資本支出」那段，跟資本支出同一張圖）
+        fcf = None if ocf is None or capex is None else ocf - capex
+        # 合約負債佔營收（2026-11-10 使用者）：季＝÷ 單季營收、年＝÷ 全年（或前 N 季累計）營收
+        clv = xbv(code, q, 1, single_q)
+        rvq = single(code, q, 1) if single_q else cumv(code, q, 1)
+        ncf = None if ocf is None or icf is None or fnc is None else ocf + icf + fnc
         return [pct(None if nip is None else nip * k, eq), pct(None if ni is None else ni * k, ta),
                 oku(ocf), pct(ocf, ni) if ni and ni > 0 else None,
                 pct(bsv(code, q, 5), bsv(code, q, 2)),
                 oku(bsv(code, q, 0)), oku(bsv(code, q, 1)), oku(bsv(code, q, 3)), oku(bsv(code, q, 4)), oku(bsv(code, q, 7)),
                 pct(capex, ocf), oku(xbv(code, q, 1, single_q)),
-                oku(icf), oku(fnc), oku(fcf), oku(ncf)]
+                oku(icf), oku(fnc), oku(fcf), oku(ncf), oku(capex), pct(clv, rvq)]
 
     out, yr, ann = {}, {}, {}
     ya = sorted({q[:4] for q in qs})[-6:]
@@ -712,7 +716,7 @@ def _fin() -> dict:
         row.append(tt)
         # 第 10～19 欄（2026-11-10）：ROE、ROA、營業現金流、營業現金流對淨利比、負債比、流動資產、非流動資產、流動負債、非流動負債、權益總計
         mq_ = [more(code, q, True, 1) for q in show]
-        for j in range(16):
+        for j in range(18):
             row.append([m[j] for m in mq_])
         if any(v is not None for v in row[0]) or any(v is not None for v in row[1]):
             out[code] = row
