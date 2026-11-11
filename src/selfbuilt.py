@@ -1594,53 +1594,46 @@ def _tech() -> dict:
        "ix": {"tse": 加權指數收盤[], "otc": 櫃買指數收盤[]}, "mk": {代號: "tse"/"otc"}}
     網頁版拆成獨立一支、打開選股專區技術面才下載（web.py），不拖慢平常開頁。
     """
-    od = DATA_DIR / "_ohlc"
-    fs = sorted(od.glob("20??-??-??.json"))[-TECH_N:]
-    if not fs:
+    od, gd = DATA_DIR / "_ohlc", DATA_DIR / "_gpx"
+    # 2026-11-11 使用者：股價改用原本選股站資料庫的（src/gpx.py 每天下載），結果才會跟它一樣。
+    # 選股站還沒更新到的日子（16:00 那次更新），用我們自己的收盤價補上；選股站完全沒有的股票也用我們的。
+    ofs = {f.stem: f for f in od.glob("20??-??-??.json")}
+    gfs = {f.stem: f for f in gd.glob("20??-??-??.json")}
+    ds = sorted(set(ofs) | set(gfs))[-TECH_N:]
+    if not ds:
         return {}
-    ds = [f.stem for f in fs]
-    days = [json.loads(f.read_text(encoding="utf-8")) for f in fs]
+    rd = lambda f: json.loads(f.read_text(encoding="utf-8")) if f else None  # noqa: E731
+    gdays = [rd(gfs.get(d)) for d in ds]
+    odays = [rd(ofs.get(d)) for d in ds]
     try:
         mk = json.loads((od / "market.json").read_text(encoding="utf-8"))
     except Exception:                                         # noqa: BLE001
         mk = {}
-    ids = sorted({c for d in days for c in d if len(c) == 4 and c.isdigit() and not c.startswith("00")})
-    s = {}
+    gids = {c for d in gdays if d for c in d}
+    ok = lambda c: len(c) == 4 and c.isdigit() and not c.startswith("00")  # noqa: E731
+    ids = sorted({c for d in gdays + odays if d for c in d if ok(c)})
+    s, ng = {}, 0
     for c in ids:
-        rows = [d.get(c) for d in days]
+        if c in gids:      # 選股站有的股票：選股站有資料的日子照它（它缺的日子就留空），還沒更新到的日子用我們的
+            rows = [(g.get(c) if g is not None else (o or {}).get(c)) for g, o in zip(gdays, odays)]
+            ng += 1
+        else:
+            rows = [(o or {}).get(c) for o in odays]
         if sum(1 for r in rows if r) < 60:
             continue
-        s[c] = [[None if not r else r[k] for r in rows] for k in (3, 1, 2)] + [[None if not r else int(r[4]) for r in rows]]
-    # 2026-11-11 使用者：還原權息（同原本選股站用的 Yahoo 股價）。除權息日之前的開高低收乘上 參考價÷前收盤價，多次除權息就連乘
+        s[c] = [[None if not r else r[k] for r in rows] for k in (3, 1, 2)] + [[None if not r or r[4] is None else int(r[4]) for r in rows]]
+    log(f"  技術面股價：選股站 {ng} 檔，選股站到 {max(gfs) if gfs else '（沒有）'}，我們到 {max(ofs) if ofs else '（沒有）'}")
     try:
-        import exright
-        ev = exright.load()
-    except Exception as e:                                    # noqa: BLE001
-        log(f"  [注意] 除權息資料讀不到（{e}），技術面用原始股價")
-        ev = {}
-    nadj = 0
-    for c, S in s.items():
-        evs = [x for x in ev.get(c, []) if ds[0] < x[0] <= ds[-1]]
-        if not evs:
-            continue
-        nadj += 1
-        f, k = 1.0, len(evs) - 1
-        for j in range(len(ds) - 1, -1, -1):
-            while k >= 0 and evs[k][0] > ds[j]:
-                f *= evs[k][2] / evs[k][1]
-                k -= 1
-            if f != 1.0:
-                for a in (0, 1, 2):
-                    if S[a][j] is not None:
-                        S[a][j] = round(S[a][j] * f, 4)
-    log(f"  技術面還原權息：{nadj} 檔")
+        gtx = json.loads((gd / "taiex.json").read_text(encoding="utf-8"))
+    except Exception:                                         # noqa: BLE001
+        gtx = {}
     ix = {}
     for k, f in (("tse", "taiex.json"), ("otc", "otc.json")):
         try:
             m = json.loads((DATA_DIR / "_mkt" / f).read_text(encoding="utf-8"))
         except Exception:                                     # noqa: BLE001
             m = {}
-        ix[k] = [m.get(d) for d in ds]
+        ix[k] = [(gtx.get(d) if k == "tse" and gtx.get(d) else m.get(d)) for d in ds]
     return {"d": ds, "s": s, "ix": ix, "mk": {c: mk.get(c) for c in s if mk.get(c)}}
 
 
