@@ -14101,13 +14101,16 @@ function zpGroupIds(conds){
 var ZP_CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 function zpGroupWrap(conds, chips, sc){
   if (!(ZP_II && sc !== 'm' && conds === ZP.conds) && !conds.some(function(c){ return c.g != null; })) return chips.join('');
-  var ids = zpGroupIds(conds), out = '';
+  var ids = zpGroupIds(conds), out = '', shown = 0;
+  // 2026-11-11 使用者：已加入條件一開始是空的；預設的 A、B、C 只出現在＋的選單裡 → 空的組不列（剛按「新增條件組」的那組除外）
+  var hideEmpty = ZP_II && sc !== 'm' && conds === ZP.conds;
   ids.forEach(function(g, gi){
     var idx = [];
     conds.forEach(function(c, j){ if (c.g === g) idx.push(j); });
+    if (hideEmpty && !idx.length && g !== ZP.newg) return;
     var allOff = idx.length && idx.every(function(j){ return conds[j].off; });
     var cur = sc !== 'm' && ZP_II && ZP.gm !== 'or' && g === zpUG();
-    out += (gi ? '<div class="zpand2"><span>或（OR）</span></div>' : '') +
+    out += (shown++ ? '<div class="zpand2"><span>或（OR）</span></div>' : '') +
       '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"><div class="zpgch">' +
         '<button type="button" class="zpgck' + (allOff ? '' : ' on') + '" data-zpgoff="' + g + '" data-zpsc="' + (sc || 'b') + '" title="' + (allOff ? '恢復這一組' : '整組暫停') + '">' + (allOff ? '' : '✓') + '</button>' +
         '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：交集時按＋會加進這一組"' : '') + '>' + String.fromCharCode(65 + gi) + ' 條件組</b><small>（' + idx.length + ' 項條件' + (idx.length > 1 ? '，全部符合' : '') + '）</small>' +
@@ -14210,9 +14213,9 @@ function zpBuildHTML(){
     '<button class="zpclr" id="zpclr">清空</button></div>' + (edL ? '<div class="zpedit">正在修改「' + esc(edL.n) + '」</div>' : '');
   // 2026-11-10 使用者：三個按鈕放在條件前面
   var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds.filter(function(c){ return !c.off; }), ZP.conds.length) + '</small>' : '') + '</div>' + btns +
-    ((ZP.conds.length || ZP_II) ? '<div class="zpchips">' + zpGroupWrap(ZP.conds, ZP.conds.map(function(c, j){
+    ((ZP.conds.length || (ZP_II && ZP.newg != null && zpGroupIds(ZP.conds).indexOf(ZP.newg) >= 0)) ? '<div class="zpchips">' + zpGroupWrap(ZP.conds, ZP.conds.map(function(c, j){
       return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zptog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="移除">✕</b></span>'; })) + '</div>'
-      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選條件，按下箭頭加入</li><li>加入後，按下上方開始選股按鈕</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
+      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選條件，按下' + (ZP_II ? '＋' : '箭頭') + '加入</li><li>加入後，按下上方開始選股按鈕</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
   var res = '';
   var act = ZP.conds.filter(function(c){ return !c.off; });   // 暫時停用的不算
   if (ZP.ran && act.length){
@@ -14385,7 +14388,11 @@ document.addEventListener('click', function(e){
     else ZP.conds = ZP.conds.filter(function(c){ return c.g !== gd; });
     if (ZP_II && b.getAttribute('data-zpsc') !== 'm'){ ZP.gl = ZP.gl.filter(function(g){ return g !== gd; }); ZP.gl = zpGLFix(ZP, ZP.gl); } save(); renderPick(); return;
   }
-  if (t.closest('#zpnewg')){ ZP.ug = ++ZP.gseq; ZP.gl.push(ZP.ug); save(); renderPick(); return; }
+  if (t.closest('#zpnewg')){   // 先用還空著的預設組（照 A、B、C 順序），都用掉了才開新的
+    var eg = zpGroupIds(ZP.conds).filter(function(g){ return g !== ZP.newg && !ZP.conds.some(function(c){ return c.g === g; }); })[0];
+    if (eg == null){ eg = ++ZP.gseq; ZP.gl.push(eg); }
+    ZP.ug = ZP.newg = eg; save(); renderPick(); return;
+  }
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave(zpK('sub'), ZP.sub); renderPick(); return; }
   // 2026-11-10 使用者：點左邊的分類／分組，設定條件先清空，等選了指標才出現
   if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; ZP.sel = ZP_CATS[ZP.cat].g[0].fx ? '__obs' : ZP_CATS[ZP.cat].g[0].m[0]; save(); renderPick(); return; }
@@ -14440,7 +14447,7 @@ document.addEventListener('click', function(e){
   }
   if ((b = t.closest('[data-zprm]'))){ ZP.conds.splice(+b.getAttribute('data-zprm'), 1); save(); renderPick(); return; }
   if ((b = t.closest('[data-zptog]'))){ var tc = ZP.conds[+b.getAttribute('data-zptog')]; if (tc){ tc.off = !tc.off; if (!tc.off) delete tc.off; } save(); renderPick(); return; }
-  if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; ZP.edit = null; if (ZP_II){ ZP.gl = []; ZP.gl = zpGLFix(ZP, ZP.gl); } zpSave(zpK('edit'), null); save(); renderPick(); return; }
+  if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; ZP.edit = null; ZP.newg = null; if (ZP_II){ ZP.gl = []; ZP.gl = zpGLFix(ZP, ZP.gl); } zpSave(zpK('edit'), null); save(); renderPick(); return; }
   if (t.closest('#zpgo')){
     ZP.ran = true; renderPick();
     var rs = document.querySelector('.zpres');
