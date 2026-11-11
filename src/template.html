@@ -13590,7 +13590,7 @@ var ZP_TR = {
          {t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 5, b: 20, c: 60}, f: 'maStack'}],
   t_range: [{t: '近 {a} 日最高價等於近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
             {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-            {t: '股價突破前 {w} 日高點', p: {w: 60}, f: 'breakHigh'}],
+            {t: '收盤價創近 {w} 日收盤新高', p: {w: 60}, f: 'breakHigh'}],
   t_rs: [{t: '近 {n} 日漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
          {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'}],
   t_vol: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'}],
@@ -13626,11 +13626,12 @@ function zpTechCheck(id, c, date){
   var T = zpTech(), i = T ? ZP_TI[date] : null, S = T ? T.s[id] : null;
   if (i == null || !S) return false;
   var C = S[0], Hh = S[1], Lw = S[2], V = S[3], rules = c.r || [];
+  // 2026-11-11：對照原本三線開花——資料不足 N 天（新上市）也用現有的天數算均線
   var ma = function(n, j){
-    if (j - n + 1 < 0) return null;
+    if (j < 0) return null;
     var s = 0, k = 0;
-    for (var x = j - n + 1; x <= j; x++) if (C[x] != null){ s += C[x]; k++; }
-    return k >= n * 0.8 ? s / k : null;
+    for (var x = Math.max(0, j - n + 1); x <= j; x++) if (C[x] != null){ s += C[x]; k++; }
+    return k ? s / k : null;
   };
   var mx = function(A, a, b){ if (a < 0) return null; var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] > m)) m = A[x]; return m; };
   var mn = function(A, a, b){ if (a < 0) return null; var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] < m)) m = A[x]; return m; };
@@ -13649,7 +13650,8 @@ function zpTechCheck(id, c, date){
       a = ret(C, +P.n); b = ret(mi, +P.n); ok = a != null && b != null && a > b;
     }
     else if (R.f === 'retRange'){ a = ret(C, +P.n); ok = a != null && a * 100 >= +P.lo && a * 100 <= +P.hi; }
-    else if (R.f === 'breakHigh'){ a = mx(Hh, i - +P.w, i - 1); ok = a != null && C[i] > a; }
+    // 2026-11-11 使用者：B 條件組要對得上原本三線開花 → 收盤價 ≥ 前 (N−1) 個交易日的最高「收盤價」（原本是比盤中最高價、嚴格大於）
+    else if (R.f === 'breakHigh'){ a = mx(C, i - +P.w + 1, i - 1); ok = a != null && C[i] >= a; }
     else if (R.f === 'newHigh'){ a = mx(Hh, i - +P.a + 1, i); b = mx(Hh, i - +P.w + 1, i); ok = a != null && b != null && a >= b; }
     else if (R.f === 'breakRise'){
       a = mx(Hh, i - +P.w, i - 1);
@@ -13886,6 +13888,8 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項
   ['2026-11-11', [
     '新增選股專區II：條件組（組內全部符合、組和組之間任一符合）',
+    '技術面「收盤價創近 N 日收盤新高」改用收盤價計算，結果對齊觀測指標',
+    '產業標籤不再跳轉',
     '每日更新改為 08:00、16:00、18:00、21:40',
     '功能列重新排序：自選清單、選股專區、市場動態、市場觀測、市場資訊',
     '市場資訊改為每小時更新',
