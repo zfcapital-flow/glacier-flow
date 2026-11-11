@@ -1847,6 +1847,16 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpedit{font-size:13.5px;color:var(--text-mid);margin:-6px 0 12px}
 .zpsel .zpbar{white-space:nowrap}.zpsel .zpbar small{white-space:normal;line-height:1.4}.zpchip{cursor:pointer;user-select:none}.zpchip.off{background:#fff!important;border-style:dashed;color:var(--text-dim)!important;opacity:.75}.zpchip.off .zpgi{filter:grayscale(1);opacity:.6}
 .zpsel .zpbtns{flex-wrap:wrap}.zpgo,.zpclr{white-space:nowrap}
+.favdd{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:15px;color:#F3E6CC}
+.favsep{width:1px;height:26px;background:var(--border);margin:0 6px;align-self:center}
+.favls .favl.add2{border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;padding:6px 18px}
+.favls .favl.on{background:#155766;border-color:#155766;color:#fff}
+.favright{margin-left:auto;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.favmg{margin-left:0}.favmgb{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--border);background:#EEF2F6;color:var(--navy);border-radius:10px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.favmg .zpmpop{left:0;right:auto;min-width:170px}.favmgt{font-size:13.5px;font-weight:700;color:var(--text);padding:6px 12px 8px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.favmg .zpmpop button{display:inline-flex;align-items:center;gap:8px}
+.favsrch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:0 10px;color:var(--text-dim)}.favsrch input{border:0;outline:0;font:inherit;font-size:15px;padding:8px 2px;width:210px;background:none}
+.favaddb2{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;background:#155766;color:#fff;padding:8px 16px;cursor:pointer;white-space:nowrap}.favaddb2:hover{background:#0f4553}
 .zplists{align-items:center}.zplact{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
 .zplists .zplact button.zplren{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--text-mid);font-weight:600;padding:6px 8px}.zplists .zplact button.zplren:hover{color:var(--navy)}
 .zplists .zpmore.lt{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--text-mid);font-size:18px;padding:0}
@@ -6122,7 +6132,7 @@ function favCardHTML(){
       '<th colspan="2" class="fg">' + (live ? '即時行情（當日）' : '當日行情') + fgi(live ? '即時價與今天到現在的漲跌（盤中每 5 秒更新）' : '收盤價與今天的漲跌') + '</th>' +
       '<th colspan="3" class="fg fgr"><span>區間漲跌幅 (%)' + fgi('近 N 個交易日的漲跌幅（右邊切 5／10／20 日）：個股＝這一檔；產業＝它所屬子產業全部成員的平均；大盤＝加權指數。同一天起算。點數字看走勢比較圖') + '</span>' +
         '<span class="favrn">' + [5, 10, 20].map(function(n){ return '<b data-favrn="' + n + '"' + (n === FAV_RN ? ' class="on"' : '') + '>' + n + ' 日</b>'; }).join('') + '</span></th>' +
-      '<th colspan="' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? 5 : 7) + '"></th></tr>';
+      '<th colspan="' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? 4 : 7) + '"></th></tr>';
     body = '<div class="inner"><table class="gwtb favtb tsno"><thead>' + grp + '<tr>' +
       th('', '股票', '點一下回到加入順序（最新加的在最上面）', 1) + th('sec', '子產業', '依子產業名稱排序（同產業排在一起）', 1) + th('price', live ? '即時價' : '收盤', live ? '依即時價排序' : '依收盤價排序') +
       th('chg', live ? '盤中漲跌' : '今日漲跌', '今天的股價漲跌幅；金底＝贏過大盤。點一下排序') +
@@ -6137,7 +6147,7 @@ function favCardHTML(){
       // 2026-11-05 使用者：欄位定成 股票｜子產業｜即時價｜盤中漲跌｜選股條件｜獲利預期｜法人買賣超天數｜400 張大戶單週變化｜400 張大戶趨勢｜其他標籤（1000 張兩欄拿掉）
       th('b4', '400 張大戶週增減', '集保最新一週：400 張以上大戶持股比例比上週多（少）多少；±' + BH_TH + ' 以上標箭頭。點一下排序') +
       th('b4n', '400 張大戶趨勢', '400 張以上大戶持股連續 ' + BH_ST_W + ' 週以上同方向、累計 ' + BH_ST_CUM + '%以上') +
-      '<th class="l">其他標籤</th><th></th></tr></thead><tbody>' +
+      ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<th>自選</th>' : '<th class="l">其他標籤</th><th></th>') + '</tr></thead><tbody>' +   // 2026-11-11 使用者設計稿：對外版不放其他標籤
       rows.map(function(r){
         var i = r.i, y = r.y, f5 = r.f5;
         var by = pick ? PK.by[i] : null;
@@ -6151,19 +6161,31 @@ function favCardHTML(){
           '<td class="favc">' + (r.fch || z0) + '</td>') +
           '<td class="favc">' + streakHTML(r.st) + '</td>' +
           bhChgTdHTML(r.bh.p400) + bhTrendTdHTML(r.bh.p400) +
-          '<td class="l favo">' + otherTagsHTML(i, curDate, !!h[i] && !(typeof HANDOVER !== 'undefined' && HANDOVER)) + '</td>' +
+          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<td class="l favo">' + otherTagsHTML(i, curDate, !!h[i]) + '</td>') +
           '<td><button class="favx" data-favrm="' + esc(i) + '" title="移出這張表單">★</button></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   var tabs = (pkApi() ? '<button class="favl favpk' + (pick ? ' on' : '') + '" data-favpk="1" title="所有人共用同一份">藏鋒精選<i>' + PK.ids.length + ' 檔</i></button>' : '') +
     store.lists.map(function(L, k){
     return '<button class="favl' + (!pick && k === store.cur ? ' on' : '') + '" data-favl="' + k + '">' + esc(L.n) + '<i>' + L.ids.length + ' 檔</i></button>'; }).join('') +   // 2026-11-10 使用者：「清單 1 1」看不懂 → 數量寫成「N 檔」
-    (store.lists.length < FAV_MAX ? '<button class="favl add" id="favlnew" title="新增一張表單">＋ 新增表單</button>' : '');
-  return '<div class="favcard"><div class="favhd"><b><i>★</i> 自選清單</b><span class="favn">' + esc(rtDispDate()) + (live && RT.time ? '　' + esc(String(RT.time).slice(0, 5)) : '') + '</span>' +
+    (store.lists.length < FAV_MAX ? ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<span class="favsep"></span><button class="favl add2" id="favlnew">＋ 新增清單</button>' : '<button class="favl add" id="favlnew" title="新增一張表單">＋ 新增表單</button>') : '');
+  var CAL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  return '<div class="favcard"><div class="favhd"><b><i>★</i> 自選清單</b>' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<span class="favdd">' + CAL + '資料日期　' + esc(curDate) + '</span>'
+      : '<span class="favn">' + esc(rtDispDate()) + (live && RT.time ? '　' + esc(String(RT.time).slice(0, 5)) : '') + '</span>') +
       (favMsg ? '<span class="favmsg">' + esc(favMsg) + '</span>' : '') + '</div>' +
     // 2026-11-05 使用者：標題改成跟今日訊號「新進」同款的藍色 BAR，輸入代號加入搬到 BAR 下面（表單分頁那一列的右邊）
+    (((typeof HANDOVER !== 'undefined' && HANDOVER) && !pick) ? (function(){
+      // 2026-11-11 使用者設計稿：右邊「⋯ 管理清單 ▾」（重新命名、刪除清單）＋搜尋框＋「＋ 加入股票」
+      var cl = store.lists[store.cur] || {n: ''};
+      return '<div class="favls">' + tabs + '<span class="favright">' +
+        '<span class="zpmenu favmg"><button class="favmgb" id="favmgb" type="button">⋯　管理清單 ▾</button><span class="zpmpop"><span class="favmgt">管理「' + esc(cl.n) + '」</span>' +
+          '<button id="favlren" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>重新命名</button>' +
+          (store.lists.length > 1 ? '<button id="favldel" class="dz" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>刪除清單</button>' : '') + '</span></span>' +
+        '<span class="favsrch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="favin" placeholder="輸入股票代號，例如 2330" maxlength="6" autocomplete="off"></span>' +
+        '<button id="favaddb" class="favaddb2" type="button">＋　加入股票</button></span></div>';
+    })() :
     '<div class="favls">' + tabs + (pick ? '' : '<span class="favlact"><button id="favlren">改名</button>' + (store.lists.length > 1 ? '<button id="favldel">刪除這張</button>' : '') + '</span>') +
-      '<span class="favadd"><input id="favin" placeholder="輸入代號加入，例 2330" maxlength="6" autocomplete="off"><button id="favaddb">加入</button></span></div>' +
+      '<span class="favadd"><input id="favin" placeholder="輸入代號加入，例 2330" maxlength="6" autocomplete="off"><button id="favaddb">加入</button></span></div>') +
     body + (ids.length && !pick ? '<div class="favnote">表單存在這台瀏覽器，手機和電腦各自一份。</div>' : '') +
     '</div>';
 }
@@ -6184,6 +6206,8 @@ function bindFav(){
     n = n.trim().slice(0, 20) || n0;
     put(function(o){ o.lists.push({n: n, ids: []}); o.cur = o.lists.length - 1; o.pick = false; });
   };
+  var mg = document.getElementById('favmgb');
+  if (mg) mg.onclick = function(){ mg.parentNode.classList.toggle('open'); };
   var rn = document.getElementById('favlren');
   if (rn) rn.onclick = function(){
     var n = window.prompt('改成什麼名稱？', favCurName());
