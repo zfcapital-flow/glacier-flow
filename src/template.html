@@ -1872,6 +1872,8 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpcm .zpgch small{margin-left:4px}.zpcmtag{margin-left:auto;font-size:13px;font-weight:700;color:#155766;letter-spacing:.5px}
 .zpcmgap{height:14px}.zpors{margin:16px 2px 8px}.zporsk{cursor:pointer;margin:16px 0 8px;padding:8px 10px;border:1px dashed #C9D1D6;border-radius:10px}.zporsk:hover{border-color:#155766}.zporsk.cur{border:2px solid #155766;background:#E3EEF0}.zpors b{display:block;font-size:15px}.zpors small{font-size:13px;color:var(--text-dim)}
 .zpnewg2{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:10px 0 0;font:inherit;font-size:14.5px;padding:8px;border:1px solid #C9D1D6;border-radius:999px;background:#fff;color:#1D3A48;cursor:pointer}.zpnewg2:hover{border-color:#155766;color:#155766}
+.zphn{display:inline-flex;gap:4px;margin-left:14px}.zphn button,.zplgt button{font:inherit;font-size:13px;border:1px solid var(--border);background:#fff;color:var(--text-mid);border-radius:999px;padding:2px 10px;cursor:pointer}.zphn button.on{background:#155766;border-color:#155766;color:#fff}
+.zplgt{display:inline-flex;gap:6px}.zplgt button{display:inline-flex;align-items:center;gap:5px}.zplgt button i{margin:0!important}.zplgt button:not(.on){opacity:.45;text-decoration:line-through}
 .zpgcard{border:1px solid #c9d6e3;border-radius:12px;background:#F7FAFD;overflow:visible}.zpgempty{font-size:13.5px;color:var(--text-dim);padding:4px 2px}.zpaddgb.has{width:auto;min-width:26px;padding:0 7px;font-size:12.5px;background:#155766}.zpaddg .zpmpop button.on{color:#155766;font-weight:700}
 .zpgb{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:0 5px;margin:0 2px 0 0;vertical-align:1px;white-space:nowrap}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766;background:#E3EEF0;box-shadow:0 2px 10px rgba(21,87,102,.18)}.zpgcard.cur>.zpgch{background:#155766;border-bottom-color:#155766;border-radius:10px 10px 0 0}.zpgcard.cur>.zpgch b,.zpgcard.cur>.zpgch small,.zpgcard.cur .zpcmtag{color:#fff}.zpgcard.cur .zpgnow{background:#fff;color:#155766}.zpgcard.cur .zpgdel{color:#fff}.zpgcard.cur .zpgck{border:1.5px solid #fff}[data-zpcard]{cursor:pointer}[data-zpcard]:not(.cur):hover{border-color:#155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
 .zpgch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #dde6ef}.zpgch b{font-size:15px;color:var(--navy)}.zpgch small{font-size:13px;color:var(--text-mid)}
@@ -13787,6 +13789,7 @@ function zpInit(){
   Z.conds.concat.apply(Z.conds, Z.mine.lists.map(function(L){ return L.c; })).forEach(function(c){ if (c.g > Z.gseq) Z.gseq = c.g; });
   // 2026-11-11 使用者：右邊預設至少 A、B、C 三個條件組（空的也列出來）
   Z.gl = zpLoad(zpK('gl'), null);
+  Z.hn = zpLoad(zpK('hn'), 20); Z.hs = zpLoad(zpK('hs'), {f: 1, c: 1});
   if (ZP_II) Z.gl = zpGLFix(Z, Z.gl);
   return Z;
 }
@@ -14307,7 +14310,9 @@ function zpMineHTML(){
   if (!conds.length) return head;
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
   // 多算 20 天，讓畫面上每一天都能往前看滿 20 個交易日判斷是不是首度符合
-  var HL = zpHist(conds, 40), H = HL.slice(-20), off = HL.length - H.length, ti = H.length - 1;
+  // 2026-11-11 使用者：交易日區間可以選、兩條線可以選要顯示哪條、左右軸分開（延續符合＝左軸、首度符合＝右軸）
+  var HN = [20, 40, 60].indexOf(+ZP.hn) >= 0 ? +ZP.hn : 20, HS = ZP.hs || {f: 1, c: 1};
+  var HL = zpHist(conds, HN + 20), H = HL.slice(-HN), off = HL.length - H.length, ti = H.length - 1;
   for (var i = 0; i < H.length; i++) if (H[i].d === curDate) ti = i;
   var obsOnly = conds.length && conds.every(function(c){ return c.k === 'o_strong' || c.k === 'o_high' || c.k === 'o_sx'; }) && typeof pickState === 'function';
   var prevSet = function(kL, upto){ var s = {}; for (var j = Math.max(0, kL - 20); j <= kL - upto; j++) HL[j].ids.forEach(function(x){ s[x] = 1; }); return s; };
@@ -14328,37 +14333,54 @@ function zpMineHTML(){
   var streak = function(id){ var n = 0; for (var j = ti; j >= 0; j--){ if (H[j].ids.indexOf(id) >= 0) n++; else break; } return n; };
   var mx = T.ids.reduce(function(m, x){ return Math.max(m, streak(x)); }, 0);
   // 歷史符合數量趨勢（2026-11-10 使用者：畫法照加權指數那張——線下淡藍漸層、格線、正在看的那天深藍圓點＋對話框、滑鼠移上去顯示日期與檔數）
-  var mob = window.innerWidth <= 700, W = mob ? 380 : 1150, Hh = mob ? 210 : 260, PL = 44, PR = 18, PT = 40, PB = 34;
-  var vf = split.map(function(s){ return s[0]; }), vc = split.map(function(s){ return s[1]; }), mxv = Math.max.apply(null, vf.concat(vc, [1]));
-  var stp = mxv <= 5 ? 1 : mxv <= 10 ? 2 : mxv <= 25 ? 5 : mxv <= 50 ? 10 : Math.pow(10, Math.floor(Math.log10(mxv))) * (mxv / Math.pow(10, Math.floor(Math.log10(mxv))) > 5 ? 2 : 1);
-  var top = Math.ceil(mxv / stp) * stp, n1 = Math.max(1, H.length - 1);
-  var X = function(k){ return PL + k * (W - PL - PR) / n1; }, Yv = function(v){ return Hh - PB - v / top * (Hh - PT - PB); };
+  var mob = window.innerWidth <= 700, W = mob ? 380 : 1150, Hh = mob ? 210 : 260, PT = 40, PB = 34;
+  var vf = split.map(function(s){ return s[0]; }), vc = split.map(function(s){ return s[1]; });
+  var both = HS.f && HS.c, PL = 44, PR = both ? 44 : 18;
+  var scl = function(v){
+    var mxv = Math.max.apply(null, v.concat([1]));
+    var stp = mxv <= 5 ? 1 : mxv <= 10 ? 2 : mxv <= 25 ? 5 : mxv <= 50 ? 10 : Math.pow(10, Math.floor(Math.log10(mxv))) * (mxv / Math.pow(10, Math.floor(Math.log10(mxv))) > 5 ? 2 : 1);
+    var tp0 = Math.ceil(mxv / stp) * stp;
+    if (tp0 / stp > 6){ stp *= 2; tp0 = Math.ceil(mxv / stp) * stp; }
+    return {stp: stp, top: tp0, n: tp0 / stp};
+  };
+  var SC = scl(HS.c ? vc : vf), SF = scl(HS.f && both ? vf : (HS.c ? vc : vf));
+  if (both){ var nn = Math.max(SC.n, SF.n); SC.top = SC.stp * nn; SF.top = SF.stp * nn; SC.n = SF.n = nn; }   // 兩邊格線對齊
+  var top = SC.top, stp = SC.stp, n1 = Math.max(1, H.length - 1);
+  var X = function(k){ return PL + k * (W - PL - PR) / n1; };
+  var YL = function(v){ return Hh - PB - v / SC.top * (Hh - PT - PB); }, YR = function(v){ return Hh - PB - v / SF.top * (Hh - PT - PB); };
+  var Yv = YL, Yc = HS.c ? YL : YR, Yf = both ? YR : (HS.f ? YL : YR);
   var g = '<defs><linearGradient id="zphfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E9BAA" stop-opacity=".45"/><stop offset="1" stop-color="#5E9BAA" stop-opacity="0"/></linearGradient></defs>', y;
-  for (y = 0; y <= top + stp / 2; y += stp)
-    g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="zpgl"/><text x="' + (PL - 8) + '" y="' + (Yv(y) + 4).toFixed(1) + '" class="zpax" text-anchor="end">' + (+y.toFixed(0)).toLocaleString() + '</text>';
+  var lcol = HS.c ? '#1D4F60' : '#C08A2C';
+  for (var q = 0; q <= SC.n; q++){
+    y = q * SC.stp;
+    g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="zpgl"/><text x="' + (PL - 8) + '" y="' + (Yv(y) + 4).toFixed(1) + '" class="zpax" text-anchor="end" style="fill:' + lcol + '">' + (+y.toFixed(0)).toLocaleString() + '</text>';
+    if (both) g += '<text x="' + (W - PR + 8) + '" y="' + (Yv(y) + 4).toFixed(1) + '" class="zpax" text-anchor="start" style="fill:#C08A2C">' + (+(q * SF.stp).toFixed(0)).toLocaleString() + '</text>';
+  }
   var every = Math.max(1, Math.ceil(H.length / 6));
   H.forEach(function(h, k){
     if ((H.length - 1 - k) % every === 0)
       g += '<line x1="' + X(k).toFixed(1) + '" x2="' + X(k).toFixed(1) + '" y1="' + PT + '" y2="' + (Hh - PB) + '" class="zpgl"/><text x="' + X(k).toFixed(1) + '" y="' + (Hh - PB + 20) + '" class="zpax" text-anchor="middle">' + h.d.slice(5).replace('-', '/').replace(/^0/, '') + '</text>';
   });
-  var pts = function(v){ return v.map(function(x, k){ return X(k).toFixed(1) + ',' + Yv(x).toFixed(1); }).join(' '); };
+  var pts = function(v, F){ return v.map(function(x, k){ return X(k).toFixed(1) + ',' + F(x).toFixed(1); }).join(' '); };
   var ZF = '#C08A2C', ZC = '#1D4F60';   // 首度符合＝金色；延續符合＝藍綠（同大盤觀測小圖，2026-11-11 使用者）
-  g += '<polygon points="' + X(0).toFixed(1) + ',' + (Hh - PB) + ' ' + pts(vc) + ' ' + X(H.length - 1).toFixed(1) + ',' + (Hh - PB) + '" fill="url(#zphfill)"/>' +
-       '<polyline points="' + pts(vc) + '" fill="none" stroke="' + ZC + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-       '<polyline points="' + pts(vf) + '" fill="none" stroke="' + ZF + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-       vc.map(function(x, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(x).toFixed(1) + '" r="2.4" fill="' + ZC + '"/>'; }).join('') +
-       vf.map(function(x, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(x).toFixed(1) + '" r="2.4" fill="' + ZF + '"/>'; }).join('');
+  if (HS.c) g += '<polygon points="' + X(0).toFixed(1) + ',' + (Hh - PB) + ' ' + pts(vc, Yc) + ' ' + X(H.length - 1).toFixed(1) + ',' + (Hh - PB) + '" fill="url(#zphfill)"/>' +
+       '<polyline points="' + pts(vc, Yc) + '" fill="none" stroke="' + ZC + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+       vc.map(function(x, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yc(x).toFixed(1) + '" r="2.4" fill="' + ZC + '"/>'; }).join('');
+  if (HS.f) g += '<polyline points="' + pts(vf, Yf) + '" fill="none" stroke="' + ZF + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+       vf.map(function(x, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yf(x).toFixed(1) + '" r="2.4" fill="' + ZF + '"/>'; }).join('');
   // 正在看的那天：兩個大圓點，旁邊標檔數
-  var yc = Yv(vc[ti]), yf = Yv(vf[ti]), near = Math.abs(yc - yf) < 22;
-  [[vc, ZC, yc <= yf], [vf, ZF, yf < yc]].forEach(function(L){
-    var ex = X(ti), ey0 = Yv(L[0][ti]), rt = ti > H.length - 3, lx = rt ? ex - 12 : ex + 12, ey = near && L[2] ? Math.max(yc, yf) - 22 : ey0;   // 太近：高的那個標籤再往上疊一層
+  var yc = Yc(vc[ti]), yf = Yf(vf[ti]), near = both && Math.abs(yc - yf) < 30;
+  [[vc, ZC, yc <= yf, Yc, HS.c], [vf, ZF, yf < yc, Yf, HS.f]].filter(function(L){ return L[4]; }).forEach(function(L){
+    var ex = X(ti), ey0 = L[3](L[0][ti]), rt = ti > H.length - 3, lx = rt ? ex - 12 : ex + 12, ey = near && L[2] ? Math.max(yc, yf) - 22 : ey0;   // 太近：高的那個標籤再往上疊一層
     g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey0.toFixed(1) + '" r="6" fill="' + L[1] + '" stroke="#fff" stroke-width="2.5"/>' +
          '<text x="' + lx.toFixed(1) + '" y="' + (ey - 9).toFixed(1) + '" class="zpend" style="fill:' + L[1] + '" text-anchor="' + (rt ? 'end' : 'start') + '">' + L[0][ti] + ' 檔</text>';
   });
   g += '<line class="zphv" x1="0" x2="0" y1="' + PT + '" y2="' + (Hh - PB) + '" style="display:none"/>';
-  var hdat = esc(JSON.stringify({W: W, PL: PL, PR: PR, d: H.map(function(h){ return h.d; }), f: vf, c: vc}));
-  var lg = '<span class="zplg"><i style="background:' + ZF + '"></i>首度符合<i style="background:' + ZC + '"></i>延續符合</span>';
-  var chart = !ZP.hist ? '' : '<div class="zphwrap"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small>' + lg + '</div><div class="zphbox"><svg class="zphist" data-zph="' + hdat + '" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg><div class="zphtip" style="display:none"></div></div></div>';
+  var hdat = esc(JSON.stringify({W: W, PL: PL, PR: PR, d: H.map(function(h){ return h.d; }), f: HS.f ? vf : null, c: HS.c ? vc : null}));
+  var lg = '<span class="zphn">' + [20, 40, 60].map(function(n){ return '<button type="button" class="' + (n === HN ? 'on' : '') + '" data-zphn="' + n + '">' + n + ' 日</button>'; }).join('') + '</span>' +
+    '<span class="zplg zplgt">' + [['f', ZF, '首度符合'], ['c', ZC, '延續符合']].map(function(x){
+      return '<button type="button" class="' + (HS[x[0]] ? 'on' : '') + '" data-zphs="' + x[0] + '" title="' + (HS[x[0]] ? '點一下隱藏' : '點一下顯示') + '"><i style="background:' + x[1] + '"></i>' + x[2] + (both ? (x[0] === 'c' ? '（左軸）' : '（右軸）') : '') + '</button>'; }).join('') + '</span>';
+  var chart = !ZP.hist ? '' : '<div class="zphwrap"><div class="zph">歷史符合數量趨勢' + lg + '</div><div class="zphbox"><svg class="zphist" data-zph="' + hdat + '" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg><div class="zphtip" style="display:none"></div></div></div>';
   var kpi = function(ic, lab, v, u){ return '<div class="zpk"><i>' + ic + '</i><span>' + lab + '</span><b>' + v + '<small>' + u + '</small></b></div>'; };
   var dv = T.ids.length - Y.ids.length;
   // 2026-11-10 使用者：數字要跟原本每日訊號一致。條件全是觀測指標的潛在強勢／股價漲幅／均線組合時，照原本的算法：
@@ -14404,7 +14426,7 @@ document.addEventListener('mousemove', function(e){
   var n1 = Math.max(1, D.d.length - 1), k = Math.max(0, Math.min(D.d.length - 1, Math.round((x - D.PL) / ((D.W - D.PL - D.PR) / n1)))), px = D.PL + k * (D.W - D.PL - D.PR) / n1;
   var l = s.querySelector('.zphv'), tp = s.parentNode.querySelector('.zphtip');
   l.setAttribute('x1', px); l.setAttribute('x2', px); l.style.display = '';
-  tp.innerHTML = '<b>' + D.d[k] + '</b>　<span style="color:#C08A2C">首度符合 ' + D.f[k] + ' 檔</span>　<span style="color:#1D4F60">延續符合 ' + D.c[k] + ' 檔</span>';
+  tp.innerHTML = '<b>' + D.d[k] + '</b>' + (D.f ? '　<span style="color:#C08A2C">首度符合 ' + D.f[k] + ' 檔</span>' : '') + (D.c ? '　<span style="color:#1D4F60">延續符合 ' + D.c[k] + ' 檔</span>' : '');
   tp.style.display = '';
   var left = px / D.W * r.width;
   tp.style.left = Math.max(0, Math.min(r.width - tp.offsetWidth, left - tp.offsetWidth / 2)) + 'px';
@@ -14468,6 +14490,12 @@ document.addEventListener('click', function(e){
     var eg = gids.filter(function(g, i){ return i && !ZP.gvis[g] && g !== zpUG() && !ZP.conds.some(function(c){ return c.g === g; }); })[0];
     if (eg == null){ eg = ++ZP.gseq; ZP.gl.push(eg); }
     ZP.gvis[eg] = 1; ZP.ug = eg; save(); renderPick(); return;
+  }
+  if ((b = t.closest('[data-zphn]'))){ ZP.hn = +b.getAttribute('data-zphn'); zpSave(zpK('hn'), ZP.hn); renderPick(); return; }
+  if ((b = t.closest('[data-zphs]'))){   // 兩條線至少留一條
+    var hs = ZP.hs || {f: 1, c: 1}, hk = b.getAttribute('data-zphs'), ok2 = hk === 'f' ? 'c' : 'f';
+    hs[hk] = hs[hk] ? 0 : 1; if (!hs.f && !hs.c) hs[ok2] = 1;
+    ZP.hs = hs; zpSave(zpK('hs'), hs); renderPick(); return;
   }
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave(zpK('sub'), ZP.sub); renderPick(); return; }
   // 2026-11-10 使用者：點左邊的分類／分組，設定條件先清空，等選了指標才出現
