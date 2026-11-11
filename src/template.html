@@ -4378,7 +4378,7 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
 TABS = [['fav', '自選清單'], ['pick', '選股專區'], ['pick2', '選股專區II'], ['rank', '市場動態'], ['market', '市場觀測'], ['info', '市場資訊']];
-view = 'info';
+view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
   var h = (location.hash || '').replace(/^#/, '');
