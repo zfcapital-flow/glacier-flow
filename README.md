@@ -60,7 +60,7 @@ data/           公開資料（見下）
 
 ## 第一次設定
 
-倉庫：`zfcapital2025-tech/glacier-flow`（私人）。網站放在 **ZFC 的 Cloudflare 帳號**。
+倉庫：`zfcapital-flow/glacier-flow`（私人）。網站放在 **ZFC 的 Cloudflare 帳號**。
 
 1. Cloudflare（ZFC 帳號）：Pages 專案**不用手動建**，第一次上架時會自己建（名稱照 `PAGES_PROJECT`）。
    要畫線存雲端才需要建一個 D1 資料庫（Workers & Pages → D1 → Create），表格第一次用到時自己建。
