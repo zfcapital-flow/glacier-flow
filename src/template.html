@@ -1909,6 +1909,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zptrr>span{flex:1}.zptrr .zpadd{flex:none;margin-top:3px}.zptrr.added>span{opacity:.6}.zptrr.added .zpadd{background:#c9c9c9}
 .zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
 .zptrv::-webkit-inner-spin-button,.zptrv::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.zptrc{width:auto;margin:0 3px 0 6px;vertical-align:-2px;cursor:pointer;accent-color:#155766}.zptrc:not(:checked)+.zptro{opacity:.4;text-decoration:line-through}
 .zptrv{-moz-appearance:textfield;width:40px;font:inherit;font-size:14px;padding:1px 2px;margin:0 2px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
 .zptra{display:flex;justify-content:flex-end;padding-top:8px}.zpaddt{width:auto!important;padding:0 12px;height:30px!important}
 
@@ -13591,7 +13592,7 @@ var ZP_TR = {
          {t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 5, b: 20, c: 60}, f: 'maStack'}],
   t_range: [{t: '近 {a} 日最高價等於近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
             {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-            {t: '當日收盤價 > {w} 日區內最高價（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: 55, a: 8, b: 21, c: 55}, f: 'breakRise'}],   // 2026-11-11 使用者指定這條
+            {t: '當日收盤價 > {w} 日區內最高價{?u}（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}],   // 2026-11-11 使用者指定這條；「全部上揚」可以關掉（{?u} 是勾選框）
   t_rs: [{t: '近 {n} 日漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
          {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'}],
   // 2026-11-11 使用者：四個條件都要對得上原本的量大強漲 → 補上前 N 日振幅、當日漲幅兩條
@@ -13612,12 +13613,26 @@ function zpMigrate(cs){
     // 2026-11-11：股價區間第三條「突破前 N 日高點」換成「當日收盤價 > N 日區內最高價（均線全部上揚）」，舊的存檔一起換
     if (c.k === 't_range' && c.r && c.r[0] && c.r[0].f === 'breakHigh'){
       var w = +c.r[0].p.w || 55;
-      c.r = [{f: 'breakRise', on: 1, t: '當日收盤價 > {w} 日區內最高價（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: w, a: 8, b: 21, c: 55}}];
+      c.r = [{f: 'breakRise', on: 1, t: '當日收盤價 > {w} 日區內最高價{?u}（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: w, u: 1, a: 8, b: 21, c: 55}}];
     }
+    (c.r || []).forEach(function(R){ if (R.f === 'breakRise' && R.t && R.t.indexOf('{?u}') < 0){ R.t = '當日收盤價 > {w} 日區內最高價{?u}（{a}MA & {b}MA & {c}MA 全部上揚）'; if (R.p.u == null) R.p.u = 1; } });
   });
   return cs;
 }
-function zpRuleText(tpl, p){ return tpl.replace(/\{(\w+)\}/g, function(m, k){ return p[k]; }); }
+function zpRuleText(tpl, p){
+  tpl = tpl.replace(/\{\?(\w+)\}(.*)$/, function(m, k, rest){ return +p[k] === 0 ? '' : rest; });   // {?u}：沒勾就不顯示後面那段
+  return tpl.replace(/\{(\w+)\}/g, function(m, k){ return p[k]; });
+}
+// 技術面規則的畫面：{x} 是數字框，{?u} 是勾選框（後面那段文字跟著它）
+function zpRuleHtml(R){
+  var s = esc(R.t), j = s.indexOf('{?');
+  var num = function(x){ return x.replace(/\{(\w+)\}/g, function(mm, k){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + k + '" value="' + R.p[k] + '">'; }); };
+  if (j < 0) return num(s);
+  var e = s.indexOf('}', j), k = s.slice(j + 2, e);
+  return num(s.slice(0, j)) + '<input class="zptrv zptrc" type="checkbox" data-zptrp="' + k + '"' + (+R.p[k] === 0 ? '' : ' checked') + ' title="不勾＝不看均線是否上揚">' +
+    '<span class="zptro">' + num(s.slice(e + 1)) + '</span>';
+}
+function zpTrVal(x){ return x.type === 'checkbox' ? (x.checked ? 1 : 0) : parseFloat(x.value); }
 var ZP_TI = null;
 function zpTech(){
   var T = BUNDLE.tech;
@@ -13673,7 +13688,7 @@ function zpTechCheck(id, c, date){
     else if (R.f === 'newHigh'){ a = mx(Hh, i - +P.a + 1, i); b = mx(Hh, i - +P.w + 1, i); ok = a != null && b != null && a >= b; }
     else if (R.f === 'breakRise'){   // 收盤價 ≥ 前 (N−1) 日最高收盤價（對齊原本的算法），且三條均線都比前一天高
       a = mx(C, i - +P.w + 1, i - 1);
-      ok = a != null && C[i] >= a && [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; });
+      ok = a != null && C[i] >= a && (+P.u === 0 || [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; }));
     }
     else if (R.f === 'volX'){   // 照原本的算法：往前數 N 個「有交易的日子」（不含當日）
       var s = 0, k = 0;
@@ -14143,7 +14158,7 @@ function zpBuildHTML(){
       body += '<div class="zptr" data-zpk="' + k + '">' + zpDefRules(k).map(function(R, q){
         var cur = ZP.conds.filter(function(x){ return x.k === k && x.p === 'r' + q; })[0];
         if (cur && cur.r && cur.r[0]) R = cur.r[0];
-        return '<div class="zptrr' + (cur && !ZP_II ? ' added' : '') + '"><span>' + zpGB(k, 'r' + q) + esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + x + '" value="' + R.p[x] + '">'; }) + '</span>' +
+        return '<div class="zptrr' + (cur && !ZP_II ? ' added' : '') + '"><span>' + zpGB(k, 'r' + q) + zpRuleHtml(R) + '</span>' +
           '<button class="zpadd zpaddr" data-zpq="' + q + '" title="加入條件">▶</button></div>';
       }).join('') + '</div>';
     } else {
@@ -14373,7 +14388,7 @@ document.addEventListener('click', function(e){
   if (t.closest('.zptrv')) return;
   if ((b = t.closest('.zpaddr'))){
     var rw = b.closest('.zptrr'), kr = b.closest('.zptr').getAttribute('data-zpk'), qi = +b.getAttribute('data-zpq'), R1 = zpDefRules(kr)[qi], bad1 = false;
-    [].forEach.call(rw.querySelectorAll('[data-zptrp]'), function(x){ var v = parseFloat(x.value); if (isNaN(v)) bad1 = true; else R1.p[x.getAttribute('data-zptrp')] = v; });
+    [].forEach.call(rw.querySelectorAll('[data-zptrp]'), function(x){ var v = zpTrVal(x); if (isNaN(v)) bad1 = true; else R1.p[x.getAttribute('data-zptrp')] = v; });
     if (bad1) return;
     ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || !(x.k === kr && x.p === 'r' + qi); }).concat(zpTag([{k: kr, p: 'r' + qi, op: 'is', r: [R1]}]));
     save(); renderPick(); return;
@@ -14381,7 +14396,7 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('.zpaddt'))){
     var box = b.closest('.zptr'), kt = box.getAttribute('data-zpk'), rs = zpDefRules(kt), bad = false;   // 規則全部套用（2026-11-10 使用者：不要打勾）
     [].forEach.call(box.querySelectorAll('[data-zptrp]'), function(x){
-      var s = x.getAttribute('data-zptrp').split(':'), v = parseFloat(x.value);
+      var s = x.getAttribute('data-zptrp').split(':'), v = zpTrVal(x);
       if (isNaN(v)) bad = true; else rs[+s[0]].p[s[1]] = v;
     });
     if (bad || !rs.some(function(R){ return R.on; })) return;
