@@ -1849,6 +1849,11 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpedit{font-size:13.5px;color:var(--text-mid);margin:-6px 0 12px}
 .zpsel .zpbar{white-space:nowrap}.zpsel .zpbar small{white-space:normal;line-height:1.4}.zpchip{cursor:pointer;user-select:none}.zpchip.off{background:#fff!important;border-style:dashed;color:var(--text-dim)!important;opacity:.75}.zpchip.off .zpgi{filter:grayscale(1);opacity:.6}
 .zpsel .zpbtns{flex-wrap:wrap}.zpgo,.zpclr{white-space:nowrap}
+.zpsel .zpbtns.zpbtn2{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--border);border-bottom:0;align-items:center;gap:8px;flex-wrap:wrap}
+.zpbtn2 .zpbl,.zpbtn2 .zpbr{display:flex;align-items:center;gap:6px}.zpbtn2 .zpbr{margin-left:auto}
+.zpbtn2 .zpgo{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#1D3A48;font-size:14px;font-weight:500;border:1px solid #C9D1D6;padding:7px 10px}.zpbtn2 svg{flex:none;width:15px;height:15px}
+.zpbtn2 .zpgo1{background:#155766;color:#fff;border-color:#155766;font-weight:700}.zpbtn2 .zpgo1:hover{color:#fff;background:#0F4652}
+.zpbtn2 .zpclr{display:inline-flex;align-items:center;gap:4px;background:none;border:0;margin:0;padding:7px 4px;font-size:14px;color:var(--text-dim);font-weight:500}
 .favdd{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:15px;color:#F3E6CC}
 .favsep{width:1px;height:26px;background:var(--border);margin:0 6px;align-self:center}
 .favls .favl.add2{border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600;padding:6px 18px}
@@ -13573,7 +13578,7 @@ var ZP_CATS = [
                     {n: '成長表現', ic: 'growth', m: ['g_rev', 'g_oi', 'g_ni', 'g_eps', 'g_roa', 'g_ocf']},
                     {n: '營運動能', ic: 'mom', m: ['cpx', 'clr']}]},
   {n: '籌碼面', g: [{n: '大戶持股', ic: 'chip', m: ['h400', 'h1000']}]},
-  {n: '技術面', g: [{n: '技術指標', ic: 'tech', m: ['t_ma', 't_range', 't_rs', 't_vol']}]},
+  {n: '技術面', g: [{n: '技術指標', ic: 'tech', m: ['t_trend', 't_break', 't_mom']}]},
   {n: '其他', g: [{n: '其他指標', ic: 'misc', m: ['price', 'age']}]}];   // 2026-11-11 使用者：觀測指標移除   // 2026-11-10 使用者：觀測指標放上面，點了四項直接出現在設定條件，按 ▶ 加入；固定條件、點了直接加入
 var ZP_M = {
   gm: {n: '毛利率', u: '%'}, om: {n: '營業利益率', u: '%'}, nm: {n: '稅後淨利率', u: '%'}, roa: {n: 'ROA', u: '%'}, roe: {n: 'ROE', u: '%'},
@@ -13582,23 +13587,21 @@ var ZP_M = {
   g_ni: {n: '稅後淨利成長率', u: '%'}, g_eps: {n: 'EPS 成長率', u: '%'}, g_roa: {n: 'ROA 成長率', u: '%'}, g_roe: {n: 'ROE 成長率', u: '%'}, g_ocf: {n: '現金流量成長率', u: '%'},
   cpx: {n: '資本支出 %', u: '%'}, clb: {n: '合約負債', u: '億'}, clr: {n: '合約負債佔營收', u: '%'},
   h400: {n: '400 張以上持股', u: '%', now: 1}, h1000: {n: '1000 張以上持股', u: '%', now: 1},
-  t_ma: {n: '均線趨勢', b: 1}, t_range: {n: '股價區間', b: 1}, t_rs: {n: '股價強弱', b: 1}, t_vol: {n: '成交量能', b: 1},
+  t_trend: {n: '趨勢強弱', b: 1}, t_break: {n: '價格突破', b: 1}, t_mom: {n: '量價動能', b: 1},   // 2026-11-11 使用者：技術面改成這三項
   o_strong: {n: '潛在強勢', b: 1, fix: 1}, o_high: {n: '股價漲幅', b: 1, fix: 1}, o_sx: {n: '均線組合', b: 1, fix: 1}, o_vol: {n: '成交量能', b: 1, fix: 1},   // 畫面上不寫這四項的來源
   price: {n: '股價金額', u: '元', now: 1}, age: {n: '上市櫃時間', u: '年', now: 1}};
 // 技術面四項（2026-11-10 使用者給的條件表）：每條規則可勾選、裡面的數字都能改；資料是 BUNDLE.tech（最近 300 個交易日開高低收量，網頁版用到才下載）
 var ZP_TR = {
-  // 技術面（2026-11-10 使用者給的四項，數字都能改，規則全部套用）
-  t_ma: [{t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 50, b: 150, c: 200}, f: 'maStack'},
-         {t: '目前 {a}MA > {n} 日前 {a}MA', p: {a: 200, n: 20}, f: 'maUp'}],   // 2026-11-11 使用者：兩條均線排列留 50／150／200 一條（數字可以改）
-  t_range: [{t: '近 {a} 日最高價等於近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
+  // 技術面（2026-11-11 使用者：改成趨勢強弱、價格突破、量價動能三項；每一條各自加入，數字都能改）
+  t_trend: [{t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 50, b: 150, c: 200}, f: 'maStack'},
+            {t: '目前 {a}MA > {n} 日前 {a}MA', p: {a: 200, n: 20}, f: 'maUp'},
+            {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'},
+            {t: '近 {n} 日漲跌幅介於 {lo}%～{hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
+  t_break: [{t: '近 {a} 日最高價 = 近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
             {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-            // 2026-11-11 使用者：一條規則、不要勾選框、字縮短排成一行（原文「當日收盤價 > N 日區內最高價（均線全部上揚）」）
-            {t: '收盤價 > {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}],
-  t_rs: [{t: '近 {n} 日漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
-         {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'}],
-  // 2026-11-11 使用者：四個條件都要對得上原本的量大強漲 → 補上前 N 日振幅、當日漲幅兩條
-  t_vol: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'},
-          {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 25}, f: 'rangeLow'},
+            {t: '收盤價 > 前 {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'},
+            {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 25}, f: 'rangeLow'}],
+  t_mom: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'},
           {t: '當日漲幅 > {k}%', p: {k: 3}, f: 'dayUp'}],
   // 觀測指標（固定，不能調）
   o_strong: [{t: '', p: {a: 50, b: 150, c: 200}, f: 'maStack'}, {t: '', p: {a: 200, n: 20}, f: 'maUp'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'},
@@ -13633,6 +13636,15 @@ function zpMigrate(cs){
       out.push(c); return;   // 找不到同組的第一條：留著單獨的「均線全部上揚」（照樣能算）
     }
     out.push(c);
+  });
+  // 2026-11-11 使用者：技術面從四項（均線趨勢、股價區間、股價強弱、成交量能）改成三項 → 存檔照規則換到新的項目和位置
+  var OLD = {t_ma: 't_trend', t_rs: 't_trend', t_range: 't_break', t_vol: 't_mom'};
+  var where = function(f){ for (var k in {t_trend: 1, t_break: 1, t_mom: 1}) for (var q = 0; q < ZP_TR[k].length; q++) if (ZP_TR[k][q].f === f) return {k: k, q: q}; return null; };
+  out.forEach(function(c){
+    if (!OLD[c.k]) return;
+    (c.r || []).forEach(function(R){ var w = where(R.f); if (w) R.t = ZP_TR[w.k][w.q].t; });
+    var w0 = c.r && c.r.length === 1 && /^r\d/.test(c.p || '') ? where(c.r[0].f) : null;
+    if (w0){ c.k = w0.k; c.p = 'r' + w0.q; } else c.k = OLD[c.k];
   });
   if (cs) cs.splice.apply(cs, [0, cs.length].concat(out));
   return cs;
@@ -13980,7 +13992,7 @@ function zpTable(ids, conds, tag){
 }
 var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季（ROE、ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均，有一年沒有資料就不算。',
   '成長率都跟去年同期比（季＝去年同一季、年＝前一年），基期小於等於 0 不算。每股營收、每股營業利益用股本換算股數（面額 10 元）。',
-  '技術面（均線趨勢、股價區間、股價強弱、成交量能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」一律比加權指數。',
+  '技術面（趨勢強弱、價格突破、量價動能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」一律比加權指數。',
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
@@ -14207,14 +14219,18 @@ function zpBuildHTML(){
     (ZP_II ? '<span class="zpgm">' + [['and', '交集'], ['or', '聯集']].map(function(x){ return '<button type="button" class="' + (ZP.gm === x[0] ? 'on' : '') + '" data-zpgm="' + x[0] + '" title="' + (x[0] === 'and' ? '按＋直接加進目前這一組（框起來的那組，點組名可以換）' : '按＋跳出選單，選要放進哪一組') + '">' + x[1] + '</button>'; }).join('') + '</span>' : '') + '</div>' + zpGroupPick(body) + '</div>';
   var edL = ZP.edit != null ? ZP.mine.lists[ZP.edit] : null;
   if (ZP.edit != null && !edL) ZP.edit = null;
-  var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button>' + (ZP_II ? '<button class="zpgo" id="zpnewg">＋ 新增條件組</button>' : '') +
-    (edL ? '<button class="zpgo" id="zpsave">儲存修改</button><button class="zpgo" id="zpsavenew">另存新組</button>' : '<button class="zpgo" id="zpsave">儲存條件</button>') +
-    '<button class="zpclr" id="zpclr">清空</button></div>' + (edL ? '<div class="zpedit">正在修改「' + esc(edL.n) + '」</div>' : '');
-  // 2026-11-10 使用者：三個按鈕放在條件前面
-  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds.filter(function(c){ return !c.off; }), ZP.conds.length) + '</small>' : '') + '</div>' + btns +
+  // 2026-11-11 使用者設計稿：按鈕列放在條件下面；左邊新增條件組、清空，右邊儲存條件、開始選股（深色）
+  var ZSV = function(d){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+  var btns = '<div class="zpbtns zpbtn2"><span class="zpbl">' + (ZP_II ? '<button class="zpgo" id="zpnewg">' + ZSV('<path d="M12 5v14M5 12h14"/>') + '新增條件組</button>' : '') +
+    '<button class="zpclr" id="zpclr">' + ZSV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') + '清空</button></span><span class="zpbr">' +
+    (edL ? '<button class="zpgo" id="zpsave">' + ZSV('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>') + '儲存修改</button><button class="zpgo" id="zpsavenew">另存新組</button>'
+         : '<button class="zpgo" id="zpsave">' + ZSV('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>') + '儲存條件</button>') +
+    '<button class="zpgo zpgo1" id="zpgo">' + ZSV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>') + '開始選股</button></span></div>';
+  var edN = edL ? '<div class="zpedit">正在修改「' + esc(edL.n) + '」</div>' : '';
+  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds.filter(function(c){ return !c.off; }), ZP.conds.length) + '</small>' : '') + '</div>' + edN +
     ((ZP.conds.length || (ZP_II && ZP.newg != null && zpGroupIds(ZP.conds).indexOf(ZP.newg) >= 0)) ? '<div class="zpchips">' + zpGroupWrap(ZP.conds, ZP.conds.map(function(c, j){
       return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zptog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="移除">✕</b></span>'; })) + '</div>'
-      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選條件，按下' + (ZP_II ? '＋' : '箭頭') + '加入</li><li>加入後，按下上方開始選股按鈕</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
+      : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選條件，按下' + (ZP_II ? '＋' : '箭頭') + '加入</li><li>加入後，按下開始選股按鈕</li><li>完成！到下方查看你的選股結果</li></ol></div>') + btns + '</div>';
   var res = '';
   var act = ZP.conds.filter(function(c){ return !c.off; });   // 暫時停用的不算
   if (ZP.ran && act.length){
