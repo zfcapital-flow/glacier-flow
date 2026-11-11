@@ -13592,7 +13592,9 @@ var ZP_TR = {
          {t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 5, b: 20, c: 60}, f: 'maStack'}],
   t_range: [{t: '近 {a} 日最高價等於近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
             {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-            {t: '當日收盤價 > {w} 日區內最高價{?u}（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}],   // 2026-11-11 使用者指定這條；「全部上揚」可以關掉（{?u} 是勾選框）
+            // 2026-11-11 使用者：「當日收盤價 > N 日區內最高價（均線全部上揚）」拆成兩條，各自加入
+            {t: '當日收盤價 > {w} 日區內最高價', p: {w: 55}, f: 'breakClose'},
+            {t: '{a}MA & {b}MA & {c}MA 全部上揚', p: {a: 8, b: 21, c: 55}, f: 'maRise'}],
   t_rs: [{t: '近 {n} 日漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
          {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'}],
   // 2026-11-11 使用者：四個條件都要對得上原本的量大強漲 → 補上前 N 日振幅、當日漲幅兩條
@@ -13603,7 +13605,7 @@ var ZP_TR = {
   o_strong: [{t: '', p: {a: 50, b: 150, c: 200}, f: 'maStack'}, {t: '', p: {a: 200, n: 20}, f: 'maUp'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'},
              {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_high: [{t: '', p: {a: 5, w: 250}, f: 'newHigh'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
-  o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55, a: 8, b: 21, c: 55}, f: 'breakRise'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
+  o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55}, f: 'breakClose'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_vol: [{t: '', p: {n: 20, k: 3}, f: 'volX'}, {t: '', p: {n: 20, k: 25}, f: 'rangeLow'}, {t: '', p: {k: 3}, f: 'dayUp'}]};
 // 舊的條件（技術面原本是潛在強勢、股價漲幅、均線組合）改名成觀測指標，存在瀏覽器的清單照樣能用
 function zpMigrate(cs){
@@ -13615,8 +13617,24 @@ function zpMigrate(cs){
       var w = +c.r[0].p.w || 55;
       c.r = [{f: 'breakRise', on: 1, t: '當日收盤價 > {w} 日區內最高價{?u}（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: w, u: 1, a: 8, b: 21, c: 55}}];
     }
-    (c.r || []).forEach(function(R){ if (R.f === 'breakRise' && R.t && R.t.indexOf('{?u}') < 0){ R.t = '當日收盤價 > {w} 日區內最高價{?u}（{a}MA & {b}MA & {c}MA 全部上揚）'; if (R.p.u == null) R.p.u = 1; } });
   });
+  // 2026-11-11：「…最高價（均線全部上揚）」拆成兩條 → 舊的存檔拆成「當日收盤價 > N 日區內最高價」＋「均線全部上揚」（之前取消勾選的只留第一條）
+  var D = zpDefRules('t_range'), out = [];
+  (cs || []).forEach(function(c){
+    var rs = c.r || [], hit = rs.some(function(R){ return R.f === 'breakRise'; });
+    if (!hit){ out.push(c); return; }
+    var nr = [], mr = null;
+    rs.forEach(function(R){
+      if (R.f !== 'breakRise'){ nr.push(R); return; }
+      nr.push({f: 'breakClose', on: R.on, t: D[2].t, p: {w: +R.p.w || 55}});
+      if (+R.p.u !== 0) mr = {f: 'maRise', on: R.on, t: D[3].t, p: {a: +R.p.a || 8, b: +R.p.b || 21, c: +R.p.c || 55}};
+    });
+    if (c.k === 't_range' && /^r\d/.test(c.p || '')){
+      c.r = nr; out.push(c);
+      if (mr){ var c2 = JSON.parse(JSON.stringify(c)); c2.p = 'r3'; c2.r = [mr]; out.push(c2); }
+    } else { c.r = mr ? nr.concat([mr]) : nr; out.push(c); }
+  });
+  if (cs) cs.splice.apply(cs, [0, cs.length].concat(out));
   return cs;
 }
 function zpRuleText(tpl, p){
@@ -13686,6 +13704,8 @@ function zpTechCheck(id, c, date){
     // 2026-11-11 使用者：B 條件組要對得上原本三線開花 → 收盤價 ≥ 前 (N−1) 個交易日的最高「收盤價」（原本是比盤中最高價、嚴格大於）
     else if (R.f === 'breakHigh'){ a = mx(C, i - +P.w + 1, i - 1); ok = a != null && C[i] >= a; }
     else if (R.f === 'newHigh'){ a = mx(Hh, i - +P.a + 1, i); b = mx(Hh, i - +P.w + 1, i); ok = a != null && b != null && a >= b; }
+    else if (R.f === 'breakClose'){ a = mx(C, i - +P.w + 1, i - 1); ok = a != null && C[i] >= a; }
+    else if (R.f === 'maRise'){ ok = [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; }); }
     else if (R.f === 'breakRise'){   // 收盤價 ≥ 前 (N−1) 日最高收盤價（對齊原本的算法），且三條均線都比前一天高
       a = mx(C, i - +P.w + 1, i - 1);
       ok = a != null && C[i] >= a && (+P.u === 0 || [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; }));
