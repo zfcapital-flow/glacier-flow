@@ -13681,11 +13681,11 @@ function zpTechCheck(id, c, date){
       ok = k > 0 && s > 0 && V[i] != null && V[i] > s / k * +P.k;
     }
     else if (R.f === 'rangeLow'){   // 前 N 個交易日（不含當日）的（最高價 − 最低價）÷ 最高價
-      var hi = null, lw = null, px = prv(+P.n);
-      px.forEach(function(x){ if (Hh[x] != null && (hi == null || Hh[x] > hi)) hi = Hh[x]; if (Lw[x] != null && (lw == null || Lw[x] < lw)) lw = Lw[x]; });
+      var hi = null, lw = null, px = prv(+P.n), RH = K.r[1], RL = K.r[2];
+      px.forEach(function(x){ if (RH[x] != null && (hi == null || RH[x] > hi)) hi = RH[x]; if (RL[x] != null && (lw == null || RL[x] < lw)) lw = RL[x]; });
       ok = px.length === +P.n && hi > 0 && lw > 0 && (hi - lw) / hi * 100 < +P.k;
     }
-    else if (R.f === 'dayUp'){ a = prv(1)[0]; ok = a != null && C[a] > 0 && (C[i] / C[a] - 1) * 100 > +P.k; }
+    else if (R.f === 'dayUp'){ a = prv(1)[0]; ok = a != null && K.r[0][a] > 0 && (K.r[0][i] / K.r[0][a] - 1) * 100 > +P.k; }
     if (!ok) return false;
   }
   return any;
@@ -13694,8 +13694,15 @@ function zpCompact(T, id){
   var Z = T._cx || (T._cx = {});
   if (Z[id]) return Z[id];
   var S = T.s[id], o = {s: [[], [], [], []], pos: {}};
-  o.ix = [];
-  S[0].forEach(function(v, x){ if (v != null){ o.pos[x] = o.s[0].length; o.ix.push(x); for (var q = 0; q < 4; q++) o.s[q].push(S[q][x]); } });
+  o.ix = []; o.r = [[], [], []];
+  // 2026-11-11：選股站的資料庫偶爾有開高低收全是 0 的日子，它算均線、高低點前會用前一天的價格補上（成交量能那三條則是照原始資料）
+  S[0].forEach(function(v, x){
+    if (v == null) return;
+    var n = o.s[0].length;
+    o.pos[x] = n; o.ix.push(x);
+    for (var q = 0; q < 3; q++) o.r[q].push(S[q][x]);
+    for (q = 0; q < 4; q++) o.s[q].push(q < 3 && !(S[0][x] > 0) && n ? o.s[q][n - 1] : S[q][x]);
+  });
   return (Z[id] = o);
 }
 // 這一天往前 365 個日曆天的第一個交易日（在這檔股票的資料裡是第幾筆）
