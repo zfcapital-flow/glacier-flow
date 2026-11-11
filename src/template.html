@@ -1833,7 +1833,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpwrap{display:flex;flex-direction:column;gap:14px}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
-.zpsub>button.on{background:#155766;border-color:#155766;color:#fff}
+.zpsub>button.on{background:var(--navy);border-color:var(--navy);color:#fff}   /* 2026-11-11 使用者：比照政策專區／重大新聞的深藍 */
 .infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#155766;border-color:#155766;color:#fff}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zptb tr.zpmkt td{border-top:2px solid #C9A048;border-bottom:2px solid #C9A048;background:#F3E8D2!important;font-weight:600}.zptb tr.zpmkt td.l > b{background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:8px}
@@ -13780,7 +13780,8 @@ var CHANGELOG = [
     '最新資訊：上方新增「政策專區／重大新聞」切換按鈕，一次看一區。',
     '自選清單：表頭改成分組——「當日行情」（收盤、今日漲跌）與「區間漲跌幅」（個股、產業、大盤，可切 5／10／20 日），點數字開走勢比較圖。',
     '選股專區：觀測指標同時選好幾項時，改成任一符合即可（其他條件仍需全部符合）。',
-    '選股專區：「其他」類別配色加深，設定條件的文字加粗。',
+    '選股專區：「其他」類別改用紫色系，設定條件的文字加粗。',
+    '選股專區：「我的條件／條件選股」切換鈕改成跟最新資訊一樣的深藍。',
     '選股專區：篩選結果加一列「大盤（加權指數）」，跟著今日漲跌、近 20 日漲跌一起排序，看得出哪些股票不如大盤。',
     '所有表格的排序符號 ⇅ 統一放在欄名右邊。',
     '最新資訊：切換按鈕與篩選膠囊的顏色對調。',
@@ -13809,7 +13810,7 @@ function renderLog(){
 }
 // ── 條件選股 ──
 // 分類配色（2026-11-10 使用者配色規範）：選取＝主色填滿＋白字，未選取＝淡色底＋深色字；設定條件、已加入條件跟著指標所屬分類
-var ZP_CC = [['#155766', '#E9F1F2'], ['#98713B', '#F5EFE4'], ['#416F8E', '#EAF1F6'], ['#4F6470', '#E1E7EB']];   // 2026-11-10 使用者：其他（觀測指標）原本太淡，加深
+var ZP_CC = [['#155766', '#E9F1F2'], ['#98713B', '#F5EFE4'], ['#416F8E', '#EAF1F6'], ['#6D4C7D', '#F1EAF4']];   // 2026-11-11 使用者：其他（觀測指標）灰色看起來灰暗 → 改紫色系
 // 2026-11-10 使用者：每股營收成長率併進營收成長率、每股營業利益成長率併進營業利益成長率（左邊一項，設定條件兩組）
 // 2026-11-10 使用者：基本面的數字改成級距下拉
 var ZP_LV = (function(){
