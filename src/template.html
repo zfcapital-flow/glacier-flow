@@ -14085,7 +14085,8 @@ function zpBuildHTML(){
   var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
   var k = ZP_M[ZP.sel] ? ZP.sel : null, body = '<div class="pempty">先在左邊點選指標。</div>';
   if (ZP.sel === '__obs'){
-    body = '<div class="zpmh2"' + zpCS('__obs') + '><i class="zpgi obs"></i>觀測指標</div>' + ['o_strong', 'o_high', 'o_sx', 'o_vol'].map(function(fk){
+    // 2026-11-11 使用者：選股專區II 的觀測指標拿掉潛在強勢、股價漲幅
+    body = '<div class="zpmh2"' + zpCS('__obs') + '><i class="zpgi obs"></i>觀測指標</div>' + (ZP_II ? ['o_sx', 'o_vol'] : ['o_strong', 'o_high', 'o_sx', 'o_vol']).map(function(fk){
       var on = !ZP_II && ZP.conds.some(function(c){ return c.k === fk; });
       return '<div class="zprow' + (on ? ' added' : '') + '"><span class="zppn">' + esc(ZP_M[fk].n) + zpGB(fk) + '</span><span class="zpu"></span><button class="zpadd" data-zpfix="' + fk + '" title="加入條件">▶</button></div>';
     }).join('');
