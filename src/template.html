@@ -1860,6 +1860,9 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpsel .zpchips{flex-direction:column;align-items:stretch}.zpsel .zpchip{border-radius:10px;padding:9px 14px}.zpsel .zpchip b{margin-left:auto}   /* 2026-11-11 使用者：已加入條件一個一排、條列式 */
 .zpgm{margin-left:auto;display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;gap:2px}
 .zpgm button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:#E4C891;border-radius:999px;padding:4px 14px;cursor:pointer}.zpgm button.on{background:#fff;color:var(--navy)}
+.zpgsel{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#FFF7E8;border:1px solid #EAD3A2;font-size:14px}
+.zpgsel span{color:#8a6a2a;font-weight:700;margin-right:4px}.zpgsel button{font:inherit;font-size:14px;font-weight:600;border:1px solid #D9B26A;background:#fff;color:#7a5a1a;border-radius:999px;padding:4px 14px;cursor:pointer}
+.zpgsel button.on{background:#C08A2C;border-color:#C08A2C;color:#fff}.zpgsel button.add{border-style:dashed}
 .zpgrpbox{border:1.5px dashed #C9A048;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;background:#FFFBF2}
 .zpgrph{font-size:13px;font-weight:700;color:#8a6a2a;padding:0 4px}
 .zpand{font-size:12.5px;color:var(--text-dim);text-align:center;margin:-2px 0}
@@ -13660,7 +13663,10 @@ function zpUse(){ ZP_II = view === 'pick2'; ZP = ZP_II ? ZP2 : ZP1; }
 // II：新加入的條件標群組——交集＝自己一組；聯集＝放進目前的聯集組（組內任一符合）
 function zpTag(arr){
   if (!ZP_II) return arr;
-  arr.forEach(function(c){ c.g = ZP.gm === 'or' ? (ZP.ug || (ZP.ug = ++ZP.gseq)) : ++ZP.gseq; });
+  arr.forEach(function(c){
+    if (ZP.gm === 'or'){ c.g = ZP.ug || (ZP.ug = ++ZP.gseq); c.u = 1; }
+    else { c.g = ++ZP.gseq; delete c.u; }
+  });
   return arr;
 }
 function zpPerName(p){
@@ -13931,6 +13937,13 @@ function zpIc(k){   // 2026-11-10 使用者：設定條件、已加入條件的�
   for (var i = 0; i < ZP_CATS.length; i++) for (var g = 0; g < ZP_CATS[i].g.length; g++) if (ZP_CATS[i].g[g].m.indexOf(k) >= 0) return ZP_CATS[i].g[g].ic || '';
   return '';
 }
+// 聯集分組的代號：照建立順序 A、B、C…（2026-11-11 使用者）
+function zpUnionIds(conds){
+  var s = {}, a = [];
+  conds.forEach(function(c){ if (c.u && c.g != null && !s[c.g]){ s[c.g] = 1; a.push(c.g); } });
+  return a.sort(function(x, y){ return x - y; });
+}
+function zpGL(i){ return '分組' + String.fromCharCode(65 + i); }
 function zpGroupWrap(conds, chips){
   if (!conds.some(function(c){ return c.g != null; })) return chips.join('');
   var out = '', i = 0, gn = 0;
@@ -13938,8 +13951,9 @@ function zpGroupWrap(conds, chips){
     var j = i;
     while (j + 1 < conds.length && conds[j + 1].g != null && conds[j + 1].g === conds[i].g) j++;
     gn++;
+    var ui = conds[i].u ? zpUnionIds(conds).indexOf(conds[i].g) : -1;
     out += (gn > 1 ? '<div class="zpand">且</div>' : '') +
-      (j > i ? '<div class="zpgrpbox"><div class="zpgrph">以下任一符合（聯集）</div>' + chips.slice(i, j + 1).join('') + '</div>' : chips[i]);
+      (ui >= 0 || j > i ? '<div class="zpgrpbox"><div class="zpgrph">' + (ui >= 0 ? zpGL(ui) + '　' : '') + '任一符合（聯集）</div>' + chips.slice(i, j + 1).join('') + '</div>' : chips[i]);
     i = j + 1;
   }
   return out;
@@ -14015,8 +14029,16 @@ function zpBuildHTML(){
       else body += rowsOf(k);
     }
   }
+  var gsel = '';
+  if (ZP_II && ZP.gm === 'or'){
+    var uids = zpUnionIds(ZP.conds);
+    if (ZP.ug != null && uids.indexOf(ZP.ug) < 0) uids = uids.concat([ZP.ug]);   // 剛按「新分組」、還沒放條件
+    if (ZP.ug == null) ZP.ug = uids.length ? uids[uids.length - 1] : ++ZP.gseq, uids = uids.length ? uids : [ZP.ug];
+    gsel = '<div class="zpgsel"><span>放進</span>' + uids.map(function(g, i){ return '<button type="button" class="' + (g === ZP.ug ? 'on' : '') + '" data-zpug="' + g + '">' + zpGL(i) + '</button>'; }).join('') +
+      '<button type="button" class="add" data-zpug="new">＋ 新分組</button></div>';
+  }
   var per = '<div class="zpbox zpper"><div class="zpbar"><i class="zpico set"></i>設定條件' +
-    (ZP_II ? '<span class="zpgm">' + [['and', '交集'], ['or', '聯集']].map(function(x){ return '<button type="button" class="' + (ZP.gm === x[0] ? 'on' : '') + '" data-zpgm="' + x[0] + '" title="' + (x[0] === 'and' ? '每個條件各自一組，全部都要符合' : '接下來加入的條件放在同一組，組內任一符合就算') + '">' + x[1] + '</button>'; }).join('') + '</span>' : '') + '</div>' + body + '</div>';
+    (ZP_II ? '<span class="zpgm">' + [['and', '交集'], ['or', '聯集']].map(function(x){ return '<button type="button" class="' + (ZP.gm === x[0] ? 'on' : '') + '" data-zpgm="' + x[0] + '" title="' + (x[0] === 'and' ? '每個條件各自一組，全部都要符合' : '接下來加入的條件放在同一組，組內任一符合就算') + '">' + x[1] + '</button>'; }).join('') + '</span>' : '') + '</div>' + gsel + body + '</div>';
   var edL = ZP.edit != null ? ZP.mine.lists[ZP.edit] : null;
   if (ZP.edit != null && !edL) ZP.edit = null;
   var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button>' +
@@ -14164,7 +14186,8 @@ document.addEventListener('click', function(e){
   if (!t.closest || !t.closest('.zpwrap')) return;
   var save = function(){ zpSave(zpK('sel'), ZP.sel); zpSave(zpK('draft'), ZP.conds); zpSave(zpK('mine'), ZP.mine); };
   if ((b = t.closest('[data-zpmenu]'))){ b.parentNode.classList.toggle('open'); return; }
-  if ((b = t.closest('[data-zpgm]'))){ ZP.gm = b.getAttribute('data-zpgm'); ZP.ug = null; renderPick(); return; }   // 按「聯集」＝開新的一組
+  if ((b = t.closest('[data-zpgm]'))){ ZP.gm = b.getAttribute('data-zpgm'); ZP.ug = null; renderPick(); return; }   // 聯集：預設放進最後一個分組
+  if ((b = t.closest('[data-zpug]'))){ var ug = b.getAttribute('data-zpug'); ZP.ug = ug === 'new' ? ++ZP.gseq : +ug; renderPick(); return; }
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave(zpK('sub'), ZP.sub); renderPick(); return; }
   // 2026-11-10 使用者：點左邊的分類／分組，設定條件先清空，等選了指標才出現
   if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; ZP.sel = ZP_CATS[ZP.cat].g[0].fx ? '__obs' : ZP_CATS[ZP.cat].g[0].m[0]; save(); renderPick(); return; }
