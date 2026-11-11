@@ -1,5 +1,5 @@
 # 對外版：重大新聞＋政策專區，每小時抓一次（每小時 07 分，24 小時都跑）。
-# 只抓資料、存回倉庫，不建置、不上架；網站上的新聞在下一次每日更新（08:00／17:50／21:40）時一起更新。
+# 抓資料、存回倉庫，並把最新資訊寫進 D1（src/news_live.py），網頁每 5 分鐘讀一次；不建置、不整站上架。
 # 為什麼要每小時：Seeking Alpha 的 RSS 只留最新 7 則，約 1 小時就換一輪，沒抓到就拿不回來。
 # 每次約 1 分鐘，一個月約 700 分鐘（私人倉庫每月免費 2,000 分鐘）。
 name: 重大新聞
@@ -38,6 +38,15 @@ jobs:
 
       - name: 重大新聞、政策專區
         run: python3 -X utf8 src/info_refresh.py
+
+      # 2026-11-11 使用者：每小時更新到網站，但不整站重新上架——只把最新資訊的資料寫進 D1，網頁每 5 分鐘讀一次
+      - name: 最新資訊送到網站
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+        run: python3 -X utf8 src/news_live.py
 
       - name: 資料存回倉庫
         if: always()

@@ -12956,7 +12956,9 @@ var INFO_PS = '', INFO_PC = '';   // 政策專區（2026-11-05）看哪個來源
 // 重大新聞（2026-11-03 改成 Seeking Alpha、工商時報國際、科技新報三家 RSS，見 news_kw.py）：
 // 新聞列 [日期, 時間, 來源, 標題, [關鍵字], 連結, 類型, '', '', [公司代號], [13 大產業]]；重訊列第 8 欄是代號、沒有第 9、10 欄。
 // 開著頁面每 5 分鐘讀一次網站上的最新一份（Mac 每 30 分鐘抓一輪），跟建置時的合併，讀不到就維持建置時的資料
-var NEWS_URL = BUNDLE.internal_web && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/internal/api/live/news'
+// 2026-11-11 對外版：news.yml 每小時寫進 D1，這裡讀 /internal/api/live（functions/internal/api/live.js），不用整站重新上架
+var NEWS_URL = (typeof HANDOVER !== 'undefined' && HANDOVER) ? (/^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/internal/api/live' : null)
+  : BUNDLE.internal_web && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/internal/api/live/news'
   : /^(127\.0\.0\.1|localhost)$|\.ts\.net$|(^|\.)your-live-domain\.example$/.test(location.hostname) ? RT_BASE + '/news' : null;
 var NEWS_AT = 0;
 function newsPoll(){
@@ -12981,7 +12983,7 @@ function newsPoll(){
     if (view === 'info') renderInfo();
   }).catch(function(){});
 }
-if (NEWS_URL && !HANDOVER){ setTimeout(newsPoll, 3000); setInterval(newsPoll, 300000); }
+if (NEWS_URL){ setTimeout(newsPoll, 3000); setInterval(newsPoll, 300000); }
 // 標題只寫題材、沒寫股名時對到的股票（2026-11-02 使用者：「CCL 雙雄」這種標題也要進來）。成員查證後寫死，不用產業分類整組帶入。
 var INFO_ALIAS = [['CCL雙雄', ['2383', '6274']], ['CCL三雄', ['2383', '6274', '6213']], ['銅箔基板三雄', ['2383', '6274', '6213']]];
 // 標題裡提到哪幾檔：比對股票簡稱，長的先比，二字以下太容易誤中不比（KY 拿掉）
