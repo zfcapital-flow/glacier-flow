@@ -1530,7 +1530,7 @@ var PANEL = (function(){
     }).sort(function(a, b){ return (a[0] + a[1]) < (b[0] + b[1]) ? 1 : -1; }).slice(0, 15);
     var md = function(d){ return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); };
     return '<div class="psec fnsec" data-fk="snews"><div class="psech" data-nav="個股新聞"><b class="fnt"><i class="fnico"></i>個股新聞</b><span>' + (_sn.length ? '最新 ' + _sn.length + ' 則' : '') + '</span></div>' +
-      (!_sn.length ? '<div class="pempty">' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '市場資訊' : '最新資訊') + '裡沒有這一檔的新聞。</div>' : _sn.map(function(r, i){
+      (!_sn.length ? '<div class="pempty">' + '最新資訊' + '裡沒有這一檔的新聞。</div>' : _sn.map(function(r, i){
         var t = '<i>' + md(r[0]) + ' ' + esc(r[1] || '') + '　' + esc(r[2] || '') + '</i><b>' + esc(r[3]) + '</b>';
         return r[8] ? '<button class="pnews" data-sni="' + i + '">' + t + '</button>'
              : NEWS_EMBED.test(r[5] || '') ? '<button class="pnews" data-snu="' + i + '" title="在頁面裡看（右上角可以改開新分頁）">' + t + '</button>'

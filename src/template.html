@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>藏鋒 資訊整合 系統 __DATE__</title>
+<title>藏鋒資訊整合系統 __DATE__</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -3282,7 +3282,7 @@ table.sdtb tbody tr.stk:hover>td{background:#FFF3DF}
 <div class="wrap">
 <!-- 2026-10-30 使用者：「藏鋒資訊整合系統」＋功能列永遠置頂；日期移到功能列下方（每一頁都在） -->
 <div class="topbar" id="topbar">
-  <h1>藏鋒 資訊整合 系統<span id="vtag"></span><span id="livetag"></span></h1>
+  <h1>藏鋒資訊整合系統<span id="vtag"></span><span id="livetag"></span></h1>
   <div class="tabs" id="tabs"></div>
 </div>
 <header>
@@ -4395,7 +4395,7 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
-TABS = [['fav', '自選清單'], ['pick', '選股專區'], ['pick2', '選股專區II'], ['rank', '市場動態'], ['market', '市場觀測'], ['info', '市場資訊']];
+TABS = [['fav', '自選清單'], ['pick', '指標篩選'], ['pick2', '指標篩選II'], ['rank', '市場動態'], ['market', '大盤觀測'], ['info', '最新資訊']];
 view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
@@ -9468,9 +9468,9 @@ function rtTsLoad(){
 // 內部版放到網路上（2026-10-30，手機看）：盤中即時靠電腦上的 127.0.0.1:8795，網路上連不到 → 不去連，改顯示說明
 var NO_LIVE = true;   // 交接版：沒有盤中即時（報價伺服器、即時 API 都拿掉了）
 // 盤中版本標示（2026-11-09 使用者：live 版左上角要明顯看得出來）：只有 live.your-live-domain.example 顯示
-if (/(^|\.)your-live-domain\.example$/.test(location.hostname) && document.getElementById('livetag')) { document.getElementById('livetag').innerHTML = '<i class="livetag"><b></b>盤中版本</i>'; document.title = '🔴 盤中版本｜藏鋒 資訊整合 系統'; }   // 分頁標題也標（2026-11-09 使用者）；日期拿掉，live 一直是最新的
+if (/(^|\.)your-live-domain\.example$/.test(location.hostname) && document.getElementById('livetag')) { document.getElementById('livetag').innerHTML = '<i class="livetag"><b></b>盤中版本</i>'; document.title = '🔴 盤中版本｜藏鋒資訊整合系統'; }   // 分頁標題也標（2026-11-09 使用者）；日期拿掉，live 一直是最新的
 // 雲端版（pages.dev）分頁標題（2026-11-09 使用者）：日期拿掉（那是建置日，週末會停在舊日期像過期），標明是雲端版、盤中請開 live
-else if (/\.pages\.dev$/.test(location.hostname)) document.title = '藏鋒 資訊整合 系統';   // 2026-11-10 使用者：對外版分頁名稱只要系統名，不要「【雲端版】」   // 2026-11-09 ☁️ 在分頁上顯示成淡色小泡泡、看不清楚 → 改用括號
+else if (/\.pages\.dev$/.test(location.hostname)) document.title = '藏鋒資訊整合系統';   // 2026-11-10 使用者：對外版分頁名稱只要系統名，不要「【雲端版】」   // 2026-11-09 ☁️ 在分頁上顯示成淡色小泡泡、看不清楚 → 改用括號
 var NO_LIVE_MSG = '這個版本只有收盤後的資料';   // 2026-10-30 同事也看這一版
 // 線上版的盤中觀測（2026-10-30 使用者）：每晚把當天的掃描紀錄匯出成 internal/live.json（internal_web.py），這裡讀進來，就看得到全市場盤中訊號、興櫃、盤中走勢的紀錄
 function liveLoad(){
@@ -13173,7 +13173,7 @@ function renderInfo(){
   };
   var empty = function(t){ return '<div class="ifno">' + t + '</div>'; };
   host.innerHTML =
-    '<div class="sahd"><b>' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '市場資訊' : '最新資訊') + '</b><span>近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
+    '<div class="sahd"><b>' + '最新資訊' + '</b><span>近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
     '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     // 2026-11-10 使用者：政策專區移到最上面
     (INFO_TAB !== 'pl' ? '' : box('政策專區', pol.length,
@@ -13574,7 +13574,7 @@ var ZP_CATS = [
                     {n: '營運動能', ic: 'mom', m: ['cpx', 'clr']}]},
   {n: '籌碼面', g: [{n: '大戶持股', ic: 'chip', m: ['h400', 'h1000']}]},
   {n: '技術面', g: [{n: '技術指標', ic: 'tech', m: ['t_ma', 't_range', 't_rs', 't_vol']}]},
-  {n: '其他', g: [{n: '觀測指標', ic: 'obs', fx: 1, m: ['o_strong', 'o_high', 'o_sx', 'o_vol']}, {n: '其他指標', ic: 'misc', m: ['price', 'age']}]}];   // 2026-11-10 使用者：觀測指標放上面，點了四項直接出現在設定條件，按 ▶ 加入；固定條件、點了直接加入
+  {n: '其他', g: [{n: '其他指標', ic: 'misc', m: ['price', 'age']}]}];   // 2026-11-11 使用者：觀測指標移除   // 2026-11-10 使用者：觀測指標放上面，點了四項直接出現在設定條件，按 ▶ 加入；固定條件、點了直接加入
 var ZP_M = {
   gm: {n: '毛利率', u: '%'}, om: {n: '營業利益率', u: '%'}, nm: {n: '稅後淨利率', u: '%'}, roa: {n: 'ROA', u: '%'}, roe: {n: 'ROE', u: '%'},
   dr: {n: '負債比', u: '%'}, ocn: {n: '營業現金流對淨利比', u: '%'},
@@ -13589,8 +13589,7 @@ var ZP_M = {
 var ZP_TR = {
   // 技術面（2026-11-10 使用者給的四項，數字都能改，規則全部套用）
   t_ma: [{t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 50, b: 150, c: 200}, f: 'maStack'},
-         {t: '目前 {a}MA > {n} 日前 {a}MA', p: {a: 200, n: 20}, f: 'maUp'},
-         {t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 5, b: 20, c: 60}, f: 'maStack'}],
+         {t: '目前 {a}MA > {n} 日前 {a}MA', p: {a: 200, n: 20}, f: 'maUp'}],   // 2026-11-11 使用者：兩條均線排列留 50／150／200 一條（數字可以改）
   t_range: [{t: '近 {a} 日最高價等於近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
             {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
             // 2026-11-11 使用者：一條規則、不要勾選框、字縮短排成一行（原文「當日收盤價 > N 日區內最高價（均線全部上揚）」）
@@ -13761,8 +13760,9 @@ function zpSave(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch
 // 2026-11-11 使用者：加開「選股專區II」（同一套畫面，條件、清單分開存；II 多了交集／聯集群組）
 var ZP_II = false;
 function zpK(n){ return 'glacier_zp' + (ZP_II ? '2' : '') + '_' + n; }
+// 2026-11-11 使用者：觀測指標移除 → 之前停在觀測指標（'__obs'）的改回沒選
 function zpInit(){
-  var Z = {sub: zpLoad(zpK('sub'), 'build'), cat: 0, grp: 0, sel: zpLoad(zpK('sel'), null), conds: zpMigrate(zpLoad(zpK('draft'), [])),
+  var Z = {sub: zpLoad(zpK('sub'), 'build'), cat: 0, grp: 0, sel: (function(s){ return s === '__obs' ? null : s; })(zpLoad(zpK('sel'), null)), conds: zpMigrate(zpLoad(zpK('draft'), [])),
            ran: false, sort: null, mine: zpLoad(zpK('mine'), {cur: 0, lists: []}), mf: 'today', hist: zpLoad(zpK('hist'), false), gm: 'and', ug: null};
   Z.mine.lists.forEach(function(L){ zpMigrate(L.c); });
   Z.edit = zpLoad(zpK('edit'), null);   // 正在修改哪一組（從我的條件按「修改條件」進來）
@@ -13980,22 +13980,21 @@ function zpTable(ids, conds, tag){
 }
 var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季（ROE、ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均，有一年沒有資料就不算。',
   '成長率都跟去年同期比（季＝去年同一季、年＝前一年），基期小於等於 0 不算。每股營收、每股營業利益用股本換算股數（面額 10 元）。',
-  '技術面（均線趨勢、股價區間、股價強弱、成交量能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」上市股比加權指數、上櫃股比櫃買指數。',
-  '觀測指標（潛在強勢、股價漲幅、均線組合、成交量能）是固定條件，點開後在設定條件按 ▶ 加入。',
+  '技術面（均線趨勢、股價區間、股價強弱、成交量能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」一律比加權指數。',
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-11-11', [
-    '新增選股專區II',
-    '功能列重新排序',
-    '市場資訊每小時更新',
+    '新增指標篩選II',
+    '功能列重新排序、更名',
+    '最新資訊每小時更新',
     '每日更新時間調整',
-    '選股專區功能優化']],
+    '指標篩選功能優化']],
   ['2026-11-10', [
-    '新增選股專區',
+    '新增指標篩選',
     '個股新增財務圖表',
     '政策專區新增 IEA',
-    '市場觀測新增美股行情']],
+    '大盤觀測新增美股行情']],
   ['2026-11-09', [
     '網站上線']]];
 function openLog(){   // 2026-11-11 使用者：更新日誌點下去跳出一個視窗就好，不換頁
