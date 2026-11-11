@@ -13819,14 +13819,14 @@ function zpCondText(c){
   if (m.fix) return m.n;
   if (c.p === 'chg') return m.n + '近 ' + c.n + ' 週' + (c.dir === 'dn' ? '減少' : '增加') + ' ' + c.v + ' 個百分點以上';
   if (c.p === 'str') return m.n + '連續 ' + c.n + ' 週' + (c.dir === 'dn' ? '減少' : '增加');
-  if (m.b) return m.n + '：' + (c.r || []).filter(function(R){ return R.on; }).map(function(R){ return zpRuleText(R.t, R.p); }).join('、');
+  if (m.b) return (/^r\d/.test(c.p || '') ? '' : m.n + '：') + (c.r || []).filter(function(R){ return R.on; }).map(function(R){ return zpRuleText(R.t, R.p); }).join('、');   // 2026-11-11 使用者：單條規則不加「趨勢強弱：」前綴
   return m.n + (m.now ? '' : zpPerName(c.p)) + (c.op === 'lt' ? '小於 ' : '大於 ') + c.v + (m.u === '%' ? '%' : ' ' + m.u);
 }
 function zpColName(c){
   var m = ZP_M[c.k] || {n: c.k};
   if (c.p === 'chg') return m.n + '近 ' + c.n + ' 週增減（百分點）';
   if (c.p === 'str') return m.n + '連續' + (c.dir === 'dn' ? '減少' : '增加') + '週數';
-  if (m.b && /^r\d/.test(c.p || '') && c.r && c.r[0]) return m.n + '：' + zpRuleText(c.r[0].t, c.r[0].p);
+  if (m.b && /^r\d/.test(c.p || '') && c.r && c.r[0]) return zpRuleText(c.r[0].t, c.r[0].p);   // 2026-11-11 使用者：技術面單條規則不加「趨勢強弱：」這類前綴
   return m.b ? m.n : m.n + (m.now ? '' : zpPerName(c.p)) + (m.u ? '（' + m.u + '）' : '');
 }
 // 某一天、某一檔、某一個條件的值（基本面用目前的財報，不隨日期變）
@@ -14135,7 +14135,8 @@ function zpGroupWrap(conds, chips, sc){
     head = '<div class="zpgcard zpcm' + (cOff ? ' off' : '') + (cCur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="0" title="點一下：之後在設定條件按＋加進共同條件"' : '') + '><div class="zpgch">' +
       (cidx.length ? '<button type="button" class="zpgck' + (cOff ? '' : ' on') + '" data-zpgoff="0" data-zpsc="' + (sc || 'b') + '" title="' + (cOff ? '恢復共同條件' : '共同條件整組暫停') + '">' + (cOff ? '' : '✓') + '</button>' : '') +
       '<b' + (sc !== 'm' ? ' data-zpgcur="0" title="點一下：之後按＋加進共同條件"' : '') + '>共同條件</b><small>全部必須符合 · ' + cidx.length + ' 項</small>' +
-      (cCur ? '<em class="zpgnow">加入中</em>' : '') + '<span class="zpcmtag">AND</span></div>' +
+      '<span class="zpcmtag"></span>' + (cidx.length ? '<button type="button" class="zpgdel" data-zpgdel="0" data-zpsc="' + (sc || 'b') + '" title="清除共同條件">' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>' : '') + '</div>' +   // 2026-11-11 使用者：拿掉「加入中」、AND 換垃圾桶
       '<div class="zpgcl">' + (cidx.length ? mk(cidx) : '<div class="zpgempty">尚未加入條件</div>') + '</div></div>';
   }
   ids.forEach(function(g, gi){
@@ -14149,7 +14150,6 @@ function zpGroupWrap(conds, chips, sc){
       '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : '') + '><div class="zpgch">' +
         '<button type="button" class="zpgck' + (allOff ? '' : ' on') + '" data-zpgoff="' + g + '" data-zpsc="' + (sc || 'b') + '" title="' + (allOff ? '恢復這一組' : '整組暫停') + '">' + (allOff ? '' : '✓') + '</button>' +
         '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按＋加進這一組"' : '') + '>' + String.fromCharCode(65 + gi) + ' 條件組</b><small>組內全部符合 · ' + idx.length + ' 項</small>' +
-        (cur ? '<em class="zpgnow">加入中</em>' : '') +
         '<button type="button" class="zpgdel" data-zpgdel="' + g + '" data-zpsc="' + (sc || 'b') + '" title="刪除這一組">' +
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>' +
         '<div class="zpgcl">' + (idx.length ? mk(idx) : '<div class="zpgempty">尚未加入條件</div>') + '</div></div>';
