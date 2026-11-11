@@ -1974,7 +1974,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fffdf8}
 .zpk i{grid-row:span 2;font-style:normal;font-size:28px;color:#c08a2c;align-self:center}.zpk span{color:var(--text-mid);font-size:14px}
 .zpk b{font-size:28px;color:var(--navy)}.zpk b small{font-size:14px;margin-left:3px;color:var(--text-mid)}
-.zpmf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.zpmf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}.zpdefb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;border:1px solid var(--border);background:#fff;color:var(--text-mid);border-radius:999px;padding:5px 12px;cursor:pointer}.zpdefb:hover{border-color:#155766;color:#155766}.zpdefp{width:340px;padding:12px 14px;gap:9px;cursor:default}.zpdefp span{font-size:13.5px;line-height:1.5;color:var(--text-mid)}.zpdefp b{display:block;font-size:14px;color:var(--text)}
 .zpmf button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zpmf button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}.zpmf button i{font-style:normal;margin-left:6px;opacity:.8}
 .fntb tr.fnsum td{font-weight:700;color:var(--navy);border-bottom:2px solid rgba(168,131,47,.35)}   /* 資產負債結構的總計列 */
@@ -13952,15 +13952,24 @@ function zpPct(id, n){
 // 結果表（條件選股、我的條件共用）：編號、股票、子產業、收盤、今日漲跌、近 20 日漲跌、每個條件一欄、加入追蹤（自選清單）
 function zpTable(ids, conds, tag){
   if (!ids.length) return '<div class="pempty">沒有符合的股票。</div>';
+  // 2026-11-11 使用者：表頭跟上面的共同條件、A／B／C 條件組對應，每格直接寫符合
+  var GC = null;
+  if (conds.some(function(c){ return c.g != null; })){
+    var full = tag === 'm' && ZP.mine.lists[ZP.mine.cur] ? ZP.mine.lists[ZP.mine.cur].c : ZP.conds, gid = zpGroupIds(full);
+    GC = [];
+    if (conds.some(function(c){ return c.g === 0; })) GC.push({n: '共同條件', cs: conds.filter(function(c){ return c.g === 0; })});
+    gid.forEach(function(g, i){ var cs = conds.filter(function(c){ return c.g === g; }); if (cs.length) GC.push({n: String.fromCharCode(65 + i) + ' 條件組', cs: cs}); });
+  }
   var rows = ids.map(function(id){
     var a = ((BUNDLE.days[curDate] || {}).stocks || {})[id] || [];
-    return {id: id, nm: a[0] || stockName(id), px: a[1], chg: a[2], r20: zpPct(id, 20), cv: conds.map(function(c){ return zpVal(id, c, curDate); })};
+    return {id: id, nm: a[0] || stockName(id), px: a[1], chg: a[2], r20: zpPct(id, 20),
+            cv: GC ? GC.map(function(G){ return G.cs.every(function(c){ return zpPass(id, c, curDate); }) ? 1 : 0; }) : conds.map(function(c){ return zpVal(id, c, curDate); })};
   });
   // 2026-11-11 使用者：加一列大盤（加權指數），跟著一起排序——看得出哪些被選進來的其實不如大盤
   (function(){
     var ds = BUNDLE.dates, i = ds.indexOf(curDate), d0 = BUNDLE.days[curDate] || {}, d20 = i >= 20 ? BUNDLE.days[ds[i - 20]] || {} : {};
     rows.push({mk: 1, id: '', nm: '加權指數', px: d0.market_idx, chg: d0.market_chg,
-               r20: d0.market_idx && d20.market_idx ? (d0.market_idx / d20.market_idx - 1) * 100 : null, cv: conds.map(function(){ return null; })});
+               r20: d0.market_idx && d20.market_idx ? (d0.market_idx / d20.market_idx - 1) * 100 : null, cv: (GC || conds).map(function(){ return null; })});
   })();
   var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : {tag: tag, k: 'chg', d: 1};   // 2026-11-11 使用者：大盤也要排進去 → 沒點欄位時預設照今日漲跌由高到低
   if (S){
@@ -13989,7 +13998,7 @@ function zpTable(ids, conds, tag){
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + zpN(v, 2) + '%</span>';
   };
   var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '子產業', 'l') + th('px', '收盤') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
-    conds.map(function(c, j){ return th(j, esc(zpColName(c))); }).join('') + '<th>加入追蹤</th></tr>';
+    (GC ? GC.map(function(G, j){ return th(j, esc(G.n)); }) : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + '<th>加入追蹤</th></tr>';
   var no = 0;
   var body = rows.map(function(r, k){
     if (r.mk) return '<tr class="zpmkt"><td></td><td class="l" colspan="2"><b>大盤</b>' + esc(r.nm) + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
@@ -13998,7 +14007,7 @@ function zpTable(ids, conds, tag){
     k = no++;
     return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
       '<td class="l">' + esc(secOfStock(r.id) || '') + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
-      r.cv.map(function(v, j){ return '<td>' + zpFmt(v, conds[j]) + '</td>'; }).join('') +
+      r.cv.map(function(v, j){ return '<td>' + (GC ? (v ? '<span class="zpok">符合</span>' : '—') : zpFmt(v, conds[j])) + '</td>'; }).join('') +
       '<td><button class="zpfav' + (on ? ' on' : '') + '" data-zpfav="' + esc(r.id) + '" title="' + (on ? '已在自選清單（點一下移出）' : '加入目前的自選清單') + '">' + (on ? '★' : '＋') + '</button></td></tr>';
   }).join('');
   return '<div class="inner zptw"><table class="zptb tsno"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
@@ -14397,7 +14406,13 @@ function zpMineHTML(){
   // 2026-11-10 使用者：我的條件不要編號圈、不要那排統計卡片（檔數看下面膠囊）
   var res = '<div class="zpbox"><div class="zpbar"><i class="zpico res"></i>篩選結果<small>' + esc(T.d) + '</small>' +
       '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">歷史統計' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
-    '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') + '</div>' +
+    '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') +
+      // 2026-11-11 使用者：這排最右邊放「說明」，點開是定義
+      '<span class="zpmenu zpdef"><button type="button" class="zpdefb" data-zpmenu="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>說明</button><span class="zpmpop zpdefp">' +
+        [['本日新進', '前一個交易日不符合，近 20 個交易日內也沒符合過，這一天才符合'], ['持續符合', '前一個交易日也符合'],
+         ['本日回歸', '前一個交易日不符合，但近 20 個交易日內曾經符合'], ['本日消失', '前一個交易日符合，這一天不符合'],
+         ['首度符合', '歷史統計圖的金色線＝本日新進'], ['延續符合', '歷史統計圖的藍綠線＝持續符合＋本日回歸']].map(function(x){ return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') +
+      '</span></span></div>' +
     chart + zpTable(F[ZP.mf][0], conds, 'm') +
     helpBox(['歷史統計：首度符合＝本日新進；延續符合＝持續符合＋本日回歸。本日新進＝前一天不符合、近 20 個交易日內也沒符合過，這一天才符合；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。新進＋持續＋回歸＝這一天符合的全部股票。',
              '歷史每一天的基本面都用目前已公布的財報（財報一季才變一次）；技術面、大戶持股、股價用那一天的資料。連續符合最多只算到近 20 個交易日。'].concat(ZP_HELP.slice(0, 2))) + '</div>';
