@@ -404,6 +404,8 @@ html{scroll-padding-top:calc(var(--tb,0px) + 8px)}
 /* 交接版（HANDOVER）：最新資訊只留重大新聞、政策專區；個股頁不提供的區塊、自選星號、K 線選股條件開關 */
 .ifbox[data-ik="藏鋒 AI 報告"],.ifbox[data-ik="券商報告"],.ifbox[data-ik="機構報告"],.twqrow,label.pkmall:has(#pkpick){display:none!important}
 .psec:has(> .psech[data-nav="藏鋒 AI 報告"]),.psec:has(> .psech[data-nav="券商報告"]),.psec:has(> .psech[data-nav="獲利預期"]),.psec:has(> .psech[data-nav="買賣訊號"]),.psec:has(> .psech[data-nav="選股條件歷史"]),.psec:has(> .psech[data-nav="產業輪動觀測"]),.psec:has(> .psech[data-nav="同業損益基期比較"]),.psec:has(> .psech[data-nav="個股筆記"]),.psec:has(> .psech[data-nav="主力分點"]){display:none!important}.usqrow{margin:0 0 12px}
+/* 2026-11-11 使用者：對外版沒有產業輪動頁 → 產業、子產業標籤（表格、個股頁「所屬產業」）不能點、不顯示成連結 */
+.psecx[data-secjump]{pointer-events:none!important;cursor:default!important;border-bottom:0!important;text-decoration:none!important}
 .signote{font-size:14.5px;color:var(--text-mid);margin:2px 2px 8px}
 .sigdays{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.sigdays b{font-weight:400;opacity:.75;margin-left:2px}
 .twqrow:empty{display:none}.twqrow{margin:0 0 14px}
@@ -1860,7 +1862,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpsel .zpchips{flex-direction:column;align-items:stretch}.zpsel .zpchip{border-radius:10px;padding:9px 14px}.zpsel .zpchip b{margin-left:auto}   /* 2026-11-11 使用者：已加入條件一個一排、條列式 */
 .zpgm{margin-left:auto;display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;gap:2px}
 .zpgm button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:#E4C891;border-radius:999px;padding:4px 14px;cursor:pointer}.zpgm button.on{background:#fff;color:var(--navy)}
-.zpgcard{border:1px solid #c9d6e3;border-radius:12px;background:#F7FAFD;overflow:visible}.zpgb{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 7px;margin:0 3px 0 0;vertical-align:1px;white-space:nowrap}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
+.zpgcard{border:1px solid #c9d6e3;border-radius:12px;background:#F7FAFD;overflow:visible}.zpgb{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:0 5px;margin:0 2px 0 0;vertical-align:1px;white-space:nowrap}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
 .zpgch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #dde6ef}.zpgch b{font-size:15px;color:var(--navy)}.zpgch small{font-size:13px;color:var(--text-mid)}
 .zpgck{width:20px;height:20px;border-radius:5px;border:1.5px solid #155766;background:#fff;color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0;flex:none}.zpgck.on{background:#155766}
 .zpgdel{margin-left:auto;border:0;background:none;color:#b04a3a;cursor:pointer;padding:2px;display:inline-flex}
@@ -1905,7 +1907,8 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zptr{padding:4px 2px 8px}.zptrr{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.9;cursor:pointer}
 .zptrr>span{flex:1}.zptrr .zpadd{flex:none;margin-top:3px}.zptrr.added>span{opacity:.6}.zptrr.added .zpadd{background:#c9c9c9}
 .zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
-.zptrv{width:58px;font:inherit;font-size:14px;padding:1px 4px;margin:0 3px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
+.zptrv::-webkit-inner-spin-button,.zptrv::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.zptrv{-moz-appearance:textfield;width:40px;font:inherit;font-size:14px;padding:1px 2px;margin:0 2px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
 .zptra{display:flex;justify-content:flex-end;padding-top:8px}.zpaddt{width:auto!important;padding:0 12px;height:30px!important}
 
 .zphwrap{border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:0 0 12px}
@@ -4250,6 +4253,7 @@ function noteBox(key, html){
 document.addEventListener('click', function(e){
   // 個股頁的「大類 › 產業別」：跳到產業輪動、只看那一個產業別（2026-10-27）
   var sj = e.target.closest && e.target.closest('.psecx[data-secjump]');
+  if (sj && typeof HANDOVER !== 'undefined' && HANDOVER) return;   // 2026-11-11 使用者：對外版沒有產業輪動頁，產業標籤不能點
   if (sj && view === 'watch' && sj.closest('#view')){ slOpen(sj.getAttribute('data-secjump')); return; }   // 2026-11-05 使用者：盤中觀測點子產業＝看整組盤中走勢
   if (sj){
     if (typeof PANEL !== 'undefined' && PANEL.close) PANEL.close();
