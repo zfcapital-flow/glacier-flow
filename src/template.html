@@ -1838,6 +1838,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zptb tr.zpmkt td{border-top:2px solid #C9A048;border-bottom:2px solid #C9A048;background:#F3E8D2!important;font-weight:600}.zptb tr.zpmkt td.l > b{background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:8px}
 .zpedit{font-size:13.5px;color:var(--text-mid);margin:-6px 0 12px}
+.zpsel .zpbar{white-space:nowrap}.zpsel .zpbar small{white-space:normal;line-height:1.4}.zpchip{cursor:pointer;user-select:none}.zpchip.off{background:#fff!important;border-style:dashed;color:var(--text-dim)!important;opacity:.75}.zpchip.off .zpgi{filter:grayscale(1);opacity:.6}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zplists button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}
@@ -13688,9 +13689,10 @@ function zpUniverse(date){
   return Object.keys((BUNDLE.days[date] || {}).stocks || {}).filter(function(id){ return /^\d{4}$/.test(id) && !/^00/.test(id); });
 }
 function zpNeedTech(conds){ return conds.some(function(c){ return (ZP_M[c.k] || {}).b; }); }
-function zpRuleNote(cs){
+function zpRuleNote(cs, all){
   var no = cs.filter(function(c){ return !!ZP_SIGBIT[c.k]; }).length;
-  return '共 ' + cs.length + ' 項，' + (no > 1 ? (no === cs.length ? '觀測指標任一符合即可' : '觀測指標任一符合、其他全部都要符合') : '全部都要符合');
+  if (!cs.length) return '條件都暫時停用了';
+  return '共 ' + cs.length + ' 項' + (all && all > cs.length ? '（暫停 ' + (all - cs.length) + ' 項）' : '') + '，' + (no > 1 ? (no === cs.length ? '觀測指標任一符合即可' : '觀測指標任一符合、其他全部都要符合') : '全部都要符合');
 }
 function zpRun(conds, date){
   if (!conds.length) return [];
@@ -13787,6 +13789,7 @@ var CHANGELOG = [
     '選股專區：篩選結果加一列「大盤（加權指數）」，跟著今日漲跌、近 20 日漲跌一起排序，看得出哪些股票不如大盤。',
     '所有表格的排序符號 ⇅ 統一放在欄名右邊。',
     '最新資訊：切換按鈕改深藍，篩選膠囊改成跟清單膠囊同樣式。',
+    '選股專區：點一下已加入的條件膠囊可以暫時停用（變淡、不參與篩選），再點一下恢復；✕ 才是移除。',
     '選股專區：從我的條件按「修改條件」改完後，「儲存修改」會覆蓋原本那組（也可以「另存新組」）。',
     '選股專區：歷史統計的延續符合改用藍綠色；兩個數字太近時上下錯開；條件膠囊的「拿掉」改為「移除」。',
     '新增「更新日誌」頁。']],
@@ -13920,15 +13923,16 @@ function zpBuildHTML(){
     (edL ? '<button class="zpgo" id="zpsave">儲存修改</button><button class="zpgo" id="zpsavenew">另存新組</button>' : '<button class="zpgo" id="zpsave">儲存條件</button>') +
     '<button class="zpclr" id="zpclr">清空</button></div>' + (edL ? '<div class="zpedit">正在修改「' + esc(edL.n) + '」</div>' : '');
   // 2026-11-10 使用者：三個按鈕放在條件前面
-  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds) + '</small>' : '') + '</div>' + btns +
+  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds.filter(function(c){ return !c.off; }), ZP.conds.length) + '</small>' : '') + '</div>' + btns +
     (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
-      return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="移除">✕</b></span>'; }).join('') + '</div>'
+      return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zptog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="移除">✕</b></span>'; }).join('') + '</div>'
       : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選條件，按下箭頭加入</li><li>加入後，按下上方開始選股按鈕</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
   var res = '';
-  if (ZP.ran && ZP.conds.length){
-    var ids = zpRun(ZP.conds, curDate), wait = zpNeedTech(ZP.conds) && !zpTech();
+  var act = ZP.conds.filter(function(c){ return !c.off; });   // 暫時停用的不算
+  if (ZP.ran && act.length){
+    var ids = zpRun(act, curDate), wait = zpNeedTech(act) && !zpTech();
     res = '<div class="zpbox zpres"><div class="zpbar"><i class="zpico res"></i>選股結果<small>' + esc(curDate) + (wait ? '' : '　共 ' + ids.length + ' 檔個股') + '</small></div>' +
-      (wait ? '<div class="pempty">技術面資料下載中…</div>' : zpTable(ids, ZP.conds, 'b')) + helpBox(ZP_HELP) + '</div>';
+      (wait ? '<div class="pempty">技術面資料下載中…</div>' : zpTable(ids, act, 'b')) + helpBox(ZP_HELP) + '</div>';
   }
   return '<div class="zpgrid">' + pick + per + sel + '</div>' + res;
 }
@@ -13942,9 +13946,9 @@ function zpMineHTML(){
   var M = ZP.mine, L = M.lists;
   if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「條件選股」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
   if (M.cur >= L.length) M.cur = 0;
-  var cur = L[M.cur], conds = zpSortConds(cur.c || []);
-  var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>' + zpRuleNote(conds) + '</small></div>' +
-    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="移除">✕</b></span>'; }).join('') + '</div>' +
+  var cur = L[M.cur], allc = zpSortConds(cur.c || []), conds = allc.filter(function(c){ return !c.off; });
+  var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>' + zpRuleNote(conds, allc.length) + '</small></div>' +
+    '<div class="zpchips">' + allc.map(function(c, j){ return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zpmtog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="移除">✕</b></span>'; }).join('') + '</div>' +
     '<div class="zpbtns"><button class="zpgo" id="zpedit">修改條件</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除清單</button></div></div>';
   if (!conds.length) return head;
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
@@ -14103,6 +14107,7 @@ document.addEventListener('click', function(e){
     save(); renderPick(); return;
   }
   if ((b = t.closest('[data-zprm]'))){ ZP.conds.splice(+b.getAttribute('data-zprm'), 1); save(); renderPick(); return; }
+  if ((b = t.closest('[data-zptog]'))){ var tc = ZP.conds[+b.getAttribute('data-zptog')]; if (tc){ tc.off = !tc.off; if (!tc.off) delete tc.off; } save(); renderPick(); return; }
   if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; ZP.edit = null; zpSave('glacier_zp_edit', null); save(); renderPick(); return; }
   if (t.closest('#zpgo')){
     ZP.ran = true; renderPick();
@@ -14129,6 +14134,7 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('[data-zpl]'))){ ZP.mine.cur = +b.getAttribute('data-zpl'); ZP.sub = 'mine'; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return; }
   if (t.closest('[data-zphist]')){ ZP.hist = !ZP.hist; zpSave('glacier_zp_hist', ZP.hist); renderPick(); return; }
   if ((b = t.closest('[data-zpmrm]'))){ ZP.mine.lists[ZP.mine.cur].c.splice(+b.getAttribute('data-zpmrm'), 1); save(); renderPick(); return; }
+  if ((b = t.closest('[data-zpmtog]'))){ var mc = ZP.mine.lists[ZP.mine.cur].c[+b.getAttribute('data-zpmtog')]; if (mc){ mc.off = !mc.off; if (!mc.off) delete mc.off; } save(); renderPick(); return; }
   if (t.closest('#zpren')){
     var L2 = ZP.mine.lists[ZP.mine.cur], n2 = prompt('新的名稱', L2.n);
     if (n2 && n2.trim()){ L2.n = n2.trim().slice(0, 20); save(); renderPick(); }
