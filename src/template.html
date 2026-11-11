@@ -4376,9 +4376,8 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 個股頁：基本資訊、企業價值（財報法說、企業重訊）、資金心理（量價型態不含選股條件色帶、法人買賣、大戶持股、融資融券、主力分點、個股新聞）。
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
-TABS = TABS.filter(function(t){ return ['fav', 'info', 'market', 'rank'].indexOf(t[0]) >= 0; });
-TABS.push(['pick', '選股專區']);
-TABS.push(['pick2', '選股專區II']);
+// 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
+TABS = [['fav', '自選清單'], ['pick', '選股專區'], ['pick2', '選股專區II'], ['rank', '市場動態'], ['market', '市場觀測'], ['info', '市場資訊']];
 view = 'info';
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
@@ -13144,7 +13143,7 @@ function renderInfo(){
   };
   var empty = function(t){ return '<div class="ifno">' + t + '</div>'; };
   host.innerHTML =
-    '<div class="sahd"><b>最新資訊</b><span>近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
+    '<div class="sahd"><b>' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '市場資訊' : '最新資訊') + '</b><span>近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
     '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     // 2026-11-10 使用者：政策專區移到最上面
     (INFO_TAB !== 'pl' ? '' : box('政策專區', pol.length,
@@ -13859,10 +13858,11 @@ var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項
   ['2026-11-11', [
     '新增選股專區II：設定條件可切換交集／聯集，已加入條件以群組判斷',
     '每日更新改為 08:00、16:00、18:00、21:40',
-    '最新資訊改為每小時更新',
+    '功能列重新排序：自選清單、選股專區、市場動態、市場觀測、市場資訊',
+    '市場資訊改為每小時更新',
     '更新日誌移到右上角',
     '手機版頁首顯示修正',
-    '最新資訊：政策專區／重大新聞切換',
+    '市場資訊：政策專區／重大新聞切換',
     '自選清單：區間漲跌幅（個股、產業、大盤）',
     '選股專區：條件可暫停、修改後覆蓋原清單',
     '選股專區：篩選結果加大盤比較',
@@ -13873,7 +13873,7 @@ var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項
     '新增選股專區',
     '個股新增獲利能力、現金流量、財務體質圖表',
     '政策專區新增 IEA',
-    '大盤觀測新增美股行情',
+    '市場觀測新增美股行情',
     '每日更新改為 08:00、15:15、17:50、21:40']],
   ['2026-11-09', [
     '網站上線',
