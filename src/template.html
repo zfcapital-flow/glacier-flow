@@ -1909,6 +1909,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zptrr>span{flex:1}.zptrr .zpadd{flex:none;margin-top:3px}.zptrr.added>span{opacity:.6}.zptrr.added .zpadd{background:#c9c9c9}
 .zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
 .zptrv::-webkit-inner-spin-button,.zptrv::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.zptrr.tight{font-size:13px}.zptrr.tight .zptrv{width:30px;margin:0 1px;font-size:13px}
 .zptrc{width:auto;margin:0 3px 0 6px;vertical-align:-2px;cursor:pointer;accent-color:#155766}.zptrc:not(:checked)+.zptro{opacity:.4;text-decoration:line-through}
 .zptrv{-moz-appearance:textfield;width:40px;font:inherit;font-size:14px;padding:1px 2px;margin:0 2px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
 .zptra{display:flex;justify-content:flex-end;padding-top:8px}.zpaddt{width:auto!important;padding:0 12px;height:30px!important}
@@ -13592,9 +13593,8 @@ var ZP_TR = {
          {t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 5, b: 20, c: 60}, f: 'maStack'}],
   t_range: [{t: '近 {a} 日最高價等於近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
             {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-            // 2026-11-11 使用者：「當日收盤價 > N 日區內最高價（均線全部上揚）」拆成兩條，各自加入
-            {t: '當日收盤價 > {w} 日區內最高價', p: {w: 55}, f: 'breakClose'},
-            {t: '{a}MA & {b}MA & {c}MA 全部上揚', p: {a: 8, b: 21, c: 55}, f: 'maRise'}],
+            // 2026-11-11 使用者：一條規則、不要勾選框、字縮短排成一行（原文「當日收盤價 > N 日區內最高價（均線全部上揚）」）
+            {t: '收盤價 > {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}],
   t_rs: [{t: '近 {n} 日漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
          {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'}],
   // 2026-11-11 使用者：四個條件都要對得上原本的量大強漲 → 補上前 N 日振幅、當日漲幅兩條
@@ -13605,7 +13605,7 @@ var ZP_TR = {
   o_strong: [{t: '', p: {a: 50, b: 150, c: 200}, f: 'maStack'}, {t: '', p: {a: 200, n: 20}, f: 'maUp'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'},
              {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_high: [{t: '', p: {a: 5, w: 250}, f: 'newHigh'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
-  o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55}, f: 'breakClose'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
+  o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_vol: [{t: '', p: {n: 20, k: 3}, f: 'volX'}, {t: '', p: {n: 20, k: 25}, f: 'rangeLow'}, {t: '', p: {k: 3}, f: 'dayUp'}]};
 // 舊的條件（技術面原本是潛在強勢、股價漲幅、均線組合）改名成觀測指標，存在瀏覽器的清單照樣能用
 function zpMigrate(cs){
@@ -13618,21 +13618,22 @@ function zpMigrate(cs){
       c.r = [{f: 'breakRise', on: 1, t: '當日收盤價 > {w} 日區內最高價{?u}（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: w, u: 1, a: 8, b: 21, c: 55}}];
     }
   });
-  // 2026-11-11：「…最高價（均線全部上揚）」拆成兩條 → 舊的存檔拆成「當日收盤價 > N 日區內最高價」＋「均線全部上揚」（之前取消勾選的只留第一條）
-  var D = zpDefRules('t_range'), out = [];
+  // 2026-11-11：股價區間曾短暫拆成「當日收盤價 > N 日區內最高價」＋「均線全部上揚」兩條，使用者改回一條 → 存檔併回去
+  // （只有第一條的＝不看均線上揚，u: 0；舊的文字一律換成新的短文字）
+  var out = [];
   (cs || []).forEach(function(c){
-    var rs = c.r || [], hit = rs.some(function(R){ return R.f === 'breakRise'; });
-    if (!hit){ out.push(c); return; }
-    var nr = [], mr = null;
-    rs.forEach(function(R){
-      if (R.f !== 'breakRise'){ nr.push(R); return; }
-      nr.push({f: 'breakClose', on: R.on, t: D[2].t, p: {w: +R.p.w || 55}});
-      if (+R.p.u !== 0) mr = {f: 'maRise', on: R.on, t: D[3].t, p: {a: +R.p.a || 8, b: +R.p.b || 21, c: +R.p.c || 55}};
+    (c.r || []).forEach(function(R){
+      if (R.f === 'breakClose'){ R.f = 'breakRise'; R.p = {w: +R.p.w || 55, u: 0, a: 8, b: 21, c: 55}; }
+      if (R.f === 'breakRise'){ R.t = '收盤價 > {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）'; if (R.p.u == null) R.p.u = 1; }
     });
-    if (c.k === 't_range' && /^r\d/.test(c.p || '')){
-      c.r = nr; out.push(c);
-      if (mr){ var c2 = JSON.parse(JSON.stringify(c)); c2.p = 'r3'; c2.r = [mr]; out.push(c2); }
-    } else { c.r = mr ? nr.concat([mr]) : nr; out.push(c); }
+    var mr = (c.r || []).filter(function(R){ return R.f === 'maRise'; })[0];
+    if (!mr){ out.push(c); return; }
+    if (c.k === 't_range' && c.p === 'r3'){
+      var tw = out.concat(cs).filter(function(x){ return x !== c && x.k === 't_range' && x.p === 'r2' && x.g === c.g && x.r && x.r[0] && x.r[0].f === 'breakRise'; })[0];
+      if (tw){ tw.r[0].p.u = 1; tw.r[0].p.a = mr.p.a; tw.r[0].p.b = mr.p.b; tw.r[0].p.c = mr.p.c; return; }
+      out.push(c); return;   // 找不到同組的第一條：留著單獨的「均線全部上揚」（照樣能算）
+    }
+    out.push(c);
   });
   if (cs) cs.splice.apply(cs, [0, cs.length].concat(out));
   return cs;
@@ -13644,11 +13645,11 @@ function zpRuleText(tpl, p){
 // 技術面規則的畫面：{x} 是數字框，{?u} 是勾選框（後面那段文字跟著它）
 function zpRuleHtml(R){
   var s = esc(R.t), j = s.indexOf('{?');
+  if (j >= 0) R.p.u = R.p.u == null ? 1 : R.p.u;
   var num = function(x){ return x.replace(/\{(\w+)\}/g, function(mm, k){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + k + '" value="' + R.p[k] + '">'; }); };
   if (j < 0) return num(s);
   var e = s.indexOf('}', j), k = s.slice(j + 2, e);
-  return num(s.slice(0, j)) + '<input class="zptrv zptrc" type="checkbox" data-zptrp="' + k + '"' + (+R.p[k] === 0 ? '' : ' checked') + ' title="不勾＝不看均線是否上揚">' +
-    '<span class="zptro">' + num(s.slice(e + 1)) + '</span>';
+  return num(s.slice(0, j)) + (+R.p[k] === 0 ? '' : num(s.slice(e + 1)));   // 2026-11-11 使用者：不要勾選框
 }
 function zpTrVal(x){ return x.type === 'checkbox' ? (x.checked ? 1 : 0) : parseFloat(x.value); }
 var ZP_TI = null;
@@ -14178,7 +14179,7 @@ function zpBuildHTML(){
       body += '<div class="zptr" data-zpk="' + k + '">' + zpDefRules(k).map(function(R, q){
         var cur = ZP.conds.filter(function(x){ return x.k === k && x.p === 'r' + q; })[0];
         if (cur && cur.r && cur.r[0]) R = cur.r[0];
-        return '<div class="zptrr' + (cur && !ZP_II ? ' added' : '') + '"><span>' + zpGB(k, 'r' + q) + zpRuleHtml(R) + '</span>' +
+        return '<div class="zptrr' + (cur && !ZP_II ? ' added' : '') + (R.t.indexOf('{?') >= 0 ? ' tight' : '') + '"><span>' + zpGB(k, 'r' + q) + zpRuleHtml(R) + '</span>' +
           '<button class="zpadd zpaddr" data-zpq="' + q + '" title="加入條件">▶</button></div>';
       }).join('') + '</div>';
     } else {
