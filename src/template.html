@@ -14146,7 +14146,7 @@ function zpGroupWrap(conds, chips, sc){
     if (hideEmpty && !idx.length && gi && !(ZP.gvis || {})[g] && g !== zpUG()) return;
     var allOff = idx.length && idx.every(function(j){ return conds[j].off; });
     var cur = hideEmpty && g === zpUG();
-    out += (shown++ ? '<div class="zpand2"><span>或（OR）</span></div>' : '') +
+    out += (shown++ && hideEmpty ? '<div class="zpcmgap"></div>' : '') +   // 2026-11-11 使用者：組和組之間的「或（OR）」也拿掉
       '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : '') + '><div class="zpgch">' +
         '<button type="button" class="zpgck' + (allOff ? '' : ' on') + '" data-zpgoff="' + g + '" data-zpsc="' + (sc || 'b') + '" title="' + (allOff ? '恢復這一組' : '整組暫停') + '">' + (allOff ? '' : '✓') + '</button>' +
         '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按＋加進這一組"' : '') + '>' + String.fromCharCode(65 + gi) + ' 條件組</b><small>組內全部符合 · ' + idx.length + ' 項</small>' +
