@@ -13594,13 +13594,16 @@ var ZP_TR = {
             {t: '當日收盤價 > {w} 日區內最高價（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: 55, a: 8, b: 21, c: 55}, f: 'breakRise'}],   // 2026-11-11 使用者指定這條
   t_rs: [{t: '近 {n} 日漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
          {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'}],
-  t_vol: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'}],
+  // 2026-11-11 使用者：四個條件都要對得上原本的量大強漲 → 補上前 N 日振幅、當日漲幅兩條
+  t_vol: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'},
+          {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 25}, f: 'rangeLow'},
+          {t: '當日漲幅 > {k}%', p: {k: 3}, f: 'dayUp'}],
   // 觀測指標（固定，不能調）
   o_strong: [{t: '', p: {a: 50, b: 150, c: 200}, f: 'maStack'}, {t: '', p: {a: 200, n: 20}, f: 'maUp'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'},
              {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_high: [{t: '', p: {a: 5, w: 250}, f: 'newHigh'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55, a: 8, b: 21, c: 55}, f: 'breakRise'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
-  o_vol: [{t: '', p: {n: 20, k: 3}, f: 'volX'}]};
+  o_vol: [{t: '', p: {n: 20, k: 3}, f: 'volX'}, {t: '', p: {n: 20, k: 25}, f: 'rangeLow'}, {t: '', p: {k: 3}, f: 'dayUp'}]};
 // 舊的條件（技術面原本是潛在強勢、股價漲幅、均線組合）改名成觀測指標，存在瀏覽器的清單照樣能用
 function zpMigrate(cs){
   var M = {t_strong: 'o_strong', t_high: 'o_high', t_sx: 'o_sx'};
@@ -13633,17 +13636,24 @@ function zpTechLoad(){
 function zpTechCheck(id, c, date){
   var T = zpTech(), i = T ? ZP_TI[date] : null, S = T ? T.s[id] : null;
   if (i == null || !S) return false;
-  var C = S[0], Hh = S[1], Lw = S[2], V = S[3], rules = c.r || [];
+  // 2026-11-11 使用者：要跟原本選股站一樣 → 照它的算法，「N 日」是往前數 N 個有交易的日子（缺資料的日子跳過，不算一天）
+  var K = zpCompact(T, id), I = i;
+  i = K.pos[i];
+  if (i == null) return false;
+  var C = K.s[0], Hh = K.s[1], Lw = K.s[2], V = K.s[3], rules = c.r || [];
+  // 2026-11-11：原本選股站每天只載入往前 365 個日曆天的股價（約 245 個交易日），更早的不看 → 所有區間都從這裡開始
+  var lo = zpLo(T, K, date);
   // 2026-11-11：對照原本三線開花——資料不足 N 天（新上市）也用現有的天數算均線
   var ma = function(n, j){
-    if (j < 0) return null;
+    if (j < lo) return null;
     var s = 0, k = 0;
-    for (var x = Math.max(0, j - n + 1); x <= j; x++) if (C[x] != null){ s += C[x]; k++; }
+    for (var x = Math.max(lo, j - n + 1); x <= j; x++) if (C[x] != null){ s += C[x]; k++; }
     return k ? s / k : null;
   };
-  var mx = function(A, a, b){ if (a < 0) return null; var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] > m)) m = A[x]; return m; };
-  var mn = function(A, a, b){ if (a < 0) return null; var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] < m)) m = A[x]; return m; };
-  var ret = function(A, n){ return i - n >= 0 && A[i] != null && A[i - n] ? A[i] / A[i - n] - 1 : null; };
+  var mx = function(A, a, b){ a = Math.max(a, lo); var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] > m)) m = A[x]; return m; };
+  var mn = function(A, a, b){ a = Math.max(a, lo); var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] < m)) m = A[x]; return m; };
+  var ret = function(A, n){ return i - n >= lo && A[i] != null && A[i - n] ? A[i] / A[i - n] - 1 : null; };
+  var prv = function(n){ var r = []; for (var x = i - 1; x >= lo && r.length < n; x--) if (C[x] != null) r.push(x); return r; };
   if (C[i] == null) return false;
   var any = false;
   for (var q = 0; q < rules.length; q++){
@@ -13655,7 +13665,7 @@ function zpTechCheck(id, c, date){
     else if (R.f === 'aboveLow'){ a = mn(Lw, i - +P.w + 1, i); ok = a != null && C[i] > a * +P.k / 100; }
     else if (R.f === 'beatMkt'){
       var mi = (T.ix || {}).tse || [];   // 2026-11-11：照原本系統的程式，上市、上櫃都跟加權指數比
-      a = ret(C, +P.n); b = ret(mi, +P.n); ok = a != null && b != null && a > b;
+      a = ret(C, +P.n); b = I - +P.n >= 0 && mi[I] && mi[I - +P.n] ? mi[I] / mi[I - +P.n] - 1 : null; ok = a != null && b != null && a > b;
     }
     else if (R.f === 'retRange'){ a = ret(C, +P.n); ok = a != null && a * 100 >= +P.lo && a * 100 <= +P.hi; }
     // 2026-11-11 使用者：B 條件組要對得上原本三線開花 → 收盤價 ≥ 前 (N−1) 個交易日的最高「收盤價」（原本是比盤中最高價、嚴格大於）
@@ -13665,14 +13675,41 @@ function zpTechCheck(id, c, date){
       a = mx(C, i - +P.w + 1, i - 1);
       ok = a != null && C[i] >= a && [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; });
     }
-    else if (R.f === 'volX'){
+    else if (R.f === 'volX'){   // 照原本的算法：往前數 N 個「有交易的日子」（不含當日）
       var s = 0, k = 0;
-      for (var x = i - +P.n; x < i; x++) if (x >= 0 && V[x] != null){ s += V[x]; k++; }
-      ok = k > 0 && V[i] != null && V[i] > s / k * +P.k;
+      prv(+P.n).forEach(function(x){ if (V[x] != null){ s += V[x]; k++; } });
+      ok = k > 0 && s > 0 && V[i] != null && V[i] > s / k * +P.k;
     }
+    else if (R.f === 'rangeLow'){   // 前 N 個交易日（不含當日）的（最高價 − 最低價）÷ 最高價
+      var hi = null, lw = null, px = prv(+P.n);
+      px.forEach(function(x){ if (Hh[x] != null && (hi == null || Hh[x] > hi)) hi = Hh[x]; if (Lw[x] != null && (lw == null || Lw[x] < lw)) lw = Lw[x]; });
+      ok = px.length === +P.n && hi > 0 && lw > 0 && (hi - lw) / hi * 100 < +P.k;
+    }
+    else if (R.f === 'dayUp'){ a = prv(1)[0]; ok = a != null && C[a] > 0 && (C[i] / C[a] - 1) * 100 > +P.k; }
     if (!ok) return false;
   }
   return any;
+}
+function zpCompact(T, id){
+  var Z = T._cx || (T._cx = {});
+  if (Z[id]) return Z[id];
+  var S = T.s[id], o = {s: [[], [], [], []], pos: {}};
+  o.ix = [];
+  S[0].forEach(function(v, x){ if (v != null){ o.pos[x] = o.s[0].length; o.ix.push(x); for (var q = 0; q < 4; q++) o.s[q].push(S[q][x]); } });
+  return (Z[id] = o);
+}
+// 這一天往前 365 個日曆天的第一個交易日（在這檔股票的資料裡是第幾筆）
+function zpLo(T, K, date){
+  var Z = T._lo || (T._lo = {});
+  if (Z[date] == null){
+    var d0 = new Date(date + 'T00:00:00Z'); d0.setUTCDate(d0.getUTCDate() - 365);
+    var s = d0.toISOString().slice(0, 10), x = 0;
+    while (x < T.d.length && T.d[x] < s) x++;
+    Z[date] = x;
+  }
+  var a = 0, b = K.ix.length;
+  while (a < b){ var m = (a + b) >> 1; if (K.ix[m] < Z[date]) a = m + 1; else b = m; }
+  return a;
 }
 function zpDefRules(k){ return (ZP_TR[k] || []).map(function(R){ var p = {}; for (var x in R.p) p[x] = R.p[x]; return {f: R.f, t: R.t, on: 1, p: p}; }); }
 var ZP_PER = [['q', '近一季數據'], ['y1', '近一年數據'], ['y2', '近二年平均'], ['y3', '近三年平均'], ['y5', '近五年平均']];
