@@ -1866,8 +1866,8 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpgdel{margin-left:auto;border:0;background:none;color:#b04a3a;cursor:pointer;padding:2px;display:inline-flex}
 .zpgcl{display:flex;flex-direction:column;gap:6px;padding:8px 10px}.zpgci{display:flex;align-items:center;gap:6px}.zpgci>i{font-style:normal;color:var(--text-mid);flex:none}.zpgci .zpchip{flex:1}
 .zpand2{text-align:center;position:relative;margin:2px 0}.zpand2:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--border)}.zpand2 span{position:relative;background:#155766;color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 12px}
-.zpaddh{display:none}.zpaddg{margin-left:auto;position:relative}.zpaddgb{font:inherit;font-size:13.5px;font-weight:600;border:1px solid #c9d6e3;background:#fff;color:var(--navy);border-radius:8px;padding:4px 10px;cursor:pointer;white-space:nowrap}
-.zpaddg .zpmpop{right:0;top:32px;min-width:120px}
+.zpaddh{display:none}.zpaddg{margin-left:auto;position:relative}.zpaddgb{font:inherit;font-size:18px;line-height:1;font-weight:700;width:26px;height:26px;padding:0;border:0;background:#4a5563;color:#fff;border-radius:5px;cursor:pointer;flex:none}.zpaddgb:hover{background:#155766}   /* 2026-11-11 使用者：改成跟 ▶ 一樣大的「＋」放最右邊 */
+.zpaddg{flex:none}.zpaddg .zpmpop{right:0;top:30px;min-width:120px}.zptrr .zpaddg{margin-top:3px}.zptrr>span.zpaddg,.zptrr>span.zpaddh{flex:none}
 .zpgsel{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#FFF7E8;border:1px solid #EAD3A2;font-size:14px}
 .zpgsel span{color:#8a6a2a;font-weight:700;margin-right:4px}.zpgsel button{font:inherit;font-size:14px;font-weight:600;border:1px solid #D9B26A;background:#fff;color:#7a5a1a;border-radius:999px;padding:4px 14px;cursor:pointer}
 .zpgsel button.on{background:#C08A2C;border-color:#C08A2C;color:#fff}.zpgsel button.add{border-style:dashed}
@@ -13967,7 +13967,7 @@ function zpGL(i){ return '分組' + String.fromCharCode(65 + i); }
 function zpGroupPick(body){
   if (!(ZP_II && ZP.gm === 'or')) return body;
   var ids = zpGroupIds(ZP.conds);
-  var menu = '<span class="zpmenu zpaddg"><button type="button" class="zpaddgb" data-zpmenu="1">＋ 加入條件組 ▾</button><span class="zpmpop">' +
+  var menu = '<span class="zpmenu zpaddg"><button type="button" class="zpaddgb" data-zpmenu="1" title="加入條件組">＋</button><span class="zpmpop">' +
     ids.map(function(g, i){ return '<button type="button" data-zptg="' + g + '">' + String.fromCharCode(65 + i) + ' 條件組</button>'; }).join('') +
     '<button type="button" data-zptg="new">＋ 新條件組</button></span></span>';
   return body.replace(/(<button class="zpadd[^"]*"[^>]*>[^<]*<\/button>)/g, '<span class="zpaddh">$1</span>' + menu);
