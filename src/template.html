@@ -1823,7 +1823,11 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 /* 基本資訊分組選單（2026-11-10 使用者：獲利能力／現金流量／財務體質，跳轉列最左邊、右邊一條分隔線） */
 .fngrp.off{display:none}
 .psrcall{margin:22px 4px 6px;padding-top:12px;border-top:1px solid var(--border);font-size:13.5px;color:var(--text-dim);line-height:1.8}.psrcall b{color:var(--text-mid);margin-right:8px}
-.stt{border-collapse:separate;border-spacing:0 5px;margin-top:2px}
+.stt{border-collapse:separate;border-spacing:0;margin-top:4px}
+.stt tbody.sta td{background:#EAF1F8}.stt tbody.stl td{background:#FBF0EA}.stt tbody.stsp td{height:4px;padding:0;background:none}
+.stt tbody.sta tr:first-child td:first-child,.stt tbody.stl tr:first-child td:first-child{border-top-left-radius:10px}.stt tbody.sta tr:first-child td:last-child,.stt tbody.stl tr:first-child td:last-child{border-top-right-radius:10px}
+.stt tbody.sta tr:last-child td:first-child,.stt tbody.stl tr:last-child td:first-child{border-bottom-left-radius:10px}.stt tbody.sta tr:last-child td:last-child,.stt tbody.stl tr:last-child td:last-child{border-bottom-right-radius:10px}
+.stt tbody.sta td,.stt tbody.stl td{padding-top:4px;padding-bottom:4px}.stt tbody.sta .sttn,.stt tbody.stl .sttn,.stt tbody.sta td.sp span,.stt tbody.stl td.sp span{background:rgba(255,255,255,.75)}
 .stt td{padding:0 6px;white-space:nowrap;vertical-align:middle}
 .stt td:first-child{text-align:left}.stt .sttn{display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:3px 12px;border-radius:999px;background:#eef2f6;font-size:13px;width:124px;box-sizing:border-box;white-space:nowrap}   /* 2026-11-10 使用者：膠囊一樣寬、內容靠左 */
 .stt td.sv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -1834,13 +1838,18 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
 .zpsub>button.on{background:var(--navy);border-color:var(--navy);color:#fff}   /* 2026-11-11 使用者：比照政策專區／重大新聞的深藍 */
-.tab.toplog{margin-left:auto;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.toplog{margin-left:auto;font:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#E4C891;cursor:pointer;padding:9px 6px}.toplog:hover{color:#F7E3B8}
+.lgmodal .mkmcard{width:min(720px,100%);max-height:calc(100vh - 60px);overflow:auto}.lgmodal .lgbox:last-child{margin-bottom:0}
 th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;color:inherit;font-weight:inherit!important;opacity:1!important}
 .infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zptb tr.zpmkt td{border-top:2px solid #C9A048;border-bottom:2px solid #C9A048;background:#F3E8D2!important;font-weight:600}.zptb tr.zpmkt td.l > b{background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:8px}
 .zpedit{font-size:13.5px;color:var(--text-mid);margin:-6px 0 12px}
 .zpsel .zpbar{white-space:nowrap}.zpsel .zpbar small{white-space:normal;line-height:1.4}.zpchip{cursor:pointer;user-select:none}.zpchip.off{background:#fff!important;border-style:dashed;color:var(--text-dim)!important;opacity:.75}.zpchip.off .zpgi{filter:grayscale(1);opacity:.6}
+.zpsel .zpbtns{flex-wrap:wrap}.zpgo,.zpclr{white-space:nowrap}
+.zpmenu{margin-left:auto;position:relative}.zpmore{font:inherit;font-size:22px;line-height:1;width:36px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.zpmore:hover{background:rgba(255,255,255,.22)}
+.zpmpop{display:none;position:absolute;right:0;top:36px;z-index:30;min-width:132px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(4,41,62,.16);padding:6px;flex-direction:column}
+.zpmenu.open .zpmpop{display:flex}.zpmpop button{font:inherit;font-size:15px;text-align:left;border:0;background:none;padding:8px 12px;border-radius:7px;color:var(--text);cursor:pointer;white-space:nowrap}.zpmpop button:hover{background:var(--surface-hover)}.zpmpop button.dz{color:#c0392b}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zplists button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}
@@ -4364,7 +4373,7 @@ function viewHash(){
 document.getElementById('tabs').innerHTML = TABS.map(function(t){
   return '<button class="tab'+(t[0]===view || (t[0]==='flow' && isFlowView(view))?' on':'')+'" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('') +
   // 2026-11-11 使用者：更新日誌放功能列最右邊（小鈴鐺＋字）
-  ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="tab toplog' + (view === 'log' ? ' on' : '') + '" data-v="log"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>更新日誌</button>' : '');
+  ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="toplog" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>更新日誌</button>' : '');
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   b.onclick = function(){
     view = b.getAttribute('data-v');
@@ -13805,6 +13814,21 @@ var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項
   ['2026-11-09', [
     '網站上線',
     '自選清單可建立多個表單']]];
+function openLog(){   // 2026-11-11 使用者：更新日誌點下去跳出一個視窗就好，不換頁
+  var old = document.getElementById('lgmodal');
+  if (old) old.remove();
+  var m = document.createElement('div');
+  m.className = 'mkmodal lgmodal'; m.id = 'lgmodal';
+  m.innerHTML = '<div class="mkmcard"><div class="mkmhd"><b>更新日誌</b><button class="mkmx" type="button" title="關閉">×</button></div>' +
+    CHANGELOG.map(function(g){
+      return '<div class="zpbox lgbox"><div class="zpbar"><i class="zpico cond"></i>' + esc(g[0]) + '</div>' +
+        '<ul class="lglist">' + g[1].map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+  m.addEventListener('click', function(e){ if (e.target === m || e.target.closest('.mkmx')) m.remove(); });
+  document.body.appendChild(m);
+}
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.toplog')) openLog(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ var m = document.getElementById('lgmodal'); if (m) m.remove(); } });
 function renderLog(){
   document.getElementById('view').innerHTML = '<div class="sahd"><b>更新日誌</b><span>每次更新的內容</span></div>' +
     CHANGELOG.map(function(g){
@@ -13945,9 +13969,11 @@ function zpMineHTML(){
   if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「條件選股」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], allc = zpSortConds(cur.c || []), conds = allc.filter(function(c){ return !c.off; });
-  var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>' + zpRuleNote(conds, allc.length) + '</small></div>' +
+  var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>' + zpRuleNote(conds, allc.length) + '</small>' +
+      // 2026-11-11 使用者：修改條件、改名、刪除清單收進右上角「⋯」
+      '<span class="zpmenu"><button class="zpmore" data-zpmenu="1" title="更多">⋯</button><span class="zpmpop"><button id="zpedit">修改條件</button><button id="zpren">改名</button><button id="zpdel" class="dz">刪除清單</button></span></span></div>' +
     '<div class="zpchips">' + allc.map(function(c, j){ return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zpmtog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="移除">✕</b></span>'; }).join('') + '</div>' +
-    '<div class="zpbtns"><button class="zpgo" id="zpedit">修改條件</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除清單</button></div></div>';
+    '</div>';
   if (!conds.length) return head;
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
   // 多算 20 天，讓畫面上每一天都能往前看滿 20 個交易日判斷是不是首度符合
@@ -14049,9 +14075,13 @@ document.addEventListener('mousemove', function(e){
   tp.style.left = Math.max(0, Math.min(r.width - tp.offsetWidth, left - tp.offsetWidth / 2)) + 'px';
 });
 document.addEventListener('click', function(e){
+  if (e.target.closest && !e.target.closest('.zpmenu')) [].forEach.call(document.querySelectorAll('.zpmenu.open'), function(m){ m.classList.remove('open'); });
+});
+document.addEventListener('click', function(e){
   var t = e.target, b;
   if (!t.closest || !t.closest('.zpwrap')) return;
   var save = function(){ zpSave('glacier_zp_sel', ZP.sel); zpSave('glacier_zp_draft', ZP.conds); zpSave('glacier_zp_mine', ZP.mine); };
+  if ((b = t.closest('[data-zpmenu]'))){ b.parentNode.classList.toggle('open'); return; }
   if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave('glacier_zp_sub', ZP.sub); renderPick(); return; }
   // 2026-11-10 使用者：點左邊的分類／分組，設定條件先清空，等選了指標才出現
   if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; ZP.sel = ZP_CATS[ZP.cat].g[0].fx ? '__obs' : ZP_CATS[ZP.cat].g[0].m[0]; save(); renderPick(); return; }

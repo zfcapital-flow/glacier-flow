@@ -2526,9 +2526,10 @@ var PANEL = (function(){
         hcChart(W2, H, PT, PB, xs, g, function(k){
           var sa = (C.CA[k] || 0) + (C.NCA[k] || 0);
           // 2026-11-10 使用者：資產＝負債＋權益 → 非流動資產下面一條分隔線；名稱、數值、百分比三欄對齊
-          return '<div class="ryth">' + esc(C.tt(k)) + '</div><table class="stt"><tbody>' + all.map(function(d, j){
+          // 2026-11-11 使用者：資產、負債＋權益分成兩塊不同底色
+          return '<div class="ryth">' + esc(C.tt(k)) + '</div><table class="stt"><tbody class="sta">' + all.map(function(d, j){
             var v = C[d[1]][k];
-            return (j === 2 ? '<tr class="sttl"><td colspan="3"></td></tr>' : '') + '<tr><td><span class="sttn"><i class="fndot" style="background:' + d[2] + '"></i>' + d[0] + '</span></td><td class="sv">' + f2(v) + '</td><td class="sp"><span>' + (v != null && sa > 0 ? nfx(v / sa * 100, 1) + '%' : '—') + '</span></td></tr>';
+            return (j === 2 ? '</tbody><tbody class="stsp"><tr><td colspan="3"></td></tr></tbody><tbody class="stl">' : '') + '<tr><td><span class="sttn"><i class="fndot" style="background:' + d[2] + '"></i>' + d[0] + '</span></td><td class="sv">' + f2(v) + '</td><td class="sp"><span>' + (v != null && sa > 0 ? nfx(v / sa * 100, 1) + '%' : '—') + '</span></td></tr>';
           }).join('') + '</tbody></table>';
         }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), (function(){
           // 2026-11-10 使用者：表格分「資產」一欄、「負債權益」一欄，各加總計；百分比（佔總資產）預設隱藏，按左上角的鈕才出現
