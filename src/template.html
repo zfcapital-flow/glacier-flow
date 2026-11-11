@@ -1834,9 +1834,10 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
 .zpsub>button.on{background:var(--navy);border-color:var(--navy);color:#fff}   /* 2026-11-11 使用者：比照政策專區／重大新聞的深藍 */
-.infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#155766;border-color:#155766;color:#fff}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
+.infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zptb tr.zpmkt td{border-top:2px solid #C9A048;border-bottom:2px solid #C9A048;background:#F3E8D2!important;font-weight:600}.zptb tr.zpmkt td.l > b{background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:8px}
+.zpedit{font-size:13.5px;color:var(--text-mid);margin:-6px 0 12px}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zplists button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}
@@ -13594,6 +13595,7 @@ function zpSave(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch
 var ZP = {sub: zpLoad('glacier_zp_sub', 'build'), cat: 0, grp: 0, sel: zpLoad('glacier_zp_sel', null), conds: zpMigrate(zpLoad('glacier_zp_draft', [])),
           ran: false, sort: null, mine: zpLoad('glacier_zp_mine', {cur: 0, lists: []}), mf: 'today', hist: zpLoad('glacier_zp_hist', false)};
 ZP.mine.lists.forEach(function(L){ zpMigrate(L.c); });
+ZP.edit = zpLoad('glacier_zp_edit', null);   // 正在修改哪一組（從我的條件按「修改條件」進來）
 function zpPerName(p){
   if (p === 'now') return '目前';
   for (var i = 0; i < ZP_PER.length; i++) if (ZP_PER[i][0] === p) return ZP_PER[i][1];
@@ -13784,7 +13786,8 @@ var CHANGELOG = [
     '選股專區：「我的條件／條件選股」切換鈕改成跟最新資訊一樣的深藍。',
     '選股專區：篩選結果加一列「大盤（加權指數）」，跟著今日漲跌、近 20 日漲跌一起排序，看得出哪些股票不如大盤。',
     '所有表格的排序符號 ⇅ 統一放在欄名右邊。',
-    '最新資訊：切換按鈕與篩選膠囊的顏色對調。',
+    '最新資訊：切換按鈕改深藍，篩選膠囊改成跟清單膠囊同樣式。',
+    '選股專區：從我的條件按「修改條件」改完後，「儲存修改」會覆蓋原本那組（也可以「另存新組」）。',
     '選股專區：歷史統計的延續符合改用藍綠色；兩個數字太近時上下錯開；條件膠囊的「拿掉」改為「移除」。',
     '新增「更新日誌」頁。']],
   ['2026-11-10', [
@@ -13911,7 +13914,11 @@ function zpBuildHTML(){
     }
   }
   var per = '<div class="zpbox zpper"><div class="zpbar"><i class="zpico set"></i>設定條件</div>' + body + '</div>';
-  var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button><button class="zpgo" id="zpsave">儲存條件</button><button class="zpclr" id="zpclr">清空</button></div>';
+  var edL = ZP.edit != null ? ZP.mine.lists[ZP.edit] : null;
+  if (ZP.edit != null && !edL) ZP.edit = null;
+  var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button>' +
+    (edL ? '<button class="zpgo" id="zpsave">儲存修改</button><button class="zpgo" id="zpsavenew">另存新組</button>' : '<button class="zpgo" id="zpsave">儲存條件</button>') +
+    '<button class="zpclr" id="zpclr">清空</button></div>' + (edL ? '<div class="zpedit">正在修改「' + esc(edL.n) + '」</div>' : '');
   // 2026-11-10 使用者：三個按鈕放在條件前面
   var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds) + '</small>' : '') + '</div>' + btns +
     (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
@@ -14096,20 +14103,27 @@ document.addEventListener('click', function(e){
     save(); renderPick(); return;
   }
   if ((b = t.closest('[data-zprm]'))){ ZP.conds.splice(+b.getAttribute('data-zprm'), 1); save(); renderPick(); return; }
-  if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; save(); renderPick(); return; }
+  if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; ZP.edit = null; zpSave('glacier_zp_edit', null); save(); renderPick(); return; }
   if (t.closest('#zpgo')){
     ZP.ran = true; renderPick();
     var rs = document.querySelector('.zpres');
     if (rs) rs.scrollIntoView({behavior: 'smooth', block: 'start'});
     return;
   }
-  if (t.closest('#zpsave')){
+  if (t.closest('#zpsave') && ZP.edit != null && ZP.mine.lists[ZP.edit]){
+    if (!ZP.conds.length) return;
+    ZP.mine.lists[ZP.edit].c = ZP.conds.slice();
+    ZP.mine.cur = ZP.edit; ZP.edit = null; zpSave('glacier_zp_edit', null);
+    ZP.sub = 'mine'; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return;
+  }
+  if (t.closest('#zpsave') || t.closest('#zpsavenew')){
     if (!ZP.conds.length) return;
     var L = ZP.mine.lists;
     if (L.length >= 5){ alert('最多存 5 組條件，請先到「我的條件」刪掉一組。'); return; }
     var nm = prompt('這組條件的名稱', '清單 ' + (L.length + 1));
     if (nm == null) return;
     L.push({n: (nm.trim() || ('清單 ' + (L.length + 1))).slice(0, 20), c: ZP.conds.slice()});
+    ZP.edit = null; zpSave('glacier_zp_edit', null);
     ZP.mine.cur = L.length - 1; ZP.sub = 'mine'; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return;
   }
   if ((b = t.closest('[data-zpl]'))){ ZP.mine.cur = +b.getAttribute('data-zpl'); ZP.sub = 'mine'; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return; }
@@ -14121,10 +14135,10 @@ document.addEventListener('click', function(e){
     return;
   }
   if (t.closest('#zpdel')){
-    if (confirm('刪除「' + ZP.mine.lists[ZP.mine.cur].n + '」這組條件？')){ ZP.mine.lists.splice(ZP.mine.cur, 1); ZP.mine.cur = 0; save(); renderPick(); }
+    if (confirm('刪除「' + ZP.mine.lists[ZP.mine.cur].n + '」這組條件？')){ ZP.mine.lists.splice(ZP.mine.cur, 1); ZP.mine.cur = 0; ZP.edit = null; zpSave('glacier_zp_edit', null); save(); renderPick(); }
     return;
   }
-  if (t.closest('#zpedit')){ ZP.conds = ZP.mine.lists[ZP.mine.cur].c.slice(); ZP.sub = 'build'; ZP.ran = true; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return; }
+  if (t.closest('#zpedit')){ ZP.conds = ZP.mine.lists[ZP.mine.cur].c.slice(); ZP.edit = ZP.mine.cur; zpSave('glacier_zp_edit', ZP.edit); ZP.sub = 'build'; ZP.ran = true; zpSave('glacier_zp_sub', ZP.sub); save(); renderPick(); return; }
   if ((b = t.closest('[data-zpmf]'))){ ZP.mf = b.getAttribute('data-zpmf'); renderPick(); return; }
   if ((b = t.closest('[data-zpsk]'))){
     var sk = b.getAttribute('data-zpsk'), tg = b.getAttribute('data-zptag');
