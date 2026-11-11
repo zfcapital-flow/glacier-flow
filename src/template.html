@@ -1834,6 +1834,8 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
 .zpsub>button.on{background:#155766;border-color:#155766;color:#fff}
+.infotab{margin:0 0 14px}
+.lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zplists button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}
@@ -4340,7 +4342,8 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 TABS = TABS.filter(function(t){ return ['fav', 'info', 'market', 'rank'].indexOf(t[0]) >= 0; });
-TABS.push(['pick', '選股專區']);   // 2026-11-10 使用者：選股專區（我的條件、條件選股），條件只存在各自的瀏覽器   // 自選清單（2026-11-09 使用者加回）：只存在各自的瀏覽器，不共用
+TABS.push(['pick', '選股專區']);
+TABS.push(['log', '更新日誌']);   // 2026-11-11 使用者：選股專區後面加更新日誌，所有更新都列入   // 2026-11-10 使用者：選股專區（我的條件、條件選股），條件只存在各自的瀏覽器   // 自選清單（2026-11-09 使用者加回）：只存在各自的瀏覽器，不共用
 view = 'info';
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
@@ -4408,7 +4411,7 @@ function buildControls(){
   // **不能在這裡 return 字串就算了。** h 要到函式最後一行才寫進 #controls，
   // 提前 return 等於什麼都沒做，畫面上留著的是前一頁的控制列——
   // 「直接點進去是乾淨的，先去排行榜再回來就冒出三個下拉」就是這樣來的。
-  var bare = (view === 'signal' || view === 'entry' || view === 'etf' || view === 'flip' || view === 'watch' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick');
+  var bare = (view === 'signal' || view === 'entry' || view === 'etf' || view === 'flip' || view === 'watch' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick' || view === 'log');
   if (bare) h = h.replace('<span class="sep"></span>', '');
   if (bare){
     // 先寫 DOM、綁好條件籤，再 return——下面那些綁定都是針對不存在的元素。
@@ -4494,7 +4497,7 @@ function buildControls(){
        '<span class="ctl-label ctl-gap">搜尋</span><span class="kwwrap"><input type="search" id="kw" autocomplete="off" '+
        'placeholder="搜尋子產業 / 股號 / 股名" value="'+esc(kw)+'">'+
        '<div class="kwsug" id="kwsug" style="display:none"></div></span>';
-  if (view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick') h = '';   // 這幾頁不要選股條件那排
+  if (view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick' || view === 'log') h = '';   // 這幾頁不要選股條件那排
   document.getElementById('controls').innerHTML = h;
   // 排行榜、資金流向的工具欄位放大（2026-10-29 使用者）
   document.getElementById('controls').classList.toggle('bigctl', view === 'rank' || isFlowView(view));
@@ -12943,6 +12946,8 @@ var INFO_DAYS = 5;
 // 2026-10-31 使用者：報告之後會大量生產，每區先列最新 INFO_LIM 則，其餘按鈕展開，一頁才不會拉太長
 var INFO_SCR = {};   // 各區框內捲到哪裡
 var INFO_LIM = 20, INFO_MORE = {}, _infoN = null, INFO_G = '', INFO_S = '';
+// 2026-11-10 使用者：最新資訊下面一排按鈕切換「政策專區／重大新聞」，一次看一個（記在這台瀏覽器）
+var INFO_TAB = (function(){ try { return localStorage.getItem('glacier_info_tab') === 'nw' ? 'nw' : 'pl'; } catch (e) { return 'pl'; } })();
 var INFO_PS = '', INFO_PC = '';   // 政策專區（2026-11-05）看哪個來源、哪一類   // INFO_G＝重大新聞看哪一類（個股／總經政策），INFO_S＝哪個大產業
 // 重大新聞（2026-11-03 改成 Seeking Alpha、工商時報國際、科技新報三家 RSS，見 news_kw.py）：
 // 新聞列 [日期, 時間, 來源, 標題, [關鍵字], 連結, 類型, '', '', [公司代號], [13 大產業]]；重訊列第 8 欄是代號、沒有第 9、10 欄。
@@ -13087,8 +13092,9 @@ function renderInfo(){
   var empty = function(t){ return '<div class="ifno">' + t + '</div>'; };
   host.innerHTML =
     '<div class="sahd"><b>最新資訊</b><span>近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
+    '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     // 2026-11-10 使用者：政策專區移到最上面
-    box('政策專區', pol.length,
+    (INFO_TAB !== 'pl' ? '' : box('政策專區', pol.length,
       '<div class="mgopt">' + [['', '全部來源', pol0.length]].concat(Object.keys(psCnt).sort().reverse().map(function(s){ return [s, s, psCnt[s]]; })).map(function(x){
         return '<button class="chip' + (INFO_PS === x[0] ? ' on' : '') + '" data-ips="' + esc(x[0]) + '">' + esc(x[1]) + ' ' + x[2] + '</button>'; }).join('') + '</div>' +
       (pcKeys.length < 2 ? '' : '<div class="mgopt">' + [['', '全部類別']].concat(pcKeys.map(function(c){ return [c, c + ' ' + pcCnt[c]]; })).map(function(x){
@@ -13097,7 +13103,7 @@ function renderInfo(){
       '<table class="iftb"><thead><tr><th>日期</th><th class="l">類別</th><th class="l">標題</th><th class="l">來源</th></tr></thead><tbody>' + cut('pl', pol).map(function(r){   // 2026-11-07 使用者：來源移到最後（同重大新聞）
         return '<tr><td>' + md(r[0]) + ' ' + esc(r[1]) + '</td><td class="l"><span class="ifkw">' + esc(r[3]) + '</span></td>' +
           '<td class="l ifsum"><a class="iflnk" href="' + esc(r[5]) + '" target="_blank" rel="noopener">' + esc(r[4]) + '</a>' + trLine(r[4]) + '</td><td class="l">' + esc(r[2]) + '</td></tr>';
-      }).join('') + '</tbody></table>' + more('pl', pol))) +
+      }).join('') + '</tbody></table>' + more('pl', pol)))) +
     box('藏鋒 AI 報告', reps.length, !reps.length ? empty('這段期間沒有新報告') :
       // 2026-11-02 使用者：檔名都一樣，「個股研究報告」那欄沒意義 → 拿掉，點整列開報告；只有波段報告在股名後標「波段」
       '<table class="iftb"><thead><tr><th class="ifd">日期</th><th class="l">股票</th></tr></thead><tbody>' + cut('rp', reps).map(function(x, i){
@@ -13114,7 +13120,7 @@ function renderInfo(){
         return '<tr><td>' + md(r[1]) + '</td><td class="l">' + (r[5] ? stk(r[5], '券商報告') : r[3] ? esc(r[3]) + (r[4] ? '<span class="etc">' + esc(r[4]) + '</span>' : '') : '—') + '</td>' +
           '<td class="l">' + esc(r[2]) + '</td><td class="l ifsum">' + (r[8] ? '<a class="iflnk" href="' + esc(r[8]) + '" target="_blank" rel="noopener">' : '<a class="iflnk" data-in="' + i + '">') + esc(r[6]) + '</a>' + trLine(r[6]) + '</td></tr>';
       }).join('') + '</tbody></table>' + more('in', ins)) +
-    box('重大新聞', nws.length, (Object.keys(gCnt).length < 2 ? '' : '<div class="mgopt">' + [['', '全部', nws0.length]].concat(Object.keys(gCnt).map(function(g){ return [g, g === '資本支出' ? '重訊・資本支出' : g, gCnt[g]]; })).map(function(x){
+    (INFO_TAB !== 'nw' ? '' : box('重大新聞', nws.length, (Object.keys(gCnt).length < 2 ? '' : '<div class="mgopt">' + [['', '全部', nws0.length]].concat(Object.keys(gCnt).map(function(g){ return [g, g === '資本支出' ? '重訊・資本支出' : g, gCnt[g]]; })).map(function(x){
         return '<button class="chip' + (INFO_G === x[0] ? ' on' : '') + '" data-ig="' + x[0] + '">' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div>') +
       // 2026-11-06 使用者：大產業的編號用「01、02…」（同比較圖），不用 ①②
       (!sOrd.length ? '' : '<div class="mgopt">' + [['', '全部產業']].concat(sOrd.map(function(u){ return [u, u.replace(/^([①-⑳])\s*/, function(m, c){ return ('0' + (c.charCodeAt(0) - 0x245F)).slice(-2) + ' '; }) + ' ' + sCnt[u]]; })).map(function(x){
@@ -13125,7 +13131,7 @@ function renderInfo(){
           '<td class="l">' + coOf(r).map(function(i){ return stk(i, '個股新聞'); }).join('　') + '</td>' +
           '<td class="l">' + supsOf(r).map(function(u){ return '<span class="ifsup">' + esc(u) + '</span>'; }).join('') + '</td>' +
           '<td class="l">' + esc(r[2]) + '</td></tr>';   // 2026-11-08 使用者：重大新聞不顯示關鍵字欄
-      }).join('') + '</tbody></table>' + more('nw', nws)));
+      }).join('') + '</tbody></table>' + more('nw', nws))));
 
   // 2026-11-04 使用者：最新資訊各區也要有自己的推拉條（ownBar：太長才出現、拖到底再拖捲整頁）；每 5 分鐘新聞進來重畫時，各區停在原本捲到的位置
   [].forEach.call(host.querySelectorAll('.ifbox table.iftb'), function(tb){
@@ -13138,6 +13144,7 @@ function renderInfo(){
     var r = nws[+a.getAttribute('data-nw')]; PANEL.openText(r[3], stockName(r[8]) + ' ' + r[8] + '　' + r[0] + ' ' + r[1], r[7]); }; });
   [].forEach.call(host.querySelectorAll('[data-ig]'), function(b){ b.onclick = function(){ INFO_G = b.getAttribute('data-ig'); INFO_MORE.nw = 0; renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-is]'), function(b){ b.onclick = function(){ INFO_S = b.getAttribute('data-is'); INFO_MORE.nw = 0; renderInfo(); }; });
+  [].forEach.call(host.querySelectorAll('[data-itab]'), function(b){ b.onclick = function(){ INFO_TAB = b.getAttribute('data-itab'); try { localStorage.setItem('glacier_info_tab', INFO_TAB); } catch (e) {} renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-ips]'), function(b){ b.onclick = function(){ INFO_PS = b.getAttribute('data-ips'); INFO_PC = ''; INFO_MORE.pl = 0; renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-ipc]'), function(b){ b.onclick = function(){ INFO_PC = b.getAttribute('data-ipc'); INFO_MORE.pl = 0; renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-imore]'), function(b){ b.onclick = function(){ var k = b.getAttribute('data-imore'); INFO_MORE[k] = (INFO_MORE[k] || 0) + 1; renderInfo(); }; });
@@ -13754,6 +13761,35 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '技術面（均線趨勢、股價區間、股價強弱、成交量能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」上市股比加權指數、上櫃股比櫃買指數。',
   '觀測指標（潛在強勢、股價漲幅、均線組合、成交量能）是固定條件，點開後在設定條件按 ▶ 加入。',
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
+// ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
+var CHANGELOG = [
+  ['2026-11-11', [
+    '最新資訊：上方新增「政策專區／重大新聞」切換按鈕，一次看一區。',
+    '自選清單：表頭改成分組——「當日行情」（收盤、今日漲跌）與「區間漲跌幅」（個股、產業、大盤，可切 5／10／20 日），點數字開走勢比較圖。',
+    '選股專區：觀測指標同時選好幾項時，改成任一符合即可（其他條件仍需全部符合）。',
+    '選股專區：「其他」類別配色加深，設定條件的文字加粗。',
+    '新增「更新日誌」頁。']],
+  ['2026-11-10', [
+    '新增「選股專區」：分「我的條件」與「條件選股」兩頁，條件與清單只存在自己的瀏覽器，最多存 5 組。',
+    '選股指標：基本面（獲利能力、財務體質、成長表現、營運動能）、籌碼面（400／1000 張以上大戶持股，可設近 N 週增減、連續 N 週增加或減少）、技術面（均線趨勢、股價區間、股價強弱、成交量能，數字可調）、其他（觀測指標、股價金額、上市櫃時間）。',
+    '選股指標：基本面數字改為級距下拉；ROA／ROE、營收／每股營收成長率、營業利益／每股營業利益成長率各合併為一項。',
+    '選股指標：點開分組自動帶出第一個指標；已加入的條件在設定條件裡反灰；已加入條件依 基本面 → 籌碼面 → 技術面 → 其他 自動排序；四個分類各有配色。',
+    '篩選結果：分「本日新進、持續符合、本日回歸、本日消失」；歷史統計改為「首度符合、延續符合」兩條線，滑鼠移上去看每天檔數；每一欄都能排序。',
+    '個股基本資訊：分「獲利能力、現金流量、財務體質」三組，新增資本報酬、現金流量表、盈餘品質、資本支出、資產負債結構、負債比、合約負債等圖表，月營收與年營收圖一併放入；財報細項補到 2024 年。',
+    '政策專區：新增 IEA，並移到最新資訊最上方。',
+    '大盤觀測：新增美股行情；MMTH 放大圖最新值只標 %。',
+    '盤後觀測：個股列不再顯示訊號標籤。',
+    '每日更新：平日 08:00、15:15、17:50、21:40。']],
+  ['2026-11-09', [
+    '網站上線：最新資訊、自選清單、大盤觀測、盤後觀測。',
+    '自選清單：可建立多個表單，只存在自己的瀏覽器。']]];
+function renderLog(){
+  document.getElementById('view').innerHTML = '<div class="sahd"><b>更新日誌</b><span>每次更新的內容</span></div>' +
+    CHANGELOG.map(function(g){
+      return '<div class="zpbox lgbox"><div class="zpbar"><i class="zpico cond"></i>' + esc(g[0]) + '<small>共 ' + g[1].length + ' 項</small></div>' +
+        '<ul class="lglist">' + g[1].map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }).join('');
+}
 // ── 條件選股 ──
 // 分類配色（2026-11-10 使用者配色規範）：選取＝主色填滿＋白字，未選取＝淡色底＋深色字；設定條件、已加入條件跟著指標所屬分類
 var ZP_CC = [['#155766', '#E9F1F2'], ['#98713B', '#F5EFE4'], ['#416F8E', '#EAF1F6'], ['#4F6470', '#E1E7EB']];   // 2026-11-10 使用者：其他（觀測指標）原本太淡，加深
@@ -14111,6 +14147,7 @@ function refresh(){
   else if (view === 'info') renderInfo();
   else if (view === 'fav') renderFav();
   else if (view === 'pick') renderPick();
+  else if (view === 'log') renderLog();
   else if (view === 'market') document.getElementById('view').innerHTML = '';
   else if (view === 'table') renderTable();
   else if (view === 'bubSector') renderBubbleSector();
