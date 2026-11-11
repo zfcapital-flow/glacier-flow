@@ -13968,7 +13968,7 @@ function zpGroupPick(body){
   if (!(ZP_II && ZP.gm === 'or')) return body;
   var ids = zpGroupIds(ZP.conds);
   var menu = '<span class="zpmenu zpaddg"><button type="button" class="zpaddgb" data-zpmenu="1">＋ 加入條件組 ▾</button><span class="zpmpop">' +
-    ids.map(function(g, i){ return '<button type="button" data-zptg="' + g + '">條件組 ' + (i + 1) + '</button>'; }).join('') +
+    ids.map(function(g, i){ return '<button type="button" data-zptg="' + g + '">' + String.fromCharCode(65 + i) + ' 條件組</button>'; }).join('') +
     '<button type="button" data-zptg="new">＋ 新條件組</button></span></span>';
   return body.replace(/(<button class="zpadd[^"]*"[^>]*>[^<]*<\/button>)/g, '<span class="zpaddh">$1</span>' + menu);
 }
@@ -13989,7 +13989,7 @@ function zpGroupWrap(conds, chips, sc){
     out += (gi ? '<div class="zpand2"><span>或（OR）</span></div>' : '') +
       '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"><div class="zpgch">' +
         '<button type="button" class="zpgck' + (allOff ? '' : ' on') + '" data-zpgoff="' + g + '" data-zpsc="' + (sc || 'b') + '" title="' + (allOff ? '恢復這一組' : '整組暫停') + '">' + (allOff ? '' : '✓') + '</button>' +
-        '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按 ▶ 加進這一組"' : '') + '>條件組 ' + (gi + 1) + '</b><small>（' + idx.length + ' 項條件' + (idx.length > 1 ? '，全部符合' : '') + '）</small>' +
+        '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按 ▶ 加進這一組"' : '') + '>' + String.fromCharCode(65 + gi) + ' 條件組</b><small>（' + idx.length + ' 項條件' + (idx.length > 1 ? '，全部符合' : '') + '）</small>' +
         (cur ? '<em class="zpgnow">加入中</em>' : '') +
         '<button type="button" class="zpgdel" data-zpgdel="' + g + '" data-zpsc="' + (sc || 'b') + '" title="刪除這一組">' +
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>' +
@@ -14017,8 +14017,8 @@ function zpHas(k, p){ return !ZP_II && ZP.conds.some(function(c){ return c.k ===
 function zpGB(k, p){
   if (!ZP_II) return '';
   var ids = zpGroupIds(ZP.conds), on = [];
-  ids.forEach(function(g, i){ if (ZP.conds.some(function(c){ return c.g === g && c.k === k && (p == null || c.p === p); })) on.push(i + 1); });
-  return on.map(function(n){ return '<em class="zpgb">組' + n + '</em>'; }).join('');
+  ids.forEach(function(g, i){ if (ZP.conds.some(function(c){ return c.g === g && c.k === k && (p == null || c.p === p); })) on.push(String.fromCharCode(65 + i)); });
+  return on.map(function(n){ return '<em class="zpgb">' + n + '組</em>'; }).join('');
 }
 // II：同一組裡才去掉重複，別組的同一個條件保留
 function zpUG(){ if (ZP.ug == null){ var ids0 = zpGroupIds(ZP.conds); ZP.ug = ids0.length ? ids0[ids0.length - 1] : ++ZP.gseq; } return ZP.ug; }
