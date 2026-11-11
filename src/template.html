@@ -2043,6 +2043,9 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .mdl{font-size:18.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .mdl i{display:block;font-style:normal;font-weight:400;font-size:15px;color:var(--text-dim)}
 .mgl{stroke:var(--border);stroke-width:1;stroke-dasharray:2 3}
+.cmpbx{position:relative}.cmpsvg .cmphv{stroke:var(--text-dim);stroke-width:1;stroke-dasharray:3 3}
+.cmptip{position:absolute;top:10px;z-index:5;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(4,41,62,.14);padding:8px 12px;font-size:13px;display:flex;flex-direction:column;gap:3px;min-width:150px}
+.cmptip b{font-size:13.5px;margin-bottom:2px}.cmptip span{display:flex;align-items:center;gap:6px;white-space:nowrap}.cmptip i{width:10px;height:10px;border-radius:50%;flex:none}.cmptip em{font-style:normal;margin-left:auto;padding-left:12px;font-weight:700}
 /* 零軸要比一般參考線明顯：買超或賣超全看它，虛線會讀不出來 */
 .mzero{stroke:var(--text-dim);stroke-width:1.2;opacity:.65}
 /* 搜尋候選清單 */
@@ -4367,7 +4370,8 @@ var RKMETRICS = {
   // 2026-11-02 晚使用者：「大戶」不再是獨立的排行，做進個股別的指標最後一個（選了就換成大戶九宮格那一頁）
   stock:  [['chg1','今日漲跌','%',2],['chg5','5 日漲幅','%',2],['chg10','10 日漲幅','%',2],
            ['n1','法人買賣超 · 近 1 日','億',1],['n5','法人買賣超 · 近 5 日','億',1],['n10','法人買賣超 · 近 10 日','億',1],
-           ['accel','力道變化 · 近 5 日 vs 近 20 日','億/天',2],['streak','法人連續買賣超 · 天數','天',0],['bh','大戶持股 · 集保週','',0]]
+           ['accel','力道變化 · 近 5 日 vs 近 20 日','億/天',2],['streak','法人連續買賣超 · 天數','天',0],['bh','大戶持股 · 集保週','',0],
+           ['mg','融資維持率','',0]]   // 2026-11-11 使用者：融資維持率從「排行」移到個股別的指標
 };
 var openSet = {};
 var groups = [];   // 換日期時重建
@@ -4516,7 +4520,6 @@ function buildControls(){
          '<option value="sector"'+(rkMode==='sector'?' selected':'')+'>子產業</option>'+
          // 2026-11-02 晚使用者：排行只留 產業別／個股別／融資維持率，大戶併進個股別的指標
          '<option value="stock"'+(rkMode==='stock'?' selected':'')+'>個股別</option>'+
-         '<option value="mg"'+(rkMode==='mg'?' selected':'')+'>融資維持率</option>'+
          '</select>'+
          (rkMode === 'mg' ? '' : '<span class="ctl-label ctl-gap">指標</span><select class="chip" id="rkmetric">'+
          RKMETRICS[rkMode].map(function(m){
@@ -7611,8 +7614,38 @@ function cmpHTML(){
       '<text x="' + (px + nameW / 2).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend" text-anchor="middle" fill="' + (solid ? '#fff' : e.c) + '">' + esc(e.n) + '</text>' +   // 2026-11-07 使用者：名稱在膠囊裡置中
       '<text x="' + (px + nameW + 8).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend cmpv ' + (e.v > 0 ? 'up' : e.v < 0 ? 'down' : '') + '" text-anchor="start">' + vs + '</text>';   // 2026-11-06 使用者：報酬率更靠左，緊貼在名稱後面
   });
-  return '<div class="cmpwrap">' + head + '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cmpsvg">' + g + '</svg></div>';
+  // 2026-11-11 使用者：滑鼠移到圖上，顯示那一天（盤中＝那個時間）每條線的數值
+  g += '<line class="cmphv" x1="0" x2="0" y1="' + PT + '" y2="' + (H - PB) + '" style="display:none"/>';
+  var hd = esc(JSON.stringify({W: W, PL: PL, PR: PR, x0: x0, x1: x1, lab: CMP.rng === 0 ? null : cmpDays(),
+    s: S.map(function(s){ return {n: nm(s), c: s.col, p: s.pts}; })}));
+  return '<div class="cmpwrap">' + head + '<div class="cmpbx"><svg viewBox="0 0 ' + W + ' ' + H + '" class="cmpsvg" data-cmph="' + hd + '">' + g + '</svg><div class="cmptip" style="display:none"></div></div></div>';
 }
+document.addEventListener('mousemove', function(e){
+  var s = e.target.closest && e.target.closest('.cmpsvg');
+  [].forEach.call(document.querySelectorAll('.cmpsvg'), function(sv){
+    if (sv === s) return;
+    var l = sv.querySelector('.cmphv'), tp = sv.parentNode.querySelector('.cmptip');
+    if (l) l.style.display = 'none'; if (tp) tp.style.display = 'none';
+  });
+  if (!s || !s.getAttribute('data-cmph')) return;
+  var D = s._cd || (s._cd = JSON.parse(s.getAttribute('data-cmph'))), r = s.getBoundingClientRect();
+  var vx = (e.clientX - r.left) / r.width * D.W;
+  if (vx < D.PL - 4 || vx > D.W - D.PR + 4) return;
+  var xv = D.x0 + (vx - D.PL) / (D.W - D.PL - D.PR) * (D.x1 - D.x0);
+  var best = null;
+  D.s.forEach(function(se){ se.p.forEach(function(q){ if (best == null || Math.abs(q[0] - xv) < Math.abs(best - xv)) best = q[0]; }); });
+  if (best == null) return;
+  var rows = D.s.map(function(se){ var hit = null; se.p.forEach(function(q){ if (q[0] === best) hit = q[1]; }); return {n: se.n, c: se.c, v: hit}; })
+    .filter(function(o){ return o.v != null; }).sort(function(a, b){ return b.v - a.v; });
+  var px = D.PL + (best - D.x0) / (D.x1 - D.x0) * (D.W - D.PL - D.PR), l = s.querySelector('.cmphv'), tp = s.parentNode.querySelector('.cmptip');
+  l.setAttribute('x1', px); l.setAttribute('x2', px); l.style.display = '';
+  var when = D.lab ? (D.lab[best] || '').replace(/-/g, '/') : (9 + Math.floor(best / 60)) + ':' + ('0' + Math.round(best % 60)).slice(-2);
+  tp.innerHTML = '<b>' + esc(when) + '</b>' + rows.map(function(o){
+    return '<span><i style="background:' + o.c + '"></i>' + esc(o.n) + '<em class="' + (o.v > 0 ? 'up' : o.v < 0 ? 'down' : '') + '">' + (o.v > 0 ? '+' : '') + o.v.toFixed(1) + '%</em></span>'; }).join('');
+  tp.style.display = '';
+  var left = px / D.W * r.width, w = tp.offsetWidth;
+  tp.style.left = (left + 14 + w > r.width ? left - 14 - w : left + 14) + 'px';
+});
 function cmpPaint(){ var b = document.getElementById('cmpbox'); if (b) b.innerHTML = cmpHTML(); }
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target && e.target.id === 'cmpedin'){ e.preventDefault(); var b = document.querySelector('#cmpmodal [data-cmpedadd]'); if (b) b.click(); } });
 // 產業輪動每組的「比較圖」：跳出視窗（點外面、✕、Esc 關）。ENTRY_GRPS 由 renderEntry 每次重畫時填
@@ -13309,7 +13342,7 @@ function renderMgRank(host){
   if (!M && (BUNDLE.fin || {}).mgc){ host.innerHTML = '<div class="sahd"><b>融資維持率</b><span>' + esc(curDate) + ' 沒有融資維持率資料（只留最近 60 個交易日）</span></div>'; return; }
   if (!M || !M.s){
     host.innerHTML = '<div class="empty">融資資料載入中…</div>';
-    setTimeout(function(){ if (view === 'rank' && rkMode === 'mg') renderMgRank(host); }, 800);
+    setTimeout(function(){ if (view === 'rank' && (rkMode === 'mg' || (rkMode === 'stock' && rkMetric === 'mg'))) renderMgRank(host); }, 800);
     return;
   }
   var all = Object.keys(M.s).filter(function(id){ return inUniverse(id); }), big = all.filter(function(id){ return M.s[id][4] >= 1000; });
@@ -13358,7 +13391,7 @@ function renderMgRank(host){
 function renderRank(){
   var host = document.getElementById('view');
   if (rkMode === 'bh' || (rkMode === 'stock' && rkMetric === 'bh')){ renderBhRank(host); return; }
-  if (rkMode === 'mg'){ renderMgRank(host); return; }
+  if (rkMode === 'mg' || (rkMode === 'stock' && rkMetric === 'mg')){ renderMgRank(host); return; }
   var meta = RKMETRICS[rkMode].filter(function(m){ return m[0]===rkMetric; })[0];
   var items;
   if (rkMode === 'sector'){
@@ -14855,7 +14888,7 @@ function pJumpDefault(){
   if (view === 'flip') return '主力分點';
   if (view === 'rank'){
     if (rkMode === 'bh' || rkMetric === 'bh') return '大戶持股';
-    if (rkMode === 'mg') return '融資融券';
+    if (rkMode === 'mg' || rkMetric === 'mg') return '融資融券';
     return /^chg|^r\d/.test(rkMetric) ? '量價型態' : '法人買賣';
   }
   return null;
