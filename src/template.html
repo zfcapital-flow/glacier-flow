@@ -1860,7 +1860,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpsel .zpchips{flex-direction:column;align-items:stretch}.zpsel .zpchip{border-radius:10px;padding:9px 14px}.zpsel .zpchip b{margin-left:auto}   /* 2026-11-11 使用者：已加入條件一個一排、條列式 */
 .zpgm{margin-left:auto;display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;gap:2px}
 .zpgm button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:#E4C891;border-radius:999px;padding:4px 14px;cursor:pointer}.zpgm button.on{background:#fff;color:var(--navy)}
-.zpgcard{border:1px solid #c9d6e3;border-radius:12px;background:#F7FAFD;overflow:visible}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
+.zpgcard{border:1px solid #c9d6e3;border-radius:12px;background:#F7FAFD;overflow:visible}.zpgb{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 7px;margin:0 3px 0 0;vertical-align:1px;white-space:nowrap}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
 .zpgch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #dde6ef}.zpgch b{font-size:15px;color:var(--navy)}.zpgch small{font-size:13px;color:var(--text-mid)}
 .zpgck{width:20px;height:20px;border-radius:5px;border:1.5px solid #155766;background:#fff;color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0;flex:none}.zpgck.on{background:#155766}
 .zpgdel{margin-left:auto;border:0;background:none;color:#b04a3a;cursor:pointer;padding:2px;display:inline-flex}
@@ -13683,7 +13683,7 @@ function zpUse(){ ZP_II = view === 'pick2'; ZP = ZP_II ? ZP2 : ZP1; }
 // II：新加入的條件標群組——交集＝自己一組；聯集＝放進目前的聯集組（組內任一符合）
 function zpTag(arr){
   if (!ZP_II) return arr;
-  if (ZP.ug == null){ var ids0 = zpGroupIds(ZP.conds); ZP.ug = ids0.length ? ids0[ids0.length - 1] : ++ZP.gseq; }
+  zpUG();
   arr.forEach(function(c){ c.g = ZP.ug; delete c.u; });
   return arr;
 }
@@ -14012,7 +14012,17 @@ function zpValBox(k, d){
   return '<select class="zpv zplv">' + L.map(function(x){ return '<option value="' + x + '"' + (x === pick ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
 }
 function zpCur(k, p){ return ZP.conds.filter(function(c){ return c.k === k && c.p === p; })[0] || {}; }   // 已加入的那列顯示加入時的數字
-function zpHas(k, p){ return ZP.conds.some(function(c){ return c.k === k && c.p === p; }); }   // 已加入的條件在設定條件裡反灰（2026-11-10 使用者）
+function zpHas(k, p){ return !ZP_II && ZP.conds.some(function(c){ return c.k === k && c.p === p; }); }
+// II：這個條件（k＋p，p 省略＝不分期別）在哪幾個條件組 → 「組1 組3」小標
+function zpGB(k, p){
+  if (!ZP_II) return '';
+  var ids = zpGroupIds(ZP.conds), on = [];
+  ids.forEach(function(g, i){ if (ZP.conds.some(function(c){ return c.g === g && c.k === k && (p == null || c.p === p); })) on.push(i + 1); });
+  return on.map(function(n){ return '<em class="zpgb">組' + n + '</em>'; }).join('');
+}
+// II：同一組裡才去掉重複，別組的同一個條件保留
+function zpUG(){ if (ZP.ug == null){ var ids0 = zpGroupIds(ZP.conds); ZP.ug = ids0.length ? ids0[ids0.length - 1] : ++ZP.gseq; } return ZP.ug; }
+function zpKeep(x){ return ZP_II && x.g !== zpUG(); }   // 已加入的條件在設定條件裡反灰（2026-11-10 使用者）
 function zpBuildHTML(){
   // 2026-11-10 使用者：①分組改成跟整塊一樣寬、點開後下面條列指標；②一次只顯示一個選的指標（像 EPS 那張），沒有打勾框；三塊都是藍 BAR
   var cat = ZP_CATS[ZP.cat] || ZP_CATS[0];
@@ -14034,8 +14044,8 @@ function zpBuildHTML(){
   var k = ZP_M[ZP.sel] ? ZP.sel : null, body = '<div class="pempty">先在左邊點選指標。</div>';
   if (ZP.sel === '__obs'){
     body = '<div class="zpmh2"' + zpCS('__obs') + '><i class="zpgi obs"></i>觀測指標</div>' + ['o_strong', 'o_high', 'o_sx', 'o_vol'].map(function(fk){
-      var on = ZP.conds.some(function(c){ return c.k === fk; });
-      return '<div class="zprow' + (on ? ' added' : '') + '"><span class="zppn">' + esc(ZP_M[fk].n) + '</span><span class="zpu"></span><button class="zpadd" data-zpfix="' + fk + '" title="加入條件">▶</button></div>';
+      var on = !ZP_II && ZP.conds.some(function(c){ return c.k === fk; });
+      return '<div class="zprow' + (on ? ' added' : '') + '"><span class="zppn">' + esc(ZP_M[fk].n) + zpGB(fk) + '</span><span class="zpu"></span><button class="zpadd" data-zpfix="' + fk + '" title="加入條件">▶</button></div>';
     }).join('');
   }
   if (k){
@@ -14046,20 +14056,20 @@ function zpBuildHTML(){
       body += '<div class="zptr" data-zpk="' + k + '">' + zpDefRules(k).map(function(R, q){
         var cur = ZP.conds.filter(function(x){ return x.k === k && x.p === 'r' + q; })[0];
         if (cur && cur.r && cur.r[0]) R = cur.r[0];
-        return '<div class="zptrr' + (cur ? ' added' : '') + '"><span>' + esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + x + '" value="' + R.p[x] + '">'; }) + '</span>' +
+        return '<div class="zptrr' + (cur && !ZP_II ? ' added' : '') + '"><span>' + zpGB(k, 'r' + q) + esc(R.t).replace(/\{(\w+)\}/g, function(mm, x){ return '<input class="zptrv" type="number" step="any" data-zptrp="' + x + '" value="' + R.p[x] + '">'; }) + '</span>' +
           '<button class="zpadd zpaddr" data-zpq="' + q + '" title="加入條件">▶</button></div>';
       }).join('') + '</div>';
     } else {
       if (k === 'h400' || k === 'h1000'){
         var ud = '<select class="zpdir"><option value="up">增加</option><option value="dn">減少</option></select>';
-        body += '<div class="zprow zprow2' + (zpHas(k, 'chg') ? ' added' : '') + '" data-zpk="' + k + '" data-zpp="chg"><span class="zppn">近</span><input class="zpn" type="number" min="1" max="26" step="1" value="4"><span>週</span>' + ud +
+        body += '<div class="zprow zprow2' + (zpHas(k, 'chg') ? ' added' : '') + '" data-zpk="' + k + '" data-zpp="chg"><span class="zppn">' + zpGB(k, 'chg') + '近</span><input class="zpn" type="number" min="1" max="26" step="1" value="4"><span>週</span>' + ud +
                 '<input class="zpv" type="number" step="any" value="0.5"><span class="zpu">個百分點以上</span><button class="zpadd" title="加入條件">▶</button></div>' +
-                '<div class="zprow zprow2' + (zpHas(k, 'str') ? ' added' : '') + '" data-zpk="' + k + '" data-zpp="str"><span class="zppn">連續</span><input class="zpn" type="number" min="1" max="26" step="1" value="3"><span>週</span>' + ud +
+                '<div class="zprow zprow2' + (zpHas(k, 'str') ? ' added' : '') + '" data-zpk="' + k + '" data-zpp="str"><span class="zppn">' + zpGB(k, 'str') + '連續</span><input class="zpn" type="number" min="1" max="26" step="1" value="3"><span>週</span>' + ud +
                 '<span class="zpu"></span><button class="zpadd" title="加入條件">▶</button></div>';
       }
       var rowsOf = function(kk){
         return ps.map(function(p){
-          return '<div class="zprow' + (zpHas(kk, p[0]) ? ' added' : '') + '" data-zpk="' + kk + '" data-zpp="' + p[0] + '"><span class="zppn">' + p[1] + '</span>' +
+          return '<div class="zprow' + (zpHas(kk, p[0]) ? ' added' : '') + '" data-zpk="' + kk + '" data-zpp="' + p[0] + '"><span class="zppn">' + p[1] + zpGB(kk, p[0]) + '</span>' +
             '<select class="zpop"><option value="gt">大於</option><option value="lt"' + (zpCur(kk, p[0]).op === 'lt' ? ' selected' : '') + '>小於</option></select>' + zpValBox(kk, zpCur(kk, p[0]).v != null ? zpCur(kk, p[0]).v : dv(kk)) + '<span class="zpu">' + ZP_M[kk].u + '</span>' +
             '<button class="zpadd" title="加入條件">▶</button></div>';
         }).join('');
@@ -14244,7 +14254,7 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('[data-zpgrp]')) && ((ZP_CATS[ZP.cat] || {}).g || [])[+b.getAttribute('data-zpgrp')].fx){ ZP.grp = +b.getAttribute('data-zpgrp'); ZP.sel = '__obs'; save(); renderPick(); return; }
   if ((b = t.closest('[data-zpfix]'))){
     var fx = b.getAttribute('data-zpfix');
-    ZP.conds = ZP.conds.filter(function(x){ return x.k !== fx; }).concat(zpTag([{k: fx, p: 'now', op: 'is', r: zpDefRules(fx)}]));
+    ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || x.k !== fx; }).concat(zpTag([{k: fx, p: 'now', op: 'is', r: zpDefRules(fx)}]));
     save(); renderPick(); return;
   }
   // 2026-11-10 使用者：點開分組，設定條件自動帶出該組第一個指標；收起來才清空
@@ -14252,7 +14262,7 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('[data-zpchk]'))){
     var fk = b.getAttribute('data-zpchk');
     if ((ZP_M[fk] || {}).fix){
-      ZP.conds = ZP.conds.filter(function(x){ return x.k !== fk; }).concat(zpTag([{k: fk, p: 'now', op: 'is', r: zpDefRules(fk)}]));
+      ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || x.k !== fk; }).concat(zpTag([{k: fk, p: 'now', op: 'is', r: zpDefRules(fk)}]));
       save(); renderPick(); return;
     }
     ZP.sel = fk;
@@ -14263,7 +14273,7 @@ document.addEventListener('click', function(e){
     var rw = b.closest('.zptrr'), kr = b.closest('.zptr').getAttribute('data-zpk'), qi = +b.getAttribute('data-zpq'), R1 = zpDefRules(kr)[qi], bad1 = false;
     [].forEach.call(rw.querySelectorAll('[data-zptrp]'), function(x){ var v = parseFloat(x.value); if (isNaN(v)) bad1 = true; else R1.p[x.getAttribute('data-zptrp')] = v; });
     if (bad1) return;
-    ZP.conds = ZP.conds.filter(function(x){ return !(x.k === kr && x.p === 'r' + qi); }).concat(zpTag([{k: kr, p: 'r' + qi, op: 'is', r: [R1]}]));
+    ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || !(x.k === kr && x.p === 'r' + qi); }).concat(zpTag([{k: kr, p: 'r' + qi, op: 'is', r: [R1]}]));
     save(); renderPick(); return;
   }
   if ((b = t.closest('.zpaddt'))){
@@ -14273,7 +14283,7 @@ document.addEventListener('click', function(e){
       if (isNaN(v)) bad = true; else rs[+s[0]].p[s[1]] = v;
     });
     if (bad || !rs.some(function(R){ return R.on; })) return;
-    ZP.conds = ZP.conds.filter(function(x){ return x.k !== kt; }).concat(zpTag([{k: kt, p: 'now', op: 'is', r: rs}]));
+    ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || x.k !== kt; }).concat(zpTag([{k: kt, p: 'now', op: 'is', r: rs}]));
     save(); renderPick(); return;
   }
   if ((b = t.closest('.zpadd'))){
@@ -14282,12 +14292,12 @@ document.addEventListener('click', function(e){
     if (p === 'chg' || p === 'str'){
       c = {k: k2, p: p, n: parseInt(row.querySelector('.zpn').value, 10), dir: row.querySelector('.zpdir').value, v: p === 'chg' ? parseFloat(row.querySelector('.zpv').value) : 0};
       if (!(c.n >= 1) || isNaN(c.v)) return;
-      ZP.conds = ZP.conds.filter(function(x){ return !(x.k === c.k && x.p === c.p && x.dir === c.dir); }).concat(zpTag([c]));
+      ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || !(x.k === c.k && x.p === c.p && x.dir === c.dir); }).concat(zpTag([c]));
       save(); renderPick(); return;
     }
     c = {k: k2, p: p, op: row.querySelector('.zpop').value, v: parseFloat(row.querySelector('.zpv').value)};
     if (isNaN(c.v)) return;
-    ZP.conds = ZP.conds.filter(function(x){ return !(x.k === c.k && x.p === c.p); }).concat(zpTag([c]));
+    ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || !(x.k === c.k && x.p === c.p); }).concat(zpTag([c]));
     save(); renderPick(); return;
   }
   if ((b = t.closest('[data-zprm]'))){ ZP.conds.splice(+b.getAttribute('data-zprm'), 1); save(); renderPick(); return; }
