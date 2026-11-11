@@ -13590,7 +13590,7 @@ var ZP_TR = {
          {t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 5, b: 20, c: 60}, f: 'maStack'}],
   t_range: [{t: '近 {a} 日最高價等於近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
             {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-            {t: '收盤價創近 {w} 日收盤新高', p: {w: 60}, f: 'breakHigh'}],
+            {t: '當日收盤價 > {w} 日區內最高價（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: 55, a: 8, b: 21, c: 55}, f: 'breakRise'}],   // 2026-11-11 使用者指定這條
   t_rs: [{t: '近 {n} 日漲跌幅介於 {lo}% ～ {hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
          {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'}],
   t_vol: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'}],
@@ -13603,7 +13603,14 @@ var ZP_TR = {
 // 舊的條件（技術面原本是潛在強勢、股價漲幅、均線組合）改名成觀測指標，存在瀏覽器的清單照樣能用
 function zpMigrate(cs){
   var M = {t_strong: 'o_strong', t_high: 'o_high', t_sx: 'o_sx'};
-  (cs || []).forEach(function(c){ if (M[c.k]){ c.k = M[c.k]; c.r = zpDefRules(c.k); } });
+  (cs || []).forEach(function(c){
+    if (M[c.k]){ c.k = M[c.k]; c.r = zpDefRules(c.k); }
+    // 2026-11-11：股價區間第三條「突破前 N 日高點」換成「當日收盤價 > N 日區內最高價（均線全部上揚）」，舊的存檔一起換
+    if (c.k === 't_range' && c.r && c.r[0] && c.r[0].f === 'breakHigh'){
+      var w = +c.r[0].p.w || 55;
+      c.r = [{f: 'breakRise', on: 1, t: '當日收盤價 > {w} 日區內最高價（{a}MA & {b}MA & {c}MA 全部上揚）', p: {w: w, a: 8, b: 21, c: 55}}];
+    }
+  });
   return cs;
 }
 function zpRuleText(tpl, p){ return tpl.replace(/\{(\w+)\}/g, function(m, k){ return p[k]; }); }
@@ -13653,9 +13660,9 @@ function zpTechCheck(id, c, date){
     // 2026-11-11 使用者：B 條件組要對得上原本三線開花 → 收盤價 ≥ 前 (N−1) 個交易日的最高「收盤價」（原本是比盤中最高價、嚴格大於）
     else if (R.f === 'breakHigh'){ a = mx(C, i - +P.w + 1, i - 1); ok = a != null && C[i] >= a; }
     else if (R.f === 'newHigh'){ a = mx(Hh, i - +P.a + 1, i); b = mx(Hh, i - +P.w + 1, i); ok = a != null && b != null && a >= b; }
-    else if (R.f === 'breakRise'){
-      a = mx(Hh, i - +P.w, i - 1);
-      ok = a != null && C[i] > a && [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; });
+    else if (R.f === 'breakRise'){   // 收盤價 ≥ 前 (N−1) 日最高收盤價（對齊原本的算法），且三條均線都比前一天高
+      a = mx(C, i - +P.w + 1, i - 1);
+      ok = a != null && C[i] >= a && [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; });
     }
     else if (R.f === 'volX'){
       var s = 0, k = 0;
@@ -13703,7 +13710,7 @@ function zpCondText(c){
   if (m.fix) return m.n;
   if (c.p === 'chg') return m.n + '近 ' + c.n + ' 週' + (c.dir === 'dn' ? '減少' : '增加') + ' ' + c.v + ' 個百分點以上';
   if (c.p === 'str') return m.n + '連續 ' + c.n + ' 週' + (c.dir === 'dn' ? '減少' : '增加');
-  if (m.b) return m.n + '：' + (c.r || []).filter(function(R){ return R.on; }).map(function(R){ return zpRuleText(R.t.replace(/（.*）$/, ''), R.p); }).join('、');
+  if (m.b) return m.n + '：' + (c.r || []).filter(function(R){ return R.on; }).map(function(R){ return zpRuleText(R.t, R.p); }).join('、');
   return m.n + (m.now ? '' : zpPerName(c.p)) + (c.op === 'lt' ? '小於 ' : '大於 ') + c.v + (m.u === '%' ? '%' : ' ' + m.u);
 }
 function zpColName(c){
