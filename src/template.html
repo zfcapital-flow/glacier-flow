@@ -1870,10 +1870,10 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpgm button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:#E4C891;border-radius:999px;padding:4px 14px;cursor:pointer}.zpgm button.on{background:#fff;color:var(--navy)}
 .zpto{margin:10px 0 4px}.zpto label{display:block;font-size:13.5px;color:var(--text-dim);margin:0 0 5px}.zpto select{width:100%;font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);cursor:pointer}
 .zpcm .zpgch small{margin-left:4px}.zpcmtag{margin-left:auto;font-size:13px;font-weight:700;color:#155766;letter-spacing:.5px}
-.zpors{margin:16px 2px 8px}.zpors b{display:block;font-size:15px}.zpors small{font-size:13px;color:var(--text-dim)}
+.zpors{margin:16px 2px 8px}.zporsk{cursor:pointer;margin:16px 0 8px;padding:8px 10px;border:1px dashed #C9D1D6;border-radius:10px}.zporsk:hover{border-color:#155766}.zporsk.cur{border:2px solid #155766;background:#E3EEF0}.zpors b{display:block;font-size:15px}.zpors small{font-size:13px;color:var(--text-dim)}
 .zpnewg2{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:10px 0 0;font:inherit;font-size:14.5px;padding:8px;border:1px solid #C9D1D6;border-radius:999px;background:#fff;color:#1D3A48;cursor:pointer}.zpnewg2:hover{border-color:#155766;color:#155766}
 .zpgcard{border:1px solid #c9d6e3;border-radius:12px;background:#F7FAFD;overflow:visible}.zpgempty{font-size:13.5px;color:var(--text-dim);padding:4px 2px}.zpaddgb.has{width:auto;min-width:26px;padding:0 7px;font-size:12.5px;background:#155766}.zpaddg .zpmpop button.on{color:#155766;font-weight:700}
-.zpgb{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:0 5px;margin:0 2px 0 0;vertical-align:1px;white-space:nowrap}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
+.zpgb{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:0 5px;margin:0 2px 0 0;vertical-align:1px;white-space:nowrap}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766;background:#E3EEF0;box-shadow:0 2px 10px rgba(21,87,102,.18)}.zpgcard.cur>.zpgch{background:#155766;border-bottom-color:#155766;border-radius:10px 10px 0 0}.zpgcard.cur>.zpgch b,.zpgcard.cur>.zpgch small,.zpgcard.cur .zpcmtag{color:#fff}.zpgcard.cur .zpgnow{background:#fff;color:#155766}.zpgcard.cur .zpgdel{color:#fff}.zpgcard.cur .zpgck{border:1.5px solid #fff}[data-zpcard]{cursor:pointer}[data-zpcard]:not(.cur):hover{border-color:#155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
 .zpgch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #dde6ef}.zpgch b{font-size:15px;color:var(--navy)}.zpgch small{font-size:13px;color:var(--text-mid)}
 .zpgck{width:20px;height:20px;border-radius:5px;border:1.5px solid #155766;background:#fff;color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0;flex:none}.zpgck.on{background:#155766}
 .zpgdel{margin-left:auto;border:0;background:none;color:#b04a3a;cursor:pointer;padding:2px;display:inline-flex}
@@ -14132,7 +14132,7 @@ function zpGroupWrap(conds, chips, sc){
   var head = '';
   if (hideEmpty || cidx.length){
     var cOff = cidx.length && cidx.every(function(j){ return conds[j].off; }), cCur = hideEmpty && zpUG() === 0;
-    head = '<div class="zpgcard zpcm' + (cOff ? ' off' : '') + (cCur ? ' cur' : '') + '"><div class="zpgch">' +
+    head = '<div class="zpgcard zpcm' + (cOff ? ' off' : '') + (cCur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="0" title="點一下：之後在設定條件按＋加進共同條件"' : '') + '><div class="zpgch">' +
       (cidx.length ? '<button type="button" class="zpgck' + (cOff ? '' : ' on') + '" data-zpgoff="0" data-zpsc="' + (sc || 'b') + '" title="' + (cOff ? '恢復共同條件' : '共同條件整組暫停') + '">' + (cOff ? '' : '✓') + '</button>' : '') +
       '<b' + (sc !== 'm' ? ' data-zpgcur="0" title="點一下：之後按＋加進共同條件"' : '') + '>共同條件</b><small>全部必須符合 · ' + cidx.length + ' 項</small>' +
       (cCur ? '<em class="zpgnow">加入中</em>' : '') + '<span class="zpcmtag">AND</span></div>' +
@@ -14141,11 +14141,11 @@ function zpGroupWrap(conds, chips, sc){
   ids.forEach(function(g, gi){
     var idx = [];
     conds.forEach(function(c, j){ if (c.g === g) idx.push(j); });
-    if (hideEmpty && !idx.length && g !== ZP.newg) return;
+    if (hideEmpty && !idx.length && g !== ZP.newg && g !== zpUG()) return;   // 目前選到的那組就算是空的也列出來
     var allOff = idx.length && idx.every(function(j){ return conds[j].off; });
     var cur = hideEmpty && g === zpUG();
     out += (shown++ ? '<div class="zpand2"><span>或（OR）</span></div>' : '') +
-      '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"><div class="zpgch">' +
+      '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : '') + '><div class="zpgch">' +
         '<button type="button" class="zpgck' + (allOff ? '' : ' on') + '" data-zpgoff="' + g + '" data-zpsc="' + (sc || 'b') + '" title="' + (allOff ? '恢復這一組' : '整組暫停') + '">' + (allOff ? '' : '✓') + '</button>' +
         '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按＋加進這一組"' : '') + '>' + String.fromCharCode(65 + gi) + ' 條件組</b><small>（' + idx.length + ' 項條件' + (idx.length > 1 ? '，全部符合' : '') + '）</small>' +
         (cur ? '<em class="zpgnow">加入中</em>' : '') +
@@ -14153,7 +14153,7 @@ function zpGroupWrap(conds, chips, sc){
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>' +
         '<div class="zpgcl">' + (idx.length ? mk(idx) : '<div class="zpgempty">尚未加入條件</div>') + '</div></div>';
   });
-  var orh = '<div class="zpors"><b>任一條件組</b><small>只要符合其中一組即可</small></div>';
+  var orh = '<div class="zpors' + (hideEmpty ? ' zporsk" data-zpors="1" title="點一下：之後在設定條件按＋加進條件組' : '') + '"><b>任一條件組</b><small>只要符合其中一組即可</small></div>';
   if (!hideEmpty) return head + (out && head ? orh : '') + out;
   return head + orh + out +
     '<button type="button" class="zpnewg2" id="zpnewg"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增條件組</button>';
@@ -14260,7 +14260,7 @@ function zpBuildHTML(){
     }
   }
   var per = '<div class="zpbox zpper"><div class="zpbar"><i class="zpico set"></i>設定條件' +
-    '</div>' + zpGroupPick(ZP_II ? body.replace(/(<div class="zpmh2"[^>]*>[\s\S]*?<\/div>)/, function(m){ return m + zpToSel(); }) : body) + '</div>';
+    '</div>' + zpGroupPick(body) + '</div>';
   var edL = ZP.edit != null ? ZP.mine.lists[ZP.edit] : null;
   if (ZP.edit != null && !edL) ZP.edit = null;
   // 2026-11-11 使用者設計稿：按鈕列放在條件下面；左邊新增條件組、清空，右邊儲存條件、開始選股（深色）
@@ -14426,6 +14426,17 @@ document.addEventListener('click', function(e){
   }
   if ((b = t.closest('[data-zpmenu]'))){ b.parentNode.classList.toggle('open'); return; }
   if ((b = t.closest('[data-zpgm]'))){ ZP.gm = b.getAttribute('data-zpgm'); renderPick(); return; }
+  // 2026-11-11 使用者：先點右邊的方框（共同條件或條件組）選要加到哪裡，再到設定條件按＋
+  if (ZP_II && (b = t.closest('[data-zpcard]')) && !t.closest('button,[data-zptog],[data-zprm]')){ ZP.ug = +b.getAttribute('data-zpcard'); renderPick(); return; }
+  if (ZP_II && t.closest('[data-zpors]')){   // 點「任一條件組」：有條件的第一組；都沒有就開一組空的
+    var og = zpGroupIds(ZP.conds).filter(function(g){ return ZP.conds.some(function(c){ return c.g === g; }); })[0];
+    if (og == null){
+      og = zpGroupIds(ZP.conds)[0];
+      if (og == null){ og = ++ZP.gseq; ZP.gl.push(og); }
+      ZP.newg = og;
+    }
+    ZP.ug = og; save(); renderPick(); return;
+  }
   if ((b = t.closest('[data-zpgcur]'))){ ZP.ug = +b.getAttribute('data-zpgcur'); renderPick(); return; }   // 點條件組標題＝之後 ▶ 加進這一組
   if ((b = t.closest('[data-zptg]'))){   // 加入條件組：已在那一組＝拿掉；不在＝照原本的 ▶ 加進那一組
     var tg = b.getAttribute('data-zptg'), hb = b.closest('.zpmenu').previousElementSibling, ab = hb && hb.querySelector('button'), key = zpRowKey(ab);
