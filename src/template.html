@@ -1850,6 +1850,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpsel .zpbar{white-space:nowrap}.zpsel .zpbar small{white-space:normal;line-height:1.4}.zpchip{cursor:pointer;user-select:none}.zpchip.off{background:#fff!important;border-style:dashed;color:var(--text-dim)!important;opacity:.75}.zpchip.off .zpgi{filter:grayscale(1);opacity:.6}
 .zpsel .zpbtns{flex-wrap:wrap}.zpgo,.zpclr{white-space:nowrap}
 .zpsel .zpbtns.zpbtn2{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--border);border-bottom:0;align-items:center;gap:8px;flex-wrap:wrap}
+.zpsel .zpbtns.zpbtn2.zptop{margin:0 0 14px;padding:0 0 14px;border-top:0;border-bottom:1px solid var(--border)}
 .zpbtn2 .zpbl,.zpbtn2 .zpbr{display:flex;align-items:center;gap:6px}.zpbtn2 .zpbr{margin-left:auto}
 .zpbtn2 .zpgo{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#1D3A48;font-size:14px;font-weight:500;border:1px solid #C9D1D6;padding:7px 10px}.zpbtn2 svg{flex:none;width:15px;height:15px}
 .zpbtn2 .zpgo1{background:#155766;color:#fff;border-color:#155766;font-weight:700}.zpbtn2 .zpgo1:hover{color:#fff;background:#0F4652}
@@ -14264,18 +14265,19 @@ function zpBuildHTML(){
   if (ZP.edit != null && !edL) ZP.edit = null;
   // 2026-11-11 使用者設計稿：按鈕列放在條件下面；左邊新增條件組、清空，右邊儲存條件、開始選股（深色）
   var ZSV = function(d){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
-  var btns = '<div class="zpbtns zpbtn2"><span class="zpbl">' +
-    '<button class="zpclr" id="zpclr">' + ZSV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') + '清空</button></span><span class="zpbr">' +
+  // 2026-11-11 使用者：開始選股、儲存條件移到上方（左），清空也在上方但靠右
+  var btns = '<div class="zpbtns zpbtn2 zptop"><span class="zpbl">' +
+    '<button class="zpgo zpgo1" id="zpgo">' + ZSV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>') + '開始選股</button>' +
     (edL ? '<button class="zpgo" id="zpsave">' + ZSV('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>') + '儲存修改</button><button class="zpgo" id="zpsavenew">另存新組</button>'
          : '<button class="zpgo" id="zpsave">' + ZSV('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>') + '儲存條件</button>') +
-    '<button class="zpgo zpgo1" id="zpgo">' + ZSV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>') + '開始選股</button></span></div>';
+    '</span><span class="zpbr"><button class="zpclr" id="zpclr">' + ZSV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') + '清空</button></span></div>';
   var edN = edL ? '<div class="zpedit">正在修改「' + esc(edL.n) + '」</div>' : '';
-  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds.filter(function(c){ return !c.off; }), ZP.conds.length) + '</small>' : '') + '</div>' + edN +
-    ((ZP.conds.length || (ZP_II && ZP.newg != null && zpGroupIds(ZP.conds).indexOf(ZP.newg) >= 0)) ? '<div class="zpchips">' + zpGroupWrap(ZP.conds, ZP.conds.map(function(c, j){
+  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds.filter(function(c){ return !c.off; }), ZP.conds.length) + '</small>' : '') + '</div>' + btns + edN +
+    ((ZP.conds.length || ZP_II) ? '<div class="zpchips">' + zpGroupWrap(ZP.conds, ZP.conds.map(function(c, j){
       return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zptog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="移除">✕</b></span>'; })) + '</div>'
       : '<div class="zpguide"><b>請加入選股條件</b><ol>' +   // 2026-11-11 使用者設計稿：每步一個粗體標題＋一行說明
         [['設定篩選條件', '在左側選擇指標，輸入參數後按 ' + (ZP_II ? '＋' : '▶') + ' 加入']].concat(ZP_II ? [['選擇條件組合', '設定共同條件，或新增條件組進行組合篩選']] : [])
-        .concat([['開始選股', '完成設定後，點選開始選股查看結果']]).map(function(x){ return '<li><span><em>' + x[0] + '</em>' + x[1] + '</span></li>'; }).join('') + '</ol></div>') + btns + '</div>';
+        .concat([['開始選股', '完成設定後，點選開始選股查看結果']]).map(function(x){ return '<li><span><em>' + x[0] + '</em>' + x[1] + '</span></li>'; }).join('') + '</ol></div>') + '</div>';
   var res = '';
   var act = ZP.conds.filter(function(c){ return !c.off; });   // 暫時停用的不算
   if (ZP.ran && act.length){
