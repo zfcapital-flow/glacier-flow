@@ -1834,7 +1834,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
 .zpsub>button.on{background:#155766;border-color:#155766;color:#fff}
-.infotab{margin:0 0 14px}
+.infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#155766;border-color:#155766;color:#fff}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
@@ -3710,7 +3710,8 @@ function tsEnhance(t){
     var g0 = th.getAttribute('data-tsg');
     if (g0){ if (tsgSeen[g0]) return; tsgSeen[g0] = 1; }
     th.classList.add('tssort');
-    var ta = getComputedStyle(th).textAlign, pre = ta === 'right' || ta === 'end';   // 2026-11-06 使用者：表頭跟欄位對齊——靠右的欄箭頭放字前面，字的右緣才跟數字切齊
+    var pre = false;   // 2026-11-11 使用者：所有表格的 ⇅ 一律放欄名右邊（原本靠右的欄放字前面）
+      // 2026-11-06 使用者：表頭跟欄位對齊——靠右的欄箭頭放字前面，字的右緣才跟數字切齊
     th.insertAdjacentHTML(pre ? 'afterbegin' : 'beforeend', '<i class="tsi' + (pre ? ' pre' : '') + '">' + (pre ? '⇅ ' : ' ⇅') + '</i>');
     th.addEventListener('click', function(e){
       e.stopPropagation();
@@ -6094,7 +6095,7 @@ function favCardHTML(){
       var on = favSort.k === k || (!k && !favSort.k);
       // 2026-11-09 使用者：排序箭頭統一放字前面；「股票」那欄是回到加入順序，不放箭頭
       return '<th class="favsk' + (l ? ' l' : '') + (on ? ' on' : '') + '" data-favsk="' + k + '" title="' + tip + '">' +
-             (k ? '<i class="tsi pre">' + (on ? (favSort.d < 0 ? '▼' : '▲') : '⇅') + ' </i>' : '') + lab + '</th>';
+             lab + (k ? '<i class="tsi"> ' + (on ? (favSort.d < 0 ? '▼' : '▲') : '⇅') + '</i>' : '') + '</th>';   // 2026-11-11：⇅ 放欄名右邊
     };
     // 2026-11-09 使用者設計稿：上面一排深藍分組標題——「即時行情（當日）」（即時價、盤中漲跌）、「區間漲跌幅 (%)」（個股／產業／大盤，5／10／20 日切換）
     var fgi = function(){ return ''; };   // 2026-11-10 使用者：分組標題旁的 ⓘ 不用（說明文字原本放在滑鼠提示，一起拿掉）
@@ -13739,7 +13740,7 @@ function zpTable(ids, conds, tag){
     // 2026-11-10 使用者：排序符號比照其他表格（⇅；靠右的欄放字前面）
     var si = on ? (S.d > 0 ? '▼' : '▲') : '⇅', pre = cl !== 'l';
     return '<th class="zpsk tssort' + (cl ? ' ' + cl : '') + (on ? ' on tson' : '') + '" data-zpsk="' + k + '" data-zptag="' + tag + '" title="點一下排序">' +
-      (pre ? '<i class="tsi pre">' + si + ' </i>' + lab : lab + '<i class="tsi"> ' + si + '</i>') + '</th>';
+      lab + '<i class="tsi"> ' + si + '</i></th>';   // 2026-11-11 使用者：⇅ 一律放欄名右邊
   };
   var pc = function(v){
     if (v == null) return '<span class="zero">—</span>';
@@ -13768,6 +13769,9 @@ var CHANGELOG = [
     '自選清單：表頭改成分組——「當日行情」（收盤、今日漲跌）與「區間漲跌幅」（個股、產業、大盤，可切 5／10／20 日），點數字開走勢比較圖。',
     '選股專區：觀測指標同時選好幾項時，改成任一符合即可（其他條件仍需全部符合）。',
     '選股專區：「其他」類別配色加深，設定條件的文字加粗。',
+    '所有表格的排序符號 ⇅ 統一放在欄名右邊。',
+    '最新資訊：切換按鈕與篩選膠囊的顏色對調。',
+    '選股專區：歷史統計的延續符合改用藍綠色；兩個數字太近時上下錯開；條件膠囊的「拿掉」改為「移除」。',
     '新增「更新日誌」頁。']],
   ['2026-11-10', [
     '新增「選股專區」：分「我的條件」與「條件選股」兩頁，條件與清單只存在自己的瀏覽器，最多存 5 組。',
@@ -13897,7 +13901,7 @@ function zpBuildHTML(){
   // 2026-11-10 使用者：三個按鈕放在條件前面
   var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds) + '</small>' : '') + '</div>' + btns +
     (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
-      return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
+      return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="移除">✕</b></span>'; }).join('') + '</div>'
       : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選條件，按下箭頭加入</li><li>加入後，按下上方開始選股按鈕</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
   var res = '';
   if (ZP.ran && ZP.conds.length){
@@ -13919,7 +13923,7 @@ function zpMineHTML(){
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], conds = zpSortConds(cur.c || []);
   var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>' + zpRuleNote(conds) + '</small></div>' +
-    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>' +
+    '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="移除">✕</b></span>'; }).join('') + '</div>' +
     '<div class="zpbtns"><button class="zpgo" id="zpedit">修改條件</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除清單</button></div></div>';
   if (!conds.length) return head;
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">技術面資料下載中…</div></div>'; }
@@ -13950,7 +13954,7 @@ function zpMineHTML(){
   var stp = mxv <= 5 ? 1 : mxv <= 10 ? 2 : mxv <= 25 ? 5 : mxv <= 50 ? 10 : Math.pow(10, Math.floor(Math.log10(mxv))) * (mxv / Math.pow(10, Math.floor(Math.log10(mxv))) > 5 ? 2 : 1);
   var top = Math.ceil(mxv / stp) * stp, n1 = Math.max(1, H.length - 1);
   var X = function(k){ return PL + k * (W - PL - PR) / n1; }, Yv = function(v){ return Hh - PB - v / top * (Hh - PT - PB); };
-  var g = '<defs><linearGradient id="zphfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86B4EC" stop-opacity=".75"/><stop offset="1" stop-color="#DCEBFB" stop-opacity=".3"/></linearGradient></defs>', y;
+  var g = '<defs><linearGradient id="zphfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E9BAA" stop-opacity=".45"/><stop offset="1" stop-color="#5E9BAA" stop-opacity="0"/></linearGradient></defs>', y;
   for (y = 0; y <= top + stp / 2; y += stp)
     g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="zpgl"/><text x="' + (PL - 8) + '" y="' + (Yv(y) + 4).toFixed(1) + '" class="zpax" text-anchor="end">' + (+y.toFixed(0)).toLocaleString() + '</text>';
   var every = Math.max(1, Math.ceil(H.length / 6));
@@ -13959,21 +13963,22 @@ function zpMineHTML(){
       g += '<line x1="' + X(k).toFixed(1) + '" x2="' + X(k).toFixed(1) + '" y1="' + PT + '" y2="' + (Hh - PB) + '" class="zpgl"/><text x="' + X(k).toFixed(1) + '" y="' + (Hh - PB + 20) + '" class="zpax" text-anchor="middle">' + h.d.slice(5).replace('-', '/').replace(/^0/, '') + '</text>';
   });
   var pts = function(v){ return v.map(function(x, k){ return X(k).toFixed(1) + ',' + Yv(x).toFixed(1); }).join(' '); };
-  var ZF = '#C08A2C';   // 首度符合＝金色；延續符合＝深藍＋淡藍漸層
+  var ZF = '#C08A2C', ZC = '#1D4F60';   // 首度符合＝金色；延續符合＝藍綠（同大盤觀測小圖，2026-11-11 使用者）
   g += '<polygon points="' + X(0).toFixed(1) + ',' + (Hh - PB) + ' ' + pts(vc) + ' ' + X(H.length - 1).toFixed(1) + ',' + (Hh - PB) + '" fill="url(#zphfill)"/>' +
-       '<polyline points="' + pts(vc) + '" fill="none" stroke="var(--navy)" stroke-width="2.6" stroke-linejoin="round"/>' +
+       '<polyline points="' + pts(vc) + '" fill="none" stroke="' + ZC + '" stroke-width="2.6" stroke-linejoin="round"/>' +
        '<polyline points="' + pts(vf) + '" fill="none" stroke="' + ZF + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-       vc.map(function(x, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(x).toFixed(1) + '" r="2.4" fill="var(--navy)"/>'; }).join('') +
+       vc.map(function(x, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(x).toFixed(1) + '" r="2.4" fill="' + ZC + '"/>'; }).join('') +
        vf.map(function(x, k){ return '<circle cx="' + X(k).toFixed(1) + '" cy="' + Yv(x).toFixed(1) + '" r="2.4" fill="' + ZF + '"/>'; }).join('');
   // 正在看的那天：兩個大圓點，旁邊標檔數
-  [[vc, 'var(--navy)'], [vf, ZF]].forEach(function(L){
-    var ex = X(ti), ey = Yv(L[0][ti]), rt = ti > H.length - 3, lx = rt ? ex - 12 : ex + 12;
-    g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="6" fill="' + L[1] + '" stroke="#fff" stroke-width="2.5"/>' +
+  var yc = Yv(vc[ti]), yf = Yv(vf[ti]), near = Math.abs(yc - yf) < 22;
+  [[vc, ZC, yc <= yf], [vf, ZF, yf < yc]].forEach(function(L){
+    var ex = X(ti), ey0 = Yv(L[0][ti]), rt = ti > H.length - 3, lx = rt ? ex - 12 : ex + 12, ey = near && L[2] ? Math.max(yc, yf) - 22 : ey0;   // 太近：高的那個標籤再往上疊一層
+    g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey0.toFixed(1) + '" r="6" fill="' + L[1] + '" stroke="#fff" stroke-width="2.5"/>' +
          '<text x="' + lx.toFixed(1) + '" y="' + (ey - 9).toFixed(1) + '" class="zpend" style="fill:' + L[1] + '" text-anchor="' + (rt ? 'end' : 'start') + '">' + L[0][ti] + ' 檔</text>';
   });
   g += '<line class="zphv" x1="0" x2="0" y1="' + PT + '" y2="' + (Hh - PB) + '" style="display:none"/>';
   var hdat = esc(JSON.stringify({W: W, PL: PL, PR: PR, d: H.map(function(h){ return h.d; }), f: vf, c: vc}));
-  var lg = '<span class="zplg"><i style="background:' + ZF + '"></i>首度符合<i style="background:var(--navy)"></i>延續符合</span>';
+  var lg = '<span class="zplg"><i style="background:' + ZF + '"></i>首度符合<i style="background:' + ZC + '"></i>延續符合</span>';
   var chart = !ZP.hist ? '' : '<div class="zphwrap"><div class="zph">歷史符合數量趨勢<small>近 ' + H.length + ' 個交易日</small>' + lg + '</div><div class="zphbox"><svg class="zphist" data-zph="' + hdat + '" viewBox="0 0 ' + W + ' ' + Hh + '">' + g + '</svg><div class="zphtip" style="display:none"></div></div></div>';
   var kpi = function(ic, lab, v, u){ return '<div class="zpk"><i>' + ic + '</i><span>' + lab + '</span><b>' + v + '<small>' + u + '</small></b></div>'; };
   var dv = T.ids.length - Y.ids.length;
@@ -14015,7 +14020,7 @@ document.addEventListener('mousemove', function(e){
   var n1 = Math.max(1, D.d.length - 1), k = Math.max(0, Math.min(D.d.length - 1, Math.round((x - D.PL) / ((D.W - D.PL - D.PR) / n1)))), px = D.PL + k * (D.W - D.PL - D.PR) / n1;
   var l = s.querySelector('.zphv'), tp = s.parentNode.querySelector('.zphtip');
   l.setAttribute('x1', px); l.setAttribute('x2', px); l.style.display = '';
-  tp.innerHTML = '<b>' + D.d[k] + '</b>　<span style="color:#C08A2C">首度符合 ' + D.f[k] + ' 檔</span>　<span style="color:var(--navy)">延續符合 ' + D.c[k] + ' 檔</span>';
+  tp.innerHTML = '<b>' + D.d[k] + '</b>　<span style="color:#C08A2C">首度符合 ' + D.f[k] + ' 檔</span>　<span style="color:#1D4F60">延續符合 ' + D.c[k] + ' 檔</span>';
   tp.style.display = '';
   var left = px / D.W * r.width;
   tp.style.left = Math.max(0, Math.min(r.width - tp.offsetWidth, left - tp.offsetWidth / 2)) + 'px';
