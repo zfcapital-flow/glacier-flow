@@ -1861,7 +1861,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpms .zpmi{font:inherit;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:8px;font-size:15px;color:var(--text);cursor:pointer}
 .zpms .zpmi:hover{background:var(--zl)}.zpms .zpmi.on{background:var(--zl);font-weight:700;color:var(--zc);box-shadow:inset 3px 0 0 var(--zc)}
 .zptr{padding:4px 2px 8px}.zptrr{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.9;cursor:pointer}
-.zptrr>span{flex:1}.zptrr .zpadd{flex:none;margin-top:3px}.zptrr.added>span{opacity:.4}.zptrr.added .zpadd{background:#c9c9c9}
+.zptrr>span{flex:1}.zptrr .zpadd{flex:none;margin-top:3px}.zptrr.added>span{opacity:.6}.zptrr.added .zpadd{background:#c9c9c9}
 .zptrr input[type=checkbox]{margin-top:6px;width:16px;height:16px;accent-color:#c08a2c}
 .zptrv{width:58px;font:inherit;font-size:14px;padding:1px 4px;margin:0 3px;border:1px solid var(--border);border-radius:6px;background:#fff;text-align:center}
 .zptra{display:flex;justify-content:flex-end;padding-top:8px}.zpaddt{width:auto!important;padding:0 12px;height:30px!important}
@@ -1898,7 +1898,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpbtns{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .zpsel .zpbtns{margin:0 0 14px;padding:0 0 14px;border-top:0;border-bottom:1px solid var(--border)}
 .fntb td.fnng{color:#d0362f}
-.zprow.added>*:not(.zpadd),.zptr.added .zptrr{opacity:.4}.zprow.added .zpadd,.zptr.added .zpaddt{background:#c9c9c9}
+.zprow.added>*:not(.zpadd),.zptr.added .zptrr{opacity:.6}.zprow.added .zpadd,.zptr.added .zpaddt{background:#c9c9c9}
 .zpgo{font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text-mid);cursor:pointer}.zpgo:hover,.zpclr:hover{border-color:var(--text-dim);color:var(--text)}
 .zpclr{font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text-mid);cursor:pointer;margin-left:auto}
 .zpsel{display:flex;flex-direction:column}.zpguide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0 60px}.zpguide b{display:block;font-size:24px;color:var(--navy);margin:0 0 18px}.zpguide ol{margin:0;padding:0;list-style:none;counter-reset:zpg;font-size:15px;font-weight:700;color:var(--text)}.zpguide li{counter-increment:zpg;display:flex;align-items:center;gap:12px;margin:0 0 12px}.zpguide li::before{content:counter(zpg);flex:none;width:30px;height:30px;border:1.5px solid var(--text);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
@@ -13806,7 +13806,7 @@ function renderLog(){
 }
 // ── 條件選股 ──
 // 分類配色（2026-11-10 使用者配色規範）：選取＝主色填滿＋白字，未選取＝淡色底＋深色字；設定條件、已加入條件跟著指標所屬分類
-var ZP_CC = [['#155766', '#E9F1F2'], ['#98713B', '#F5EFE4'], ['#416F8E', '#EAF1F6'], ['#6D4C7D', '#F1EAF4']];   // 2026-11-11 使用者：其他（觀測指標）灰色看起來灰暗 → 改紫色系
+var ZP_CC = [['#155766', '#E9F1F2'], ['#98713B', '#F5EFE4'], ['#416F8E', '#EAF1F6'], ['#4A5560', '#E8EBEE']];   // 2026-11-11 使用者：紫色改回灰色，但要夠深、字不能被蓋掉
 // 2026-11-10 使用者：每股營收成長率併進營收成長率、每股營業利益成長率併進營業利益成長率（左邊一項，設定條件兩組）
 // 2026-11-10 使用者：基本面的數字改成級距下拉
 var ZP_LV = (function(){
