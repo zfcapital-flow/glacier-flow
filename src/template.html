@@ -492,7 +492,25 @@ svg.favrs{display:block;border-radius:6px}svg.favrs .z{stroke:var(--border);stro
 svg.favrs path{fill:none;stroke-linejoin:round;stroke-linecap:round}svg.favrs .ix{stroke:#8a8f98;stroke-width:1.3;stroke-dasharray:3 2}
 svg.favrs .g{stroke:#0c2443;stroke-width:1.7}svg.favrs .me{stroke:#12A5B8;stroke-width:2.2}
 .favrn{margin-left:6px;display:inline-flex;gap:3px;vertical-align:1px}.favrn b{font-weight:600;font-size:12px;line-height:1.5;padding:0 6px;border-radius:999px;border:1px solid var(--border);cursor:pointer;color:var(--text-dim);background:#fff}.favrn b.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.favtb td.favc{white-space:nowrap}.favtb td.favsec{white-space:normal;min-width:120px}.favtb td.favo{white-space:normal;min-width:180px}.favtb .favbh{font-weight:700}
+.favtb td.favc{white-space:nowrap}
+/* 自選清單分組表頭（2026-11-09 使用者設計稿）：最上面一整條深藍（不凸出一塊），分組名稱在自己那幾欄上方、組與組之間細白線；下面欄名一排淡藍灰 */
+.favtb thead tr.favgrp th{background:var(--th,#E5D5C1)!important;color:#3B2C12;border:0;padding:8px 12px;position:static;white-space:nowrap;font-size:15.5px;font-weight:700;text-align:center}
+.favtb thead tr.favgrp th:first-child{border-radius:12px 0 0 0}.favtb thead tr.favgrp th:last-child{border-radius:0 12px 0 0}
+.favtb thead tr.favgrp th.fg{border-left:1px solid rgba(255,255,255,.6);border-right:1px solid rgba(255,255,255,.6)}
+.favtb thead tr.favgrp th.fgr{text-align:center}.favtb thead tr.favgrp th.fgr > span:first-child{margin-right:14px;vertical-align:middle}
+.favtb .fgi{font-style:normal;font-weight:400;margin-left:6px;opacity:.85;cursor:help}
+.favtb thead tr.favgrp .favrn{display:inline-flex;margin:0;background:#fff;border-radius:999px;padding:2px;gap:2px;vertical-align:middle}
+.favtb thead tr.favgrp .favrn b{border:0;background:none;color:#4B3D27;font-size:13px;line-height:1.6;padding:1px 14px}
+.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}
+.favtb thead tr.favgrp + tr th{background:#F7F2EC!important;color:#4B3D27}   /* 2026-11-09 使用者：金色太黃 → 三選一挑 A：上排＝網站表頭米色、下排更淡 */
+.favtb td.favr3{cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}.favtb td.favr3:hover{background:var(--surface-hover)}
+.favtb td.favr3 b.up{color:var(--rise)}.favtb td.favr3 b.down{color:var(--fall)}
+.favtb td.r3s{border-left:1px solid var(--border)}.favtb td.r3x{border-right:1px solid var(--border)}
+.fgic{display:inline-block;width:14px;height:12px;margin-right:5px;vertical-align:-1px;background:currentColor;opacity:.8;
+  -webkit-mask:var(--fgm) center/contain no-repeat;mask:var(--fgm) center/contain no-repeat}
+.fgic.s{--fgm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Crect x='0' y='6' width='3' height='6'/%3E%3Crect x='5' y='3' width='3' height='9'/%3E%3Crect x='10' y='0' width='3' height='12'/%3E%3C/svg%3E")}
+.fgic.g{--fgm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Cpath d='M7 0L14 3.5 7 7 0 3.5z'/%3E%3Cpath d='M1.6 5.8L7 8.5l5.4-2.7L14 6.6 7 10.1 0 6.6z'/%3E%3C/svg%3E")}
+.fgic.x{--fgm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12'%3E%3Cpath d='M0 10l4.5-4.5 3 3L12 4V6.5h1.5V1.5h-5V3H11L7.5 6.5l-3-3L-1 9z'/%3E%3C/svg%3E")}.favtb td.favsec{white-space:normal;min-width:120px}.favtb td.favo{white-space:normal;min-width:180px}.favtb .favbh{font-weight:700}
 .favnote{font-size:13px;color:var(--text-dim);margin-top:8px}
 .pfav{border:0;background:none;font-size:26px;cursor:pointer;color:var(--text-dim);vertical-align:-3px;margin-left:8px;line-height:1;padding:0 2px}
 .pfav:hover{color:var(--gold)}
@@ -5982,6 +6000,14 @@ function favRel(id){
   var last = function(p){ return p ? p[p.length - 1][1] : null; };
   return {n: ds.length - 1, me: me, g: g, ix: C.ix, vme: last(me), vg: last(g), vix: last(C.ix)};
 }
+// 2026-11-09 使用者設計稿：小圖改成三欄數字（個股／產業／大盤），紅漲綠跌；點數字一樣開走勢比較圖
+function favRel3Td(id, R){
+  var f = function(v, cls){
+    var s = v == null ? '<span class="zero">—</span>' : '<b class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</b>';
+    return '<td class="favr3 ' + cls + '"' + (R ? ' data-favrel="' + esc(id) + '" title="點一下看走勢比較圖"' : '') + '>' + s + '</td>';
+  };
+  return f(R && R.vme, 'r3s') + f(R && R.vg, 'r3g') + f(R && R.vix, 'r3x');
+}
 function favRelTd(id, R){
   if (!R) return '<td><span class="zero">—</span></td>';
   var W = 132, H = 38, P = 3, n = R.n, lo = 0, hi = 0;
@@ -6042,7 +6068,7 @@ function favCardHTML(){
       var fch = fcstTagHTML(i, curDate), bh = bhInfo(i, curDate);
       var pst = psTagHTML(PS, i, curDate, true), psv = psSortVal(PS, i, curDate);
       var rel = favRel(i);
-      return {i: i, ord: ord, relR: rel, rel: rel && rel.vme != null && (rel.vg != null || rel.vix != null) ? rel.vme - (rel.vg != null ? rel.vg : rel.vix) : null, y: y, f5: f5, perf: lp != null ? perfLive(i, lp) : stockPerf(i),
+      return {i: i, ord: ord, sec: secOfStock(i) || null, relR: rel, rs: rel ? rel.vme : null, rg: rel ? rel.vg : null, rx: rel ? rel.vix : null, y: y, f5: f5, perf: lp != null ? perfLive(i, lp) : stockPerf(i),
               pst: pst, ps: psv, fch: fch, fc: fch ? (fch.indexOf('上修') >= 0 ? 1 : fch.indexOf('下修') >= 0 ? -1 : null) : null,
               st: y && y.streak ? y.streak : null, bh: bh,
               b4: bh.p400 ? bh.p400.c : null, b4n: bhTrendOK(bh.p400) ? bh.p400.n * bh.p400.sg : null,
@@ -6050,32 +6076,39 @@ function favCardHTML(){
               hit: y && y.hit ? 1 + (y.types || []).length : (h[i] ? 1 : null)};
     });
     var z0 = '<span class="zero">—</span>';
-    if (favSort.k && ['price', 'chg', 'rel', 'ps', 'fc', 'st', 'b4', 'b4n'].indexOf(favSort.k) < 0) favSort = {k: '', d: -1};   // 舊的排序欄（20 日漲幅等）已經拿掉
+    if (favSort.k && ['price', 'chg', 'rs', 'rg', 'rx', 'sec', 'ps', 'fc', 'st', 'b4', 'b4n'].indexOf(favSort.k) < 0) favSort = {k: '', d: -1};   // 舊的排序欄（20 日漲幅等）已經拿掉
     if (favSort.k){
       rows.sort(function(a, b){
         var x = a[favSort.k], z = b[favSort.k];
         if (x == null && z == null) return a.ord - b.ord;
         if (x == null) return 1;                      // 沒資料的不管升降都排最後
         if (z == null) return -1;
+        if (typeof x === 'string') return x.localeCompare(z, 'zh-Hant') * -favSort.d || a.ord - b.ord;   // 文字（子產業）：第一次點＝由小到大
         return (x - z) * favSort.d || a.ord - b.ord;
       });
     }
     var th = function(k, lab, tip, l){
       var on = favSort.k === k || (!k && !favSort.k);
-      return '<th class="favsk' + (l ? ' l' : '') + (on ? ' on' : '') + '" data-favsk="' + k + '" title="' + tip + '">' + lab +
-             (on && k ? (favSort.d < 0 ? ' ▼' : ' ▲') : '') + '</th>';
+      // 2026-11-09 使用者：排序箭頭統一放字前面；「股票」那欄是回到加入順序，不放箭頭
+      return '<th class="favsk' + (l ? ' l' : '') + (on ? ' on' : '') + '" data-favsk="' + k + '" title="' + tip + '">' +
+             (k ? '<i class="tsi pre">' + (on ? (favSort.d < 0 ? '▼' : '▲') : '⇅') + ' </i>' : '') + lab + '</th>';
     };
-    body = '<div class="inner"><table class="gwtb favtb"><thead><tr>' +
-      th('', '股票', '點一下回到加入順序（最新加的在最上面）', 1) + '<th class="l">子產業</th>' + th('price', live ? '即時價' : '收盤', live ? '依即時價排序' : '依收盤價排序') +
+    // 2026-11-09 使用者設計稿：上面一排深藍分組標題——「即時行情（當日）」（即時價、盤中漲跌）、「區間漲跌幅 (%)」（個股／產業／大盤，5／10／20 日切換）
+    var fgi = function(){ return ''; };   // 2026-11-10 使用者：分組標題旁的 ⓘ 不用（說明文字原本放在滑鼠提示，一起拿掉）
+    var grp = '<tr class="favgrp"><th colspan="2"></th>' +
+      '<th colspan="2" class="fg">' + (live ? '即時行情（當日）' : '當日行情') + fgi(live ? '即時價與今天到現在的漲跌（盤中每 5 秒更新）' : '收盤價與今天的漲跌') + '</th>' +
+      '<th colspan="3" class="fg fgr"><span>區間漲跌幅 (%)' + fgi('近 N 個交易日的漲跌幅（右邊切 5／10／20 日）：個股＝這一檔；產業＝它所屬子產業全部成員的平均；大盤＝加權指數。同一天起算。點數字看走勢比較圖') + '</span>' +
+        '<span class="favrn">' + [5, 10, 20].map(function(n){ return '<b data-favrn="' + n + '"' + (n === FAV_RN ? ' class="on"' : '') + '>' + n + ' 日</b>'; }).join('') + '</span></th>' +
+      '<th colspan="' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? 5 : 7) + '"></th></tr>';
+    body = '<div class="inner"><table class="gwtb favtb tsno"><thead>' + grp + '<tr>' +
+      th('', '股票', '點一下回到加入順序（最新加的在最上面）', 1) + th('sec', '子產業', '依子產業名稱排序（同產業排在一起）', 1) + th('price', live ? '即時價' : '收盤', live ? '依即時價排序' : '依收盤價排序') +
       th('chg', live ? '盤中漲跌' : '今日漲跌', '今天的股價漲跌幅；金底＝贏過大盤。點一下排序') +
-      th('rel', '相對走勢<span class="favrn">' + [5, 10, 20].map(function(n){ return '<b data-favrn="' + n + '"' + (n === FAV_RN ? ' class="on"' : '') + '>' + n + '</b>'; }).join('') + '</span>',
-         '近 N 日（右邊切 5／10／20）：青綠＝個股、深藍＝族群平均、灰虛線＝加權指數，同一天起算 0%。點小圖看大圖；點欄名依「個股贏族群平均幾個百分點」排序', 1) +
+      th('rs', '<i class="fgic s"></i>個股', '這一檔近 N 日漲跌幅。點一下排序') + th('rg', '<i class="fgic g"></i>產業', '所屬子產業全部成員近 N 日的平均漲跌幅。點一下排序') +
+      th('rx', '<i class="fgic x"></i>大盤', '加權指數近 N 日漲跌幅。點一下排序') +
       // 2026-11-05 使用者：盤中漲跌後面改成這 6 欄（原本股名後面的獲利、大戶標籤搬進來）；20 日漲幅、法人近 5 日買超金額、在榜條件拿掉；
       // 股名後面清空，其他標籤（在榜、ETF、籌碼集中、短沖、券商報告、趨勢、乖離過熱）併成最後一欄「其他標籤」
       // 2026-11-05 使用者：獲利預期前面加「選股條件」——想知道自選股今天有沒有新進、回鍋、消失（跟今日訊號同一套 pickState、同樣的標籤）
-      // 對外版（HANDOVER）：沒有選股條件、獲利預期這兩欄（不提供選股站、法人預估）
-      ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' :
-      th('ps', '選股條件', '今天有入選選股站：寫入選原因（強勢、新高、三線開花、量大強漲）；沒入選、前 19 個交易日內在過：寫消失幾天', 1) +
+      /* 對外版（HANDOVER）：沒有選股條件、獲利預期 */ ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : th('ps', '選股條件', '今天有入選選股站：寫入選原因（強勢、新高、三線開花、量大強漲）；沒入選、前 19 個交易日內在過：寫消失幾天', 1) +
       th('fc', '獲利預期', '法人預估 EPS 近 7 天上修／下修（≥5%）。點一下排序')) +
       th('st', '法人買賣超天數', '三大法人連續買超（連買）或連續賣超（連賣）的天數。點一下排序') +
       // 2026-11-05 使用者：欄位定成 股票｜子產業｜即時價｜盤中漲跌｜選股條件｜獲利預期｜法人買賣超天數｜400 張大戶單週變化｜400 張大戶趨勢｜其他標籤（1000 張兩欄拿掉）
@@ -6089,19 +6122,19 @@ function favCardHTML(){
           '<td class="l nm"' + (by ? ' title="' + esc(by[0] + ' 加入於 ' + by[1]) + '"' : '') + '>' + esc((y && y.name) || stockName(i)) + '<span class="etc">' + esc(i) + '</span></td>' +
           '<td class="l favsec">' + secJumpHTML(secOfStock(i)) + '</td>' +
           '<td>' + (r.price != null ? r.price.toLocaleString('en-US', {maximumFractionDigits: 2}) + (r.lim === 'up' ? '<em class="rtlim">漲停</em>' : r.lim === 'down' ? '<em class="rtlim g">跌停</em>' : '') : '<span class="zero">—</span>') + '</td>' +
-          '<td>' + pc(r.chg, cBench) + '</td>' + favRelTd(i, r.relR) +
+          '<td>' + pc(r.chg, cBench) + '</td>' + favRel3Td(i, r.relR) +
           ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' :
           '<td class="l favc">' + (r.pst || z0) + '</td>' +
           '<td class="favc">' + (r.fch || z0) + '</td>') +
           '<td class="favc">' + streakHTML(r.st) + '</td>' +
           bhChgTdHTML(r.bh.p400) + bhTrendTdHTML(r.bh.p400) +
-          '<td class="l favo">' + otherTagsHTML(i, curDate, !!h[i] && !(typeof HANDOVER !== 'undefined' && HANDOVER)) + '</td>' +   // 對外版：不標「在榜」（選股站）
+          '<td class="l favo">' + otherTagsHTML(i, curDate, !!h[i] && !(typeof HANDOVER !== 'undefined' && HANDOVER)) + '</td>' +
           '<td><button class="favx" data-favrm="' + esc(i) + '" title="移出這張表單">★</button></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
-  var tabs = (pkApi() ? '<button class="favl favpk' + (pick ? ' on' : '') + '" data-favpk="1" title="所有人共用同一份">藏鋒精選<i>' + PK.ids.length + '</i></button>' : '') +
+  var tabs = (pkApi() ? '<button class="favl favpk' + (pick ? ' on' : '') + '" data-favpk="1" title="所有人共用同一份">藏鋒精選<i>' + PK.ids.length + ' 檔</i></button>' : '') +
     store.lists.map(function(L, k){
-    return '<button class="favl' + (!pick && k === store.cur ? ' on' : '') + '" data-favl="' + k + '">' + esc(L.n) + '<i>' + L.ids.length + '</i></button>'; }).join('') +
+    return '<button class="favl' + (!pick && k === store.cur ? ' on' : '') + '" data-favl="' + k + '">' + esc(L.n) + '<i>' + L.ids.length + ' 檔</i></button>'; }).join('') +   // 2026-11-10 使用者：「清單 1 1」看不懂 → 數量寫成「N 檔」
     (store.lists.length < FAV_MAX ? '<button class="favl add" id="favlnew" title="新增一張表單">＋ 新增表單</button>' : '');
   return '<div class="favcard"><div class="favhd"><b><i>★</i> 自選清單</b><span class="favn">' + esc(rtDispDate()) + (live && RT.time ? '　' + esc(String(RT.time).slice(0, 5)) : '') + '</span>' +
       (favMsg ? '<span class="favmsg">' + esc(favMsg) + '</span>' : '') + '</div>' +
@@ -13644,10 +13677,18 @@ function zpUniverse(date){
   return Object.keys((BUNDLE.days[date] || {}).stocks || {}).filter(function(id){ return /^\d{4}$/.test(id) && !/^00/.test(id); });
 }
 function zpNeedTech(conds){ return conds.some(function(c){ return (ZP_M[c.k] || {}).b; }); }
+function zpRuleNote(cs){
+  var no = cs.filter(function(c){ return !!ZP_SIGBIT[c.k]; }).length;
+  return '共 ' + cs.length + ' 項，' + (no > 1 ? (no === cs.length ? '觀測指標任一符合即可' : '觀測指標任一符合、其他全部都要符合') : '全部都要符合');
+}
 function zpRun(conds, date){
   if (!conds.length) return [];
   if (zpNeedTech(conds) && !zpTech()){ zpTechLoad(); return []; }
-  return zpUniverse(date).filter(function(id){ return conds.every(function(c){ return zpPass(id, c, date); }); });
+  // 2026-11-10 使用者：觀測指標多選時跟原本每日訊號一樣——任一符合就算（其他條件仍然全部都要符合）
+  var obs = conds.filter(function(c){ return !!ZP_SIGBIT[c.k]; }), rest = conds.filter(function(c){ return !ZP_SIGBIT[c.k]; });
+  return zpUniverse(date).filter(function(id){
+    return rest.every(function(c){ return zpPass(id, c, date); }) && (!obs.length || obs.some(function(c){ return zpPass(id, c, date); }));
+  });
 }
 function zpFmt(v, c){
   var m = ZP_M[c.k] || {};
@@ -13818,7 +13859,7 @@ function zpBuildHTML(){
   var per = '<div class="zpbox zpper"><div class="zpbar"><i class="zpico set"></i>設定條件</div>' + body + '</div>';
   var btns = '<div class="zpbtns"><button class="zpgo" id="zpgo">開始選股</button><button class="zpgo" id="zpsave">儲存條件</button><button class="zpclr" id="zpclr">清空</button></div>';
   // 2026-11-10 使用者：三個按鈕放在條件前面
-  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>共 ' + ZP.conds.length + ' 項，全部都要符合</small>' : '') + '</div>' + btns +
+  var sel = '<div class="zpbox zpsel"><div class="zpbar"><i class="zpico cond"></i>已加入條件' + (ZP.conds.length ? '<small>' + zpRuleNote(ZP.conds) + '</small>' : '') + '</div>' + btns +
     (ZP.conds.length ? '<div class="zpchips">' + ZP.conds.map(function(c, j){
       return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zprm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>'
       : '<div class="zpguide"><b>請加入選股條件</b><ol><li>在左方挑選條件，按下箭頭加入</li><li>加入後，按下上方開始選股按鈕</li><li>完成！到下方查看你的選股結果</li></ol></div>') + '</div>';
@@ -13841,7 +13882,7 @@ function zpMineHTML(){
   if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「條件選股」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], conds = zpSortConds(cur.c || []);
-  var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>共 ' + conds.length + ' 項，全部都要符合</small></div>' +
+  var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>' + zpRuleNote(conds) + '</small></div>' +
     '<div class="zpchips">' + conds.map(function(c, j){ return '<span class="zpchip"' + zpCS(c.k) + '><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="拿掉">✕</b></span>'; }).join('') + '</div>' +
     '<div class="zpbtns"><button class="zpgo" id="zpedit">修改條件</button><button class="zpgo" id="zpren">改名</button><button class="zpclr" id="zpdel">刪除清單</button></div></div>';
   if (!conds.length) return head;
