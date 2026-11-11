@@ -209,7 +209,26 @@ def main(argv: list | None = None) -> int:
         if "--recent" in argv:
             todo = [(y, s) for y, s in todo if today <= due(y, s) + timedelta(days=GRACE)]
     log(f"財報 XBRL（資本支出、合約負債、三大報表細項）：要抓 {len(todo)} 季（一季約 5～10 分鐘）")
+    # 2026-11-11 使用者：「不是抓更新的就好？」——觀測站只有整季一包（約 100 MB），也看不出檔案有沒有變，
+    # 所以改看每天都會抓的 EPS 彙總表（data/_eps）：申報的公司數跟上次下載時一樣，就表示沒有新公司申報，這一季不重抓。
+    meta_f = DATA_DIR / "_meta.json"
+    try:
+        meta = json.loads(meta_f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        meta = {}
+
+    def filers(y, s):
+        try:
+            return len(json.loads((DATA_DIR.parent / "_eps" / f"{y}Q{s}.json").read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            return None
+
     for y, s in reversed(todo):                                # 新的先抓：中途斷了，畫面最常看的那幾季先有
+        q, nf = f"{y}Q{s}", filers(y, s)
+        if ("--recent" in argv and nf is not None and meta.get(q) == nf
+                and (DATA_DIR / f"{q}.json").exists() and (XD_DIR / f"{q}.json").exists()):
+            log(f"  {q}：申報公司數 {nf} 家跟上次下載時一樣，沒有新申報，不重抓")
+            continue
         r = fetch_season(y, s)
         if r is None:
             break
@@ -220,6 +239,9 @@ def main(argv: list | None = None) -> int:
         (DATA_DIR / f"{y}Q{s}.json").write_text(json.dumps(xb, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (XD_DIR / f"{y}Q{s}.json").write_text(json.dumps(xd, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         log(f"  {y}Q{s}：資本支出／合約負債 {len(xb)} 家（有合約負債 {sum(1 for v in xb.values() if v[1] is not None)}）、三大報表細項 {len(xd)} 家")
+        if nf is not None:
+            meta[q] = nf
+            meta_f.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
 
