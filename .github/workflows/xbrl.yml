@@ -1,0 +1,51 @@
+# 對外版：財報細項（資本支出、合約負債等 XBRL）＋上市櫃日期，平日每天一次（2026-11-11 使用者：移到平日、晚上冷門時間跑）。
+# 台灣 02:30（週二～週六，涵蓋週一～週五公布的）＝ UTC 18:30 週一～週五。
+# 只抓「公布中」的那一季（xbrl_more --recent），整季檔約 100 MB、下載 15～30 分鐘；以前缺的舊季留給週六 weekly 補。
+# 只抓資料、存回倉庫，不建置、不上架——早上 08:00 的每日更新會把它放上網站。
+name: 財報細項
+
+on:
+  schedule:
+    - cron: '30 18 * * 1-5'
+  workflow_dispatch:
+
+concurrency:
+  group: flow-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Taipei
+      PYTHONIOENCODING: utf-8
+      FLOW_CLOUD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 上市櫃日期、財報細項
+        run: |
+          python -X utf8 -c "import sys; sys.path.insert(0, 'src'); import listing; listing.main([])" || echo "上市櫃日期失敗，沿用上次"
+          python -X utf8 src/xbrl_more.py --recent
+
+      - name: 資料存回倉庫
+        if: always()
+        run: |
+          git config user.name "flow-bot"
+          git config user.email "flow-bot@users.noreply.github.com"
+          git add -A data/_xb data/_xd data/_info
+          if git diff --cached --quiet; then echo "資料沒有變動"; exit 0; fi
+          git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 財報細項"
+          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && exit 0; sleep 5; done
+          exit 1

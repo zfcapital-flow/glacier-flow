@@ -207,10 +207,9 @@ def main(argv: list) -> int:
                     __import__(mod).main([])
                 except Exception as e:                                   # noqa: BLE001
                     print(f"  [注意] {what}抓取失敗（{e}），個股頁沿用上次的資料。")
-            # 上市櫃日期、財報細項（資本支出、合約負債等）：2026-11-11 使用者從週六移到平日。
-            # 財報細項要下載整季 XBRL（約 100 MB），一天只在晚上那一輪（台灣 20 點以後）跑，只抓公布中的那一季
-            from datetime import datetime as _dt, timedelta as _td, timezone as _tz
-            if _dt.now(_tz(_td(hours=8))).hour >= 20 or "--xbrl" in argv:
+            # 上市櫃日期、財報細項（資本支出、合約負債等）：2026-11-11 使用者移到平日、晚上冷門時間 → 另外由 xbrl.yml 凌晨 02:30 跑。
+            # 這裡只在手動加 --xbrl 時跑（本機補資料用）
+            if "--xbrl" in argv:
                 for mod, what, args in (("listing", "上市櫃日期", []), ("xbrl_more", "財報細項（XBRL）", ["--recent"])):
                     try:
                         print("")
