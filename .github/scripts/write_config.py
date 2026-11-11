@@ -4,7 +4,7 @@
 **有才寫**，沒有就不寫——程式本來就是「沒設定檔＝略過那一步」：
   LINE_URL + LINE_SECRET                      → data/_line/config.json         （LINE 推播，對外版預設不設）
   CLOUDFLARE_API_TOKEN + PAGES_PROJECT（變數）→ web/deploy.json                （上架到 Cloudflare Pages）
-  D1_DATABASE_ID、ACCESS_TEAM、ACCESS_AUD（變數）→ 填進 cf_pages/ 的 YOUR_…（見 fill_cf_pages）
+  D1_DATABASE_ID、ACCESS_TEAM、ACCESS_AUD、PICK2_HIDE（變數）→ 填進 cf_pages/ 的 YOUR_…（見 fill_cf_pages）
   GEMINI_API_KEY                              → ../_credentials/gemini_translate.json（重大新聞英文標題翻譯）
 
 這些檔案都在 .gitignore 裡或在專案外，不會被存回倉庫。
@@ -48,6 +48,11 @@ def fill_cf_pages(proj: str) -> None:
         mw.write_text(m, encoding="utf-8")
     else:
         print("  [注意] 沒有設定變數 ACCESS_TEAM／ACCESS_AUD：畫線 API 一律 404（網站其他部分正常）")
+    # 依登入者隱藏選股專區II（2026-11-11 使用者）：GitHub 變數 PICK2_HIDE＝Email 名單（逗號分開）；沒設＝誰都看得到
+    me = cf / "functions" / "internal" / "api" / "me.js"
+    if me.exists():
+        hide = (env("PICK2_HIDE") or "").strip()
+        me.write_text(me.read_text(encoding="utf-8").replace("YOUR_PICK2_HIDE", hide.replace("'", "")), encoding="utf-8")
     print("  已設定：Cloudflare Pages 設定（cf_pages/）")
 
 

@@ -51,6 +51,7 @@ jobs:
           D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
           ACCESS_TEAM: ${{ vars.ACCESS_TEAM }}
           ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+          PICK2_HIDE: ${{ vars.PICK2_HIDE }}
         run: python .github/scripts/write_config.py
 
       - name: 安裝 wrangler（要上架才裝）

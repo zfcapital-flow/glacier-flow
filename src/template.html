@@ -4414,6 +4414,18 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
     buildControls(); refresh();
   };
 });
+// 依登入者隱藏分頁（2026-11-11 使用者：指定帳號看不到選股專區II）：先藏著，問過 /internal/api/me（functions/internal/api/me.js）才決定顯示
+(function(){
+  if (!(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
+  var b2 = document.querySelector('.tab[data-v="pick2"]');
+  if (!b2) return;
+  b2.style.display = 'none';
+  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: []}; }).catch(function(){ return {hide: []}; }).then(function(j){
+    if ((j.hide || []).indexOf('pick2') < 0){ b2.style.display = ''; return; }
+    b2.remove();
+    if (view === 'pick2'){ var f = document.querySelector('.tab[data-v="fav"]'); if (f) f.click(); }
+  });
+})();
 
 /* ---- 控制列（依視圖而異） ---- */
 function buildControls(){
