@@ -204,6 +204,10 @@ def main(argv: list | None = None) -> int:
         todo = [(y, s) for y, s in seasons(today)
                 if "--all" in argv or not (DATA_DIR / f"{y}Q{s}.json").exists() or not (XD_DIR / f"{y}Q{s}.json").exists()
                 or today <= due(y, s) + timedelta(days=GRACE)]
+        # --recent（2026-11-11 使用者：財報細項移到平日）：平日只重抓「公布中」的那一季；
+        # 以前缺的舊季（觀測站下載常逾時、一次 15～30 分鐘）留給週六 weekly 慢慢補，平日不重試
+        if "--recent" in argv:
+            todo = [(y, s) for y, s in todo if today <= due(y, s) + timedelta(days=GRACE)]
     log(f"財報 XBRL（資本支出、合約負債、三大報表細項）：要抓 {len(todo)} 季（一季約 5～10 分鐘）")
     for y, s in reversed(todo):                                # 新的先抓：中途斷了，畫面最常看的那幾季先有
         r = fetch_season(y, s)

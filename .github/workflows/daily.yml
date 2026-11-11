@@ -27,7 +27,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75   # 2026-11-11：晚上那輪加了財報細項（XBRL 下載最慢約 35 分鐘）
     env:
       TZ: Asia/Taipei              # 程式裡「今天幾號、週五晚上」都照台灣時間判斷
       PYTHONIOENCODING: utf-8

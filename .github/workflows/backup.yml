@@ -1,0 +1,47 @@
+# 對外版：每週備份（2026-11-11 使用者：週六或週日建立一個備份）。每週日 03:00（台灣）。
+#   1. 程式碼＋data/：打一個 git 標籤 backup-YYYY-MM-DD，之後隨時能回到那一週的完整狀態（不佔額外空間）。
+#   2. Cloudflare D1（個人畫線、最新資訊）：整份匯出成 JSON，存成這次執行的附件，保留 90 天。
+# 每次約 1 分鐘。
+name: 每週備份
+
+on:
+  schedule:
+    - cron: '0 19 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Taipei
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 程式碼與資料打標籤
+        run: |
+          tag="backup-$(date '+%Y-%m-%d')"
+          git config user.name "flow-bot"
+          git config user.email "flow-bot@users.noreply.github.com"
+          git tag -f "$tag"
+          git push -f origin "refs/tags/$tag"
+          echo "已建立 $tag"
+
+      - name: 匯出 D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+        run: python3 -X utf8 tools/d1_backup.py d1_backup
+
+      - name: 存成附件
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-backup
+          path: d1_backup/
+          retention-days: 90
+          if-no-files-found: ignore
