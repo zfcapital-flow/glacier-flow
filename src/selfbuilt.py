@@ -1611,6 +1611,29 @@ def _tech() -> dict:
         if sum(1 for r in rows if r) < 60:
             continue
         s[c] = [[None if not r else r[k] for r in rows] for k in (3, 1, 2)] + [[None if not r else int(r[4]) for r in rows]]
+    # 2026-11-11 使用者：還原權息（同原本選股站用的 Yahoo 股價）。除權息日之前的開高低收乘上 參考價÷前收盤價，多次除權息就連乘
+    try:
+        import exright
+        ev = exright.load()
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  [注意] 除權息資料讀不到（{e}），技術面用原始股價")
+        ev = {}
+    nadj = 0
+    for c, S in s.items():
+        evs = [x for x in ev.get(c, []) if ds[0] < x[0] <= ds[-1]]
+        if not evs:
+            continue
+        nadj += 1
+        f, k = 1.0, len(evs) - 1
+        for j in range(len(ds) - 1, -1, -1):
+            while k >= 0 and evs[k][0] > ds[j]:
+                f *= evs[k][2] / evs[k][1]
+                k -= 1
+            if f != 1.0:
+                for a in (0, 1, 2):
+                    if S[a][j] is not None:
+                        S[a][j] = round(S[a][j] * f, 4)
+    log(f"  技術面還原權息：{nadj} 檔")
     ix = {}
     for k, f in (("tse", "taiex.json"), ("otc", "otc.json")):
         try:
