@@ -12985,7 +12985,7 @@ function newsPoll(){
     if (view === 'info') renderInfo();
   }).catch(function(){});
 }
-if (NEWS_URL){ setTimeout(newsPoll, 3000); setInterval(newsPoll, 300000); }
+if (NEWS_URL){ setTimeout(newsPoll, 3000); setInterval(newsPoll, (typeof HANDOVER !== 'undefined' && HANDOVER) ? 600000 : 300000); }   // 對外版 10 分鐘讀一次（2026-11-11 使用者）
 // 標題只寫題材、沒寫股名時對到的股票（2026-11-02 使用者：「CCL 雙雄」這種標題也要進來）。成員查證後寫死，不用產業分類整組帶入。
 var INFO_ALIAS = [['CCL雙雄', ['2383', '6274']], ['CCL三雄', ['2383', '6274', '6213']], ['銅箔基板三雄', ['2383', '6274', '6213']]];
 // 標題裡提到哪幾檔：比對股票簡稱，長的先比，二字以下太容易誤中不比（KY 拿掉）
