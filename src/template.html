@@ -726,7 +726,7 @@ tr.stk.dim{opacity:.5}
 /* 通用表格排序（2026-10-29） */
 th.tssort{cursor:pointer;user-select:none;white-space:nowrap}
 th.tssort:hover{color:var(--navy)}
-th.tssort i.tsi{font-style:normal;font-size:11px;color:var(--text-dim);font-weight:400}
+th.tssort i.tsi{font-style:normal;font-size:inherit;color:inherit;font-weight:inherit}   /* 2026-11-11 使用者：排序箭頭統一跟欄名一樣大、一樣顏色（比照自選清單） */
 th.tssort.tson{color:var(--navy)} th.tssort.tson i.tsi{color:var(--gold-deep)}
 /* 深藍表頭的表格（同業損益基期比較等 .pptb）：排序中的欄名不能用深藍字，會看不到（2026-11-04 使用者） */
 .pptb th.tssort.tson{color:var(--navy)} .pptb th.tssort.tson i.tsi{color:var(--gold-deep)}
@@ -1835,6 +1835,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
 .zpsub>button.on{background:var(--navy);border-color:var(--navy);color:#fff}   /* 2026-11-11 使用者：比照政策專區／重大新聞的深藍 */
 .tab.toplog{margin-left:auto;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;color:inherit;font-weight:inherit!important;opacity:1!important}
 .infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zptb tr.zpmkt td{border-top:2px solid #C9A048;border-bottom:2px solid #C9A048;background:#F3E8D2!important;font-weight:600}.zptb tr.zpmkt td.l > b{background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:8px}

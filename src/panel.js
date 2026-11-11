@@ -2463,7 +2463,7 @@ var PANEL = (function(){
           return '<div class="ryth">' + esc(C.tt(k)) + '</div>' + S.filter(function(s){ return !hid[s[0]]; }).map(function(s){
             return '<div class="r4"><span><i class="fndot" style="background:' + s[2] + '"></i>' + s[0] + '</span><b>' + (s[1][k] == null ? '—' : fv(s, s[1][k]) + (pc(s) ? '' : ' 億')) + '</b>' +
               (pc(s) && !isM ? tipCmp(dq, s[1][k], k ? s[1][k - 1] : null) : '') + '</div>'; }).join('');
-        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return pc(s) ? {n: s[0], v: s[1], f: 'pct', dqk: isM ? 'none' : undefined} : {n: s[0], v: s[1], f: 'rev', dqk: 'none'}; }), isM ? null : dq, {W: W2, PL: PL, PR: PR});
+        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return pc(s) ? {n: s[0], v: s[1], f: 'pct', dqk: isM ? 'none' : undefined} : {n: s[0], v: s[1], f: s[0] === '資本支出' ? 'revred' : 'rev', dqk: 'none'}; }), isM ? null : dq, {W: W2, PL: PL, PR: PR});
     };
     // brChart：有正有負的柱狀圖（億），紅＝流入、綠＝流出（台股慣例），從 0 起算
     var brChart = function(C, tg, name, key){
@@ -4459,6 +4459,7 @@ var PANEL = (function(){
       // 2026-11-10 使用者：負值用紅色、不顯示負號（金額、比例；季增減／年增減那種變化列照舊帶正負號）
       var ng = function(s){ return v < 0 ? '<td class="fnng">' + s.replace(/^-/, '') + '</td>' : '<td>' + s + '</td>'; };
       if (f === 'rev') return ng(nfx(v, 2));
+      if (f === 'revred') return '<td class="fnng">' + nfx(Math.abs(v), 2) + '</td>';   // 2026-11-11 使用者：資本支出（錢流出去）整列紅字
       if (f === 'pct') return ng(nfx(v, 1) + '%');
       if (f === 'pct2') return ng(nfx(v, 2) + '%');
       if (f === 'int') return ng(Math.round(v).toLocaleString('en-US'));
