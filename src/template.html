@@ -14017,8 +14017,8 @@ function zpPaintPlus(){
   [].forEach.call(document.querySelectorAll('.zpper .zpaddg'), function(m){
     var ab = m.previousElementSibling && m.previousElementSibling.querySelector('button'), key = zpRowKey(ab), on = zpRowIn(key);
     var btn = m.querySelector('.zpaddgb');
-    btn.innerHTML = on.length ? on.map(function(o){ return o.L; }).join(' ') : '＋';
-    btn.classList.toggle('has', on.length > 0);
+    btn.innerHTML = '＋';   // 2026-11-11 使用者：按鈕一律是＋，在哪幾組只在選單裡打勾
+    btn.title = on.length ? '已在 ' + on.map(function(o){ return o.L; }).join('、') + ' 條件組' : '加入條件組';
     var onS = {}; on.forEach(function(o){ onS[o.g] = 1; });
     m.querySelector('.zpmpop').innerHTML = '<span class="favmgt">加入條件組</span>' + ids.map(function(g, i){
       return '<button type="button" data-zptg="' + g + '"' + (onS[g] ? ' class="on"' : '') + '>' + (onS[g] ? '✓ ' : '　 ') + String.fromCharCode(65 + i) + ' 條件組</button>'; }).join('') +
