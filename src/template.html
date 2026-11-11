@@ -1836,6 +1836,7 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub>button.on{background:#155766;border-color:#155766;color:#fff}
 .infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#155766;border-color:#155766;color:#fff}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
+.zptb tr.zpmkt td{border-top:2px solid #C9A048;border-bottom:2px solid #C9A048;background:#F3E8D2!important;font-weight:600}.zptb tr.zpmkt td.l > b{background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:8px}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zplists button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}
@@ -13721,10 +13722,17 @@ function zpTable(ids, conds, tag){
     var a = ((BUNDLE.days[curDate] || {}).stocks || {})[id] || [];
     return {id: id, nm: a[0] || stockName(id), px: a[1], chg: a[2], r20: zpPct(id, 20), cv: conds.map(function(c){ return zpVal(id, c, curDate); })};
   });
+  // 2026-11-11 使用者：加一列大盤（加權指數），跟著一起排序——看得出哪些被選進來的其實不如大盤
+  (function(){
+    var ds = BUNDLE.dates, i = ds.indexOf(curDate), d0 = BUNDLE.days[curDate] || {}, d20 = i >= 20 ? BUNDLE.days[ds[i - 20]] || {} : {};
+    rows.push({mk: 1, id: '', nm: '加權指數', px: d0.market_idx, chg: d0.market_chg,
+               r20: d0.market_idx && d20.market_idx ? (d0.market_idx / d20.market_idx - 1) * 100 : null, cv: conds.map(function(){ return null; })});
+  })();
   var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : null;
   if (S){
     var gv = function(r){ return S.k === 'px' ? r.px : S.k === 'chg' ? r.chg : S.k === 'r20' ? r.r20 : r.cv[+S.k]; };
     rows.sort(function(x, y){
+      if (S.k === 'id' || S.k === 'sec' || S.k === 'px'){ if (x.mk) return 1; if (y.mk) return -1; }   // 大盤列：照名稱、收盤排時放最後（指數點數跟股價不能比）
       if (S.k === 'id' || S.k === 'sec'){   // 2026-11-10 使用者：所有欄都能排序（股票照代號、子產業照名稱）
         var sa = S.k === 'id' ? x.id : (secOfStock(x.id) || ''), sb = S.k === 'id' ? y.id : (secOfStock(y.id) || '');
         return S.d * (sa < sb ? -1 : sa > sb ? 1 : 0);
@@ -13748,8 +13756,12 @@ function zpTable(ids, conds, tag){
   };
   var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '子產業', 'l') + th('px', '收盤') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
     conds.map(function(c, j){ return th(j, esc(zpColName(c))); }).join('') + '<th>加入追蹤</th></tr>';
+  var no = 0;
   var body = rows.map(function(r, k){
+    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l" colspan="2"><b>大盤</b>' + esc(r.nm) + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
+      r.cv.map(function(){ return '<td></td>'; }).join('') + '<td></td></tr>';
     var on = favHas(r.id);
+    k = no++;
     return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
       '<td class="l">' + esc(secOfStock(r.id) || '') + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       r.cv.map(function(v, j){ return '<td>' + zpFmt(v, conds[j]) + '</td>'; }).join('') +
@@ -13769,6 +13781,7 @@ var CHANGELOG = [
     '自選清單：表頭改成分組——「當日行情」（收盤、今日漲跌）與「區間漲跌幅」（個股、產業、大盤，可切 5／10／20 日），點數字開走勢比較圖。',
     '選股專區：觀測指標同時選好幾項時，改成任一符合即可（其他條件仍需全部符合）。',
     '選股專區：「其他」類別配色加深，設定條件的文字加粗。',
+    '選股專區：篩選結果加一列「大盤（加權指數）」，跟著今日漲跌、近 20 日漲跌一起排序，看得出哪些股票不如大盤。',
     '所有表格的排序符號 ⇅ 統一放在欄名右邊。',
     '最新資訊：切換按鈕與篩選膠囊的顏色對調。',
     '選股專區：歷史統計的延續符合改用藍綠色；兩個數字太近時上下錯開；條件膠囊的「拿掉」改為「移除」。',
