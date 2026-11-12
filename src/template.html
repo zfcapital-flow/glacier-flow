@@ -14066,7 +14066,7 @@ function zpTable(ids, conds, tag){
     (GC ? GC.map(function(G, j){ return th(j, esc(G.n)); }) : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + '<th>加入追蹤</th></tr>';
   var no = 0;
   var body = rows.map(function(r, k){
-    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l" colspan="2"><b>大盤</b>' + esc(r.nm) + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
+    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td><td></td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       r.cv.map(function(){ return '<td></td>'; }).join('') + '<td></td></tr>';
     var on = favHas(r.id);
     k = no++;
