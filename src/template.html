@@ -2066,7 +2066,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .cmptip span{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#EEF2F7;color:var(--navy);font-weight:700;font-size:13.5px;border-radius:999px;padding:3px 12px;white-space:nowrap}
 .cmptip i{width:9px;height:9px;border-radius:50%;flex:none}
 .cmptip em{font-style:normal;font-size:14px;font-weight:700;text-align:center;border-radius:999px;padding:3px 10px;color:var(--text-dim);background:var(--surface-strong);white-space:nowrap}
-.cmptip em.up{background:#FDE4E6;color:var(--rise)}.cmptip em.dn{background:#DFF3E4;color:var(--fall)}.cmptip em.up::before{content:'\25B2  '}.cmptip em.dn::before{content:'\25BC  '}
+.cmptip em.up{background:#FDE4E6;color:var(--rise)}.cmptip em.dn{background:#DFF3E4;color:var(--fall)}
 /* 零軸要比一般參考線明顯：買超或賣超全看它，虛線會讀不出來 */
 .mzero{stroke:var(--text-dim);stroke-width:1.2;opacity:.65}
 /* 搜尋候選清單 */
@@ -7581,7 +7581,7 @@ function cmpHTML(){
       var mode = allOn(coS) && allOn(bmS) ? 'all' : allOn(coS) && allOff(bmS) ? 'co' : allOff(peer) && mainOn && allOn(bmS) ? 'mk' : '';
       var mb = function(k, lab){ return '<button class="cmpk cmpall' + (mode === k ? ' on' : '') + '" data-cmpall="' + k + '">' + lab + '</button>'; };
       return '<div class="cmplg">' + coS.map(chip).join('') + (bmS.length ? '<i class="cmpsep"></i>' + bmS.map(chip).join('') : '') + '<i class="cmpsep"></i>' +
-        mb('co', G.multi ? '只有產業' : '只有公司') + (G.multi ? '' : mb('mk', (G.grp ? '平均＋' : G.all ? '主角＋平均＋' : '主角＋') + (CMP.bx === 'otc' ? '櫃買' : '加權'))) + mb('all', '全部') +
+        mb('co', G.multi ? '只有產業' : '只有公司') + mb('all', '全部') +   // 2026-11-12 使用者：「主角＋平均＋加權／櫃買」那顆移除
         (G.multi ? cmpAddOpts(G) : '') +
         (cgn ? '<i class="cmpsep"></i>' + (ed
           ? '<input class="cmpedin" id="cmpedin" placeholder="輸入股號或名稱" maxlength="12"><button class="cmpk cmpall" data-cmpedadd="1">加入</button>' + (CMP.edMsg ? '<span class="cmpedmsg">' + esc(CMP.edMsg) + '</span>' : '') + '<button class="cmpk cmpall on" data-cmped="1">完成</button>'
