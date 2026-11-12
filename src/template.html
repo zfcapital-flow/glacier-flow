@@ -1892,6 +1892,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpgcard{border:1px solid #c9d6e3;border-radius:12px;background:#F7FAFD;overflow:visible}.zpgempty{font-size:13.5px;color:var(--text-dim);padding:4px 2px}.zpaddgb.has{width:auto;min-width:26px;padding:0 7px;font-size:12.5px;background:#155766}.zpaddg .zpmpop button.on{color:#155766;font-weight:700}
 .zpgb{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:0 5px;margin:0 2px 0 0;vertical-align:1px;white-space:nowrap}.zpgcard.off{opacity:.55}.zpgcard.cur{border:2px solid #155766;background:#E3EEF0;box-shadow:0 2px 10px rgba(21,87,102,.18)}.zpgcard.cur>.zpgch{background:#155766;border-bottom-color:#155766;border-radius:10px 10px 0 0}.zpgcard.cur>.zpgch b,.zpgcard.cur>.zpgch small,.zpgcard.cur .zpcmtag{color:#fff}.zpgcard.cur .zpgnow{background:#fff;color:#155766}.zpgcard.cur .zpgdel{color:#fff}.zpgcard.cur .zpgck{border:1.5px solid #fff}[data-zpcard]{cursor:pointer}[data-zpcard]:not(.cur):hover{border-color:#155766}.zpgch b[data-zpgcur]{cursor:pointer}.zpgnow{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#155766;border-radius:999px;padding:1px 8px}
 .zpgch{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #dde6ef}.zpgch b{font-size:15px;color:var(--navy)}.zpgch small{font-size:13px;color:var(--text-mid)}
+.zpgren{flex:none;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:var(--text-dim);cursor:pointer;padding:0;margin-left:-4px}.zpgren:hover{background:rgba(21,87,102,.1);color:#155766}.zpgcard.cur .zpgren{color:#fff}.zpgcard.cur .zpgren:hover{background:rgba(255,255,255,.18)}
 .zpgck{width:20px;height:20px;border-radius:5px;border:1.5px solid #155766;background:#fff;color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0;flex:none}.zpgck.on{background:#155766}
 .zpgdel{margin-left:auto;border:0;background:none;color:#b04a3a;cursor:pointer;padding:2px;display:inline-flex}
 .zpgcl{display:flex;flex-direction:column;gap:6px;padding:8px 10px}.zpgci{display:flex;align-items:center;gap:6px}.zpgci>i{font-style:normal;color:var(--text-mid);flex:none}.zpgci .zpchip{flex:1}
@@ -13647,7 +13648,7 @@ var ZP_CATS = [
                     {n: '成長表現', ic: 'growth', m: ['g_rev', 'g_oi', 'g_ni', 'g_eps', 'g_roa', 'g_ocf']},
                     {n: '營運動能', ic: 'mom', m: ['cpx', 'clr']}]},
   {n: '籌碼面', g: [{n: '大戶持股', ic: 'chip', m: ['h400', 'h1000']}]},
-  {n: '技術面', g: [{n: '技術指標', ic: 'tech', m: ['t_trend', 't_break', 't_mom']}]},
+  {n: '技術面', g: [{n: '技術指標', ic: 'tech', m: ['t_px', 't_mav', 't_vlm']}]},
   {n: '其他', g: [{n: '其他指標', ic: 'misc', m: ['price', 'age']}]}];   // 2026-11-11 使用者：觀測指標移除   // 2026-11-10 使用者：觀測指標放上面，點了四項直接出現在設定條件，按 ▶ 加入；固定條件、點了直接加入
 var ZP_M = {
   gm: {n: '毛利率', u: '%'}, om: {n: '營業利益率', u: '%'}, nm: {n: '稅後淨利率', u: '%'}, roa: {n: 'ROA', u: '%'}, roe: {n: 'ROE', u: '%'},
@@ -13656,22 +13657,26 @@ var ZP_M = {
   g_ni: {n: '稅後淨利成長率', u: '%'}, g_eps: {n: 'EPS 成長率', u: '%'}, g_roa: {n: 'ROA 成長率', u: '%'}, g_roe: {n: 'ROE 成長率', u: '%'}, g_ocf: {n: '現金流量成長率', u: '%'},
   cpx: {n: '資本支出 %', u: '%'}, clb: {n: '合約負債', u: '億'}, clr: {n: '合約負債佔營收', u: '%'},
   h400: {n: '400 張以上持股', u: '%', now: 1}, h1000: {n: '1000 張以上持股', u: '%', now: 1},
-  t_trend: {n: '趨勢強弱', b: 1}, t_break: {n: '價格突破', b: 1}, t_mom: {n: '量價動能', b: 1},   // 2026-11-11 使用者：技術面改成這三項
+  t_px: {n: '價格條件', b: 1}, t_mav: {n: '均線條件', b: 1}, t_vlm: {n: '成交量能', b: 1},   // 2026-11-12 使用者：技術面改成這三項
   o_strong: {n: '潛在強勢', b: 1, fix: 1}, o_high: {n: '股價漲幅', b: 1, fix: 1}, o_sx: {n: '均線組合', b: 1, fix: 1}, o_vol: {n: '成交量能', b: 1, fix: 1},   // 畫面上不寫這四項的來源
   price: {n: '股價金額', u: '元', now: 1}, age: {n: '上市櫃時間', u: '年', now: 1}};
 // 技術面四項（2026-11-10 使用者給的條件表）：每條規則可勾選、裡面的數字都能改；資料是 BUNDLE.tech（最近 300 個交易日開高低收量，網頁版用到才下載）
 var ZP_TR = {
-  // 技術面（2026-11-11 使用者：改成趨勢強弱、價格突破、量價動能三項；每一條各自加入，數字都能改）
-  t_trend: [{t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 50, b: 150, c: 200}, f: 'maStack'},
-            {t: '目前 {a}MA > {n} 日前 {a}MA', p: {a: 200, n: 20}, f: 'maUp'},
-            {t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'},
-            {t: '近 {n} 日漲跌幅介於 {lo}%～{hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
-  t_break: [{t: '近 {a} 日最高價 = 近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
-            {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-            {t: '收盤價 > 前 {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'},
-            {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 25}, f: 'rangeLow'}],
-  t_mom: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'},
-          {t: '當日漲幅 > {k}%', p: {k: 3}, f: 'dayUp'}],
+  // 技術面（2026-11-12 使用者：改成價格條件、均線條件、成交量能三項，照這個順序；每一條各自加入，數字都能改）
+  t_px: [{t: '近 {n} 日個股漲幅 > 大盤漲幅', p: {n: 20}, f: 'beatMkt'},
+         {t: '近 {n} 日漲跌幅介於 {lo}%～{hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
+         {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
+         {t: '近 {a} 日最高價 = 近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
+         {t: '收盤價 > 前 {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'},
+         {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 25}, f: 'rangeLow'},
+         {t: '當日漲幅 > {k}%', p: {k: 3}, f: 'dayUp'}],
+  t_mav: [{t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 50, b: 150, c: 200}, f: 'maStack'},
+          {t: '目前 {a}MA > {n} 日前 {a}MA', p: {a: 200, n: 20}, f: 'maUp'},
+          {t: '收盤價 > {a}MA', p: {a: 20}, f: 'maAbove1'},
+          {t: '收盤價 > {a}MA > {b}MA', p: {a: 5, b: 20}, f: 'maStack2'}],
+  t_vlm: [{t: '成交量 > 近 {n} 日均量 × {k} 倍', p: {n: 20, k: 3}, f: 'volX'},
+          {t: '成交量連續增加 {n} 天', p: {n: 3}, f: 'volUpN'},
+          {t: '今日成交量為 {n} 個交易日新高', p: {n: 20}, f: 'volHigh'}],
   // 觀測指標（固定，不能調）
   o_strong: [{t: '', p: {a: 50, b: 150, c: 200}, f: 'maStack'}, {t: '', p: {a: 200, n: 20}, f: 'maUp'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'},
              {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
@@ -13706,9 +13711,9 @@ function zpMigrate(cs){
     }
     out.push(c);
   });
-  // 2026-11-11 使用者：技術面從四項（均線趨勢、股價區間、股價強弱、成交量能）改成三項 → 存檔照規則換到新的項目和位置
-  var OLD = {t_ma: 't_trend', t_rs: 't_trend', t_range: 't_break', t_vol: 't_mom'};
-  var where = function(f){ for (var k in {t_trend: 1, t_break: 1, t_mom: 1}) for (var q = 0; q < ZP_TR[k].length; q++) if (ZP_TR[k][q].f === f) return {k: k, q: q}; return null; };
+  // 技術面改版時（11-11 四項→趨勢強弱／價格突破／量價動能；11-12 →價格條件／均線條件／成交量能），存檔照規則換到新的項目和位置
+  var OLD = {t_ma: 't_mav', t_rs: 't_px', t_range: 't_px', t_vol: 't_vlm', t_trend: 't_mav', t_break: 't_px', t_mom: 't_vlm'};
+  var where = function(f){ for (var k in {t_px: 1, t_mav: 1, t_vlm: 1}) for (var q = 0; q < ZP_TR[k].length; q++) if (ZP_TR[k][q].f === f) return {k: k, q: q}; return null; };
   out.forEach(function(c){
     if (!OLD[c.k]) return;
     (c.r || []).forEach(function(R){ var w = where(R.f); if (w) R.t = ZP_TR[w.k][w.q].t; });
@@ -13775,6 +13780,13 @@ function zpTechCheck(id, c, date){
     if (!R.on) continue;
     any = true;
     if (R.f === 'maStack'){ a = ma(+P.a, i); b = ma(+P.b, i); d0 = ma(+P.c, i); ok = a != null && b != null && d0 != null && C[i] > a && a > b && b > d0; }
+    else if (R.f === 'maAbove1'){ a = ma(+P.a, i); ok = a != null && C[i] > a; }   // 2026-11-12 新增
+    else if (R.f === 'maStack2'){ a = ma(+P.a, i); b = ma(+P.b, i); ok = a != null && b != null && C[i] > a && a > b; }
+    else if (R.f === 'volUpN'){   // 成交量連續增加 N 天：今天比昨天多、昨天比前天多…連續 N 次（往前數有交易的日子）
+      ok = i - +P.n >= lo && V[i] != null;
+      for (var q2 = 0; ok && q2 < +P.n; q2++) ok = V[i - q2] != null && V[i - q2 - 1] != null && V[i - q2] > V[i - q2 - 1];
+    }
+    else if (R.f === 'volHigh'){ a = mx(V, i - +P.n + 1, i - 1); ok = a != null && V[i] != null && V[i] > a && i - +P.n + 1 >= lo; }   // 今天的量比前 N−1 天都大
     else if (R.f === 'maUp'){ a = ma(+P.a, i); b = ma(+P.a, i - +P.n); ok = a != null && b != null && a > b; }
     else if (R.f === 'aboveLow'){ a = mn(Lw, i - +P.w + 1, i); ok = a != null && C[i] > a * +P.k / 100; }
     else if (R.f === 'beatMkt'){
@@ -13854,7 +13866,7 @@ function zpInit(){
   Z.conds.concat.apply(Z.conds, Z.mine.lists.map(function(L){ return L.c; })).forEach(function(c){ if (c.g > Z.gseq) Z.gseq = c.g; });
   // 2026-11-11 使用者：右邊預設至少 A、B、C 三個條件組（空的也列出來）
   Z.gl = zpLoad(zpK('gl'), null);
-  Z.hn = zpLoad(zpK('hn'), 20); Z.hs = zpLoad(zpK('hs'), {f: 1, c: 1});
+  Z.hn = zpLoad(zpK('hn'), 20); Z.hs = zpLoad(zpK('hs'), {f: 1, c: 1}); Z.gn = zpLoad(zpK('gn'), {});
   if (ZP_II) Z.gl = zpGLFix(Z, Z.gl);
   return Z;
 }
@@ -14022,8 +14034,8 @@ function zpTable(ids, conds, tag){
   if (conds.some(function(c){ return c.g != null; })){
     var full = tag === 'm' && ZP.mine.lists[ZP.mine.cur] ? ZP.mine.lists[ZP.mine.cur].c : ZP.conds, gid = zpGroupIds(full);
     GC = [];
-    if (conds.some(function(c){ return c.g === 0; })) GC.push({n: '共同條件', cs: conds.filter(function(c){ return c.g === 0; })});
-    gid.forEach(function(g, i){ var cs = conds.filter(function(c){ return c.g === g; }); if (cs.length) GC.push({n: String.fromCharCode(65 + i) + ' 條件組', cs: cs}); });
+    if (conds.some(function(c){ return c.g === 0; })) GC.push({n: zpGName(0, 0, tag), cs: conds.filter(function(c){ return c.g === 0; })});
+    gid.forEach(function(g, i){ var cs = conds.filter(function(c){ return c.g === g; }); if (cs.length) GC.push({n: zpGName(g, i, tag), cs: cs}); });
   }
   var rows = ids.map(function(id){
     var a = ((BUNDLE.days[curDate] || {}).stocks || {})[id] || [];
@@ -14079,7 +14091,7 @@ function zpTable(ids, conds, tag){
 }
 var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季（ROE、ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均，有一年沒有資料就不算。',
   '成長率都跟去年同期比（季＝去年同一季、年＝前一年），基期小於等於 0 不算。每股營收、每股營業利益用股本換算股數（面額 10 元）。',
-  '技術面（趨勢強弱、價格突破、量價動能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」一律比加權指數。',
+  '技術面（價格條件、均線條件、成交量能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」一律比加權指數。',
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
@@ -14197,6 +14209,11 @@ function zpGroupIds(conds){
   return a.sort(function(x, y){ return x - y; });
 }
 var ZP_CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+// 2026-11-12 使用者：條件組可以命名（筆的圖示）；沒命名就是「共同條件」「A 條件組」
+function zpGName(g, gi, sc){
+  var L = sc === 'm' ? ZP.mine.lists[ZP.mine.cur] : null, src = L ? (L.gn || {}) : (ZP.gn || {});
+  return src[g] || (g === 0 ? '共同條件' : String.fromCharCode(65 + gi) + ' 條件組');
+}
 function zpGroupWrap(conds, chips, sc){
   if (!(ZP_II && sc !== 'm' && conds === ZP.conds) && !conds.some(function(c){ return c.g != null; })) return chips.join('');
   var ids = zpGroupIds(conds), out = '', shown = 0;
@@ -14210,8 +14227,7 @@ function zpGroupWrap(conds, chips, sc){
   if (hideEmpty || cidx.length){
     var cOff = cidx.length && cidx.every(function(j){ return conds[j].off; }), cCur = hideEmpty && zpUG() === 0;
     head = '<div class="zpgcard zpcm' + (cOff ? ' off' : '') + (cCur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="0" title="點一下：之後在設定條件按＋加進共同條件"' : '') + '><div class="zpgch">' +
-      (cidx.length ? '<button type="button" class="zpgck' + (cOff ? '' : ' on') + '" data-zpgoff="0" data-zpsc="' + (sc || 'b') + '" title="' + (cOff ? '恢復共同條件' : '共同條件整組暫停') + '">' + (cOff ? '' : '✓') + '</button>' : '') +
-      '<b' + (sc !== 'm' ? ' data-zpgcur="0" title="點一下：之後按＋加進共同條件"' : '') + '>共同條件</b><small>全部必須符合 · ' + cidx.length + ' 項</small>' +
+      '<b' + (sc !== 'm' ? ' data-zpgcur="0" title="點一下：之後按＋加進共同條件"' : '') + '>' + esc(zpGName(0, 0, sc)) + '</b>' + '<button type="button" class="zpgren" data-zpgren="' + 0 + '" data-zpsc="' + (sc || 'b') + '" title="替這一組命名"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>' + '<small>全部必須符合 · ' + cidx.length + ' 項</small>' +
       '<span class="zpcmtag"></span>' + (cidx.length ? '<button type="button" class="zpgdel" data-zpgdel="0" data-zpsc="' + (sc || 'b') + '" title="清除共同條件">' +
         '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>' : '') + '</div>' +   // 2026-11-11 使用者：拿掉「加入中」、AND 換垃圾桶
       '<div class="zpgcl">' + (cidx.length ? mk(cidx) : '<div class="zpgempty">尚未加入條件</div>') + '</div></div>';
@@ -14225,8 +14241,7 @@ function zpGroupWrap(conds, chips, sc){
     var cur = hideEmpty && g === zpUG();
     out += (shown++ && hideEmpty ? '<div class="zpcmgap"></div>' : '') +   // 2026-11-11 使用者：組和組之間的「或（OR）」也拿掉
       '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : '') + '><div class="zpgch">' +
-        '<button type="button" class="zpgck' + (allOff ? '' : ' on') + '" data-zpgoff="' + g + '" data-zpsc="' + (sc || 'b') + '" title="' + (allOff ? '恢復這一組' : '整組暫停') + '">' + (allOff ? '' : '✓') + '</button>' +
-        '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按＋加進這一組"' : '') + '>' + String.fromCharCode(65 + gi) + ' 條件組</b><small>組內全部符合 · ' + idx.length + ' 項</small>' +
+        '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按＋加進這一組"' : '') + '>' + esc(zpGName(g, gi, sc)) + '</b>' + '<button type="button" class="zpgren" data-zpgren="' + g + '" data-zpsc="' + (sc || 'b') + '" title="替這一組命名"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>' + '<small>組內全部符合 · ' + idx.length + ' 項</small>' +
         '<button type="button" class="zpgdel" data-zpgdel="' + g + '" data-zpsc="' + (sc || 'b') + '" title="刪除這一組">' +
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>' +
         '<div class="zpgcl">' + (idx.length ? mk(idx) : '<div class="zpgempty">尚未加入條件</div>') + '</div></div>';
@@ -14532,6 +14547,17 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('[data-zpmenu]'))){ b.parentNode.classList.toggle('open'); return; }
   if ((b = t.closest('[data-zpgm]'))){ ZP.gm = b.getAttribute('data-zpgm'); renderPick(); return; }
   // 2026-11-11 使用者：先點右邊的方框（共同條件或條件組）選要加到哪裡，再到設定條件按＋
+  if ((b = t.closest('[data-zpgren]'))){
+    var gr = +b.getAttribute('data-zpgren'), inM = b.getAttribute('data-zpsc') === 'm', LG = inM ? ZP.mine.lists[ZP.mine.cur] : null;
+    var cur0 = b.parentNode.querySelector('b') ? b.parentNode.querySelector('b').textContent : '';
+    var nn = prompt('這一組的名稱（空白＝恢復預設名稱）', cur0);
+    if (nn == null) return;
+    var box = inM ? (LG.gn = LG.gn || {}) : (ZP.gn = ZP.gn || {});
+    nn = nn.trim().slice(0, 16);
+    if (nn) box[gr] = nn; else delete box[gr];
+    if (!inM) zpSave(zpK('gn'), ZP.gn);
+    save(); renderPick(); return;
+  }
   if (ZP_II && (b = t.closest('[data-zpcard]')) && !t.closest('button,[data-zptog],[data-zprm]')){ ZP.ug = +b.getAttribute('data-zpcard'); renderPick(); return; }
   if (ZP_II && t.closest('[data-zpors]')){   // 點「任一條件組」：有條件的第一組；都沒有就開一組空的
     var og = zpGroupIds(ZP.conds).filter(function(g){ return ZP.conds.some(function(c){ return c.g === g; }); })[0];
@@ -14633,7 +14659,7 @@ document.addEventListener('click', function(e){
   }
   if ((b = t.closest('[data-zprm]'))){ ZP.conds.splice(+b.getAttribute('data-zprm'), 1); save(); renderPick(); return; }
   if ((b = t.closest('[data-zptog]'))){ var tc = ZP.conds[+b.getAttribute('data-zptog')]; if (tc){ tc.off = !tc.off; if (!tc.off) delete tc.off; } save(); renderPick(); return; }
-  if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; ZP.edit = null; ZP.newg = null; ZP.gvis = {}; ZP.ug = 0; if (ZP_II){ ZP.gl = []; ZP.gl = zpGLFix(ZP, ZP.gl); } zpSave(zpK('edit'), null); save(); renderPick(); return; }
+  if (t.closest('#zpclr')){ ZP.conds = []; ZP.ran = false; ZP.edit = null; ZP.newg = null; ZP.gvis = {}; ZP.ug = 0; ZP.gn = {}; zpSave(zpK('gn'), ZP.gn); if (ZP_II){ ZP.gl = []; ZP.gl = zpGLFix(ZP, ZP.gl); } zpSave(zpK('edit'), null); save(); renderPick(); return; }
   if (t.closest('#zpgo')){
     ZP.ran = true; renderPick();
     var rs = document.querySelector('.zpres');
@@ -14642,7 +14668,7 @@ document.addEventListener('click', function(e){
   }
   if (t.closest('#zpsave') && ZP.edit != null && ZP.mine.lists[ZP.edit]){
     if (!ZP.conds.length) return;
-    ZP.mine.lists[ZP.edit].c = ZP.conds.slice();
+    ZP.mine.lists[ZP.edit].c = ZP.conds.slice(); ZP.mine.lists[ZP.edit].gn = JSON.parse(JSON.stringify(ZP.gn || {}));
     ZP.mine.cur = ZP.edit; ZP.edit = null; zpSave(zpK('edit'), null);
     ZP.sub = 'mine'; zpSave(zpK('sub'), ZP.sub); save(); renderPick(); return;
   }
@@ -14652,7 +14678,7 @@ document.addEventListener('click', function(e){
     if (L.length >= 5){ alert('最多存 5 組條件，請先到「我的條件」刪掉一組。'); return; }
     var nm = prompt('這組條件的名稱', '清單 ' + (L.length + 1));
     if (nm == null) return;
-    L.push({n: (nm.trim() || ('清單 ' + (L.length + 1))).slice(0, 20), c: ZP.conds.slice()});
+    L.push({n: (nm.trim() || ('清單 ' + (L.length + 1))).slice(0, 20), c: ZP.conds.slice(), gn: JSON.parse(JSON.stringify(ZP.gn || {}))});
     ZP.edit = null; zpSave(zpK('edit'), null);
     ZP.mine.cur = L.length - 1; ZP.sub = 'mine'; zpSave(zpK('sub'), ZP.sub); save(); renderPick(); return;
   }
@@ -14669,7 +14695,7 @@ document.addEventListener('click', function(e){
     if (confirm('刪除「' + ZP.mine.lists[ZP.mine.cur].n + '」這組條件？')){ ZP.mine.lists.splice(ZP.mine.cur, 1); ZP.mine.cur = 0; ZP.edit = null; zpSave(zpK('edit'), null); save(); renderPick(); }
     return;
   }
-  if (t.closest('#zpedit')){ ZP.conds = ZP.mine.lists[ZP.mine.cur].c.slice(); ZP.edit = ZP.mine.cur; zpSave(zpK('edit'), ZP.edit); if (ZP_II) ZP.gl = zpGLFix(ZP, []); ZP.sub = 'build'; ZP.ran = true; zpSave(zpK('sub'), ZP.sub); save(); renderPick(); return; }
+  if (t.closest('#zpedit')){ ZP.conds = ZP.mine.lists[ZP.mine.cur].c.slice(); ZP.gn = JSON.parse(JSON.stringify(ZP.mine.lists[ZP.mine.cur].gn || {})); zpSave(zpK('gn'), ZP.gn); ZP.edit = ZP.mine.cur; zpSave(zpK('edit'), ZP.edit); if (ZP_II) ZP.gl = zpGLFix(ZP, []); ZP.sub = 'build'; ZP.ran = true; zpSave(zpK('sub'), ZP.sub); save(); renderPick(); return; }
   if ((b = t.closest('[data-zpmf]'))){ ZP.mf = b.getAttribute('data-zpmf'); renderPick(); return; }
   if ((b = t.closest('[data-zpsk]'))){
     var sk = b.getAttribute('data-zpsk'), tg = b.getAttribute('data-zptag');
