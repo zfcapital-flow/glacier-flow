@@ -1984,7 +1984,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:var(--navy)}
 .zpok{color:#2a8c6e;font-weight:700}
 .zpfav{font:inherit;width:28px;height:28px;border-radius:6px;border:0;background:#4a5563;color:#fff;cursor:pointer}.zpfav.on{background:#c9a048}
-.zphbox{position:relative}.zplg{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:400;color:var(--text-mid)}.zplg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-left:10px}.zphist .zpend{font-size:15px;font-weight:700}.zphist{width:100%;height:auto;max-height:300px;display:block}.zphist .zpgl{stroke:var(--border);stroke-width:1}.zphist .zpax{font-size:14px;fill:var(--text-mid)}.zphist .zphv{stroke:var(--text-dim);stroke-dasharray:3 3}.zphist .zpcall rect,.zphist .zpcall path{fill:var(--navy)}.zphist .zpcall text{fill:#fff;font-size:16px;font-weight:700}.zphtip{position:absolute;top:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(12,36,67,.12);pointer-events:none}
+.zphbox{position:relative}.zphtip{background:#fff!important;border:1px solid var(--border)!important;border-radius:12px!important;box-shadow:0 8px 24px rgba(12,36,67,.16)!important;padding:10px 12px!important;min-width:200px;white-space:normal!important}.zphtip .cth{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 6px 2px}.zphtip>div:not(.cth){display:grid;grid-template-columns:minmax(96px,auto) 1fr;align-items:center;gap:0 12px;padding:2px}.zphtip>div+div{margin-top:4px}.zphtip span{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#EEF2F7;color:var(--navy);font-weight:700;font-size:13.5px;border-radius:999px;padding:3px 12px;white-space:nowrap}.zphtip span i{width:9px;height:9px;border-radius:50%}.zphtip b{font-size:16px;font-weight:800;color:var(--navy);text-align:center;white-space:nowrap}.zplg{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:400;color:var(--text-mid)}.zplg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-left:10px}.zphist .zpend{font-size:15px;font-weight:700}.zphist{width:100%;height:auto;max-height:300px;display:block}.zphist .zpgl{stroke:var(--border);stroke-width:1}.zphist .zpax{font-size:14px;fill:var(--text-mid)}.zphist .zphv{stroke:var(--text-dim);stroke-dasharray:3 3}.zphist .zpcall rect,.zphist .zpcall path{fill:var(--navy)}.zphist .zpcall text{fill:#fff;font-size:16px;font-weight:700}.zphtip{position:absolute;top:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(12,36,67,.12);pointer-events:none}
 .zpkpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
 @media (max-width:800px){.zpkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .zpk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fffdf8}
@@ -13787,9 +13787,12 @@ function zpTechCheck(id, c, date){
     else if (R.f === 'newHigh'){ a = mx(Hh, i - +P.a + 1, i); b = mx(Hh, i - +P.w + 1, i); ok = a != null && b != null && a >= b; }
     else if (R.f === 'breakClose'){ a = mx(C, i - +P.w + 1, i - 1); ok = a != null && C[i] >= a; }
     else if (R.f === 'maRise'){ ok = [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; }); }
-    else if (R.f === 'breakRise'){   // 收盤價 ≥ 前 (N−1) 日最高收盤價（對齊原本的算法），且三條均線都比前一天高
+    else if (R.f === 'breakRise'){
+      // 2026-11-12 使用者選 B：畫面文字照舊（…全上揚），算法照選股站三線開花——收盤價 ≥ 近 N 日（含當日）最高收盤價，不檢查均線上揚；
+      // 選股站的 rolling 至少要一半左右的天數（55 日要 27 天）才算，新上市資料太少的不算
       a = mx(C, i - +P.w + 1, i - 1);
-      ok = a != null && C[i] >= a && (+P.u === 0 || [+P.a, +P.b, +P.c].every(function(n){ var x1 = ma(n, i), x0 = ma(n, i - 1); return x1 != null && x0 != null && x1 > x0; }));
+      var nv = 0; for (var x = Math.max(lo, i - +P.w + 1); x <= i; x++) if (C[x] != null) nv++;
+      ok = a != null && C[i] >= a && nv >= Math.ceil(+P.w * 27 / 55);
     }
     else if (R.f === 'volX'){   // 照原本的算法：往前數 N 個「有交易的日子」（不含當日）
       var s = 0, k = 0;
@@ -14503,7 +14506,9 @@ document.addEventListener('mousemove', function(e){
   var n1 = Math.max(1, D.d.length - 1), k = Math.max(0, Math.min(D.d.length - 1, Math.round((x - D.PL) / ((D.W - D.PL - D.PR) / n1)))), px = D.PL + k * (D.W - D.PL - D.PR) / n1;
   var l = s.querySelector('.zphv'), tp = s.parentNode.querySelector('.zphtip');
   l.setAttribute('x1', px); l.setAttribute('x2', px); l.style.display = '';
-  tp.innerHTML = '<b>' + D.d[k] + '</b>' + (D.f ? '　<span style="color:#C08A2C">首度符合 ' + D.f[k] + ' 檔</span>' : '') + (D.c ? '　<span style="color:#1D4F60">延續符合 ' + D.c[k] + ' 檔</span>' : '');
+  // 2026-11-12 使用者：提示框改成月營收那張的卡片樣式（日期標題、名稱灰底膠囊、數字）
+  tp.innerHTML = '<div class="cth">' + D.d[k] + '</div>' + (D.f ? '<div><span><i style="background:#C08A2C"></i>首度符合</span><b>' + D.f[k] + ' 檔</b></div>' : '') +
+    (D.c ? '<div><span><i style="background:#1D4F60"></i>延續符合</span><b>' + D.c[k] + ' 檔</b></div>' : '');
   tp.style.display = '';
   var left = px / D.W * r.width;
   tp.style.left = Math.max(0, Math.min(r.width - tp.offsetWidth, left - tp.offsetWidth / 2)) + 'px';
