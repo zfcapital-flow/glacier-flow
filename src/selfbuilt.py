@@ -1536,7 +1536,7 @@ def _title_tr() -> dict:
     """英文標題的中文譯文（2026-11-07 使用者：政策專區、重大新聞 SA、機構報告英文標題下面加一行中文）。
     src/title_tr.json 是手動確認過的；data/_tr/auto.json 之後給自動翻譯用（有的話一起併進來，手動的優先）"""
     out = {}
-    for f in (ROOT / "data" / "_tr" / "auto.json", Path(__file__).resolve().parent / "title_tr.json"):
+    for f in (ROOT / "data" / "_tr" / "news_tr.json", ROOT / "data" / "_tr" / "auto.json", Path(__file__).resolve().parent / "title_tr.json"):   # news_tr＝對內版推來的（2026-11-12）
         try:
             out.update(json.loads(f.read_text(encoding="utf-8")).get("t") or {})
         except (OSError, ValueError, AttributeError):

@@ -30,6 +30,8 @@ ROOT = SRC.parent
 CRED = ROOT.parent / "_credentials" / "gemini_translate.json"
 SEED = SRC / "title_tr.json"
 AUTO = ROOT / "data" / "_tr" / "auto.json"
+# 2026-11-12 使用者：對內版（Mac）把翻好的「新聞＋政策」標題推進這個倉庫，有的直接用、沒有的才自己翻；檔案不存在就照舊
+INTERNAL = ROOT / "data" / "_tr" / "news_tr.json"
 MODELS = ["gemini-3.5-flash", "gemini-3.8-flash"]      # 免費層只有 Flash 系列（2.5 系列 404）
 BATCH = 40
 MAX_PER_RUN = 400                                        # 一輪最多翻幾則（第一次補舊的、或某天暴量時不要一次打太多）
@@ -85,7 +87,9 @@ def titles() -> list:
 
 
 def known() -> dict:
-    t = dict(_load(AUTO, "t") or {})
+    """優先順序：人工確認（title_tr.json）＞ 對外自己翻的（auto.json）＞ 對內版推來的（news_tr.json）"""
+    t = {str(k).strip(): v for k, v in (_load(INTERNAL, "t") or {}).items() if v}
+    t.update(_load(AUTO, "t") or {})
     t.update(_load(SEED, "t") or {})
     return t
 
