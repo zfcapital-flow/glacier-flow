@@ -14370,7 +14370,7 @@ function zpHist(conds, nn){
 }
 function zpMineHTML(){
   var M = ZP.mine, L = M.lists;
-  if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「條件選股」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
+  if (!L.length) return '<div class="zpbox"><div class="pempty">還沒有存起來的條件。到「量化指標」加好條件後按「儲存條件」，最多存 5 組。</div></div>';
   if (M.cur >= L.length) M.cur = 0;
   var cur = L[M.cur], allc = zpSortConds(cur.c || []), conds = allc.filter(function(c){ return !c.off; });
   var head = '<div class="zpbox"><div class="zpbar"><i class="zpico cond"></i>已加入條件<small>' + zpRuleNote(conds, allc.length) + '</small>' +
@@ -14491,7 +14491,7 @@ function renderPick(){
     (ZP.sub === 'mine' ? '<span class="zplact"><button class="zplren" id="zpren" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>改名</button>' +
       '<span class="zpmenu"><button class="zpmore lt" data-zpmenu="1" title="更多" type="button">⋯</button><span class="zpmpop"><button id="zpdel" class="dz" type="button">刪除清單</button></span></span></span>' : '') +
     '</div>';
-  var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">條件選股</button></div>' + lists;
+  var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">量化指標</button></div>' + lists;
   document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
 }
 document.addEventListener('mousemove', function(e){
