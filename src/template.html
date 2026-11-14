@@ -2060,6 +2060,14 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .mdl{font-size:18.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .mdl i{display:block;font-style:normal;font-weight:400;font-size:15px;color:var(--text-dim)}
 .mgl{stroke:var(--border);stroke-width:1;stroke-dasharray:2 3}
+.mkc{position:relative}.mkck{position:relative}
+.mkinf{position:absolute;right:0;top:-2px;z-index:6}
+.mkinfb{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12.5px;font-weight:500;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:2px 9px;cursor:pointer}
+.mkinfb:hover,.mkinf.open .mkinfb{color:#155766;border-color:#155766}
+.mkinfp{display:none;position:absolute;right:0;top:28px;width:300px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(12,36,67,.16);padding:12px 14px;font-size:13px;line-height:1.55;color:var(--text);font-weight:400;text-align:left;white-space:normal;cursor:default}
+.mkinf.open .mkinfp{display:flex;flex-direction:column;gap:2px}
+.mkinfp b{font-size:13px;color:#155766;margin-top:6px}.mkinfp b:first-child{margin-top:0}
+@media(max-width:700px){.mkinfp{width:min(300px,80vw)}}
 .cmpbx{position:relative}.cmpsvg .cmphv{stroke:var(--text-dim);stroke-width:1;stroke-dasharray:3 3}
 .cmptip{position:absolute;top:10px;z-index:5;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(12,36,67,.16);padding:10px 12px;min-width:220px}
 .cmptip .cth{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 6px 2px}
@@ -4141,7 +4149,7 @@ function renderStats(){
     var ico = function(k){ return '<i class="mkico ' + (/^(tx|otc|sox|spx|dji|ixic)$/.test(k) ? 'bar' : /^(mr|kr)/.test(k) ? 'coin' : 'pct') + '"></i>'; };
     var mkc = function(t, v, sub, k, big){
       // 2026-10-30 使用者：新馬舊馬＝長條（左邊數字、右邊拉長的折線圖）；其他兩兩一組的小卡，寬度是長條的 1/3，上下擺
-      return '<div class="mkc' + (big ? '' : ' sm') + '"><div class="mkcl"><div class="mkck">' + ico(k) + t + '</div><div class="mkcv">' + v + '</div><div class="mkcs">' + (sub || '') + '</div></div>' + mkBig(k, !big) + '</div>';
+      return '<div class="mkc' + (big ? '' : ' sm') + '"><div class="mkcl"><div class="mkck">' + ico(k) + t + mkInfoBtn(k) + '</div><div class="mkcv">' + v + '</div><div class="mkcs">' + (sub || '') + '</div></div>' + mkBig(k, !big) + '</div>';
     };
     // 2026-11-03 新配色：大盤健康度＝左邊一張新馬｜舊馬數字卡、右邊一張兩條走勢（各自標最新值）
     var scr2 = function(a, kn, ko){
@@ -4185,7 +4193,7 @@ function renderStats(){
       // 2026-11-05 使用者：接官方（證交所臺股儀表板）全市場擔保維持率；右邊兩欄上排官方一張吃兩格，下排左加權、右櫃買（自算）
       // 2026-11-06 使用者：追繳／斷頭那行小字拿掉（資料還在 kr[2..6]）
       '<div class="mkpair2"><div class="mkc sm"><div class="mkcl"><div class="mkck">' + ico('kr') +
-        '<span title="證交所臺股儀表板：上市＋上櫃、融資＋融券合併計算的整戶擔保維持率">全市場擔保維持率（官方）</span></div>' +
+        '<span title="證交所臺股儀表板：上市＋上櫃、融資＋融券合併計算的整戶擔保維持率">全市場擔保維持率（官方）</span>' + mkInfoBtn('kr') + '</div>' +
         '<div class="mkcv">' + (MK.kr ? pct1(MK.kr[1]) + dyP(MK.kr[1], 'kr', 1, 0) : '—') + '</div>' +
         '<div class="mkcs">' + (MK.kr ? dyS(MK.kr[1], 'kr', 1, 0) + (MK.kr[0] !== D.date ? '　' + md(MK.kr[0]) + ' 資料' : '') : '') + '</div></div>' +
         mkBig('kr', false, [1000, 190]) + '</div>' +
@@ -15198,25 +15206,51 @@ document.addEventListener('keydown', function(e){
 // 留下來的三件事都是「整份文件層級」的：什麼時候產的、資料哪裡來、免責。
 // 頁尾：免責聲明＋資料來源（2026-10-28 使用者：確認著作權、投信投顧法後要加）。
 // 來源依這一版網頁實際帶的資料列出（線上版沒有分點、即時報價、趨勢標籤，就不列）。
+// 2026-11-14 使用者：大盤觀測的卡片右上角加說明欄（定義、計算公式、來源）
+var MKINFO = {
+  tx: ['臺灣證券交易所編製的發行量加權股價指數，代表上市股票整體走勢；下方小字比較指數與季線（60 日均線）。', '指數由證交所依上市股票發行量加權計算；季線＝最近 60 個交易日收盤指數的平均。', '證交所'],
+  otc: ['櫃買中心編製的櫃買指數，代表上櫃股票整體走勢；下方小字比較指數與季線（60 日均線）。', '指數由櫃買中心計算；季線＝最近 60 個交易日收盤指數的平均。', '櫃買中心'],
+  b200t: ['上市一般股（不含 ETF）中，收盤價站上 200 日均線（年線）的比例，用來看多數上市股票是否處在長期多頭。', '收盤價 > 200 日均線的檔數 ÷ 有完整 200 日資料的上市一般股檔數 × 100%。', '證交所每日收盤價，本站計算'],
+  b200o: ['上櫃一般股（不含 ETF）中，收盤價站上 200 日均線（年線）的比例，用來看多數上櫃股票是否處在長期多頭。', '收盤價 > 200 日均線的檔數 ÷ 有完整 200 日資料的上櫃一般股檔數 × 100%。', '櫃買中心每日收盤價，本站計算'],
+  kr: ['上市＋上櫃、融資＋融券合併計算的整戶擔保維持率，數字越低代表整體信用交易越接近追繳。', '由證交所計算公布：（融資擔保品市值＋融券擔保價款與保證金）÷（融資金額＋融券標的市值）× 100%（官方數字，本站不另行計算）。', '證交所臺股儀表板'],
+  mr1: ['上市股票融資部位的整體維持率（推估），看融資戶整體的安全程度。', 'Σ（各檔融資餘額張數 × 1,000 股 × 當日收盤價）÷ 上市融資金額 × 100%；收盤價含 ETF。', '證交所融資融券餘額與收盤價，本站計算'],
+  mr2: ['上櫃股票融資部位的整體維持率（推估），看融資戶整體的安全程度。', 'Σ（各檔融資餘額張數 × 1,000 股 × 當日收盤價）÷ 上櫃融資金額 × 100%；收盤價含 ETF。', '櫃買中心融資融券餘額與收盤價，本站計算'],
+  mmth: ['全美上市普通股中，股價站上 200 日均線的比例（市場寬度指標）。', '母體＝Nasdaq 公布的全美上市普通股（排除 ETF、權證、特別股、單位）且股價 > 2 美元；收盤價 > 200 日均線的檔數 ÷ 母體檔數 × 100%。與 Barchart 官方值平均差約 0.2。', 'Nasdaq 上市清單、Yahoo Finance 股價，本站計算'],
+  s5th: ['標普 500 成分股中，股價站上 200 日均線的比例。', '收盤價 > 200 日均線的成分股檔數 ÷ 成分股檔數 × 100%；上市不滿 200 個交易日的算站上。', '維基百科成分股清單、Yahoo Finance 股價，本站計算'],
+  ndth: ['Nasdaq-100 成分股中，股價站上 200 日均線的比例。', '收盤價 > 200 日均線的成分股檔數 ÷ 100 × 100%；上市不滿 200 個交易日的算站上。', 'Nasdaq 成分股、Yahoo Finance 股價，本站計算'],
+  soxth: ['費城半導體指數 30 檔成分股中，股價站上 200 日均線的比例。', '收盤價 > 200 日均線的成分股檔數 ÷ 30 × 100%；上市不滿 200 個交易日的算站上。', 'Nasdaq 指數網站成分股、Yahoo Finance 股價，本站計算']
+};
+function mkInfoBtn(k){
+  var m = MKINFO[k];
+  if (!m) return '';
+  return '<span class="mkinf"><button type="button" class="mkinfb" data-mkinfo="1" title="說明"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>說明</button>' +
+    '<span class="mkinfp"><b>定義</b><span>' + m[0] + '</span><b>計算公式</b><span>' + m[1] + '</span><b>來源</b><span>' + m[2] + '</span></span></span>';
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-mkinfo]'), open = document.querySelectorAll('.mkinf.open');
+  if (b){ e.stopPropagation(); e.preventDefault(); var w = b.parentNode, was = w.classList.contains('open'); [].forEach.call(open, function(x){ x.classList.remove('open'); }); if (!was) w.classList.add('open'); return; }
+  if (!(e.target.closest && e.target.closest('.mkinfp'))) [].forEach.call(open, function(x){ x.classList.remove('open'); });
+}, true);
 function footHTML(){
   var has = function(k){ var v = BUNDLE[k]; return v && (Array.isArray(v) ? v.length : Object.keys(v).length); };
   // 2026-10-28 使用者：只要列來源名稱，不用逐項說明哪個數字來自哪裡（對照表在 docs/產品與資料來源.md）
   // 2026-11-02 深夜使用者：只給同事內部用 → 拿掉 統一投信、Yahoo Finance、Nasdaq、MoneyDJ、各券商研究報告、富邦證券 這幾個來源標示
   // 2026-11-03 使用者：簡化 → 用常見簡稱；盤中報價來自證交所的基本市況報導網站，併進「證交所」不另列
   var src = ['證交所', '櫃買中心', '集保結算所', '公開資訊觀測站', '期交所', '藏鋒選股站', '本公司整理'];
-  if (typeof HANDOVER !== 'undefined' && HANDOVER) src = src.filter(function(s){ return s !== '藏鋒選股站'; });   // 2026-11-10 使用者：對外版不要出現任何選股站的內容
+  if (typeof HANDOVER !== 'undefined' && HANDOVER) src = src.filter(function(s){ return s !== '藏鋒選股站' && s !== '本公司整理'; });   // 2026-11-10 使用者：對外版不要出現任何選股站的內容；11-14 拿掉本公司整理
   // 2026-11-05 使用者給的全文（一字不改，只把兩句重點加粗）：免責聲明與使用規範
   // 2026-11-11 使用者：對外版——內容都是公開資訊，拿掉「內部人員使用」「營業秘密、禁止截圖」；一樣聲明不構成投資建議
   var H = (typeof HANDOVER !== 'undefined' && HANDOVER);
   return '<div class="fdisc">' + (H
-    ? '<b>【免責聲明】</b>　本網站內容均整理自公開資訊，系統內之標籤與提示（如條件篩選結果、本日新進、本日回歸、本日消失等）係依公開資料以固定演算法計算產出，僅供參考，不具備穩定之預測能力；' +
-      '本網站非屬證券投資顧問業務，所有內容<b>不構成任何投資建議、推介或買賣有價證券之要約</b>，資料如有延遲或錯誤請以官方正式公告為準，使用者應自行判斷並自負投資風險與損益。'
+    // 2026-11-14 使用者給的全文
+    ? '<b>【免責聲明】</b>　本站資訊悉採自公開資料，系統所示（含條件篩選、本日新進、回歸及消失等）皆為公開客觀數據之呈現，無穩定預測之效；' +
+      '本站資訊亦僅供參考，倘有延誤、缺漏，悉以官方公告或公開資料為準，系統亦不擔保服務無礙；投資風險與盈虧概由使用者自負，本站不負任何賠償之責。'
     : '<b>【免責聲明與使用規範】</b>　本系統僅供藏鋒內部人員研究使用，非屬證券投資顧問業務，' +
       '系統內之標籤與提示（如量大強漲、今天新進、今天回鍋、今天消失等）均係依公開資料以固定演算法計算產出，經回測並不具備穩定之預測能力；' +
       '本系統所有內容<b>不構成任何投資建議、推介或買賣有價證券之要約</b>，資料如有延遲或錯誤請以官方正式公告為準，使用者應自行判斷並自負投資風險與損益。' +
       '同時，本系統內容屬公司營業秘密與智慧財產權，<b>嚴禁未經授權截圖、轉載、重製或散布給任何第三方</b>，違者公司將依法追究相關民刑事法律責任與損益賠償。') +
       // 2026-11-03 使用者：免責聲明跟資料來源合成同一塊
-      '<div class="fsrc"><b>資料來源</b>　' + src.join('、') + '</div></div>' +
+      '<div class="fsrc"><b>資料來源</b>　' + src.join('、') + (H ? '等' : '') + '</div></div>' +   // 2026-11-14 使用者：對外版最後加「等」
     '<div class="fmeta">產生時間 ' + esc(BUNDLE.generated) + '　｜　金額單位：新台幣億元（另有標示者除外）</div>';
 }
 
