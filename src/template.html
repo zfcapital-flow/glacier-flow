@@ -510,6 +510,14 @@ svg.favrs path{fill:none;stroke-linejoin:round;stroke-linecap:round}svg.favrs .i
 svg.favrs .g{stroke:#0c2443;stroke-width:1.7}svg.favrs .me{stroke:#12A5B8;stroke-width:2.2}
 .favrn{margin-left:6px;display:inline-flex;gap:3px;vertical-align:1px}.favrn b{font-weight:600;font-size:12px;line-height:1.5;padding:0 6px;border-radius:999px;border:1px solid var(--border);cursor:pointer;color:var(--text-dim);background:#fff}.favrn b.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .favtb td.favc{white-space:nowrap}
+.favtb .favfz{z-index:2;background:var(--surface,#fff)}
+.favtb td.favfz{position:relative}
+.favtb tbody tr:nth-child(even) > td.favfz{background:linear-gradient(var(--row-alt),var(--row-alt)),var(--surface,#fff)}
+.favtb thead tr .favfz{z-index:4}
+.favcard .inner.favfzbox{padding-left:0;padding-right:0;margin:0 11px}
+.favtb.favfzon{border-collapse:separate;border-spacing:0}
+.favtb .favfzl{box-shadow:6px 0 8px -6px rgba(12,36,67,.25)}
+
 .favtb thead tr.favgrp th.fgobs{text-align:left}
 .favtb thead tr.favgrp th.fgobs > span:first-child{vertical-align:middle;margin-right:10px}
 .favobs{position:relative;display:inline-block;vertical-align:middle}
@@ -6086,7 +6094,34 @@ function b55TagHTML(id){
 function renderFav(){
   document.getElementById('view').innerHTML = favCardHTML();
   bindFav();
+  favFreeze();
 }
+// 2026-11-15 使用者：觀測項目加多了表格會往右捲 → 股票到區間漲跌幅（大盤）這幾欄固定在左邊不動。
+// 螢幕太窄（固定欄超過可視寬度 7 成半）時只固定「股票」一欄。
+// 左右捲的表格表頭是用 transform 往下推的，裡面的 sticky 不會動 → 固定欄改成跟著捲動量用 translateX 推回來
+function favFreeze(){
+  var tb = document.querySelector('#view .favtb'), hr = tb && tb.querySelector('thead tr:nth-child(2)');
+  if (!hr) return;
+  var box = tb.parentNode;
+  [].forEach.call(tb.querySelectorAll('.favfz'), function(c){ c.classList.remove('favfz', 'favfzl', 'favf0'); c.style.transform = ''; });
+  box.onscroll = null;
+  box.classList.remove('favfzbox'); tb.classList.remove('favfzon');
+  if (tb.offsetWidth <= box.clientWidth + 2) return;              // 沒有往右捲就不用固定
+  // 捲動框左右不留內距、表格框線分開畫：捲過去的欄才不會從固定欄旁邊的縫露出來
+  box.classList.add('favfzbox'); tb.classList.add('favfzon');
+  var N = 7, hc = hr.children;
+  if (!hc[N] || hc[N].offsetLeft - hc[0].offsetLeft > box.clientWidth * 0.75) N = 1;
+  var cells = [];
+  var put = function(c, last, first){ if (!c) return; c.classList.add('favfz'); if (last) c.classList.add('favfzl'); if (first) c.classList.add('favf0'); cells.push(c); };
+  [].forEach.call(tb.querySelectorAll('thead tr:nth-child(2), tbody tr'), function(r){
+    for (var k = 0; k < N; k++) put(r.children[k], k === N - 1, k === 0);
+  });
+  var g = tb.querySelector('thead tr.favgrp');
+  if (g && N === 7){ put(g.children[0], 0, 1); put(g.children[1]); put(g.children[2], 1); }
+  var go = function(){ var v = box.scrollLeft ? 'translateX(' + box.scrollLeft + 'px)' : ''; cells.forEach(function(c){ c.style.transform = v; }); };
+  box.onscroll = go; go();
+}
+window.addEventListener('resize', function(){ if (typeof view !== 'undefined' && view === 'fav') favFreeze(); });
 // 自選清單「相對走勢」（2026-11-09 使用者：一眼看出個股跟產業、大盤的比較，點下去跳出走勢比較圖）：
 // 一格小圖三條線——個股（青綠粗線）、族群平均（深藍）、加權指數（灰虛線），算法同比較圖（同一天起算 0%、族群平均＝子產業全部成員平均）。
 // 期間 5／10／20 日在欄名旁切換，記在這台瀏覽器；點小圖開大的走勢比較圖（同期間）
