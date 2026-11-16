@@ -13430,7 +13430,9 @@ function renderInfo(){
   var nws = nws0.filter(function(r){ return (!INFO_G || r[6] === INFO_G) && (!INFO_S || supsOf(r).indexOf(INFO_S) >= 0); });
   var sOrd = (BUNDLE.supord || []).filter(function(u){ return sCnt[u]; });
   // 政策專區（2026-11-05 使用者：最新資訊下面建政策專區，先用白宮、S&P Global）：[日期, 時間, 來源, 類別, 標題, 連結]，見 policy.py
-  var pol0 = (BUNDLE.policy || []).filter(function(r){ return POL_KEEP.indexOf(r[2]) >= 0 && r[0] >= lo && (atLast || r[0] <= curDate); });
+  // 2026-11-16 使用者：白宮發的少（只留跟市場有關的），看近 30 天；其他來源照舊近 5 個交易日
+  var lo30 = (function(){ var d = new Date(curDate + 'T00:00:00'); d.setDate(d.getDate() - 30); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  var pol0 = (BUNDLE.policy || []).filter(function(r){ return POL_KEEP.indexOf(r[2]) >= 0 && r[0] >= (r[2] === '白宮' ? lo30 : lo) && (atLast || r[0] <= curDate); });
   var psCnt = {}, pcCnt = {};
   pol0.forEach(function(r){ psCnt[r[2]] = (psCnt[r[2]] || 0) + 1; });
   if (INFO_PS && !psCnt[INFO_PS]) INFO_PS = '';
