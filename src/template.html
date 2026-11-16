@@ -13538,6 +13538,8 @@ function renderInfo(){
 // 融資維持率排行（2026-10-31 使用者：像 ToAlpha 那張表）。數字見 margin_cost.py，全部是推估；由低到高排，換排序點欄名（全站通用排序）。
 // 融資餘額太小的股票幾筆交易就改變結構、看了沒意義，預設只看 1,000 張以上。
 var mgRankAll = false, mgRankMore = false;
+// 2026-11-16 使用者：點欄名要排全部股票，不是只排畫面上的前 100 檔 → 這張表自己排（先排好全部再取前 N 檔）
+var MG_SORT = {c: 3, d: 1};
 // 融資維持率跟著頁首日期（2026-11-07 使用者）：fin.mgh＝近 60 個交易日每天一份 {s: {代號: [維持率, 距追繳, 餘額]}}；
 // 換成跟 fin.mgc 一樣的格式（[成本, 維持率, 距追繳, 損益, 餘額]，成本、損益沒有放 null）。比最新那天還新（今天融資還沒出來）→ 用最新一份
 function mgAt(d){
@@ -13592,8 +13594,19 @@ function renderMgRank(host){
   var all = Object.keys(M.s).filter(function(id){ return inUniverse(id); }), big = all.filter(function(id){ return M.s[id][4] >= 1000; });
   var base = mgRankAll ? all : big;
   var low = function(x){ return base.filter(function(id){ return M.s[id][1] < x; }).length; };
+  var chgOf = function(id){ var c = (dayStock(curDate, id) || {}).chg; return c == null ? null : +c; };
+  var secN = function(id){ var s = secOfStock(id); return s && s !== '未分類' ? s : null; };
+  var key = [function(id){ return M.s[id][1]; }, function(id){ return id; }, secN, function(id){ return M.s[id][1]; },
+             function(id){ return M.s[id][2]; }, function(id){ return M.s[id][4]; }, chgOf][MG_SORT.c] || function(id){ return M.s[id][1]; };
   var rows = base.filter(function(id){ return (!kw || id.indexOf(kw) === 0 || String(stockName(id)).toLowerCase().indexOf(kw) >= 0) && mgfPass(id, M.s[id]); })
-    .sort(function(a, b){ return M.s[a][1] - M.s[b][1]; });
+    .sort(function(a, b){
+      var x = key(a), y = key(b);
+      if (x == null && y == null) return M.s[a][1] - M.s[b][1];
+      if (x == null) return 1;                      // 沒資料的不管升降都排最後
+      if (y == null) return -1;
+      var k = typeof x === 'string' ? x.localeCompare(y, 'zh-Hant') : x - y;
+      return k * MG_SORT.d || M.s[a][1] - M.s[b][1];
+    });
   var total = rows.length, LIM = mgRankMore ? 500 : 100;
   rows = rows.slice(0, LIM);
   host.innerHTML =
@@ -13601,7 +13614,10 @@ function renderMgRank(host){
     '<div class="mgopt"><button class="chip' + (mgRankAll ? '' : ' on') + '" id="mgbig">融資餘額 1,000 張以上（' + big.length + ' 檔）</button><button class="chip' + (mgRankAll ? ' on' : '') + '" id="mgall">全部（' + all.length + ' 檔）</button>' +
       '<button class="chip mgfbtn' + (MGF_OPEN || mgfN() ? ' on' : '') + '" id="mgfopen">篩選' + (mgfN() ? '（' + mgfN() + ' 個條件・' + total + ' 檔）' : '') + ' ' + (MGF_OPEN ? '▴' : '▾') + '</button></div>' +
     mgfPanel(all, M) +
-    '<div class="inner"><table class="gwtb bhtb"><thead><tr><th>#</th><th class="l">股票</th><th class="l">子產業</th><th>維持率</th><th>距追繳</th><th>融資餘額（張）</th><th>今日漲跌</th></tr></thead><tbody>' +
+    '<div class="inner"><table class="gwtb bhtb tsno"><thead><tr>' + ['#', '股票', '子產業', '維持率', '距追繳', '融資餘額（張）', '今日漲跌'].map(function(lab, j){
+      var on = MG_SORT.c === j;
+      return '<th class="tssort' + (j === 1 || j === 2 ? ' l' : '') + (on ? ' tson' : '') + '" data-mgs="' + j + '">' + lab + '<i class="tsi"> ' + (on ? (MG_SORT.d < 0 ? '▼' : '▲') : '⇅') + '</i></th>';
+    }).join('') + '</tr></thead><tbody>' +
     rows.map(function(id, k){
       var r = M.s[id], chg = (dayStock(curDate, id) || {}).chg, sec = secOfStock(id);
       return '<tr class="stk" data-sid="' + esc(id) + '"><td class="rkno">' + ('0' + (k + 1)).slice(-2) + '</td><td class="l nm">' + esc(stockName(id)) + '<span class="etc">' + esc(id) + '</span></td>' +
@@ -13629,6 +13645,12 @@ function renderMgRank(host){
   [].forEach.call(host.querySelectorAll('select[data-mgf]'), function(s){ s.onchange = mgfApply; });
   document.getElementById('mgall').onclick = function(){ mgRankAll = true; renderMgRank(host); };
   var mm = document.getElementById('mgmore'); if (mm) mm.onclick = function(){ mgRankMore = true; renderMgRank(host); };
+  [].forEach.call(host.querySelectorAll('th[data-mgs]'), function(th){ th.onclick = function(e){
+    e.stopPropagation();
+    var j = +th.getAttribute('data-mgs');
+    MG_SORT = MG_SORT.c === j ? {c: j, d: -MG_SORT.d} : {c: j, d: (j === 1 || j === 2) ? 1 : (j === 0 ? 1 : -1)};   // 數字先由大到小、文字先由小到大；# 先由小到大
+    renderMgRank(host);
+  }; });
   [].forEach.call(host.querySelectorAll('tr.stk[data-sid]'), function(tr){ tr.onclick = function(){ PANEL.open(tr.getAttribute('data-sid')); }; });
 }
 
