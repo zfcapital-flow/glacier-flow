@@ -2926,10 +2926,13 @@ var PANEL = (function(){
     if (jump && !/^(basic|time|val|fund|note)$/.test(jump)){
       // 2026-11-06 使用者：剛打開就點上面的跳轉鈕，過一下又被拉回原本那段（1.6 秒那次沒管使用者有沒有動）→ 點過跳轉鈕或自己捲過就不再對
       var bg0 = document.getElementById('pbg'), seq = ++_pjSeq, yJ;
+      // 2026-11-16：第一次開個股頁 K 線畫得比較慢，瀏覽器的捲動錨點會自己改 scrollTop，被當成使用者捲過就不再對 → 關掉錨點、多對一次
+      if (bg0) bg0.style.overflowAnchor = 'none';
       pJump(jump); yJ = bg0 ? bg0.scrollTop : 0;
       var again = function(){ var b = document.getElementById('pbg'); if (b !== bg0 || _pjSeq !== seq || Math.abs(b.scrollTop - yJ) > 2) return; pJump(jump); yJ = b.scrollTop; };
       setTimeout(again, 700);
       setTimeout(again, 1600);   // K 線、分點這些晚一點才畫好，畫完頁面變長再對一次
+      setTimeout(again, 2800);
     }
     // 歷史預估修正（2026-11-06）：切項目、展開／收合某一天、全部展開、查看更多——都只重畫這一塊
     var fcb = document.getElementById('fcrv');

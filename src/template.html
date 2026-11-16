@@ -1621,7 +1621,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .cmpk.focus{border-color:#12A5B8;box-shadow:0 0 0 1px #12A5B8 inset;font-weight:700}
 .cmpsvg{width:100%;height:auto;display:block}.cmpsvg .cmpgl{stroke:var(--border);stroke-width:1}.cmpsvg .cmp0{stroke:var(--text-dim);stroke-width:1.2}
 .cmpsvg .cmpax{font-size:11.5px;fill:var(--text-dim)}.cmpsvg .cmpend{font-size:10.5px;font-weight:500}
-.cmpsvg .cmpv{font-weight:600;fill:var(--text-mid)}.cmpsvg .cmpv.up{fill:var(--rise)}.cmpsvg .cmpv.down{fill:var(--fall)}   /* 線尾報酬率：正紅負綠（2026-11-06） */
+.cmpsvg .cmpv{font-weight:700;fill:var(--text-dim)}.cmpsvg .cmpv.up{fill:var(--rise)}.cmpsvg .cmpv.down{fill:var(--fall)}
+.cmpsvg .cmpnp{fill:#EEF2F7}.cmpsvg .cmpn{font-weight:700;fill:var(--navy)}
+.cmpsvg .cmpvp{fill:var(--surface-strong,#F1EEE8)}.cmpsvg .cmpvp.up{fill:#FDE4E6}.cmpsvg .cmpvp.down{fill:#DFF3E4}   /* 線尾報酬率：正紅負綠（2026-11-06） */
 @media(max-width:900px){.sncols,.sncols.sn3{grid-template-columns:minmax(0,1fr)}}
 /* 手機（2026-10-27）：表格不能比畫面寬（會把整頁撐開，連個股頁的 K 線都被切掉）→ 固定欄寬、產業別換行 */
 @media(max-width:640px){
@@ -6236,7 +6238,17 @@ function favObsVal(k, r){
     default: return y[k] != null ? +y[k] : null;
   }
 }
+// 2026-11-16 使用者：觀測項目的格子點下去要跳到個股頁對應那一段（大戶→大戶持股、法人→法人買賣…）
+var FAV_OBS_PJ = {st: '法人買賣', n1: '法人買賣', n5: '法人買賣', n20: '法人買賣', fg5: '法人買賣', it5: '法人買賣', dl5: '法人買賣',
+  b4: '大戶持股', b1k: '大戶持股', b4n: '大戶持股', b1kn: '大戶持股', b4v: '大戶持股', b1kv: '大戶持股',
+  mg: '融資融券', mg5: '融資融券', sh: '融資融券', sr: '融資融券', ry: '月營收', rm: '月營收'};
 function favObsTd(k, r){
+  var h = favObsTd0(k, r), pj = FAV_OBS_PJ[k];
+  if (!pj) return h;
+  h = h.replace(/ data-pj="[^"]*"/g, '');
+  return h.replace(/^<td/, '<td data-pj="' + pj + '"');
+}
+function favObsTd0(k, r){
   var y = r.y || {}, bh = r.bh || {}, v = favObsVal(k, r);
   switch (k){
     case 'st': return '<td class="favc">' + streakHTML(r.st) + '</td>';
@@ -7769,8 +7781,9 @@ function cmpHTML(){
   if (!S.length) return '<div class="cmpwrap">' + head + '<div class="empty">' + (CMP.rng === 0 ? (CMP.ts ? '這一組今天沒有盤中走勢紀錄。' : '盤中走勢載入中…') : '沒有資料。') + '</div></div>';
   // 膠囊一樣寬（2026-11-06）：寬度＝最長的「名稱＋數字」再加間隔；右邊預留的寬度至少要放得下（名稱長的產業比較會比原本的 236 寬）
   // 2026-11-06 使用者：色塊只包產業名稱（每塊一樣寬＝最長的名稱）、報酬率放色塊右邊不加底色（正紅負綠）；字照上面圖例的大小粗細
-  var CFS = 10.5, nameW = Math.max(40, Math.max.apply(null, S.map(function(s){ return nm(s).length; }).concat([0])) * CFS + 18), valW = 52;
-  var capMax = nameW + 10 + valW;
+  // 2026-11-16 使用者：線尾標籤改成跟滑鼠浮動框同一個樣子——淺灰藍膠囊（圓點＋名稱）＋旁邊一顆數值膠囊（正淡紅、負淡綠）
+  var CFS = 10.5, nameW = Math.max(52, Math.max.apply(null, S.map(function(s){ return nm(s).length; }).concat([0])) * CFS + 34), valW = 56;
+  var capMax = nameW + 6 + valW;
   var W = 1100, H = 420, PL = 54, PR = Math.ceil(capMax) + 18, PT = 14, PB = 28;   // 2026-11-06 使用者：報酬率貼近色塊 → 右邊只留色塊＋數字需要的寬度（原本至少 236／168，多的空白都擠在色塊和數字中間）
   var xs = [], ys = [], FA = G.grp ? all.filter(function(s){ return CMP.off[s.key] && !s.idx && !s.avg; }) : [];
   S.concat(FA).forEach(function(s){ s.pts.forEach(function(p){ xs.push(p[0]); ys.push(p[1]); }); });
@@ -7800,7 +7813,7 @@ function cmpHTML(){
   var co = ends.filter(function(e){ return !e.idx && !e.avg; });
   var vmx = co.length > 1 ? Math.max.apply(null, co.map(function(e){ return e.v; })) : null, vmn = co.length > 1 ? Math.min.apply(null, co.map(function(e){ return e.v; })) : null;
   ends.sort(function(a, b){ return a.y - b.y; });
-  var LH = 21;
+  var LH = 23;
   ends.forEach(function(e, j){ if (j && e.y - ends[j - 1].y < LH) e.y = ends[j - 1].y + LH; });
   // 超出底部：從最下面那個往上收（每個至少隔一行），不整串平移，最上面的才不會被推到圖外
   for (var ej = ends.length - 1; ej >= 0; ej--){ var lim = ej === ends.length - 1 ? H - PB - LH / 2 : ends[ej + 1].y - LH; if (ends[ej].y > lim) ends[ej].y = lim; }
@@ -7808,11 +7821,15 @@ function cmpHTML(){
   // 2026-11-06 使用者：每一個膠囊都一樣寬、拉滿到右邊（原本照字數長短不一）；名稱靠左、數字靠右，中間至少隔 18px
   var px = W - PR + 12;
   ends.forEach(function(e){
-    var solid = e.avg || (!e.idx && (e.v === vmx || e.v === vmn)), vs = (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%';
+    var vs = (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%', ph = LH - 4, py = e.y - ph / 2;
+    var tw = e.n.length * CFS, cx0 = px + (nameW - (7 + 6 + tw)) / 2;   // 圓點＋名稱一起在膠囊裡置中（同浮動框）
+    var vc = e.v > 0 ? 'up' : e.v < 0 ? 'down' : '';
     g += '<circle cx="' + e.x.toFixed(1) + '" cy="' + e.y0.toFixed(1) + '" r="4" fill="' + e.c + '" stroke="#fff" stroke-width="1.6"/>' +
-      '<rect x="' + px + '" y="' + (e.y - LH / 2 + 1).toFixed(1) + '" width="' + nameW.toFixed(1) + '" height="' + (LH - 2) + '" rx="' + ((LH - 2) / 2) + '" fill="' + e.c + '"' + (solid ? '' : ' fill-opacity=".13"') + '/>' +
-      '<text x="' + (px + nameW / 2).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend" text-anchor="middle" fill="' + (solid ? '#fff' : e.c) + '">' + esc(e.n) + '</text>' +   // 2026-11-07 使用者：名稱在膠囊裡置中
-      '<text x="' + (px + nameW + 8).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend cmpv ' + (e.v > 0 ? 'up' : e.v < 0 ? 'down' : '') + '" text-anchor="start">' + vs + '</text>';   // 2026-11-06 使用者：報酬率更靠左，緊貼在名稱後面
+      '<rect x="' + px + '" y="' + py.toFixed(1) + '" width="' + nameW.toFixed(1) + '" height="' + ph + '" rx="' + (ph / 2) + '" class="cmpnp"/>' +
+      '<circle cx="' + (cx0 + 3.5).toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="3.5" fill="' + e.c + '"/>' +
+      '<text x="' + (cx0 + 13).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend cmpn" text-anchor="start">' + esc(e.n) + '</text>' +
+      '<rect x="' + (px + nameW + 6).toFixed(1) + '" y="' + py.toFixed(1) + '" width="' + valW + '" height="' + ph + '" rx="' + (ph / 2) + '" class="cmpvp ' + vc + '"/>' +
+      '<text x="' + (px + nameW + 6 + valW / 2).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend cmpv ' + vc + '" text-anchor="middle">' + vs + '</text>';
   });
   // 2026-11-11 使用者：滑鼠移到圖上，顯示那一天（盤中＝那個時間）每條線的數值
   g += '<line class="cmphv" x1="0" x2="0" y1="' + PT + '" y2="' + (H - PB) + '" style="display:none"/>';
