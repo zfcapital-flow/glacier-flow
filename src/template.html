@@ -4465,27 +4465,37 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
-TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['rank', '市場動態'], ['market', '大盤觀測'], ['info', '最新資訊']];   // 2026-11-11 使用者：原本的指標篩選（I）移除，II 改名指標篩選
+TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['market', '大盤觀測'], ['info', '最新資訊']];   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
+// 個股動態＝同一個排行頁（view 仍是 rank），只是 rkMode 固定個股別；分頁按鈕用 rankstk 分辨
+function tabKey(){ return view === 'rank' && rkMode !== 'sector' ? 'rankstk' : (isFlowView(view) ? 'flow' : view); }   // 2026-11-11 使用者：原本的指標篩選（I）移除，II 改名指標篩選
 view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
   var h = (location.hash || '').replace(/^#/, '');
   if (!h || !TABS.some(function(t){ return t[0] === h; })) return;
   view = h === 'flow' ? FLOW_SUB : h;
+  if (h === 'rankstk'){ view = 'rank'; rkMode = 'stock'; }
+  else if (h === 'rank') rkMode = 'sector';
 })();
 function viewHash(){
-  var k = isFlowView(view) ? 'flow' : view;
+  var k = tabKey();
   if (!TABS.some(function(t){ return t[0] === k; })) return;
   try { if (location.hash !== '#' + k) history.replaceState(null, '', location.pathname + location.search + '#' + k); } catch (e) {}
 }
 document.getElementById('tabs').innerHTML = TABS.map(function(t){
-  return '<button class="tab'+(t[0]===view || (t[0]==='flow' && isFlowView(view))?' on':'')+'" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('') +
+  return '<button class="tab'+(t[0]===tabKey()?' on':'')+'" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('') +
   // 2026-11-11 使用者：更新日誌放功能列最右邊（小鈴鐺＋字）
   ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="toplog" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>更新日誌</button>' : '');
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   b.onclick = function(){
     view = b.getAttribute('data-v');
     if (view === 'flow') view = FLOW_SUB;              // 資金流向：回到上次看的那一種
+    if (view === 'rankstk' || view === 'rank'){        // 產業動態／個股動態：同一個排行頁，切 rkMode
+      var toStk = view === 'rankstk';
+      view = 'rank';
+      if (toStk && rkMode === 'sector'){ rkMode = 'stock'; grp = 'ALL'; if (!RKMETRICS.stock.some(function(m){ return m[0] === rkMetric; })) rkMetric = 'n5'; }
+      if (!toStk && rkMode !== 'sector'){ rkMode = 'sector'; if (!RKMETRICS.sector.some(function(m){ return m[0] === rkMetric; })) rkMetric = 'n5'; }
+    }
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(o){
       o.classList.toggle('on', o===b); });
     buildControls(); refresh();
@@ -4570,11 +4580,11 @@ function buildControls(){
     // 「選股條件」那排籤可以控制命中的定義，再多一顆開關只是多一個狀態要記。
     // rkOnlyHit 留著常駐 false，不要讓產業別排行回去吃全域 onlyHit——
     // 那個預設 true，會讓這頁被一個看不見的狀態影響。
-    h += (h ? '<div class="ctlbr"></div>' : '') + '<span class="ctl-label">排行</span><select class="chip" id="rkmode">'+
+    h += (h ? '<div class="ctlbr"></div>' : '') + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<span class="ctl-label">排行</span><select class="chip" id="rkmode">'+   // 2026-11-16 使用者：對外版產業／個股拆到功能列
          '<option value="sector"'+(rkMode==='sector'?' selected':'')+'>子產業</option>'+
          // 2026-11-02 晚使用者：排行只留 產業別／個股別／融資維持率，大戶併進個股別的指標
          '<option value="stock"'+(rkMode==='stock'?' selected':'')+'>個股別</option>'+
-         '</select>'+
+         '</select>')+
          (rkMode === 'mg' ? '' : '<span class="ctl-label ctl-gap">指標</span><select class="chip" id="rkmetric">'+
          RKMETRICS[rkMode].map(function(m){
            return '<option value="'+m[0]+'"'+(rkMetric===m[0]?' selected':'')+'>'+mlabel(m[1])+'</option>';
