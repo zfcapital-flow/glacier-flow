@@ -13872,7 +13872,7 @@ var ZP_TR = {
          {t: '近 {a} 日最高價 = 近 {w} 日最高價', p: {a: 5, w: 250}, f: 'newHigh'},
          {t: '近 {n} 日漲跌幅介於 {lo}%～{hi}%', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'},
          {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
-         {t: '收盤價 > 前 {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'},
+         {t: '收盤價 > 前 {w} 日最高價', p: {w: 55, u: 0, a: 8, b: 21, c: 55}, f: 'breakRise'},   // 2026-11-16 使用者：後面「（8/21/55MA 全上揚）」拿掉
          {t: '當日漲幅 > {k}%', p: {k: 3}, f: 'dayUp'},
          {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 25}, f: 'rangeLow'}],
   t_mav: [{t: '收盤價 > {a}MA', p: {a: 20}, f: 'maAbove1'},
@@ -13905,7 +13905,7 @@ function zpMigrate(cs){
   (cs || []).forEach(function(c){
     (c.r || []).forEach(function(R){
       if (R.f === 'breakClose'){ R.f = 'breakRise'; R.p = {w: +R.p.w || 55, u: 0, a: 8, b: 21, c: 55}; }
-      if (R.f === 'breakRise'){ R.t = '收盤價 > {w} 日最高價{?u}（{a}/{b}/{c}MA 全上揚）'; if (R.p.u == null) R.p.u = 1; }
+      if (R.f === 'breakRise'){ R.t = '收盤價 > 前 {w} 日最高價'; R.p.u = 0; }
     });
     var mr = (c.r || []).filter(function(R){ return R.f === 'maRise'; })[0];
     if (!mr){ out.push(c); return; }
@@ -14500,7 +14500,10 @@ function zpToSel(){
     '<option value="new">＋ 新增條件組</option></select></div>';
 }
 function zpUG(){ if (ZP.ug == null || (ZP.ug !== 0 && zpGroupIds(ZP.conds).indexOf(ZP.ug) < 0)) ZP.ug = 0; return ZP.ug; }   // 預設加進共同條件
-function zpKeep(x){ return ZP_II && x.g !== zpUG(); }   // 已加入的條件在設定條件裡反灰（2026-11-10 使用者）
+function zpKeep(x){ return ZP_II && x.g !== zpUG(); }
+// 2026-11-16 使用者：同一個條件可以用不同數字重複加（例如近 1 週增加 0.5、近 3 週增加 3）→ 只有數字完全一樣才算重複
+function zpSig(c){ return JSON.stringify([c.k, c.p, c.op, c.v, c.n, c.dir, (c.r || []).map(function(R){ return [R.f, R.on, R.p]; })]); }
+function zpNoDup(c){ var s = zpSig(c); return function(x){ return zpKeep(x) || zpSig(x) !== s; }; }   // 已加入的條件在設定條件裡反灰（2026-11-10 使用者）
 function zpBuildHTML(){
   // 2026-11-10 使用者：①分組改成跟整塊一樣寬、點開後下面條列指標；②一次只顯示一個選的指標（像 EPS 那張），沒有打勾框；三塊都是藍 BAR
   var cat = ZP_CATS[ZP.cat] || ZP_CATS[0];
@@ -14778,10 +14781,6 @@ document.addEventListener('click', function(e){
     var tg = b.getAttribute('data-zptg'), hb = b.closest('.zpmenu').previousElementSibling, ab = hb && hb.querySelector('button'), key = zpRowKey(ab);
     if (tg === 'new'){ ZP.ug = ++ZP.gseq; ZP.gl.push(ZP.ug); }
     else ZP.ug = +tg;
-    if (tg !== 'new' && key && ZP.conds.some(function(c){ return c.g === ZP.ug && c.k === key.k && c.p === key.p; })){
-      ZP.conds = ZP.conds.filter(function(c){ return !(c.g === ZP.ug && c.k === key.k && c.p === key.p); });
-      save(); renderPick(); return;
-    }
     if (ab) ab.click();
     return;
   }
@@ -14835,7 +14834,8 @@ document.addEventListener('click', function(e){
     var rw = b.closest('.zptrr'), kr = b.closest('.zptr').getAttribute('data-zpk'), qi = +b.getAttribute('data-zpq'), R1 = zpDefRules(kr)[qi], bad1 = false;
     [].forEach.call(rw.querySelectorAll('[data-zptrp]'), function(x){ var v = zpTrVal(x); if (isNaN(v)) bad1 = true; else R1.p[x.getAttribute('data-zptrp')] = v; });
     if (bad1) return;
-    ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || !(x.k === kr && x.p === 'r' + qi); }).concat(zpTag([{k: kr, p: 'r' + qi, op: 'is', r: [R1]}]));
+    var c1 = {k: kr, p: 'r' + qi, op: 'is', r: [R1]};
+    ZP.conds = ZP.conds.filter(zpNoDup(c1)).concat(zpTag([c1]));
     save(); renderPick(); return;
   }
   if ((b = t.closest('.zpaddt'))){
@@ -14845,7 +14845,8 @@ document.addEventListener('click', function(e){
       if (isNaN(v)) bad = true; else rs[+s[0]].p[s[1]] = v;
     });
     if (bad || !rs.some(function(R){ return R.on; })) return;
-    ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || x.k !== kt; }).concat(zpTag([{k: kt, p: 'now', op: 'is', r: rs}]));
+    var ct = {k: kt, p: 'now', op: 'is', r: rs};
+    ZP.conds = ZP.conds.filter(zpNoDup(ct)).concat(zpTag([ct]));
     save(); renderPick(); return;
   }
   if ((b = t.closest('.zpadd'))){
@@ -14854,12 +14855,12 @@ document.addEventListener('click', function(e){
     if (p === 'chg' || p === 'str'){
       c = {k: k2, p: p, n: parseInt(row.querySelector('.zpn').value, 10), dir: row.querySelector('.zpdir').value, v: p === 'chg' ? parseFloat(row.querySelector('.zpv').value) : 0};
       if (!(c.n >= 1) || isNaN(c.v)) return;
-      ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || !(x.k === c.k && x.p === c.p && x.dir === c.dir); }).concat(zpTag([c]));
+      ZP.conds = ZP.conds.filter(zpNoDup(c)).concat(zpTag([c]));
       save(); renderPick(); return;
     }
     c = {k: k2, p: p, op: row.querySelector('.zpop').value, v: parseFloat(row.querySelector('.zpv').value)};
     if (isNaN(c.v)) return;
-    ZP.conds = ZP.conds.filter(function(x){ return zpKeep(x) || !(x.k === c.k && x.p === c.p); }).concat(zpTag([c]));
+    ZP.conds = ZP.conds.filter(zpNoDup(c)).concat(zpTag([c]));
     save(); renderPick(); return;
   }
   if ((b = t.closest('[data-zprm]'))){ ZP.conds.splice(+b.getAttribute('data-zprm'), 1); save(); renderPick(); return; }
