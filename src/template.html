@@ -13607,7 +13607,7 @@ function renderMgRank(host){
       return '<tr class="stk" data-sid="' + esc(id) + '"><td class="rkno">' + ('0' + (k + 1)).slice(-2) + '</td><td class="l nm">' + esc(stockName(id)) + '<span class="etc">' + esc(id) + '</span></td>' +
         '<td class="l gwg">' + esc(sec && sec !== '未分類' ? sec : '—') + '</td>' +
         '<td><b' + (r[1] < 150 ? ' class="mglow"' : '') + '>' + r[1].toFixed(0) + '%</b></td>' +
-        '<td data-sk="' + r[2] + '">' + (r[2] > 0 ? '再跌 ' + r[2].toFixed(0) + '%' : '<b class="mglow">已低於 130%</b>') + '</td>' +
+        '<td data-sv="' + r[2] + '">' + (r[2] > 0 ? '再跌 ' + r[2].toFixed(0) + '%' : '<b class="mglow">已低於 130%</b>') + '</td>' +   // 2026-11-16 使用者：排序要照數字（原本照「再跌 9%」的字排）
         '<td>' + r[4].toLocaleString('en-US') + '</td>' +   // 推估成本欄 2026-11-04 使用者拿掉
         '<td class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg == null ? '—' : num(chg, 2) + '%') + '</td></tr>';
     }).join('') + '</tbody></table></div>' +
@@ -14753,12 +14753,9 @@ document.addEventListener('click', function(e){
   var t = e.target, b;
   if (!t.closest || !t.closest('.zpwrap')) return;
   var save = function(){ zpSave(zpK('sel'), ZP.sel); zpSave(zpK('draft'), ZP.conds); zpSave(zpK('mine'), ZP.mine); if (ZP.gl) zpSave(zpK('gl'), ZP.gl); };
-  // 交集：＋直接加進目前這一組（已在就拿掉）；聯集：打開選單選組
+  // ＋直接加進目前這一組。2026-11-16 使用者：同一條件可以用不同數字連續加 → 不再「已在就拿掉」，數字一樣才不重複加（刪除用條件右邊的 ✕）
   if ((b = t.closest('.zpaddg [data-zpmenu]')) && ZP_II){
-    var hb0 = b.closest('.zpmenu').previousElementSibling, ab0 = hb0 && hb0.querySelector('button'), key0 = zpRowKey(ab0), g0 = zpUG();
-    if (key0 && ZP.conds.some(function(c){ return c.g === g0 && c.k === key0.k && c.p === key0.p; })){
-      ZP.conds = ZP.conds.filter(function(c){ return !(c.g === g0 && c.k === key0.k && c.p === key0.p); }); save(); renderPick(); return;
-    }
+    var hb0 = b.closest('.zpmenu').previousElementSibling, ab0 = hb0 && hb0.querySelector('button');
     if (ab0) ab0.click();
     return;
   }
