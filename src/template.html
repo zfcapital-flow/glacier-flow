@@ -13501,6 +13501,15 @@ function renderInfo(){
   [].forEach.call(host.querySelectorAll('[data-ipc]'), function(b){ b.onclick = function(){ INFO_PC = b.getAttribute('data-ipc'); INFO_MORE.pl = 0; renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-imore]'), function(b){ b.onclick = function(){ var k = b.getAttribute('data-imore'); INFO_MORE[k] = (INFO_MORE[k] || 0) + 1; renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('.ifstk'), function(a){ a.onclick = function(){ PANEL.open(a.getAttribute('data-sid'), a.getAttribute('data-pj') || null); }; });
+  // 2026-11-16 使用者：對外版最新資訊一律用超連結開新分頁到原本的網站，不要內嵌（報告也直接連到雲端硬碟）
+  if (typeof HANDOVER !== 'undefined' && HANDOVER){
+    var gd = function(id){ return 'https://drive.google.com/open?id=' + encodeURIComponent(id); };
+    [].forEach.call(host.querySelectorAll('[data-rp],[data-bk],[data-in]'), function(a){
+      var u = a.hasAttribute('data-rp') ? gd(reps[+a.getAttribute('data-rp')].fid) : a.hasAttribute('data-bk') ? gd(brk[+a.getAttribute('data-bk')].r[8]) : gd(ins[+a.getAttribute('data-in')][7]);
+      a.href = u; a.target = '_blank'; a.rel = 'noopener';
+      a.removeAttribute('data-rp'); a.removeAttribute('data-bk'); a.removeAttribute('data-in');
+    });
+  }
   [].forEach.call(host.querySelectorAll('[data-rp]'), function(a){ a.onclick = function(){
     var x = reps[+a.getAttribute('data-rp')]; PANEL.openViewer(x.fid, x.nm, 'https://drive.google.com/open?id=' + encodeURIComponent(x.fid)); }; });
   [].forEach.call(host.querySelectorAll('[data-bk]'), function(a){ a.onclick = function(){

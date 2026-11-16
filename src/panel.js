@@ -4700,6 +4700,12 @@ var PANEL = (function(){
   }
   // src／hl：不是雲端硬碟的檔（法說會簡報，2026-11-06）直接給嵌入網址和右上角連結的字
   function openViewer(fid, name, href, src, hl){
+    // 2026-11-16 使用者：對外版一律用超連結開新分頁到原本的網站，不要內嵌
+    if (typeof HANDOVER !== 'undefined' && HANDOVER){
+      var u = href || src || (fid ? 'https://drive.google.com/open?id=' + encodeURIComponent(fid) : '');
+      if (u) window.open(u, '_blank', 'noopener');
+      return;
+    }
     closeViewer();
     var v = document.createElement('div');
     v.id = 'pview';
