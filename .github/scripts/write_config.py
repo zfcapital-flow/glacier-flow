@@ -66,7 +66,14 @@ if env("CLOUDFLARE_API_TOKEN"):
     if not proj:
         print("  [注意] 有 CLOUDFLARE_API_TOKEN 但沒有設定變數 PAGES_PROJECT（Pages 專案名稱），這次不上架")
     else:
-        put(ROOT / "web/deploy.json", {"project": proj}, f"上架到 Cloudflare Pages：{proj}")
+        # 嵌入官網用的第二個專案（2026-11-16）：變數 PAGES_EMBED＝專案名；沒設＝<PAGES_PROJECT>-embed；設 off＝不做
+        emb = (env("PAGES_EMBED") or "").strip() or f"{proj}-embed"
+        if emb.lower() == "off":
+            emb = ""
+        put(ROOT / "web/deploy.json", {"project": proj, "embed": emb}, f"上架到 Cloudflare Pages：{proj}" + (f"＋嵌入用 {emb}" if emb else ""))
+        mw0 = ROOT / "cf_pages" / "functions" / "_middleware.js"
+        if emb and mw0.exists():
+            mw0.write_text(mw0.read_text(encoding="utf-8").replace("YOUR_EMBED_PROJECT", emb), encoding="utf-8")
         if env("GITHUB_ENV"):
             with open(env("GITHUB_ENV"), "a", encoding="utf-8") as f:
                 f.write("FLOW_DEPLOY=1\n")

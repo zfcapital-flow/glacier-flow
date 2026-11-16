@@ -111,6 +111,37 @@ def deploy() -> None:
         for x in err:
             say("  " + x)
         print("  [注意] 上架失敗，本機成品不受影響。下次執行會再試。")
+    emb = cfg.get("embed")
+    if emb:
+        deploy_embed(exe, web, fn_dir, proj, emb)
+
+
+def deploy_embed(exe: str, web: Path, fn_dir: Path, proj: str, emb: str) -> None:
+    """嵌入官網用的第二個 Pages 專案（2026-11-16 使用者）：同一份 web/，不掛 Cloudflare Access。
+    每個請求都要經過 functions/_middleware.js 檢查來源（只准官網嵌入），所以 _routes.json 改成全部進 functions；
+    wrangler.jsonc 的 name 暫時換成這個專案。推完兩個檔都還原。"""
+    import subprocess
+    routes, wj = web / "_routes.json", fn_dir / "wrangler.jsonc"
+    r0, w0 = routes.read_text(encoding="utf-8"), wj.read_text(encoding="utf-8")
+    try:
+        routes.write_text('{"version":1,"include":["/*"],"exclude":["/icon-*","/manifest.webmanifest"]}', encoding="utf-8")
+        wj.write_text(w0.replace(f'"name": "{proj}"', f'"name": "{emb}"'), encoding="utf-8")
+        subprocess.run([exe, "pages", "project", "create", emb, "--production-branch", "main", "--force"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, cwd=str(fn_dir))
+        print(f"  wrangler pages deploy → {emb}（嵌入官網用）")
+        r = subprocess.run([exe, "pages", "deploy", str(web), "--project-name", emb],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, cwd=str(fn_dir))
+        for x in [x for x in (r.stdout or "").splitlines() if x.strip()][-2:]:
+            say("  " + x)
+        if r.returncode != 0:
+            for x in [x for x in (r.stderr or "").splitlines() if x.strip()][-3:]:
+                say("  " + x)
+            print("  [注意] 嵌入用網址上架失敗，主網站不受影響。")
+    except Exception as e:                                     # noqa: BLE001
+        print(f"  [注意] 嵌入用網址上架失敗（{e}），主網站不受影響。")
+    finally:
+        routes.write_text(r0, encoding="utf-8")
+        wj.write_text(w0, encoding="utf-8")
 
 
 def rule(title: str) -> None:

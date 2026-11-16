@@ -9,6 +9,46 @@
 const TEAM = 'https://YOUR_TEAM.cloudflareaccess.com';
 const AUD = 'YOUR_ACCESS_APP_AUD';
 
+// 嵌入官網用的網址（2026-11-16 使用者：對外版要嵌進官網會員頁，簡單版）：
+//   另一個 Pages 專案 YOUR_EMBED_PROJECT.pages.dev，同一份內容、不掛 Cloudflare Access，會員資格由官網那一頁（Restrict Content Pro）擋。
+//   這裡只做兩件事：① 只准官網嵌入（frame-ancestors）；② 不是從官網頁面、或本站自己的網頁發出的請求一律擋掉（直接打網址看不到）。
+//   Referer 可以被偽造，擋的是一般人直接開網址；要更嚴改走官網簽發通行證（另一份規格）。
+const EMBED = 'YOUR_EMBED_PROJECT';
+const PARENTS = ['https://www.glaciercapital.com.tw', 'https://glaciercapital.com.tw'];
+const ENTRY = 'https://www.glaciercapital.com.tw/glaciercapitalsystem/';
+
+function isEmbedHost(host) {
+  const h = EMBED + '.pages.dev';
+  return EMBED.indexOf('YOUR_') !== 0 && (host === h || host.endsWith('.' + h));
+}
+
+function refOrigin(req) {
+  const r = req.headers.get('Referer');
+  if (!r) return null;
+  try { return new URL(r).origin; } catch (e) { return null; }
+}
+
+function blocked() {
+  const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>藏鋒資訊整合系統</title>' +
+    '<body style="margin:0;font-family:Microsoft JhengHei,PingFang TC,system-ui,sans-serif;background:#F6F7F6;color:#16252E;display:grid;place-items:center;min-height:100vh">' +
+    '<div style="text-align:center;padding:24px"><div style="font-size:22px;font-weight:700;color:#0F3B4C;margin-bottom:10px">請從藏鋒官網會員頁進入</div>' +
+    '<a href="' + ENTRY + '" target="_top" style="color:#155766;font-size:16px">前往藏鋒官網</a></div></body>';
+  return new Response(html, {status: 403, headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}});
+}
+
+async function embedGate(ctx, url) {
+  const req = ctx.request, dest = req.headers.get('Sec-Fetch-Dest') || '', ro = refOrigin(req);
+  const fromParent = PARENTS.indexOf(ro) >= 0, fromSelf = ro === url.origin;
+  // 直接在網址列打開（最上層的網頁）一律擋；嵌在官網裡的網頁、以及網頁自己載的資料檔才放行
+  const ok = dest === 'document' ? false : (fromParent || fromSelf);
+  if (!ok) return blocked();
+  const res = await ctx.next();
+  const out = new Response(res.body, res);
+  out.headers.set('Content-Security-Policy', 'frame-ancestors ' + PARENTS.join(' '));
+  out.headers.delete('X-Frame-Options');
+  return out;
+}
+
 let KEYS = null, KEYS_AT = 0;
 
 function b64u(s) {
@@ -58,7 +98,11 @@ async function verifiedEmail(req) {
 }
 
 export async function onRequest(ctx) {
-  const path = new URL(ctx.request.url).pathname;
+  const url = new URL(ctx.request.url), path = url.pathname;
+  if (isEmbedHost(url.hostname)) {
+    const g = await embedGate(ctx, url);
+    if (g.status === 403 || !(path === '/internal' || path.startsWith('/internal/'))) return g;
+  }
   if (!(path === '/internal' || path.startsWith('/internal/'))) return ctx.next();
   const email = await verifiedEmail(ctx.request);
   if (!email || !path.startsWith('/internal/api/')) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
