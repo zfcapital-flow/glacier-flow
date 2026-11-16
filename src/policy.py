@@ -183,8 +183,12 @@ def load() -> list:
         return []
 
 
+# 2026-11-16 使用者：CSV、資料集這種一點開就下載檔案的不要顯示（看標題判斷，連結都是 Google 新聞轉址看不出來）
+_DL = re.compile(r"\b(csv|xlsx?|zip)\b|\bdata ?sets?\b|資料集", re.I)
+
+
 def rows() -> list:
-    return sorted(load(), key=lambda r: r[:2], reverse=True)
+    return sorted((r for r in load() if not _DL.search(r[4] or "")), key=lambda r: r[:2], reverse=True)
 
 
 def live() -> list:
