@@ -13638,7 +13638,7 @@ function renderRank(){
       // 2026-11-05 使用者：下面那行「⑤ 高速訊號與電力載體　0/3」標不清楚 → 寫成「大產業 5・高速訊號與電力載體　在榜 0／3 檔」
       var gn = String(z.group || ''), cn = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬'.indexOf(gn.charAt(0));
       return {key:z.name, sub:cn >= 0 ? '產業別 ' + (cn + 1) + '・' + gn.slice(1).trim() : gn, id:null, sec:z.name, n5:z.n5, n20:z.n20,
-              v:rkValue(z,rkMetric), extra:'在榜 ' + z._hits + '／' + z.total + ' 檔'};
+              v:rkValue(z,rkMetric), extra:((typeof HANDOVER !== 'undefined' && HANDOVER) ? '共 ' + z.total + ' 檔' : '在榜 ' + z._hits + '／' + z.total + ' 檔')};   // 2026-11-16 使用者：對外版不出現選股站的「在榜」
     });
   } else {
     items = STOCKS.filter(function(x){
