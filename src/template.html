@@ -4510,6 +4510,7 @@ document.getElementById('tabs').innerHTML = TABS.map(function(t){
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   b.onclick = function(){
     view = b.getAttribute('data-v');
+    if (view === 'pick2' && typeof ZP2 !== 'undefined') zpBlank(ZP2);   // 2026-11-17 使用者：進指標篩選時已加入條件清空（修改條件中除外）
     if (view === 'flow') view = FLOW_SUB;              // 資金流向：回到上次看的那一種
     if (view === 'rankstk' || view === 'rank'){        // 產業動態／個股動態：同一個排行頁，切 rkMode
       var toStk = view === 'rankstk';
@@ -14195,8 +14196,17 @@ function zpGLFix(Z, gl){
   while (a.length < 3) a.push(++Z.gseq);
   return a;
 }
+// 2026-11-17 使用者：進到指標篩選（量化指標）時，已加入條件要是空的；只有從「我的條件」按「修改條件」進來才帶入那組條件
+function zpBlank(Z){
+  if (!Z || Z.edit != null) return;
+  var ii = ZP_II; ZP_II = true;   // 只有指標篩選（II）用
+  Z.conds = []; Z.ran = false; Z.newg = null; Z.gvis = {}; Z.ug = 0; Z.gn = {}; Z.gl = zpGLFix(Z, []);
+  zpSave(zpK('draft'), Z.conds); zpSave(zpK('gn'), Z.gn); zpSave(zpK('gl'), Z.gl);
+  ZP_II = ii;
+}
 var ZP1 = zpInit();
 ZP_II = true; var ZP2 = zpInit(); ZP_II = false;
+zpBlank(ZP2);
 var ZP = ZP1;
 function zpUse(){ ZP_II = view === 'pick2'; ZP = ZP_II ? ZP2 : ZP1; }
 // II：新加入的條件標群組——交集＝自己一組；聯集＝放進目前的聯集組（組內任一符合）
@@ -14921,7 +14931,7 @@ document.addEventListener('click', function(e){
     hs[hk] = hs[hk] ? 0 : 1; if (!hs.f && !hs.c) hs[ok2] = 1;
     ZP.hs = hs; zpSave(zpK('hs'), hs); renderPick(); return;
   }
-  if ((b = t.closest('[data-zpsub]'))){ ZP.sub = b.getAttribute('data-zpsub'); zpSave(zpK('sub'), ZP.sub); renderPick(); return; }
+  if ((b = t.closest('[data-zpsub]'))){ var nsub = b.getAttribute('data-zpsub'); if (nsub === 'build' && ZP.sub !== 'build' && ZP_II) zpBlank(ZP); ZP.sub = nsub; zpSave(zpK('sub'), ZP.sub); renderPick(); return; }
   // 2026-11-10 使用者：點左邊的分類／分組，設定條件先清空，等選了指標才出現
   if ((b = t.closest('[data-zpcat]'))){ ZP.cat = +b.getAttribute('data-zpcat'); ZP.grp = 0; ZP.sel = ZP_CATS[ZP.cat].g[0].fx ? '__obs' : ZP_CATS[ZP.cat].g[0].m[0]; save(); renderPick(); return; }
   if ((b = t.closest('[data-zpgrp]')) && ((ZP_CATS[ZP.cat] || {}).g || [])[+b.getAttribute('data-zpgrp')].fx){ ZP.grp = +b.getAttribute('data-zpgrp'); ZP.sel = '__obs'; save(); renderPick(); return; }
