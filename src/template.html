@@ -1708,6 +1708,19 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
   padding:9px 13px;font-size:14.5px;color:var(--text-mid);line-height:1.8;margin-bottom:12px}
 .rkwarn b{color:var(--navy)}
 .rkinfobar{display:flex;justify-content:flex-end;margin:0 0 6px}
+#controls.rktoolwrap{display:block}
+.rktool{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#E5EDF3;border:1px solid #D3DFE8;border-radius:14px;padding:9px 16px;margin:4px 0 14px}
+.rktool .rkseg{display:flex;align-items:center;gap:10px;min-width:0}
+.rktool .rklab{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:#0F3B4C;white-space:nowrap}
+.rktool .rklab svg{color:#155766;flex:none}
+.rktool .rkdiv{width:1px;height:26px;background:#C3D2DD;margin:0 4px}
+#controls .rktool select.chip,#controls .rktool input.chip{font-size:14.5px;padding:7px 16px;height:auto;border-radius:999px;background:#fff;border:1px solid #D3DFE8;min-width:220px}
+#controls .rktool .kwwrap{position:relative;display:inline-block}
+#controls .rktool .kwwrap .rkq{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#7B8A96;pointer-events:none;z-index:1}
+#controls .rktool #kw{font-size:14.5px;padding:7px 16px 7px 36px;border-radius:999px;background:#fff;border:1px solid #D3DFE8;min-width:300px}
+.rktool .rkhelp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;color:var(--text-mid);background:#fff;border:1px solid #D3DFE8;border-radius:999px;padding:4px 12px;cursor:pointer}
+.rktool .rkhelp:hover{color:#155766;border-color:#155766}
+@media(max-width:700px){.rktool .rkdiv{display:none}.rktool .rkseg{width:100%}#controls .rktool select.chip,#controls .rktool input.chip,#controls .rktool #kw,#controls .rktool .kwwrap{min-width:0;width:100%;flex:1}.rktool .rkhelp{margin-left:0}}
 .rkinfo{font-size:14.5px;margin:0 0 12px}
 .rkinfo .rkwarn{background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:9px 0 0;margin:9px 0 0}
 .rkwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -4207,12 +4220,13 @@ function renderStats(){
     var pair = function(a, b){ return '<div class="mkpair">' + a + b + '</div>'; };
     var tw = [
       scr2(MK.scr, 'scrn', 'scro'),
-      '<div class="twqrow">' + twqHTML() + '</div>' +   // 加權／櫃買／台指期即時（2026-11-05）
+      ((typeof HANDOVER !== 'undefined' && HANDOVER) ? twHeadHTML() : '') + '<div class="twqrow">' + twqHTML() + '</div>' +   // 加權／櫃買／台指期即時（2026-11-05）；對外版沒有即時 → 只放「台股行情」標題列（2026-11-17 使用者）
+      // 2026-11-17 使用者：加權指數 MMTH 跟櫃買指數對調 → 上排兩個指數、下排兩個 MMTH（mkpair 是直的一欄）
       '<div class="mkpairs mk4">' + pair(mkc('加權指數', MK.tx ? f2(MK.tx[0], 0) + chgS(D.market_chg) : '—', MK.tx ? maS(MK.tx[0], MK.tx[1], 0) : '', 'tx'),
-      mkc('櫃買指數', MK.otc ? f2(MK.otc[0], 0) + chgS(MK.otc[1]) : '—', MK.otc ? maS(MK.otc[0], MK.otc[2], 2) : '', 'otc')) +
+      mkc('<span title="上市一般股（不含 ETF），收盤 > 200 日均線（年線）的比例">加權指數 MMTH</span>', pct1(MK.b200t) + dyP(MK.b200t, 'b200t', null), dyS(MK.b200t, 'b200t', null), 'b200t')) +
       // 2026-11-03 使用者：由左至右 指數｜MMTH｜融資維持率，上排加權、下排櫃買
       // 2026-11-02 使用者：原本「站上60日比例｜MMTH（上市櫃合計）」改成 加權指數 MMTH｜櫃買指數 MMTH（上市、上櫃各自站上年線的比例）
-      pair(mkc('<span title="上市一般股（不含 ETF），收盤 > 200 日均線（年線）的比例">加權指數 MMTH</span>', pct1(MK.b200t) + dyP(MK.b200t, 'b200t', null), dyS(MK.b200t, 'b200t', null), 'b200t'),
+      pair(mkc('櫃買指數', MK.otc ? f2(MK.otc[0], 0) + chgS(MK.otc[1]) : '—', MK.otc ? maS(MK.otc[0], MK.otc[2], 2) : '', 'otc'),
       mkc('<span title="上櫃一般股（不含 ETF），收盤 > 200 日均線（年線）的比例">櫃買指數 MMTH</span>', pct1(MK.b200o) + dyP(MK.b200o, 'b200o', null), dyS(MK.b200o, 'b200o', null), 'b200o')) +
       // 2026-11-05 使用者：接官方（證交所臺股儀表板）全市場擔保維持率；右邊兩欄上排官方一張吃兩格，下排左加權、右櫃買（自算）
       // 2026-11-06 使用者：追繳／斷頭那行小字拿掉（資料還在 kr[2..6]）
@@ -4465,7 +4479,7 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
-TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['market', '大盤觀測'], ['info', '最新資訊']];   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
+TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊']];   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
 // 個股動態＝同一個排行頁（view 仍是 rank），只是 rkMode 固定個股別；分頁按鈕用 rankstk 分辨
 function tabKey(){ return view === 'rank' && rkMode !== 'sector' ? 'rankstk' : (isFlowView(view) ? 'flow' : view); }   // 2026-11-11 使用者：原本的指標篩選（I）移除，II 改名指標篩選
 view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
@@ -4515,6 +4529,41 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
 })();
 
 /* ---- 控制列（依視圖而異） ---- */
+// 2026-11-17 使用者設計稿：產業動態／個股動態的工具列改成一條淺藍色長條——［圖示 指標 ▾］｜［ 搜尋 🔍 ］……右邊「ⓘ 說明」
+// 只搬動既有的元素（綁定照舊），不重寫控制項
+function rkBarLayout(){
+  var c = document.getElementById('controls');
+  c.classList.remove('rktoolwrap');
+  if (!(typeof HANDOVER !== 'undefined' && HANDOVER) || view !== 'rank' || !c) return;
+  var met = document.getElementById('rkmetric'), gpq = document.getElementById('gpq'), gp = document.getElementById('gp'), dl = document.getElementById('gpdl');
+  var kwr = c.querySelector('.kwwrap'), kw = document.getElementById('kw');
+  if (!met || !kwr) return;
+  var IC_BAR = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>';
+  var IC_DN = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  var IC_IND = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l5 3V9l5 3V5l4 2v14"/></svg>';
+  var IC_Q = '<svg class="rkq" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+  var bar = document.createElement('div'); bar.className = 'rktool';
+  var seg = function(ic, lab, els){
+    var s = document.createElement('span'); s.className = 'rkseg';
+    s.innerHTML = '<span class="rklab">' + ic + lab + '</span>';
+    els.forEach(function(e){ if (e) s.appendChild(e); });
+    return s;
+  };
+  var dv = function(){ var d = document.createElement('i'); d.className = 'rkdiv'; return d; };
+  bar.appendChild(seg(IC_BAR, '指標', [met]));
+  if (rkMode === 'sector' && gpq){ bar.appendChild(dv()); bar.appendChild(seg(IC_IND, '產業範圍', [gp, gpq, dl])); }
+  else { var hid = document.createElement('span'); hid.style.display = 'none'; [gp, gpq, dl].forEach(function(e){ if (e) hid.appendChild(e); }); bar.appendChild(hid); }   // 個股動態用不到產業範圍，但後面的綁定要找得到這幾個元素
+  [].forEach.call(c.querySelectorAll('select,input,datalist'), function(e){ if (!bar.contains(e) && !kwr.contains(e) && e.id){ var h2 = bar.querySelector('span[style]') || bar; if (h2 === bar){ h2 = document.createElement('span'); h2.style.display = 'none'; bar.appendChild(h2); } h2.appendChild(e); } });   // 其他沒擺進長條的控制項也留著（藏起來）
+  bar.appendChild(dv());
+  if (kw) kw.placeholder = '搜尋股票／產業／股號';
+  kwr.insertAdjacentHTML('afterbegin', IC_Q);
+  bar.appendChild(seg(IC_DN, '搜尋', [kwr]));
+  var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'rkhelp';
+  hb.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>說明';
+  hb.onclick = function(){ var o = document.getElementById('rkinfobtn'); if (o) o.click(); };
+  bar.appendChild(hb);
+  c.innerHTML = ''; c.appendChild(bar); c.classList.add('rktoolwrap');
+}
 function buildControls(){
   // 資金流向的「產業別｜個股」切換（2026-10-29 兩個分頁合併）
   var h = (isFlowView(view) ? '<span class="flowsw">' + [['bubSector', '子產業'], ['bubStock', '個股']].map(function(o){
@@ -4644,6 +4693,7 @@ function buildControls(){
        '<div class="kwsug" id="kwsug" style="display:none"></div></span>';
   if (view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick' || view === 'pick2' || view === 'log') h = '';   // 這幾頁不要選股條件那排
   document.getElementById('controls').innerHTML = h;
+  rkBarLayout();
   // 排行榜、資金流向的工具欄位放大（2026-10-29 使用者）
   document.getElementById('controls').classList.toggle('bigctl', view === 'rank' || isFlowView(view));
   [].forEach.call(document.querySelectorAll('[data-flowsub]'), function(b){
@@ -9081,6 +9131,11 @@ document.addEventListener('click', function(e){
   if (e.target === m || (e.target.closest && e.target.closest('[data-twqbx]'))) twqBigClose();
 });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('twqmodal')) twqBigClose(); });
+// 2026-11-17 使用者：台股的大盤觀測也要有跟「美股行情」一樣的標題列（對外版只有盤後資料）
+function twHeadHTML(){
+  var g = String(BUNDLE.generated || ''), m = g.match(/^\d{4}-(\d\d)-(\d\d)\s+(\d\d:\d\d)/);
+  return '<div class="usqhd twhd"><b>台股行情</b><span class="usqst post">盤後</span><span class="usqt">更新 ' + esc(m ? +m[1] + '/' + +m[2] + ' ' + m[3] : g) + '</span></div>';
+}
 function twqHTML(){
   var j = TWQ.j;
   if (!j) return '';
@@ -13823,7 +13878,7 @@ function renderRank(){
   };
   // 2026-11-05 使用者：排序說明跟「錢在哪」那段收進「ⓘ 說明」，預設收起；開關記在 RK_INFO（換指標重畫不會又收起來）
   host.innerHTML =
-    '<div class="rkinfobar"><span class="nwinfo" id="rkinfobtn">ⓘ 說明</span></div>' +
+    '<div class="rkinfobar"' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? ' style="display:none"' : '') + '><span class="nwinfo" id="rkinfobtn">ⓘ 說明</span></div>' +   // 對外版：說明鈕搬到工具列右邊（rkBarLayout）
     '<div class="nwtip rkinfo' + (RK_INFO ? ' on' : '') + '" id="rkinfo">' +
     '<div>依 <b>'+mlabel(meta[1])+'</b> 排序，取'+(isAmt?'前 ':'前後各 ')+N+' 名（共 '+items.length+
     (rkMode==='sector'?' 個子產業':' 檔')+'）。長條長度是相對於全體最大絕對值。'+
