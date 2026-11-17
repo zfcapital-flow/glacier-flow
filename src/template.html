@@ -4512,7 +4512,7 @@ document.getElementById('tabs').innerHTML = TABS.map(function(t){
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   b.onclick = function(){
     view = b.getAttribute('data-v');
-    if (view === 'pick2' && typeof ZP2 !== 'undefined') zpBlank(ZP2);   // 2026-11-17 使用者：進指標篩選時已加入條件清空（修改條件中除外）
+    if (view === 'pick2' && typeof ZP2 !== 'undefined'){ zpBlank(ZP2); zpDefSub(ZP2); }   // 2026-11-17 使用者：進指標篩選時已加入條件清空（修改條件中除外）
     if (view === 'flow') view = FLOW_SUB;              // 資金流向：回到上次看的那一種
     if (view === 'rankstk' || view === 'rank'){        // 產業動態／個股動態：同一個排行頁，切 rkMode
       var toStk = view === 'rankstk';
@@ -14206,9 +14206,15 @@ function zpBlank(Z){
   zpSave(zpK('draft'), Z.conds); zpSave(zpK('gn'), Z.gn); zpSave(zpK('gl'), Z.gl);
   ZP_II = ii;
 }
+// 2026-11-17 使用者：進指標篩選時，有存過「我的條件」的人直接看我的條件，沒有的人看量化指標（修改條件中照舊停在量化指標）
+function zpDefSub(Z){
+  if (!Z) return;
+  Z.sub = Z.edit != null ? 'build' : (Z.mine && Z.mine.lists && Z.mine.lists.length ? 'mine' : 'build');
+  var ii = ZP_II; ZP_II = true; zpSave(zpK('sub'), Z.sub); ZP_II = ii;
+}
 var ZP1 = zpInit();
 ZP_II = true; var ZP2 = zpInit(); ZP_II = false;
-zpBlank(ZP2);
+zpBlank(ZP2); zpDefSub(ZP2);
 var ZP = ZP1;
 function zpUse(){ ZP_II = view === 'pick2'; ZP = ZP_II ? ZP2 : ZP1; }
 // II：新加入的條件標群組——交集＝自己一組；聯集＝放進目前的聯集組（組內任一符合）
