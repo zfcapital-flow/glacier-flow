@@ -3247,6 +3247,7 @@ button,input,select,textarea{font-family:inherit}
 /* 重大新聞（2026-11-03）：新聞對到的 13 大產業 */
 .ifsup{display:inline-block;font-size:12.5px;line-height:1.4;padding:1px 7px;margin:1px 4px 1px 0;border-radius:5px;background:var(--surface-strong,#efe7da);color:var(--navy);white-space:nowrap}
 /* 盤後觀測產業明細／主動 ETF（2026-11-03） */
+.sdtb th.sdsel{color:#9C7430}.sdtb td.sdsel{background:rgba(201,161,94,.10)}   /* 2026-11-17：目前選的指標那一欄 */
 .egrp.secd{background:#fff;border:1px solid rgba(4,41,62,.08);border-radius:16px;padding:18px 22px 14px}
 .sdhd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .sdnm{font-size:22px;font-weight:800;color:var(--navy);border-left:5px solid var(--menu-on);padding-left:11px;line-height:1.2}
@@ -13090,13 +13091,29 @@ function renderSecBox(box, name, onClose, jump){
   // 使用者從排行榜點進來時，上一頁剛剛用「法人買超 · 當日」排過序，
   // 點開產業別卻看不到當日買超、而且是照漲幅排——那個產業別的 +91.3 億
   // 到底是誰貢獻的，完全拆不出來。原話：「我以為可以看到個股的買超金額」。
-  var rows = sec.stocks.map(function(x){ return {x:x, p:stockPerf(x.id)}; })
+  // 2026-11-17 使用者（對內轉來）：從產業動態點進來，表格要有一欄是「目前選的指標」的個股數值，並且預設照那一欄排
+  var SM = (view === 'rank' && rkMode === 'sector') ? RKMETRICS.sector.filter(function(q){ return q[0] === rkMetric; })[0] : null;
+  var smv = function(x){
+    var k = SM[0];
+    if (k === 'chg1') return x.chg;
+    if (k === 'chg5') return x.c5 != null ? x.c5 : rkPx(x.id, 5);
+    if (k === 'chg10') return rkPx(x.id, 10);
+    if (k === 'n10') return rkNd(function(d){ var y = ((BUNDLE.days[d] || {}).stocks || {})[x.id]; return y ? y[3] : null; }, 10);
+    if (k === 'accel') return (x.n5 == null || x.n20 == null) ? null : x.n5 / 5 - x.n20 / 20;
+    if (k === 'streak') return x.streak ? +x.streak : null;
+    return x[k];
+  };
+  var extra = SM && SM[0] !== 'n1' && SM[0] !== 'n5';   // 法人當日、法人 5 日本來就有欄位，照那欄排就好
+  // 排序方向跟這個產業別在排行上的數字走：正的（買超、上漲）大到小；負的（賣超、下跌，右欄）小到大
+  var sdir = -1;
+  if (SM){ try { var secV = rkValue(sec, SM[0]); if (secV != null && secV < 0) sdir = 1; } catch (e) {} }
+  var rows = sec.stocks.map(function(x){ return {x:x, p:stockPerf(x.id), sv: SM ? smv(x) : null}; })
     .sort(function(a,b){
-      var A = a.x.n1, B = b.x.n1;
+      var A = SM ? a.sv : a.x.n1, B = SM ? b.sv : b.x.n1;
       if (A == null && B == null) return (a.p==null) ? 1 : (b.p==null) ? -1 : b.p - a.p;
       if (A == null) return 1;
       if (B == null) return -1;
-      return B - A;
+      return sdir < 0 ? B - A : A - B;
     });
   // 產業別層這三個數字是原本四象限每列右邊那組。四象限拿掉之後沒地方看了，
   // 而它們正是判讀「法人在賣卻還在漲，是散戶在接還是大家一起走」的依據。
@@ -13130,7 +13147,8 @@ function renderSecBox(box, name, onClose, jump){
     '<div class="secstat">' + kpi + '</div>' +
     '<div class="inner"><table class="sdtb"><thead><tr>' +
       '<th class="l">股號</th><th class="l">股名</th>' +
-      '<th>法人當日（億）</th><th>法人 5 日（億）</th><th>法人 20 日（億）</th>' +
+      (extra ? '<th class="sdsel">' + esc(mlabel(SM[1])) + (SM[2] ? '（' + SM[2] + '）' : '') + '</th>' : '') +
+      '<th' + (SM && SM[0] === 'n1' ? ' class="sdsel"' : '') + '>法人當日（億）</th><th' + (SM && SM[0] === 'n5' ? ' class="sdsel"' : '') + '>法人 5 日（億）</th><th>法人 20 日（億）</th>' +
       // **拿掉了「藏鋒」欄與標題的「藏鋒命中 N 檔」**（2026-10-12）。
       // 它是這張表唯一把資金與選股接起來的地方，但使用者一路把這類
       // 「系統命中」的呈現都移掉了（排行榜指標、統計格、兩張圖），這是最後一個。
@@ -13144,6 +13162,7 @@ function renderSecBox(box, name, onClose, jump){
       // 藏鋒那一欄本來就寫著「—」，不需要再用透明度講第二次。
       return '<tr class="stk" data-sid="' + esc(x.id) + '">' +
         '<td class="l">' + esc(x.id) + '</td><td class="l nm">' + esc(x.name) + trendTagHTML(x.id, curDate) + bigHolderTagHTML(x.id, curDate) + etfTagHTML(x.id, curDate) + fcstTagHTML(x.id, curDate) + brokerTagHTML(x.id, curDate) + '</td>' +
+        (extra ? '<td class="pf sdsel" data-sv="' + (r.sv == null ? '' : r.sv) + '">' + (SM[0] === 'streak' ? streakHTML(r.sv) : r.sv == null ? '<span class="zero">—</span>' : '<span class="' + cls(r.sv) + '">' + num(r.sv, SM[3]) + (SM[2] === '%' ? '%' : '') + '</span>') + '</td>' : '') +
         '<td class="pf">' + (x.n1 == null ? '<span class="zero">\u2014</span>'
           : '<span class="' + cls(x.n1) + '">' + num(x.n1, 1) + '</span>') + '</td>' +
         '<td class="pf">' + (x.n5 == null ? '<span class="zero">\u2014</span>'
@@ -13153,7 +13172,7 @@ function renderSecBox(box, name, onClose, jump){
         '<td class="pf' + (win ? ' win' : '') + '">' + (r.p == null ? '<span class="zero">\u2014</span>'
           : '<span class="' + (r.p >= 0 ? 'up' : 'down') + '">' + num(r.p, 2) + '%</span>') + '</td></tr>';
     }).join('') + '</tbody>' +
-    '<tfoot><tr class="mktrow"><td class="l" colspan="5">' +
+    '<tfoot><tr class="mktrow"><td class="l" colspan="' + (extra ? 6 : 5) + '">' +
       '<b class="mkttag">大盤</b> 加權指數　' + m.days + ' 日漲幅基準、' + m.from + '～' + m.to +
       '</td><td class="pf">' + (m.pct == null ? '<span class="zero">\u2014</span>'
         : '<span class="' + (m.pct >= 0 ? 'up' : 'down') + '">' + num(m.pct, 2) + '%</span>') +
