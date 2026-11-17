@@ -6272,7 +6272,18 @@ var FAV_OBS = [
   {g: '營收', k: 'ry', t: '月營收年增率', tip: '最新一個月營收和去年同月相比'},
   {g: '營收', k: 'rm', t: '月營收月增率', tip: '最新一個月營收和上個月相比'}
 ];
-var FAV_OBS_DEF = ['st', 'b4', 'b1k'], FAV_OBS_OPEN = false;
+var FAV_OBS_DEF = ['st', 'b4', 'b1k'], FAV_OBS_OPEN = false, FAV_OBS_POS = null;
+// 2026-11-17 使用者：勾選觀測項目時畫面不要動 → 重畫前記下整頁捲動、表格框左右上下捲動、選單位置，重畫後放回去
+function favObsRerender(){
+  var box = document.querySelector('#view .favtb'), bx = box && box.parentNode, pop = document.getElementById('favobspop');
+  var st = {y: window.scrollY, x: window.scrollX, sl: bx ? bx.scrollLeft : 0, stp: bx ? bx.scrollTop : 0};
+  FAV_OBS_POS = pop ? [pop.style.top, pop.style.left] : null;
+  renderFav();
+  var b2 = document.querySelector('#view .favtb'), bx2 = b2 && b2.parentNode;
+  if (bx2){ bx2.scrollLeft = st.sl; bx2.scrollTop = st.stp; }
+  window.scrollTo(st.x, st.y);
+  FAV_OBS_POS = null;
+}
 function favObsGet(){
   var a = null;
   try { a = JSON.parse(localStorage.getItem('glacier_fav_obs') || 'null'); } catch (e) {}
@@ -6550,7 +6561,7 @@ function bindFav(){
     ob.onclick = function(e){ e.stopPropagation(); FAV_OBS_OPEN = !FAV_OBS_OPEN; if (FAV_OBS_OPEN) obPlace(); ob.parentNode.classList.toggle('open', FAV_OBS_OPEN); obp.classList.toggle('open', FAV_OBS_OPEN); };
     obp.onclick = function(e){ e.stopPropagation(); };
     ob._place = obPlace;
-    if (FAV_OBS_OPEN){ obPlace(); obp.classList.add('open'); }
+    if (FAV_OBS_OPEN){ if (FAV_OBS_POS){ obp.style.top = FAV_OBS_POS[0]; obp.style.left = FAV_OBS_POS[1]; } else obPlace(); obp.classList.add('open'); }
     [].forEach.call(document.querySelectorAll('[data-favobs]'), function(c){
       c.onchange = function(){
         var a = favObsGet(), k = c.getAttribute('data-favobs'), j = a.indexOf(k);
@@ -6560,10 +6571,10 @@ function bindFav(){
           a.sort(function(x, z){ var dx = FAV_OBS_DEF.indexOf(x), dz = FAV_OBS_DEF.indexOf(z); if (dx >= 0 || dz >= 0) return (dx < 0 ? 99 : dx) - (dz < 0 ? 99 : dz); return ord.indexOf(x) - ord.indexOf(z); });
         }
         if (!c.checked && j >= 0) a.splice(j, 1);
-        favObsPut(a); FAV_OBS_OPEN = true; renderFav();
+        favObsPut(a); FAV_OBS_OPEN = true; favObsRerender();
       };
     });
-    document.getElementById('favobsrs').onclick = function(){ favObsPut(FAV_OBS_DEF.slice()); FAV_OBS_OPEN = true; renderFav(); };
+    document.getElementById('favobsrs').onclick = function(){ favObsPut(FAV_OBS_DEF.slice()); FAV_OBS_OPEN = true; favObsRerender(); };
   }
   if (!window._favObsDoc){
     window._favObsDoc = 1;
