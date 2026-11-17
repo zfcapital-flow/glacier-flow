@@ -406,7 +406,7 @@ html{scroll-padding-top:calc(var(--tb,0px) + 8px)}
 .mkrow2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .mktabs{display:flex;align-items:center;gap:6px;margin:6px 0 12px}
 .mkt{font:inherit;font-size:17px;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--text-mid);border-radius:999px;padding:5px 24px;cursor:pointer}
-.mkt.on{background:linear-gradient(100deg,var(--frame,#04293E),var(--frame2,#114A5C));border-color:var(--frame,#04293E);color:#fff}   /* 2026-11-17 使用者：跟台股行情／美股行情的藍 BAR 同色 */
+.mkt.on{background:var(--pillon,#0A3446);border-color:var(--pillon,#0A3446);color:#fff}   /* 2026-11-17 使用者：跟藍 BAR 同色、不要漸層 */
 .mkdt{margin-left:10px;font-size:14px;color:var(--text-dim)}
 .mkc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 18px;min-width:0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:center}
 @media(max-width:900px){.mkc{grid-template-columns:minmax(0,1fr);gap:4px}}
@@ -1898,11 +1898,11 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpwrap{display:flex;flex-direction:column;gap:14px}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
-.zpsub>button.on{background:var(--navy);border-color:var(--navy);color:#fff}   /* 2026-11-11 使用者：比照政策專區／重大新聞的深藍 */
+.zpsub>button.on{background:var(--pillon,#0A3446);border-color:var(--pillon,#0A3446);color:#fff}   /* 2026-11-17 使用者：指標篩選、最新資訊的膠囊也換成藍 BAR 的顏色 */   /* 2026-11-11 使用者：比照政策專區／重大新聞的深藍 */
 .toplog{margin-left:auto;font:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#E4C891;cursor:pointer;padding:9px 6px}.toplog:hover{color:#F7E3B8}
 .lgmodal .mkmcard{width:min(720px,100%);max-height:calc(100vh - 60px);overflow:auto}.lgmodal .lgbox:last-child{margin-bottom:0}
 th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;color:inherit;font-weight:inherit!important;opacity:1!important}
-.infotab{margin:0 0 14px}.infotab>button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifbox .mgopt .chip.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
+.infotab{margin:0 0 14px}.infotab>button.on{background:var(--pillon,#0A3446);border-color:var(--pillon,#0A3446);color:#fff}.ifbox .mgopt .chip.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}   /* 2026-11-11 使用者：切換鈕與篩選膠囊顏色對調 */
 .lgbox{margin-bottom:14px}.lglist{margin:4px 0 0;padding:0 0 0 22px;font-size:15px;line-height:1.9;color:var(--text)}.lglist li{margin:2px 0}
 .zptb tr.zpmkt td{border-top:2px solid #C9A048;border-bottom:2px solid #C9A048;background:#F3E8D2!important;font-weight:600}.zptb tr.zpmkt td.l > b{background:var(--navy);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:8px}
 .zpedit{font-size:13.5px;color:var(--text-mid);margin:-6px 0 12px}
