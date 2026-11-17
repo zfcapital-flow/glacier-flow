@@ -1958,6 +1958,12 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpmpop{display:none;position:absolute;right:0;top:36px;z-index:30;min-width:132px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(4,41,62,.16);padding:6px;flex-direction:column}
 .zpmenu.open .zpmpop{display:flex}.zpmpop button{font:inherit;font-size:15px;text-align:left;border:0;background:none;padding:8px 12px;border-radius:7px;color:var(--text);cursor:pointer;white-space:nowrap}.zpmpop button:hover{background:var(--surface-hover)}.zpmpop button.dz{color:#c0392b}
 .zplists{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}
+.zphdrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 0 14px}
+.zphdrow .zphdiv{width:1px;height:30px;background:var(--border);flex:none}
+.zphdrow .zplists{margin:0;flex:1;min-width:0;gap:4px 18px}
+.zphdrow .zplists > button{font-size:16px;font-weight:700;padding:8px 2px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#1f2d3a}
+.zphdrow .zplists > button:hover{color:#9C7430}
+.zphdrow .zplists > button.on{background:none;color:#B88A3E;border-bottom-color:#C9A15E}
 .zplists button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zplists button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}
 .zpgrid{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(260px,1.1fr) minmax(240px,1fr);gap:14px;align-items:stretch}   /* 2026-11-10 使用者：三格一樣長 */
@@ -14850,7 +14856,9 @@ function renderPick(){
     (ZP.sub === 'mine' ? '<span class="zplact"><button class="zplren" id="zpren" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>改名</button>' +
       '<span class="zpmenu"><button class="zpmore lt" data-zpmenu="1" title="更多" type="button">⋯</button><span class="zpmpop"><button id="zpdel" class="dz" type="button">刪除清單</button></span></span></span>' : '') +
     '</div>';
-  var tabs = '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">量化指標</button></div>' + lists;
+  // 2026-11-17 使用者設計稿（同個股頁「資金心理｜個股筆記 ｜ 量價型態 法人買賣…」）：膠囊、分隔線、清單名稱（底線分頁）放同一排
+  var tabs = '<div class="zphdrow"><div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">量化指標</button></div>' +
+    (lists ? '<i class="zphdiv"></i>' + lists : '') + '</div>';
   document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
 }
 document.addEventListener('mousemove', function(e){
