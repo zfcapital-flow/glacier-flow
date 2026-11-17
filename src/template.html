@@ -1708,6 +1708,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
   padding:9px 13px;font-size:14.5px;color:var(--text-mid);line-height:1.8;margin-bottom:12px}
 .rkwarn b{color:var(--navy)}
 .rkinfobar{display:flex;justify-content:flex-end;margin:0 0 6px}
+.infotab{align-items:center}.infotab .ifrng{font-size:14px;color:var(--text-dim);margin-left:8px;align-self:center}
 #controls.rktoolwrap{display:block}
 .rktool{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#E5EDF3;border:1px solid #D3DFE8;border-radius:14px;padding:9px 16px;margin:4px 0 14px}
 .rktool .rkseg{display:flex;align-items:center;gap:10px;min-width:0}
@@ -13510,8 +13511,9 @@ function renderInfo(){
   };
   var empty = function(t){ return '<div class="ifno">' + t + '</div>'; };
   host.innerHTML =
-    '<div class="sahd"><b>' + '最新資訊' + '</b><span>近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
-    '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    // 2026-11-17 使用者：「最新資訊」標題拿掉，「近 5 個交易日」移到下面那排按鈕右邊
+    '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+      '<span class="ifrng">近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
     // 2026-11-10 使用者：政策專區移到最上面
     (INFO_TAB !== 'pl' ? '' : box('政策專區', pol.length,
       '<div class="mgopt">' + [['', '全部來源', pol0.length]].concat(Object.keys(psCnt).sort().reverse().map(function(s){ return [s, s, psCnt[s]]; })).map(function(x){
