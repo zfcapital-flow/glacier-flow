@@ -13960,7 +13960,7 @@ var ZP_CATS = [
   {n: '基本面', g: [{n: '獲利能力', ic: 'prof', m: ['gm', 'om', 'nm', 'roa']}, {n: '財務體質', ic: 'health', m: ['dr', 'ocn']},
                     {n: '成長表現', ic: 'growth', m: ['g_rev', 'g_oi', 'g_ni', 'g_eps', 'g_roa', 'g_ocf']},
                     {n: '營運動能', ic: 'mom', m: ['cpx', 'clr']}]},
-  {n: '籌碼面', g: [{n: '大戶持股', ic: 'chip', m: ['h400', 'h1000']}]},
+  {n: '籌碼面', g: [{n: '大戶持股', ic: 'chip', m: ['h400', 'h1000']}, {n: '法人與融資', ic: 'chip', m: ['f_n1', 'f_st', 'f_mgr']}]},   // 2026-11-17 使用者：法人買賣超近 1 日、法人連續買賣超天數、融資維持率加到籌碼面
   {n: '技術面', g: [{n: '技術指標', ic: 'tech', m: ['t_px', 't_mav', 't_vlm']}]},
   {n: '其他', g: [{n: '其他指標', ic: 'misc', m: ['price', 'age']}]}];   // 2026-11-11 使用者：觀測指標移除   // 2026-11-10 使用者：觀測指標放上面，點了四項直接出現在設定條件，按 ▶ 加入；固定條件、點了直接加入
 var ZP_M = {
@@ -13970,6 +13970,9 @@ var ZP_M = {
   g_ni: {n: '稅後淨利成長率', u: '%'}, g_eps: {n: 'EPS 成長率', u: '%'}, g_roa: {n: 'ROA 成長率', u: '%'}, g_roe: {n: 'ROE 成長率', u: '%'}, g_ocf: {n: '現金流量成長率', u: '%'},
   cpx: {n: '資本支出 %', u: '%'}, clb: {n: '合約負債', u: '億'}, clr: {n: '合約負債佔營收', u: '%'},
   h400: {n: '400 張以上持股', u: '%', now: 1}, h1000: {n: '1000 張以上持股', u: '%', now: 1},
+  f_n1: {n: '法人買賣超・近 1 日', u: '億', now: 1, tip: '三大法人當日買賣超金額（億元）；買超為正、賣超為負'},
+  f_st: {n: '法人連續買賣超・天數', u: '天', now: 1, tip: '三大法人連續買超為正（連買 N 天）、連續賣超為負（連賣 N 天）。要找連賣就用「小於」負數，例如小於 -3'},
+  f_mgr: {n: '融資維持率', u: '%', now: 1, tip: '個股融資維持率（推估），只留最近 60 個交易日；沒有融資的股票不列入'},
   t_px: {n: '價格條件', b: 1}, t_mav: {n: '均線條件', b: 1}, t_vlm: {n: '成交量能', b: 1},   // 2026-11-12 使用者：技術面改成這三項
   o_strong: {n: '潛在強勢', b: 1, fix: 1}, o_high: {n: '股價漲幅', b: 1, fix: 1}, o_sx: {n: '均線組合', b: 1, fix: 1}, o_vol: {n: '成交量能', b: 1, fix: 1},   // 畫面上不寫這四項的來源
   price: {n: '股價金額', u: '元', now: 1}, age: {n: '上市櫃時間', u: '年', now: 1}};
@@ -14274,6 +14277,9 @@ function zpVal(id, c, date){
     return zpTd(id, date, tk);
   }
   if (c.k === 'price') return a ? a[1] : null;
+  if (c.k === 'f_n1') return a && a[3] != null ? +a[3] : null;
+  if (c.k === 'f_st') return a ? (+a[6] || 0) : null;
+  if (c.k === 'f_mgr'){ var MG = typeof mgAt === 'function' ? mgAt(date) : null, mr = MG && MG.s && MG.s[id]; return mr ? mr[1] : null; }
   if (c.k === 'age'){
     var ls = ((BUNDLE.fin || {}).scr || {}).ls || {}, d0 = ls[id];
     return d0 ? (new Date(date) - new Date(d0)) / (365.25 * 864e5) : null;
@@ -14630,7 +14636,7 @@ function zpBuildHTML(){
           return '<button class="zpmi' + (on ? ' on' : '') + '" data-zpchk="' + k + '"' + (ZP_M[k].fix ? ' title="點一下直接加入條件"' : '') + '>' + esc(ZP_PAIRN[k] || ZP_M[k].n) + (ZP_M[k].fix && on ? '　✓' : '') + '</button>';
         }).join('') + '</div>' : '');
     }).join('') + '</div></div>';
-  var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : 5; };
+  var dv = function(k){ return k === 'dr' ? 50 : k === 'age' ? 5 : k === 'price' ? 100 : k === 'clb' ? 1 : k === 'h400' ? 40 : k === 'h1000' ? 30 : k === 'f_n1' ? 1 : k === 'f_st' ? 3 : k === 'f_mgr' ? 150 : 5; };
   var k = ZP_M[ZP.sel] ? ZP.sel : null, body = '<div class="pempty">先在左邊點選指標。</div>';
   if (ZP.sel === '__obs'){
     // 2026-11-11 使用者：選股專區II 的觀測指標拿掉潛在強勢、股價漲幅
@@ -14641,7 +14647,7 @@ function zpBuildHTML(){
   }
   if (k){
     var m = ZP_M[k], ps = m.now ? [['now', '目前']] : ZP_PER;
-    body = '<div class="zpmh2"' + zpCS(k) + '><i class="zpgi ' + zpIc(k) + '"></i>' + esc(m.n) + '</div>';
+    body = '<div class="zpmh2"' + zpCS(k) + (m.tip ? ' title="' + esc(m.tip) + '"' : '') + '><i class="zpgi ' + zpIc(k) + '"></i>' + esc(m.n) + '</div>';
     if (m.b){
       // 2026-11-10 使用者：每一條規則都是獨立的條件，各自有 ▶ 加入
       body += '<div class="zptr" data-zpk="' + k + '">' + zpDefRules(k).map(function(R, q){
