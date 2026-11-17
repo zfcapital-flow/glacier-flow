@@ -1708,19 +1708,19 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
   padding:9px 13px;font-size:14.5px;color:var(--text-mid);line-height:1.8;margin-bottom:12px}
 .rkwarn b{color:var(--navy)}
 .rkinfobar{display:flex;justify-content:flex-end;margin:0 0 6px}
-.infotab{align-items:center}.infotab .ifrng{font-size:14px;color:var(--text-dim);margin-left:8px;align-self:center}
+.infotab{align-items:center}.ifhd .ifhrng{font-size:14.5px;color:rgba(255,255,255,.72);margin-left:6px;align-self:center}
 #controls.rktoolwrap{display:block}
-.rktool{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#E5EDF3;border:1px solid #D3DFE8;border-radius:14px;padding:9px 16px;margin:4px 0 14px}
+.rktool{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:linear-gradient(100deg,var(--frame,#04293E),var(--frame2,#114A5C));border:0;border-radius:14px;padding:9px 16px;margin:4px 0 14px}
 .rktool .rkseg{display:flex;align-items:center;gap:10px;min-width:0}
-.rktool .rklab{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:#0F3B4C;white-space:nowrap}
-.rktool .rklab svg{color:#155766;flex:none}
-.rktool .rkdiv{width:1px;height:26px;background:#C3D2DD;margin:0 4px}
+.rktool .rklab{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap}   /* 2026-11-17 使用者：底色改成跟政策專區標題列一樣的深藍 */
+.rktool .rklab svg{color:#D8AD6B;flex:none}
+.rktool .rkdiv{width:1px;height:26px;background:rgba(255,255,255,.25);margin:0 4px}
 #controls .rktool select.chip,#controls .rktool input.chip{font-size:14.5px;padding:7px 16px;height:auto;border-radius:999px;background:#fff;border:1px solid #D3DFE8;min-width:220px}
 #controls .rktool .kwwrap{position:relative;display:inline-block}
 #controls .rktool .kwwrap .rkq{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#7B8A96;pointer-events:none;z-index:1}
 #controls .rktool #kw{font-size:14.5px;padding:7px 16px 7px 36px;border-radius:999px;background:#fff;border:1px solid #D3DFE8;min-width:300px}
-.rktool .rkhelp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;color:var(--text-mid);background:#fff;border:1px solid #D3DFE8;border-radius:999px;padding:4px 12px;cursor:pointer}
-.rktool .rkhelp:hover{color:#155766;border-color:#155766}
+.rktool .rkhelp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 12px;cursor:pointer}
+.rktool .rkhelp:hover{color:#E4C891;border-color:#E4C891}
 @media(max-width:700px){.rktool .rkdiv{display:none}.rktool .rkseg{width:100%}#controls .rktool select.chip,#controls .rktool input.chip,#controls .rktool #kw,#controls .rktool .kwwrap{min-width:0;width:100%;flex:1}.rktool .rkhelp{margin-left:0}}
 .rkinfo{font-size:14.5px;margin:0 0 12px}
 .rkinfo .rkwarn{background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:9px 0 0;margin:9px 0 0}
@@ -13498,7 +13498,9 @@ function renderInfo(){
   var PC_ORD = ['行政命令', '備忘錄', '公告', '總統令', '重點說明', '聲明', '演說', '新聞稿', '人事', '研究', 'PMI', '指數調整', '評等異動', '經濟研究', '其他'];
   var pcKeys = Object.keys(pcCnt).sort(function(a, b){ var x = PC_ORD.indexOf(a), y = PC_ORD.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
   var box = function(ttl, n, body){
-    return '<div class="ifbox" data-ik="' + ttl + '"><div class="ifhd"><b>' + (IF_ICO[ttl] || '') + ttl + '<em>' + n + '</em> 則</b></div>' + body + '</div>';
+    // 2026-11-17 使用者：「近 5 個交易日」放進政策專區／重大新聞的深藍標題列
+    var rng = (ttl === '政策專區' || ttl === '重大新聞') ? '<span class="ifhrng">近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span>' : '';
+    return '<div class="ifbox" data-ik="' + ttl + '"><div class="ifhd"><b>' + (IF_ICO[ttl] || '') + ttl + '<em>' + n + '</em> 則</b>' + rng + '</div>' + body + '</div>';
   };
   // 報告三區（rp 藏鋒、bk 券商、in 機構）：先列 5 篇，按「載入更早的」一次多 10 篇；新聞、政策照舊（先 20 則、顯示全部）
   var RPK = {rp: 1, bk: 1, in: 1};
@@ -13511,9 +13513,8 @@ function renderInfo(){
   };
   var empty = function(t){ return '<div class="ifno">' + t + '</div>'; };
   host.innerHTML =
-    // 2026-11-17 使用者：「最新資訊」標題拿掉，「近 5 個交易日」移到下面那排按鈕右邊
-    '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-      '<span class="ifrng">近 ' + INFO_DAYS + ' 個交易日 ' + md(lo) + '～' + md(curDate) + '</span></div>' +
+    // 2026-11-17 使用者：「最新資訊」標題拿掉，「近 5 個交易日」移進下面深藍標題列（box）
+    '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     // 2026-11-10 使用者：政策專區移到最上面
     (INFO_TAB !== 'pl' ? '' : box('政策專區', pol.length,
       '<div class="mgopt">' + [['', '全部來源', pol0.length]].concat(Object.keys(psCnt).sort().reverse().map(function(s){ return [s, s, psCnt[s]]; })).map(function(x){
