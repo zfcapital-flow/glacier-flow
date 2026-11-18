@@ -98,7 +98,7 @@ python -X utf8 src/selfbuilt.py
 | `cf_pages/wrangler.jsonc` | Pages 專案名稱、D1 資料庫 ID |
 | `cf_pages/functions/_middleware.js` | Cloudflare Access 團隊網域、應用程式 AUD |
 | `src/line_msg.py` | 網站網址（只有開 LINE 推播才用到） |
-| `src/forecast.py`、`src/broker_reports.py`、`src/inst_reports.py` | Google Sheet／雲端硬碟 ID（這一版沒用到，留著範本） |
+| `src/forecast.py` | Google Sheet ID（這一版沒用到，留著範本） |
 | `data/sheet_source.json` | 「我的族群」發布成 CSV 的網址 |
 
 登入：網頁要不要登入才看得到，在 Cloudflare Access 後台設定（整個網域套一個 Access 應用）。

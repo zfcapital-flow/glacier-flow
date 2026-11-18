@@ -874,101 +874,18 @@ REV_YEARLY_IDS = []
 
 
 def _branches() -> dict:
-    """主力分點（2026-10-20 本機試做，上線版不帶）。見 branch_fetch.py／branch_flip.py。
-
-    {"n": [分點名稱...],                                 名稱只存一次，下面用編號（省一半以上）
-     "d": {日期: {代號: [買方Top15, 賣方Top15]}},        最近 KEEP_DAYS 個有分點資料的交易日（使用者要能切日期看）
-     "f": {分點: [隔日沖率, 短沖率, 大買次數]},         branch_flip.rank() 的結果，畫面用來掛「短沖」標
-     "k": {日期: {代號: [1日集中度%, 5日集中度%]}}}     2026-10-21 加：1 日／5 日籌碼標（5 日只有 1 日達標的才抓，其餘 null）
-    買方／賣方每列：[分點編號, 買進, 賣出, 買超(或賣超)]，單位張。
-    """
-    import os
-    if os.environ.get("FLOW_RELEASE") == "1":
-        return {}
-    base = DATA_DIR / "_branch"
-    if not base.exists():
-        return {}
-    KEEP_DAYS = 10
-    days = sorted(p.name for p in base.glob("20??-??-??") if p.is_dir())[-KEEP_DAYS:]
-    names, nid, d_out = [], {}, {}
-
-    def enc(rows):
-        out = []
-        for r in rows or []:
-            if r[0] not in nid:
-                nid[r[0]] = len(names)
-                names.append(r[0])
-            out.append([nid[r[0]], r[1], r[2], r[3]])
-        return out
-
-    for d in days:
-        dd = {}
-        for f in (base / d).glob("*.json"):
-            try:
-                r = json.loads(f.read_text(encoding="utf-8"))
-            except Exception:                                  # noqa: BLE001
-                continue
-            dd[f.stem] = [enc(r.get("buy")), enc(r.get("sell"))]
-        d_out[d] = dd
-    k_out = {}
-    try:
-        import branch_fetch as bfx
-        twse = sorted(p.stem for p in (DATA_DIR / "_twse").glob("*.json"))
-        for d in days:
-            if d not in twse:
-                continue
-            w5 = twse[max(0, twse.index(d) - 4): twse.index(d) + 1]
-            kk = {}
-            for f in (base / d).glob("*.json"):
-                sid = f.stem
-                c1 = bfx.conc(json.loads(f.read_text(encoding="utf-8")), bfx._vol(d, sid))
-                c5 = None
-                f5 = base / "c5" / d / f.name
-                if f5.exists() and len(w5) == 5:
-                    vs = [bfx._vol(x, sid) for x in w5]
-                    if all(vs):
-                        c5 = bfx.conc(json.loads(f5.read_text(encoding="utf-8")), sum(vs))
-                if c1 is not None:
-                    kk[sid] = [round(c1, 1), None if c5 is None else round(c5, 1)]
-            k_out[d] = kk
-    except Exception as e:                                     # noqa: BLE001
-        log(f"  [注意] 1 日／5 日籌碼算不出來（{e}），不掛標。")
-    fl = {}
-    try:
-        import branch_flip
-        for r in branch_flip.rank():
-            fl[r["branch"]] = [r["rate"], r["rate5"], r["events"]]
-    except Exception as e:                                     # noqa: BLE001
-        log(f"  [注意] 隔日沖排行算不出來（{e}），面板不掛標。")
-    return {"n": names, "d": d_out, "f": fl, "k": k_out}
+    """2026-11-19 使用者：對外版不提供主力分點、隔日沖、券商／機構報告，相關程式已刪除；留空讓網頁照舊讀得到這個欄位。"""
+    return {}
 
 
 def _flip() -> dict:
-    """隔日沖分點（本機試做，上線版不帶）：flip_branch.analyze() 的結果。沒資料回 {}。"""
-    import os
-    if os.environ.get("FLOW_RELEASE") == "1":
-        return {}
-    if not (DATA_DIR / "_branch" / "by_branch").exists():
-        return {}
-    try:
-        import flip_branch
-        return flip_branch.analyze()
-    except Exception as e:                                     # noqa: BLE001
-        log(f"  [注意] 隔日沖分點算不出來（{e}），不顯示那一頁。")
-        return {}
+    """2026-11-19 使用者：對外版不提供主力分點、隔日沖、券商／機構報告，相關程式已刪除；留空讓網頁照舊讀得到這個欄位。"""
+    return {}
 
 
 def _broker() -> dict:
-    """券商報告（LINE 機器人收的報告）。見 broker_reports.py。2026-10-24 使用者核准上架（線上版也帶）。
-    {"asof": 來源時間, "s": {代號: [[日期, 券商, 評等, 評等原文, 動作, 目標價, 前值, 摘要, FileId], ...]}}"""
-    f = DATA_DIR / "_broker" / "reports.json"
-    if not f.exists():
-        return {}
-    try:
-        return json.loads(f.read_text(encoding="utf-8"))
-    except Exception as e:                                     # noqa: BLE001
-        log(f"  [注意] 券商報告讀不到（{e}），不顯示。")
-        return {}
+    """2026-11-19 使用者：對外版不提供主力分點、隔日沖、券商／機構報告，相關程式已刪除；留空讓網頁照舊讀得到這個欄位。"""
+    return {}
 
 
 def _mkt(dates: list) -> dict:
@@ -1056,12 +973,8 @@ def _hidden(gindex: dict) -> dict:
 
 
 def _reports() -> dict:
-    """{代號: [{n, u, m}]}。沒設定或沒抓過就是空的，面板那一區不顯示。"""
-    try:
-        import drive_reports
-        return drive_reports.load()
-    except Exception:                                          # noqa: BLE001
-        return {}
+    """2026-11-19 使用者：對外版不提供主力分點、隔日沖、券商／機構報告，相關程式已刪除；留空讓網頁照舊讀得到這個欄位。"""
+    return {}
 
 
 def _etf() -> list:
@@ -1565,13 +1478,8 @@ def _idxw() -> dict:
 
 
 def _inst() -> list:
-    """最新資訊頁的機構報告（2026-11-02，外資券商 PDF 的檔名＋連結）：見 inst_reports.py。"""
-    try:
-        import inst_reports
-        return inst_reports.load()
-    except Exception as e:                                    # noqa: BLE001
-        log(f"  [注意] 機構報告讀不到（{e}），最新資訊這段會是空的。")
-        return []
+    """2026-11-19 使用者：對外版不提供主力分點、隔日沖、券商／機構報告，相關程式已刪除；留空讓網頁照舊讀得到這個欄位。"""
+    return []
 
 
 def _conf() -> dict:
