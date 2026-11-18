@@ -103,6 +103,32 @@ HEADERS = """/d/*
 """
 
 
+def _minify(html: str) -> str:
+    """上架用的網頁拿掉註解並壓縮（2026-11-19 使用者：不讓人從原始碼看到開發註解與內部紀錄）。
+
+    內嵌的 <script>（不含 src、不含 JSON 資料）用 rjsmin、<style> 用 rcssmin、HTML 註解直接拿掉。
+    沒裝套件就原樣輸出（不讓建置失敗）。只動網頁版 web/index.html，本機單檔版照舊方便除錯。"""
+    import re
+    try:
+        import rcssmin
+        import rjsmin
+    except ImportError:
+        print("  [注意] 沒有 rjsmin／rcssmin，網頁沒有壓縮（pip install rjsmin rcssmin）")
+        return html
+
+    def js(m):
+        attrs, body = m.group(1), m.group(2)
+        if "src=" in attrs or "json" in attrs.lower():
+            return m.group(0)
+        return "<script" + attrs + ">" + rjsmin.jsmin(body) + "</script>"
+    out = re.sub(r"<script([^>]*)>(.*?)</script>", js, html, flags=re.S)
+    out = re.sub(r"<style([^>]*)>(.*?)</style>", lambda m: "<style" + m.group(1) + ">" + rcssmin.cssmin(m.group(2)) + "</style>", out, flags=re.S)
+    # HTML 註解：只拿 <script>／<style> 外面的（裡面的已經處理過，避免誤刪字串裡的 <!--）
+    parts = re.split(r"(<script[^>]*>.*?</script>|<style[^>]*>.*?</style>)", out, flags=re.S)
+    out = "".join(s if i % 2 else re.sub(r"<!--.*?-->", "", s, flags=re.S) for i, s in enumerate(parts))
+    return out
+
+
 def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, tpl: tuple | None = None) -> dict:
     """把 bundle 拆成 index.html + d/*.js，回傳各部分大小。
 
@@ -188,6 +214,9 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     html = html.replace("</head>", PWA_HEAD + "</head>", 1)
     html = html.replace("</body>", '<script>(function(){var b=document.getElementById("ldbar");if(b)b.remove();})();</script>\n</body>')
     out_dir.mkdir(parents=True, exist_ok=True)
+    n0 = len(html.encode("utf-8"))
+    html = _minify(html)
+    print(f"  網頁壓縮：{n0 / 1e6:.2f} MB → {len(html.encode('utf-8')) / 1e6:.2f} MB（拿掉註解）")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     (out_dir / "_headers").write_text(HEADERS, encoding="utf-8")
     (out_dir / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=1), encoding="utf-8")

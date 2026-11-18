@@ -58,7 +58,7 @@ def _write(f: Path, obj) -> bool:
 
 def _download(gz: Path) -> str:
     """下載資料庫到 gz；回傳用了哪種方式。失敗丟例外。"""
-    tok = (os.environ.get("ZF_STOCK_TOKEN") or "").strip()
+    tok = "".join((os.environ.get("ZF_STOCK_TOKEN") or "").split())   # 貼的時候多了空白或換行也照樣能用
     if tok:
         h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "User-Agent": "glacier-flow"}
         with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}", headers=h), timeout=60) as r:
@@ -148,7 +148,9 @@ def main(argv: list | None = None) -> int:
             with gzip.open(gz, "rb") as r, open(db, "wb") as w:
                 shutil.copyfileobj(r, w)
         except Exception as e:                                # noqa: BLE001
-            log(f"  [注意] 公司選股資料庫下載失敗（{type(e).__name__}），技術面、股票清單沿用上次的")
+            code = getattr(e, "code", "")
+            hint = {401: "權杖無效或貼錯", 403: "權杖沒有這個倉庫的權限（或組織尚未核准）", 404: "找不到倉庫或 Release（權杖看不到私人倉庫時也是 404）"}.get(code, "")
+            log(f"  [注意] 公司選股資料庫下載失敗（{type(e).__name__} {code} {hint}），技術面、股票清單沿用上次的")
             return 0
         log(f"  公司選股資料庫已下載（{how}）")
         c = sqlite3.connect(db)
