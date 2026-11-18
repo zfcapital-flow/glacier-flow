@@ -937,14 +937,8 @@ def _gwatch(dates: list) -> dict:
 
 
 def _fcst() -> dict:
-    """法人預估＋獲利上下修（對內版數字）。見 forecast.py。每次建置重抓，抓不到沿用舊檔。
-    2026-10-25 使用者說上架：上線版也帶（原本 FLOW_RELEASE=1 不帶）。"""
-    try:
-        import forecast
-        return forecast.load(True)
-    except Exception as e:                                     # noqa: BLE001
-        log(f"  [注意] 法人預估讀不到（{e}），不顯示。")
-        return {}
+    """2026-11-19 使用者：對外版不提供法人預估（法律考量），forecast.py 已刪除；留空讓網頁照舊讀得到這個欄位。"""
+    return {}
 
 
 def _hidden_supported() -> bool:
@@ -1704,7 +1698,7 @@ def main(argv: list) -> int:
         "trend": _trend(dates),
         # 族群觀察名單（2026-10-25 本機試做）。見 _gwatch()／group_watch.py。
         "gwrd": _gwatch(dates),
-        # 法人預估營收／EPS＋獲利上下修（2026-10-25 本機試做，對內版數字）。見 _fcst()／forecast.py。
+        # 法人預估：對外版不提供（2026-11-19 刪除），固定留空
         "fcst": _fcst(),
         # 個股面板 K 線（2026-10-25 本機試做）：資料是 output/k/<代號>.js，面板點開才載。上線版不帶（沒有這把鑰匙面板就不畫）。
         # 2026-10-27 使用者：K 線圖（含測量、比較、畫線）開放到上線版 → 兩版都帶；上線版的 K 線檔另外寫到 web/k/
