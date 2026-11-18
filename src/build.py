@@ -77,7 +77,16 @@ def http_get(url: str, retries: int = 5) -> bytes:
 
 
 def fetch_json(url: str, cache: Path, force: bool = False):
-    """下載並快取 JSON。已存在且非 force 時直接讀本機。"""
+    """下載並快取 JSON。已存在且非 force 時直接讀本機。
+
+    2026-11-19 使用者：對外版不再上網抓選股站（GLACIER）——股票清單與篩選紀錄改由 gpx.py 從公司私人倉庫的資料庫寫到本機，
+    這裡一律讀本機那份；沒有就當空的，不讓建置中斷。"""
+    if url.startswith(GLACIER):
+        if cache.exists():
+            raw = cache.read_bytes()
+            _MEM.setdefault(url, raw)
+            return json.loads(raw.decode("utf-8"))
+        return {} if url.endswith("index.json") else []
     if cache.exists() and not force:
         raw = cache.read_bytes()
         _MEM.setdefault(url, raw)        # 同一次執行的後續日期可重用，免得重抓大檔

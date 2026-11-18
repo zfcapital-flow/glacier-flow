@@ -62,6 +62,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ZF_STOCK_TOKEN: ${{ secrets.ZF_STOCK_TOKEN }}   # 2026-11-19：公司私人倉庫 zf-stock-system 的唯讀權杖（下載選股資料庫，見 src/gpx.py）
         run: python src/daily.py
 
       # 同事共用的量化數據 CSV（2026-11-10 使用者）：只讀 data/，產生月營收.csv、季報.csv，送到 ZFC 雲端硬碟的 GAS。
