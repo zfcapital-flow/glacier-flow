@@ -29,6 +29,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = "zfcapital-stock/zf-stock-system"
+PUBLIC = "glaciercapitaltw-tech/glacier"   # 2026-11-22 使用者：私人倉庫停了，改用公開的；兩邊挑新的（見 _download）
 TAG, ASSET = "db-backup", "zf_trend_full.db.gz"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "_gpx"
@@ -56,9 +57,36 @@ def _write(f: Path, obj) -> bool:
     return True
 
 
+def _asset(repo: str, tok: str = ""):
+    """回傳 (下載網址, 更新時間, headers)；拿不到回 None。"""
+    h = {"Accept": "application/vnd.github+json", "User-Agent": "glacier-flow"}
+    if tok:
+        h["Authorization"] = f"Bearer {tok}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/tags/{TAG}", headers=h), timeout=60) as r:
+            rel = json.loads(r.read().decode("utf-8"))
+        a = next(x for x in rel.get("assets", []) if x.get("name") == ASSET)
+        return a["url"], a.get("updated_at") or "", h
+    except Exception as e:                                    # noqa: BLE001
+        log(f"  {repo}：拿不到資料庫資訊（{type(e).__name__} {getattr(e, 'code', '')}）")
+        return None
+
+
 def _download(gz: Path) -> str:
-    """下載資料庫到 gz；回傳用了哪種方式。失敗丟例外。"""
+    """下載資料庫到 gz；回傳用了哪種方式。失敗丟例外。
+
+    2026-11-22 使用者：公司私人倉庫 11/19 之後停了，改用同事公開的倉庫（同一套程式、同樣的檔名）。
+    兩邊都看，挑資料庫比較新的那一份；哪一邊停了都不會卡住。
+    """
     tok = "".join((os.environ.get("ZF_STOCK_TOKEN") or "").split())   # 貼的時候多了空白或換行也照樣能用
+    cands = [(PUBLIC, _asset(PUBLIC))] + ([(REPO, _asset(REPO, tok))] if tok else [])
+    cands = [(r, x) for r, x in cands if x]
+    if cands:
+        repo, (url, upd, h) = max(cands, key=lambda c: c[1][1])
+        h2 = dict(h, Accept="application/octet-stream")
+        with urllib.request.urlopen(urllib.request.Request(url, headers=h2), timeout=600) as r, open(gz, "wb") as w:
+            shutil.copyfileobj(r, w)
+        return f"{repo}，資料庫更新於 {upd}"
     if tok:
         h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "User-Agent": "glacier-flow"}
         with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}", headers=h), timeout=60) as r:
