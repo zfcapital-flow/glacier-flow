@@ -1582,7 +1582,10 @@ def main(argv: list) -> int:
 
     # 前 19 天要留給 20 日滾動，不輸出
     usable = [d for d in days if len(([x for x in days if x <= d])) >= 20]
-    usable = [d for d in usable if d in picks]        # 沒有選股紀錄的日子不輸出
+    # 2026-11-22 使用者：不再卡日期。原本「沒有選股紀錄的日子不輸出」，公司選股系統一停（11/20 就停了），
+    # 整站日期就卡在前一天，法人、融資、股價明明都有了也出不來。現在照樣輸出，那天只是沒有選股紀錄。
+    if usable and usable[-1] not in picks:
+        log(f"  [注意] 公司選股系統沒有 {usable[-1]} 的選股紀錄（最新 {max(picks) if picks else '無'}），那天照樣輸出，只是沒有選股紀錄")
     if limit:
         usable = usable[-limit:]
     if not usable:
@@ -1606,7 +1609,7 @@ def main(argv: list) -> int:
     out_days, empty = {}, []
     for d in usable:
         m = build_model(d, days, gindex, picks, margin, idx_all, partial_days)
-        if not m or m["pick_count"] == 0:
+        if not m or (m["pick_count"] == 0 and d in picks):   # 2026-11-22：公司選股系統沒給紀錄的日子照樣輸出（見上面 usable）
             empty.append(d)
             continue
         out_days[d] = build.compact(m)
