@@ -2995,6 +2995,12 @@ a.pnews{text-decoration:none;box-sizing:border-box}
  .mkpairs{grid-template-columns:minmax(0,1fr)!important}
  .mkpair,.mkpair2{grid-template-rows:none!important}
  .mkpair > .mkc,.mkpair2 > .mkc,.mkp2row > .mkc{height:auto!important}
+ .etfund .inner:has(> table.ettb){overflow-x:auto}
+ .etfund table.ettb{min-width:420px}
+ .etfund table.ettb col:nth-child(1),.etfund table.ettb col:nth-child(2){width:18%!important}
+ .etfund table.ettb col:nth-child(n+3){width:16%!important}
+ .etfund table.ettb td.pf{white-space:nowrap}
+ .etsupc{white-space:nowrap}
 }
 tr.stk{cursor:pointer}
 tr.stk:hover{background:var(--surface-hover)}
@@ -4278,7 +4284,8 @@ function renderStats(){
         '<span title="證交所臺股儀表板：上市＋上櫃、融資＋融券合併計算的整戶擔保維持率">全市場擔保維持率（官方）</span>' + mkInfoBtn('kr') + '</div>' +
         '<div class="mkcv">' + (MK.kr ? pct1(MK.kr[1]) + dyP(MK.kr[1], 'kr', 1, 0) : '—') + '</div>' +
         '<div class="mkcs">' + (MK.kr ? dyS(MK.kr[1], 'kr', 1, 0) + (MK.kr[0] !== D.date ? '　' + md(MK.kr[0]) + ' 資料' : '') : '') + '</div></div>' +
-        mkBig('kr', false, [1000, 190]) + '</div>' +
+        (window.innerWidth <= 640 ? mkBig('kr', true) : mkBig('kr', false, [1000, 190])) + '</div>' +   // 2026-11-21 使用者：手機上一張一列，畫布比例跟其他卡片一樣（480×190），不然圖會扁
+
         '<div class="mkp2row">' + mkc('加權指數融資維持率', pct1(MK.mr && MK.mr[0]) + dyP(MK.mr && MK.mr[0], 'mr', 0), dyS(MK.mr && MK.mr[0], 'mr', 0), 'mr1') +
         mkc('櫃買指數融資維持率', pct1(MK.mr && MK.mr[1]) + dyP(MK.mr && MK.mr[1], 'mr', 1), dyS(MK.mr && MK.mr[1], 'mr', 1), 'mr2') + '</div></div>' + '</div>'    ];
     var cnt = function(pct, n){ return (pct == null || !n) ? null : Math.round(pct * n / 100); };
