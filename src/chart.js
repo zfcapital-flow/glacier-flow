@@ -102,7 +102,10 @@ var CHART = (function(){
   var SAVED = {};
   function draw(host, items, opts){
     opts = opts || {};
-    var W = 1200, H = 620;
+    // 2026-11-21 使用者（對內／對外兩邊同一份）：手機上 1200 寬的座標縮到不到 400 寬，名字只剩約 4px →
+    // 容器窄於 NARROW_W 就改用 560×600 的座標（泡泡位置、刻度、標籤避讓都照 W／H 算，字自然變大），泡泡半徑乘 RK 跟著縮；
+    // 用容器實際寬度判斷，轉向或視窗大小改變時由下面的 ResizeObserver 重畫
+    var W = 1200, H = 620, RK = 1, NARROW_W = 640;
     var PAD = {l:74, r:26, t:30, b:62};
 
     if (!items.length){
@@ -128,8 +131,14 @@ var CHART = (function(){
     // 維持不變，所以放大之後擠在一起的泡泡才會真的被拉開、標籤也會重新排。
     var B = {x0: sxMin, x1: sxMax, y0: syMin, y1: syMax};
     var V = {x0: B.x0, x1: B.x1, y0: B.y0, y1: B.y1};
-    var PW = W - PAD.l - PAD.r, PH = H - PAD.t - PAD.b;
-    var MIN_FRAC = 0.04;                       // 最多放大 25 倍
+    var PW, PH;
+    function setDims(){
+      var cw = host.clientWidth, nar = cw > 0 && cw < NARROW_W;
+      W = nar ? 560 : 1200; H = nar ? 600 : 620; RK = nar ? Math.sqrt(W / 1200) : 1;
+      PW = W - PAD.l - PAD.r; PH = H - PAD.t - PAD.b;
+    }
+    setDims();
+    var MIN_FRAC = 0.04;                      // 最多放大 25 倍
     var curQ = null;                           // 目前點選的象限（上方四張卡片），null＝沒選
     var sv = opts.keep && opts.restore ? SAVED[opts.keep] : null;
     if (sv){
@@ -143,7 +152,7 @@ var CHART = (function(){
 
     var maxSize = Math.max.apply(null, items.map(function(d){ return d.size || 0; })) || 1;
     var rMin = opts.rMin || 3.5, rMax = opts.rMax || 30;
-    function rad(s){ return rMin + (rMax - rMin) * Math.sqrt((s||0)/maxSize); }
+    function rad(s){ return (rMin + (rMax - rMin) * Math.sqrt((s||0)/maxSize)) * RK; }
 
     function render(quick){
     var L = PAD.l, R = W - PAD.r, T = PAD.t, Bt = H - PAD.b;
@@ -460,7 +469,7 @@ var CHART = (function(){
       var minX = (B.x1 - B.x0) * MIN_FRAC * 2, minY = (B.y1 - B.y0) * MIN_FRAC * 2;
       if (xb - xa < minX){ if (right) xb = xa + minX; else xa = xb - minX; }
       if (yb - ya < minY){ if (top) yb = ya + minY; else ya = yb - minY; }
-      var fx = 0.05 + (rMax + 12) / PW, fy = 0.07 + (rMax + 12) / PH;
+      var fx = 0.05 + (rMax * RK + 12) / PW, fy = 0.07 + (rMax * RK + 12) / PH;
       var dx = (xb - xa) * fx, dy = (yb - ya) * fy;
       animateTo({x0: Math.max(B.x0, xa - dx), x1: Math.min(B.x1, xb + dx), y0: Math.max(B.y0, ya - dy), y1: Math.min(B.y1, yb + dy)});
       markQ();
@@ -529,6 +538,60 @@ var CHART = (function(){
       setTimeout(function(){ host._moved = false; }, 0);
     };
     host.ondblclick = function(){ resetView(); };
+
+    // ── 手指操作（2026-11-21 使用者：手機放大後手指拖不動）──
+    // 只在「已放大」時接手：.chartwrap.zoomed 在 CSS 設 touch-action:none，瀏覽器不捲頁，這裡做單指平移、雙指縮放；
+    // 沒放大時 touch-action 照預設，單指照常捲整頁（這裡不 preventDefault），要放大用右上 ＋ 或上方四張象限卡片。
+    // 拖曳中每一格都會重畫 host.innerHTML，手指底下的元素會被換掉 → 移動超過 8px（算拖曳、不是點）才 setPointerCapture 到 host（host 本身不會被換掉）；
+    // 只是點一下不抓，點泡泡照常展開；拖過的那一下用 host._moved 擋掉誤展開
+    var PT = {};
+    function ptN(){ return Object.keys(PT).length; }
+    function isZoomed(){ return (V.x1 - V.x0) < (B.x1 - B.x0) - 1e-9 || (V.y1 - V.y0) < (B.y1 - B.y0) - 1e-9; }
+    function ptPair(){ var k = Object.keys(PT); return [PT[k[0]], PT[k[1]]]; }
+    host.onpointerdown = function(ev){
+      if (ev.pointerType !== 'touch' || !isZoomed()) return;
+      PT[ev.pointerId] = {x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY};
+      if (ptN() === 2){
+        var pr = ptPair();
+        host._pinch = Math.hypot(pr[0].x - pr[1].x, pr[0].y - pr[1].y) || 1;
+        Object.keys(PT).forEach(function(id){ try { host.setPointerCapture(+id); } catch (e) {} });
+        host._moved = true;
+      }
+    };
+    host.onpointermove = function(ev){
+      var p0 = PT[ev.pointerId]; if (!p0) return;
+      var n = ptN();
+      if (n === 1){
+        if (!host._tdrag && Math.abs(ev.clientX - p0.sx) + Math.abs(ev.clientY - p0.sy) < 8) return;
+        if (!host._tdrag){ host._tdrag = true; host._moved = true; try { host.setPointerCapture(ev.pointerId); } catch (e) {} }
+        var rp = relPos(ev); if (!rp) return;
+        panBy((ev.clientX - p0.x) * rp.kx / PW, (ev.clientY - p0.y) * rp.ky / PH);
+        p0.x = ev.clientX; p0.y = ev.clientY;
+      } else if (n === 2){
+        p0.x = ev.clientX; p0.y = ev.clientY;
+        var pr = ptPair(), d = Math.hypot(pr[0].x - pr[1].x, pr[0].y - pr[1].y) || 1;
+        var c = relPos({clientX: (pr[0].x + pr[1].x) / 2, clientY: (pr[0].y + pr[1].y) / 2});
+        if (c && Math.abs(d / host._pinch - 1) > 0.02){ zoomBy(d / host._pinch, c.fx, c.fy); host._pinch = d; }
+      }
+    };
+    host.onpointerup = host.onpointercancel = function(ev){
+      if (!PT[ev.pointerId]) return;
+      delete PT[ev.pointerId];
+      if (ptN() === 2) return;
+      if (ptN() === 1){ var r1 = ptPair()[0]; r1.sx = r1.x; r1.sy = r1.y; return; }
+      var was = host._tdrag || host._moved;
+      host._tdrag = false;
+      if (was){ settle(); setTimeout(function(){ host._moved = false; }, 350); }
+    };
+    // 容器寬度跨過 NARROW_W（手機轉向、視窗縮放、分頁從隱藏變顯示）就換座標重畫
+    if (host._bubRO) host._bubRO.disconnect();
+    if (window.ResizeObserver){
+      host._bubRO = new ResizeObserver(function(){
+        var w0 = W; setDims();
+        if (W !== w0) render(false);
+      });
+      host._bubRO.observe(host);
+    }
 
     render(false);
   }

@@ -1774,7 +1774,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .bubchart{width:100%;height:auto;display:block;overflow:visible;margin:0 auto;
   max-width:max(640px,calc((100vh - 270px) * 1200 / 620))}  /* 2026-11-05 使用者：寬螢幕圖太高，點卡片後卡片被推出視窗 → 高度限制在「視窗－上方列－卡片」內（1200×620 是圖的比例） */
 .chartwrap{user-select:none}
-.chartwrap.zoomed{cursor:grab}
+.chartwrap.zoomed{cursor:grab;touch-action:none}
 .zctl{position:absolute;top:10px;right:12px;display:flex;gap:6px;z-index:5}
 .zctl button{border:1px solid var(--border);background:var(--surface);color:var(--text-mid);
   font:inherit;font-size:16px;line-height:1;min-width:30px;height:28px;padding:0 9px;border-radius:6px;cursor:pointer}
@@ -2983,6 +2983,10 @@ a.pnews{text-decoration:none;box-sizing:border-box}
  .psech .fnhr{width:100%;flex-wrap:wrap}
  .psech .fnseg{flex:1 1 100%}
  .psech .fnseg button{flex:1;white-space:nowrap}
+ .gsrch{width:100%;max-width:none}
+ .gsrch input{width:100%;box-sizing:border-box}
+ .chartwrap{display:flex;flex-direction:column}
+ .zctl{position:static;order:-1;align-self:flex-end;margin:0 0 6px}
 }
 tr.stk{cursor:pointer}
 tr.stk:hover{background:var(--surface-hover)}
