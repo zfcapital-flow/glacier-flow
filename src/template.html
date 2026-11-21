@@ -2980,7 +2980,6 @@ a.pnews{text-decoration:none;box-sizing:border-box}
  .mkinfb{font-size:0!important;gap:0!important;padding:2px!important}
  .mkinfb svg{width:14px;height:14px}
  .mkinf{position:static;display:inline-block;vertical-align:middle;margin-left:2px;line-height:1}
- .mkck,.mkc.sm .mkck{font-size:18px}
  .mkck .mkico{margin-right:5px}   /* 2026-11-22 使用者：兩張並排時 360～375 寬的手機 ⓘ 也要跟標題同一行 */
  .mkinfp{position:fixed;left:16px;right:16px;top:auto;bottom:16px;width:auto;max-height:60vh;overflow:auto;z-index:50}
  #controls .rktool #kw{padding-left:38px!important}
@@ -2997,6 +2996,12 @@ a.pnews{text-decoration:none;box-sizing:border-box}
  .mkpairs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .mkpair2{grid-column:1/-1!important}
  .mkp2row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mkpairs > .mkpair{display:contents}   /* 2026-11-22 使用者：兩欄時同一列的兩張卡片要一樣高——拆掉左右兩欄各自的外框，卡片直接排進同一張格子 */
+ .mkpairs > .mkpair:nth-child(1) > .mkc:nth-child(1){grid-area:1/1}
+ .mkpairs > .mkpair:nth-child(1) > .mkc:nth-child(2){grid-area:2/1}
+ .mkpairs > .mkpair:nth-child(2) > .mkc:nth-child(1){grid-area:1/2}
+ .mkpairs > .mkpair:nth-child(2) > .mkc:nth-child(2){grid-area:2/2}
+ .mkpairs > .mkpair2{grid-row:3}
  .mkpair,.mkpair2{grid-template-rows:none!important}
  .mkpair > .mkc,.mkpair2 > .mkc,.mkp2row > .mkc{height:auto!important}
  .etfund .inner:has(> table.ettb){overflow-x:auto}
