@@ -2968,11 +2968,15 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 .pnmeta{font-size:13.5px;color:var(--text-dim);margin-bottom:10px;font-variant-numeric:tabular-nums}
 .pntxt pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:16px;line-height:1.8;margin:0;color:var(--text)}
 @media (max-width:640px){#pview{padding:0}#pview .pvbox{border-radius:0}}
+/* 2026-11-21 使用者：選股結果往下滑時表頭要鎖定（表格本身可左右滑，所以表頭只能黏在表格的框裡：框限高、框內捲動） */
+.zpres .zptw{max-height:78vh;overflow:auto;overscroll-behavior:contain;padding-top:0}
+.zpres .zptb thead th{position:sticky;top:0;z-index:3}
 /* 2026-11-21 使用者：手機版面——分頁列一排左右滑、大盤卡片說明縮成圖示、搜尋框放大鏡不壓字、個股卡片標題一行 */
 @media (max-width:640px){
- #tabs.tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #tabs.tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overflow-y:hidden;overscroll-behavior-x:contain}
  #tabs.tabs::-webkit-scrollbar{display:none}
  #tabs .tab,#tabs .toplog{flex:0 0 auto;white-space:nowrap}
+ #tabs .tab{margin-bottom:0}
  .mkinfb{font-size:0!important;gap:0!important;padding:5px!important}
  .mkinfb svg{width:16px;height:16px}
  .mkinf{position:static;display:inline-block;vertical-align:middle;margin-left:4px;line-height:1}
@@ -2988,6 +2992,9 @@ a.pnews{text-decoration:none;box-sizing:border-box}
  .chartwrap{display:flex;flex-direction:column}
  .zctl{position:static;order:-1;align-self:flex-end;margin:0 0 6px}
  .dnav{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+ .mkpairs{grid-template-columns:minmax(0,1fr)!important}
+ .mkpair,.mkpair2{grid-template-rows:none!important}
+ .mkpair > .mkc,.mkpair2 > .mkc,.mkp2row > .mkc{height:auto!important}
 }
 tr.stk{cursor:pointer}
 tr.stk:hover{background:var(--surface-hover)}
