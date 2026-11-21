@@ -2968,6 +2968,20 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 .pnmeta{font-size:13.5px;color:var(--text-dim);margin-bottom:10px;font-variant-numeric:tabular-nums}
 .pntxt pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:16px;line-height:1.8;margin:0;color:var(--text)}
 @media (max-width:640px){#pview{padding:0}#pview .pvbox{border-radius:0}}
+/* 2026-11-21 使用者：手機版面——分頁列一排左右滑、大盤卡片說明縮成圖示、搜尋框放大鏡不壓字、個股卡片標題一行 */
+@media (max-width:640px){
+ #tabs.tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #tabs.tabs::-webkit-scrollbar{display:none}
+ #tabs .tab,#tabs .toplog{flex:0 0 auto;white-space:nowrap}
+ .mkinfb{font-size:0!important;gap:0!important;padding:5px!important}
+ .mkinfb svg{width:16px;height:16px}
+ #controls .rktool #kw{padding-left:38px!important}
+ .psech{flex-wrap:wrap;row-gap:10px}
+ .psech .fnt b{white-space:nowrap}
+ .psech .fnhr{width:100%;flex-wrap:wrap}
+ .psech .fnseg{flex:1 1 100%}
+ .psech .fnseg button{flex:1;white-space:nowrap}
+}
 tr.stk{cursor:pointer}
 tr.stk:hover{background:var(--surface-hover)}
 tr.stk:hover .nm{text-decoration:underline;text-decoration-color:var(--gold)}
