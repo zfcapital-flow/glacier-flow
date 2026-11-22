@@ -2835,7 +2835,7 @@ var PANEL = (function(){
                 '勾「磁鐵」時，點的位置靠近 K 棒的開高低收會自動吸過去。',
                 '<b>自選股</b>才會拿你畫的線判斷：盤中帶量往上穿過＝帶量突破趨勢線、帶量往下穿過＝帶量跌破趨勢線（會通知）；收盤穿過會在盤中觀測標「突破／跌破趨勢線」。',
                 '線跟著你的帳號存在雲端，換電腦、換瀏覽器都看得到自己畫的線。',
-                '<b>工具</b>：「測量」在圖上點兩點，看漲跌幅、幾根 K 棒、幾天；「基準100」把畫面最左邊那一根當 100，看漲了幾 %；「比較」輸入代號（最多 5 檔）把別檔疊上來比報酬率，會自動切成基準100（這時均線先藏起來）。',
+                '<b>工具</b>：「測量」在圖上點兩點，看漲跌幅、幾根 K 棒、幾天；「基準100」把畫面最左邊那一根當 100，看漲了幾 %；「比較」輸入代號或名稱（最多 5 檔）把別檔疊上來比報酬率，會自動切成基準100（這時均線先藏起來）。',
                 '<b>K 棒高度</b>：滑鼠放在右邊價格軸上滾輪；只改 K 棒高度，時間軸不動。拉高後在 K 棒區按住上下拖曳，可以把 K 棒拖回畫面；按右下角「⟲ 復原」回到剛打開的樣子。',
                 ((typeof HANDOVER !== 'undefined' && HANDOVER) ? null : '成交量下面四排色塊＝那天選股站選到的條件：綠＝強勢、金＝新高、紫＝三線開花、橘＝量大強漲。'),   // 對外版不提選股站
                 '價格沒有還原權息，除權息日會有缺口。']) + '</div>'
@@ -3011,6 +3011,26 @@ var PANEL = (function(){
     s.onload = function(){ var q = _kq; _kq = null; q.forEach(function(f){ f[0](); }); };
     s.onerror = function(){ var q = _kq; _kq = null; q.forEach(function(f){ f[1]('K 線元件載入失敗（要連網路）'); }); };
     document.head.appendChild(s);
+  }
+  // 2026-11-22 使用者：比較也能打名稱。回傳符合的 [[代號, 名稱]]：代號相同 > 名稱相同 > 名稱開頭 > 名稱包含
+  var _cmpIdx = null;
+  function cmpFind(v){
+    var norm = function(t){ return String(t || '').toUpperCase().replace(/臺/g, '台').replace(/[\s*＊]/g, ''); };
+    if (!_cmpIdx){
+      var o = {}, hb = BUNDLE.hidden || {};
+      Object.keys(hb).forEach(function(i){ o[i] = hb[i][0]; });
+      BUNDLE.dates.forEach(function(d){ var st = (BUNDLE.days[d] || {}).stocks || {}; Object.keys(st).forEach(function(i){ if (st[i] && st[i][0]) o[i] = st[i][0]; }); });
+      _cmpIdx = Object.keys(o).map(function(i){ return [i, String(o[i]), norm(o[i])]; });
+    }
+    var q = norm(v);
+    if (!q) return [];
+    if (/^[0-9]{4,6}[A-Z]?$/.test(q)) return [[q, '']];
+    var tests = [function(n){ return n === q; }, function(n){ return n.indexOf(q) === 0; }, function(n){ return n.indexOf(q) >= 0; }];
+    for (var i = 0; i < tests.length; i++){
+      var hit = _cmpIdx.filter(function(x){ return tests[i](x[2]); });
+      if (hit.length) return hit;
+    }
+    return [];
   }
   function kData(id, cb){
     window.KD = window.KD || {};
@@ -3481,8 +3501,8 @@ var PANEL = (function(){
         // 2026-11-05 使用者設計稿：測量、比較放標題列（kDraw 畫完、畫線工具列出來後搬過去）；這一列＝K 棒種類｜均線＋設定｜刻度
         '<span class="pkseg pktools"><button class="pkmb ulx' + (_kMeasOn ? ' on' : '') + '" data-kt="meas" title="測量：按下去後在 K 線圖上按住滑鼠拖一個框，看這段的漲跌幅、幾根 K 棒、幾天、成交量；再按一次關掉">📏 測量</button>' +
           '<button class="pkmb ulx" data-kt="bench" title="跳出比較圖：這一檔跟族群平均、大盤（上市股比加權指數、上櫃股比櫃買指數）比漲幅，可以切分時／近 5、10、20 日">📊 大盤族群比較</button></span>' +   // 2026-11-09 使用者：「比大盤」改名
-        '<span class="pkseg pkcmp"><span class="pkmal">比較</span><input class="pkcmpi" id="pkcmpi" placeholder="輸入代號，例 2330" maxlength="6">' +
-          '<button class="pkmb" id="pkcmpadd">加入</button><span id="pkcmpl"></span>' +
+        '<span class="pkseg pkcmp"><span class="pkmal">比較</span><input class="pkcmpi" id="pkcmpi" placeholder="代號或名稱，例 2330、台積電" maxlength="20">' +
+          '<button class="pkmb" id="pkcmpadd">加入</button><span class="pkcmpmsg" id="pkcmpmsg" role="status" style="flex-basis:100%;color:#B4232A"></span><span id="pkcmpl"></span>' +
           '<span class="pkcmph">把別檔的走勢疊到同一張圖比漲幅（最多 5 檔），加入後刻度會自動換成百分比</span></span>' +
         // 均線：「☑ 均線」總開關＋四條色標（點色標單獨開關），天數、三盤、基準100 收進「設定」下拉
         '<span class="pkseg pkmarow"><label class="pkmal pkmall" title="全部均線一起開／關"><input type="checkbox" id="pkmaall"' + (kMA.some(function(m){ return m.on; }) ? ' checked' : '') + '>均線</label>' + kMA.map(function(m, k){
@@ -3888,18 +3908,34 @@ var PANEL = (function(){
       });
       applyIdx();
     };
+    // 以前打名稱會原樣存成代號（有名牌、沒有線）：認得出來的換成代號，認不出來的拿掉
+    var fixed = [];
+    kCmp.forEach(function(c){ var f = cmpFind(c); if (f.length === 1 && fixed.indexOf(f[0][0]) < 0) fixed.push(f[0][0]); });
+    if (fixed.join() !== kCmp.join()){ kCmp = fixed; kSaveCmp(); }
     drawCmp();
     var ci = document.getElementById('pkcmpi'), ca = document.getElementById('pkcmpadd');
+    var cmpMsg = function(t){ var e = document.getElementById('pkcmpmsg'); if (e) e.textContent = t; };
     var addCmp = function(){
-      var c = (ci.value || '').trim().toUpperCase();
-      if (!c || c === id) return;
-      if (kCmp.indexOf(c) < 0){ if (kCmp.length >= 5) kCmp.shift(); kCmp.push(c); kSaveCmp(); }
-      var j = kCmpHide.indexOf(c); if (j >= 0){ kCmpHide.splice(j, 1); kSaveHide(); }
-      if (kScale === 'price'){ kScale = 'pct'; kSaveScale(); }      // 加比較＝自動換成百分比（同 TradingView）
-      ci.value = ''; drawCmp();
+      var v = (ci.value || '').trim();
+      cmpMsg('');
+      if (!v) return;
+      var f = cmpFind(v);
+      if (!f.length) return cmpMsg('找不到「' + v + '」');
+      if (f.length > 1) return cmpMsg('符合的有 ' + f.length + ' 檔：' + f.slice(0, 5).map(function(x){ return x[0] + ' ' + x[1]; }).join('、') + (f.length > 5 ? '…' : ''));
+      var c = f[0][0];
+      if (c === id) return cmpMsg('這就是目前這一檔');
+      // 先確定有股價才存，不然只會多一個名牌、圖上沒有線
+      kData(c, function(rws){
+        if (_kChart !== ch) return;
+        if (!rws || !rws.length) return cmpMsg('找不到「' + v + '」的股價');
+        if (kCmp.indexOf(c) < 0){ if (kCmp.length >= 5) kCmp.shift(); kCmp.push(c); kSaveCmp(); }
+        var j = kCmpHide.indexOf(c); if (j >= 0){ kCmpHide.splice(j, 1); kSaveHide(); }
+        if (kScale === 'price'){ kScale = 'pct'; kSaveScale(); }      // 加比較＝自動換成百分比（同 TradingView）
+        ci.value = ''; drawCmp();
+      });
     };
     if (ca) ca.onclick = addCmp;
-    if (ci) ci.onkeydown = function(e){ if (e.key === 'Enter') addCmp(); };
+    if (ci) ci.onkeydown = function(e){ if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) addCmp(); };
 
     // ── 測量（2026-10-27 改成 TradingView 那樣）：按住滑鼠拖一個框，放開就定住；也可以點一下、移動、再點一下。
     // 框裡顯示：漲跌（元、%）、幾根K棒、幾天、這段的成交量。漲紅框、跌綠框（台股習慣，TradingView 是藍／紅）。

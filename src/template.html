@@ -5534,6 +5534,21 @@ function inUniverse(id){
   return !!_uni[id];
 }
 
+// 自選清單用名稱找代號：名稱相同 > 開頭 > 包含（只找有收錄的）
+function favFind(v){
+  var norm = function(t){ return String(t || '').toUpperCase().replace(/臺/g, '台').replace(/[ *＊]/g, ''); };
+  var q = norm(v);
+  if (!q || /^[0-9]+[A-Z]?$/.test(q)) return [];
+  inUniverse('');
+  var all = Object.keys(_uni).map(function(i){ return [i, norm(stockName(i))]; });
+  var tests = [function(n){ return n === q; }, function(n){ return n.indexOf(q) === 0; }, function(n){ return n.indexOf(q) >= 0; }];
+  for (var k = 0; k < tests.length; k++){
+    var hit = all.filter(function(x){ return tests[k](x[1]); });
+    if (hit.length) return hit.map(function(x){ return x[0]; });
+  }
+  return [];
+}
+
 // 股號 → 股名。**查當日全市場的 stocks，不要只翻產業別成分**——
 // 沒被分到任何產業別的股票（當天沒入選的就不在產業別裡）會查不到，
 // 自訂族群就只顯示一個光禿禿的代號。查不到才退回代號，不擋使用者建立。
@@ -6449,7 +6464,7 @@ function favCardHTML(){
   };
   var body;
   if (!ids.length){
-    body = '<div class="favempty">「' + esc(favCurName()) + '」還沒有股票。打開任一檔個股，按名稱旁邊的 <b>☆</b> 就會加進這張表單；也可以在右上角直接輸入代號。</div>';
+    body = '<div class="favempty">「' + esc(favCurName()) + '」還沒有股票。打開任一檔個股，按名稱旁邊的 <b>☆</b> 就會加進這張表單；也可以在右上角直接輸入代號或名稱。</div>';
   } else {
     var PS = pickState(curDate);
     var rows = ids.map(function(i, ord){
@@ -6538,11 +6553,11 @@ function favCardHTML(){
         '<span class="zpmenu favmg"><button class="favmgb" id="favmgb" type="button">⋯　管理清單 ▾</button><span class="zpmpop"><span class="favmgt">管理「' + esc(cl.n) + '」</span>' +
           '<button id="favlren" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>重新命名</button>' +
           (store.lists.length > 1 ? '<button id="favldel" class="dz" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>刪除清單</button>' : '') + '</span></span>' +
-        '<span class="favsrch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="favin" placeholder="輸入股票代號，例如 2330" maxlength="6" autocomplete="off"></span>' +
+        '<span class="favsrch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="favin" placeholder="輸入代號或名稱，例如 2330" maxlength="20" autocomplete="off"></span>' +
         '<button id="favaddb" class="favaddb2" type="button">＋　加入股票</button></span></div>';
     })() :
     '<div class="favls">' + tabs + (pick ? '' : '<span class="favlact"><button id="favlren">改名</button>' + (store.lists.length > 1 ? '<button id="favldel">刪除這張</button>' : '') + '</span>') +
-      '<span class="favadd"><input id="favin" placeholder="輸入代號加入，例 2330" maxlength="6" autocomplete="off"><button id="favaddb">加入</button></span></div>') +
+      '<span class="favadd"><input id="favin" placeholder="代號或名稱，例 2330" maxlength="20" autocomplete="off"><button id="favaddb">加入</button></span></div>') +
     body + (ids.length && !pick ? '<div class="favnote">表單存在這台瀏覽器，手機和電腦各自一份。</div>' : '') +
     '</div>';
 }
@@ -6580,7 +6595,14 @@ function bindFav(){
   var add = function(){
     var c = (inp.value || '').trim().toUpperCase();
     if (!c) return;
-    if (!inUniverse(c)) favMsg = '找不到 ' + c + '（不在選股站收錄範圍）';
+    // 2026-11-22 使用者：也能打名稱；找不到時只寫找不到（對外版不能出現資料來源的名字）
+    var many = [];
+    if (!inUniverse(c)){
+      var fn = favFind(c);
+      if (fn.length === 1) c = fn[0]; else many = fn;
+    }
+    if (many.length) favMsg = '符合的有 ' + many.length + ' 檔：' + many.slice(0, 5).map(function(i){ return i + ' ' + stockName(i); }).join('、') + (many.length > 5 ? '…' : '');
+    else if (!inUniverse(c)) favMsg = '找不到 ' + c;
     else if (favHas(c)) favMsg = c + ' 已經在清單裡';
     else if (favIsPick()){ pkPost({add: c}); return; }
     else { var a = favCur(); a.unshift(c); favSave(a); }
