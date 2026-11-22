@@ -3014,7 +3014,7 @@ var PANEL = (function(){
   }
   // 2026-11-22 使用者：比較也能打名稱。回傳符合的 [[代號, 名稱]]：代號相同 > 名稱相同 > 名稱開頭 > 名稱包含
   var _cmpIdx = null;
-  function cmpFind(v){
+  function cmpFind(v, exact){   // exact：只認名稱相同，可以少打 -KY、-創 字尾（整理舊名單用，不能猜）
     var norm = function(t){ return String(t || '').toUpperCase().replace(/臺/g, '台').replace(/[\s*＊]/g, ''); };
     if (!_cmpIdx){
       var o = {}, hb = BUNDLE.hidden || {};
@@ -3024,13 +3024,29 @@ var PANEL = (function(){
     }
     var q = norm(v);
     if (!q) return [];
-    if (/^[0-9]{4,6}[A-Z]?$/.test(q)) return [[q, '']];
-    var tests = [function(n){ return n === q; }, function(n){ return n.indexOf(q) === 0; }, function(n){ return n.indexOf(q) >= 0; }];
-    for (var i = 0; i < tests.length; i++){
+    if (/^([0-9]{4,6}[A-Z]?|TAIEX|TPEX|TXF)$/.test(q)) return [[q, '']];   // 三個指數代號也放行（有沒有日K 由 kData 判斷）
+    var tests = [function(n){ return n === q; }, function(n){ return n.replace(/-(KY|創)$/, '') === q; }, function(n){ return n.indexOf(q) === 0; }, function(n){ return n.indexOf(q) >= 0; }];
+    for (var i = 0; i < (exact ? 2 : tests.length); i++){
       var hit = _cmpIdx.filter(function(x){ return tests[i](x[2]); });
       if (hit.length) return hit;
     }
     return [];
+  }
+  // 以前打名稱會原樣存成代號（有名牌、沒有線）：名稱完全相同且只有一檔才換成代號，隱藏狀態跟著換；認不出來的原樣留著，不替使用者刪
+  function cmpFixSaved(){
+    var out = [], hide = kCmpHide.slice(), changed = false;
+    kCmp.forEach(function(c){
+      var f = cmpFind(c, true), to = f.length === 1 ? f[0][0] : c;
+      if (to !== c){
+        changed = true;
+        var h = hide.indexOf(c);
+        if (h >= 0){ hide.splice(h, 1); if (kCmp.indexOf(to) < 0 && hide.indexOf(to) < 0) hide.push(to); }
+      }
+      if (out.indexOf(to) < 0) out.push(to);
+    });
+    if (!changed) return;
+    kCmp = out; kCmpHide = hide;
+    kSaveCmp(); kSaveHide();
   }
   function kData(id, cb){
     window.KD = window.KD || {};
@@ -3908,10 +3924,7 @@ var PANEL = (function(){
       });
       applyIdx();
     };
-    // 以前打名稱會原樣存成代號（有名牌、沒有線）：認得出來的換成代號，認不出來的拿掉
-    var fixed = [];
-    kCmp.forEach(function(c){ var f = cmpFind(c); if (f.length === 1 && fixed.indexOf(f[0][0]) < 0) fixed.push(f[0][0]); });
-    if (fixed.join() !== kCmp.join()){ kCmp = fixed; kSaveCmp(); }
+    cmpFixSaved();
     drawCmp();
     var ci = document.getElementById('pkcmpi'), ca = document.getElementById('pkcmpadd');
     var cmpMsg = function(t){ var e = document.getElementById('pkcmpmsg'); if (e) e.textContent = t; };
