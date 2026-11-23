@@ -4092,11 +4092,26 @@ var PANEL = (function(){
     if (b){
       var d = b.closest('.kdd'), was = d.classList.contains('open');
       [].forEach.call(opened, function(x){ x.classList.remove('open'); });
-      if (!was){ d.classList.add('open'); var inp = d.querySelector('.pkcmpi'); if (inp) setTimeout(function(){ inp.focus(); }, 0); }
+      if (!was){ d.classList.add('open'); kddFit(d); var inp = d.querySelector('.pkcmpi'); if (inp) setTimeout(function(){ inp.focus(); }, 0); }
       return;
     }
     if (!(e.target.closest && e.target.closest('.kddm'))) [].forEach.call(opened, function(x){ x.classList.remove('open'); });
   });
+  // 2026-11-23 使用者：均線「設定」框在手機／平板右邊被切（框固定 557px 寬、從按鈕往右長）。
+  // 打開時才量：超出外層可視範圍就往左挪、比可視範圍還寬就限寬換行；沒超出的下拉框（含電腦版）完全不動
+  function kddFit(d){
+    var m = d.querySelector('.kddm'); if (!m) return;
+    m.style.transform = ''; m.style.maxWidth = '';
+    var L = 8, R = window.innerWidth - 8, c = m.parentElement;
+    while (c && c !== document.body && getComputedStyle(c).overflowX === 'visible') c = c.parentElement;
+    if (c && c !== document.body){ var cr = c.getBoundingClientRect(); L = Math.max(L, cr.left + 4); R = Math.min(R, cr.right - 4); }
+    if (R - L < 120) return;
+    var r = m.getBoundingClientRect();
+    if (r.width > R - L){ m.style.maxWidth = (R - L) + 'px'; r = m.getBoundingClientRect(); }
+    var dx = r.right > R ? R - r.right : 0;
+    if (r.left + dx < L) dx = L - r.left;
+    if (dx) m.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+  }
   function ulSetup(ch, cs, rows, id, box, rowsD, W, wOf, noScale){
     if (typeof ulGet !== 'function') return;
     if (_ulTimer){ clearInterval(_ulTimer); _ulTimer = null; }
