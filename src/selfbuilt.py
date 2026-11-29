@@ -1644,7 +1644,7 @@ def main(argv: list) -> int:
         log(f"  [注意] 這些產業別沒有歸到大類（先放「其他」）：{'、'.join(miss)}　→ 補到 src/mdj_super.py")
     bundle = {
         "dates": dates, "days": out_days, "tdcc": tdcc, "hist": hist,
-        "groups": load_groups(),
+        "groups": [],   # 2026-11-29 使用者：對外版不提供「我的族群」，名單（含內部註記）不放進網站資料
         # 走勢相近的股票 2026-10-12 拿掉（畫面不再顯示）。bundle 少約 0.43 MB。
         # neighbors.build() 留著；cohesion() 仍在用，訊號頁靠它擋掉連動太弱的細產業。
         # **TPEx 產業價值鏈 2026-10-12 移除。** 分類來源統一成 MoneyDJ：
@@ -1716,7 +1716,7 @@ def main(argv: list) -> int:
         "theme": _themes(gindex),
         # 同步日期要帶進畫面。名單是手動快照，過期時畫面上完全看不出來——
         # 它只會安靜地顯示舊名單。標上日期，看到「9/20 同步」就知道該重抓了。
-        "groups_synced": load_groups_date(),
+        "groups_synced": "",
         "sector_total": len(out_days[dates[-1]]["sectors"]),
         "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "green_up": build.GREEN_IS_UP, "screener": build.SCREENER,

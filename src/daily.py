@@ -33,7 +33,6 @@ import build            # noqa: E402
 import selfbuilt        # noqa: E402
 import futures          # noqa: E402
 import line_push        # noqa: E402
-import sheet_sync       # noqa: E402
 import tdcc_fetch       # noqa: E402
 import twse             # noqa: E402
 
@@ -173,8 +172,6 @@ def main(argv: list) -> int:
     steps = []
     if do_tide:
         steps.append("tide_data")
-    if do_self and sheet_sync.csv_url():
-        steps.append("sheet")
     if do_self:
         steps.append("self_data")
     if do_tdcc:
@@ -203,14 +200,7 @@ def main(argv: list) -> int:
             n += 1; step(n, total, "Tide 版資料")
             build.main([])
 
-        # 族群同步要排在成品之前，否則今天改的 Sheet 要等到明天才看得到。
-        # **失敗不中斷**：抓不到就沿用現有名單，沒有理由因為 Google 掛了而不出成品。
-        if do_self and sheet_sync.csv_url():
-            n += 1; step(n, total, "我的族群（Google Sheet）")
-            try:
-                sheet_sync.sync()
-            except Exception as e:
-                print(f"  [注意] Sheet 同步失敗（{e}），沿用現有名單。")
+        # 2026-11-29 使用者：「我的族群」Google Sheet 同步拿掉（對外版不提供自訂族群，畫面也沒在用）
 
         if do_self:
             n += 1; step(n, total, "自建版資料（證交所／櫃買）")
