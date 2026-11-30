@@ -1672,6 +1672,9 @@ def main(argv: list) -> int:
         "reports": _reports(),
         # 瘦身隱藏股：{代號: [名稱, 建議產業, 建議產業別]}。搜尋用，見 build_model 的 HID_KEEP。
         "hidden": _hidden(gindex),
+        # 上市／上櫃（2026-11-30 使用者：產業輪動的公司列要標上市、上櫃）：選股站股票清單的市場別，t＝上市、o＝上櫃
+        "exch": {"t": sorted(k for k, v in (gindex.get("stocks") or {}).items() if (v or {}).get("e") == "twse"),
+                 "o": sorted(k for k, v in (gindex.get("stocks") or {}).items() if (v or {}).get("e") == "tpex")},
         # 月營收（接到單）。2026-10-17 本機試做中，上線版不帶。見 _revenue()。
         "rev": _revenue(),
         # 季 EPS／季營收／利潤率（2026-10-29，個股頁「價值面」）。見 _fin()／eps.py。
