@@ -3721,6 +3721,93 @@ __DATA_SCRIPTS__
 <script id="payload" type="application/json">__DATA__</script>
 <script>
 var HANDOVER = true;   // 交接版開關（2026-11-09）：只提供最新資訊、大盤觀測、盤後觀測、個股頁部分區塊；搜尋 HANDOVER 看關掉了哪些
+// 2026-11-30 使用者：個人設定跟著帳號同步（自選清單、觀測項目、產業觀測勾選、個股頁 K 線設定、各區塊展開收合……）。
+// 存在雲端 D1（線上版 /internal/api/myprefs，記在登入的 Email 下），換電腦、換手機都是同一份。
+// 做法：網頁原本就把設定存在瀏覽器（glacier_ 開頭的鍵）；這裡在所有功能讀設定之前，先把雲端那份寫進瀏覽器，
+// 之後網頁每存一個設定，就把那一個鍵送上雲端（一次只改有變的鍵，兩台裝置改不同設定不會互相蓋掉）。
+// 嵌入官網那個網址沒有登入、本機預覽沒有雲端：問不到就照舊只存在這台瀏覽器。
+var PREF_API = /^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/internal/api/myprefs' : null;
+// 自選清單合併：同名表單的股票合在一起（a 的順序在前），b 多出來的表單接在後面；不刪任何一檔
+function prefFavMerge(a, b){
+  var pa = null, pb = null;
+  try { pa = JSON.parse(a); } catch (e) {}
+  try { pb = JSON.parse(b); } catch (e) {}
+  if (!pa || !Array.isArray(pa.lists)) return b || a || null;
+  if (!pb || !Array.isArray(pb.lists)) return a;
+  pb.lists.forEach(function(L){
+    if (!L || !Array.isArray(L.ids)) return;
+    var t = pa.lists.filter(function(x){ return x && x.n === L.n; })[0];
+    if (!t){ pa.lists.push({n: L.n, ids: L.ids.slice()}); return; }
+    L.ids.forEach(function(i){ if (t.ids.indexOf(i) < 0) t.ids.push(i); });
+  });
+  return JSON.stringify(pa);
+}
+var PREF_SYNC = (function(){
+  var LS = null;
+  try { LS = window.localStorage; } catch (e) {}
+  if (!PREF_API || !LS) return false;
+  var NO = /^glacier_(picks|lines|rt_|custom_groups|sync_|zp2_)/;   // 共用資料的暫存、盤中提醒紀錄、同步自己的記號不同步；指標篩選的條件（zp2_）照 2026-11 的原則只留在這台瀏覽器
+  var ok = function(k){ return typeof k === 'string' && /^glacier_[0-9A-Za-z_.:-]{1,80}$/.test(k) && !NO.test(k); };
+  var mine = function(){ var o = {}; for (var i = 0; i < LS.length; i++){ var k = LS.key(i); if (ok(k)) o[k] = LS.getItem(k); } return o; };
+  // 同步請求：要在下面各功能讀設定之前就把雲端那份換進來（請求很小，雲端回得很快）
+  var srv = null;
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', PREF_API, false);
+    x.send(null);
+    if (x.status === 200){ var j = JSON.parse(x.responseText); if (j && j.prefs && typeof j.prefs === 'object') srv = j.prefs; }
+  } catch (e) {}
+  if (!srv) return false;
+  var sI = Storage.prototype.setItem, rI = Storage.prototype.removeItem;
+  var put = function(k, v){ try { sI.call(LS, k, v); } catch (e) {} };
+  var loc = mine(), up = {}, first = LS.getItem('glacier_sync_dev') !== '1';
+  if (!Object.keys(srv).length){
+    up = loc;   // 這個帳號第一次同步：把這台的設定整份搬上去
+  } else {
+    Object.keys(srv).forEach(function(k){ if (ok(k) && loc[k] !== srv[k]) put(k, srv[k]); });
+    if (first){
+      // 這台第一次同步：雲端沒有的設定搬上去；自選清單兩邊合併（不刪任何一檔）
+      Object.keys(loc).forEach(function(k){ if (!(k in srv)) up[k] = loc[k]; });
+      var m = prefFavMerge(srv.glacier_fav_lists, loc.glacier_fav_lists);
+      if (m && m !== srv.glacier_fav_lists){ put('glacier_fav_lists', m); up.glacier_fav_lists = m; }
+    } else {
+      // 之後以雲端為準：這台有、雲端沒有的＝在別台刪掉了
+      Object.keys(loc).forEach(function(k){ if (!(k in srv)) { try { rI.call(LS, k); } catch (e) {} } });
+    }
+  }
+  put('glacier_sync_dev', '1');
+  var dirty = {}, timer = null;
+  var send = function(set, del, keep){
+    var ks = Object.keys(set);
+    if (!ks.length && !del.length) return;
+    try {
+      fetch(PREF_API, {method: 'POST', headers: {'Content-Type': 'application/json'}, credentials: 'same-origin', keepalive: !!keep,
+        body: JSON.stringify({set: set, del: del})}).then(function(r){
+        if (!r.ok) throw 0;
+      }).catch(function(){ ks.concat(del).forEach(function(k){ dirty[k] = 1; }); clearTimeout(timer); timer = setTimeout(flush, 15000); });
+    } catch (e) {}
+  };
+  var flush = function(keep){
+    var ks = Object.keys(dirty);
+    dirty = {};
+    var set = {}, del = [];
+    ks.forEach(function(k){ var v = LS.getItem(k); if (v == null) del.push(k); else if (v.length <= 200000) set[k] = v; });
+    var sk = Object.keys(set);
+    for (var i = 0; i < Math.max(sk.length, 1); i += 250){
+      var part = {};
+      sk.slice(i, i + 250).forEach(function(k){ part[k] = set[k]; });
+      send(part, i === 0 ? del : [], keep);
+    }
+  };
+  var mark = function(k){ dirty[k] = 1; clearTimeout(timer); timer = setTimeout(flush, 1200); };
+  Storage.prototype.setItem = function(k, v){ sI.call(this, k, v); if (this === LS && ok(k)) mark(k); };
+  Storage.prototype.removeItem = function(k){ rI.call(this, k); if (this === LS && ok(k)) mark(k); };
+  window.addEventListener('pagehide', function(){ clearTimeout(timer); flush(true); });
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden'){ clearTimeout(timer); flush(true); } });
+  Object.keys(up).forEach(function(k){ dirty[k] = 1; });
+  if (Object.keys(dirty).length) timer = setTimeout(flush, 300);
+  return true;
+})();
 __CHART_JS__
 </script>
 <script>
@@ -6837,7 +6924,7 @@ function favCardHTML(){
     })() :
     '<div class="favls">' + tabs + (pick ? '' : '<span class="favlact"><button id="favlren">改名</button>' + (store.lists.length > 1 ? '<button id="favldel">刪除這張</button>' : '') + '</span>') +
       '<span class="favadd"><input id="favin" placeholder="代號或名稱，例 2330" maxlength="20" autocomplete="off"><button id="favaddb">加入</button></span></div>') +
-    body + (ids.length && !pick ? '<div class="favnote">表單存在這台瀏覽器，手機和電腦各自一份。</div>' : '') +
+    body + (ids.length && !pick ? '<div class="favnote">' + (typeof PREF_SYNC !== 'undefined' && PREF_SYNC ? '表單跟著登入的帳號存在雲端，換電腦、手機都是同一份。' : '表單存在這台瀏覽器，手機和電腦各自一份。') + '</div>' : '') +
     '</div>';
 }
 function bindFav(){
