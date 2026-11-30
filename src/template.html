@@ -1833,6 +1833,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .pkpeeri em.up{color:var(--rise)} .pkpeeri em.down{color:var(--fall)}
 /* 2026-11-30 使用者：同子產業清單的標題不要斷行 → 清單照內容加寬，太長才截掉 */
 .pkpeerdd .kddm{width:max-content;min-width:260px;max-width:calc(100vw - 40px)} .pkpeerdd .kddh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2026-11-30 使用者：數字膠囊切齊 → 同一欄膠囊固定同寬、數字等寬對齊（大盤列、沒底色的也照同一個寬度） */
+.rottb .rtv{width:100px;min-width:100px;font-variant-numeric:tabular-nums} .rottb tr.rtmkt .rtv{background:none}
+@media(max-width:600px){.rottb .rtv{width:86px;min-width:86px}}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
