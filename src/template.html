@@ -1836,6 +1836,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 2026-11-30 使用者：數字膠囊切齊 → 同一欄膠囊固定同寬、數字等寬對齊（大盤列、沒底色的也照同一個寬度） */
 .rottb .rtv{width:100px;min-width:100px;font-variant-numeric:tabular-nums} .rottb tr.rtmkt .rtv{background:none}
 @media(max-width:600px){.rottb .rtv{width:86px;min-width:86px}}
+/* 2026-11-30 使用者：膠囊裡的數字置中（原本靠右） */
+.rottb .rtv{text-align:center}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15964,14 +15966,7 @@ document.addEventListener('click', function(e){
   if (stb){ rotStarToggle(stb.getAttribute('data-rtstar')); renderRot(); return; }
   var fvb = t.closest('[data-rtfav]');
   if (fvb){ favToggle(fvb.getAttribute('data-rtfav')); renderRot(); return; }
-  // 2026-11-30 使用者：展開後點個股列的空白處（不是股名、數字、星號）＝收合所屬子產業
-  var sbk = (t.tagName === 'TD' || t.tagName === 'TR') && t.closest('#view .rottb tbody tr.rtstk');
-  if (sbk){
-    var up = sbk.previousElementSibling;
-    while (up && !up.classList.contains('rtsec')) up = up.previousElementSibling;
-    var ux = up && up.querySelector('[data-rtx]');
-    if (ux){ delete ROT.open[ux.getAttribute('data-rtx')]; renderRot(); return; }
-  }
+  // 2026-11-30 使用者：個股列點哪裡（含空白處）都是開個股頁；收合改成點表格外面的空白處
   var sid = t.closest('[data-rtsid]');
   if (sid){ PANEL.open(sid.getAttribute('data-rtsid'), '量價型態'); return; }   // 2026-11-30 使用者：點公司直接看量價（股價圖）
   var x = t.closest('[data-rtx]');
