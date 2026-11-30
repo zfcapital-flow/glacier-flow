@@ -546,7 +546,7 @@ svg.favrs .g{stroke:#0c2443;stroke-width:1.7}svg.favrs .me{stroke:#12A5B8;stroke
 .favtb .fgi{font-style:normal;font-weight:400;margin-left:6px;opacity:.85;cursor:help}
 .favtb thead tr.favgrp .favrn{display:inline-flex;margin:0;background:#fff;border-radius:999px;padding:2px;gap:2px;vertical-align:middle}
 .favtb thead tr.favgrp .favrn b{border:0;background:none;color:#4B3D27;font-size:13px;line-height:1.6;padding:1px 14px}
-.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb thead tr.favgrp .favrx{margin-left:10px;font-size:12.5px;font-weight:400;color:#6B5A3E;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
+.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb thead tr.favgrp .favrx{margin-left:12px;padding:2px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#3D2F1C;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
 .favtb thead tr.favgrp + tr th{background:#F7F2EC!important;color:#4B3D27}   /* 2026-11-09 使用者：金色太黃 → 三選一挑 A：上排＝網站表頭米色、下排更淡 */
 .favtb td.favr3{cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}.favtb td.favr3:hover{background:var(--surface-hover)}
 .favtb td.favr3 b.up{color:var(--rise)}.favtb td.favr3 b.down{color:var(--fall)}
@@ -1770,6 +1770,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb tbody tr.rtsec{cursor:pointer}
 .rottb td.rtck{cursor:pointer} .rottb td.rtck input{width:19px;height:19px}
 .rottb tr.rtstk .rtv.rtbeat{background:#F1E4D2}   /* 2026-11-30 使用者：只有子產業列用淺藍，展開的公司照原本的淺米色 */
+.rottb tr.rtsec .rtv.rtbeat{background:#E7F2F8}   /* 2026-11-30 使用者：子產業的淺藍再淡一點 */
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -6449,7 +6450,7 @@ function favFreeze(){
   if (tb.offsetWidth <= box.clientWidth + 2) return;              // 沒有往右捲就不用固定
   // 捲動框左右不留內距、表格框線分開畫：捲過去的欄才不會從固定欄旁邊的縫露出來
   box.classList.add('favfzbox'); tb.classList.add('favfzon');
-  var N = 6, hc = hr.children;   // 2026-11-30：區間漲跌幅只剩個股、產業兩欄
+  var N = 5, hc = hr.children;   // 2026-11-30：今日漲跌拿掉、漲跌幅只剩個股、產業兩欄
   if (!hc[N] || hc[N].offsetLeft - hc[0].offsetLeft > box.clientWidth * 0.75) N = 1;
   var x0 = hc[0].getBoundingClientRect().left, ls = [];
   for (var i = 0; i < N; i++) ls.push(hc[i].getBoundingClientRect().left - x0);
@@ -6458,7 +6459,7 @@ function favFreeze(){
     for (var k = 0; k < N; k++) put(r.children[k], ls[k], k === N - 1);
   });
   var g = tb.querySelector('thead tr.favgrp');
-  if (g && N === 6){ put(g.children[0], ls[0]); put(g.children[1], ls[2]); put(g.children[2], ls[4], 1); }
+  if (g && N === 5){ put(g.children[0], ls[0]); put(g.children[1], ls[2]); put(g.children[2], ls[3], 1); }
   // 兩排表頭都釘在框頂：第二排往下讓出第一排的高度
   if (g) [].forEach.call(hr.children, function(c){ c.style.setProperty('top', g.offsetHeight + 'px', 'important'); });
 }
@@ -6715,8 +6716,8 @@ function favCardHTML(){
     // 2026-11-09 使用者設計稿：上面一排深藍分組標題——「即時行情（當日）」（即時價、盤中漲跌）、「區間漲跌幅 (%)」（個股／產業／大盤，5／10／20 日切換）
     var fgi = function(){ return ''; };   // 2026-11-10 使用者：分組標題旁的 ⓘ 不用（說明文字原本放在滑鼠提示，一起拿掉）
     var grp = '<tr class="favgrp"><th colspan="2"></th>' +
-      '<th colspan="2" class="fg">' + (live ? '即時行情（當日）' : '當日行情') + fgi(live ? '即時價與今天到現在的漲跌（盤中每 5 秒更新）' : '收盤價與今天的漲跌') + '</th>' +
-      '<th colspan="2" class="fg fgr"><span>區間漲跌幅 (%)' + fgi('近 N 個交易日的漲跌幅（右邊切 5／10／20 日）：個股＝這一檔；產業＝它所屬子產業全部成員的平均；大盤＝加權指數。同一天起算。點數字看走勢比較圖') + '</span>' +
+      '<th colspan="1" class="fg">' + (live ? '即時行情（當日）' : '當日行情') + fgi(live ? '即時價與今天到現在的漲跌（盤中每 5 秒更新）' : '收盤價與今天的漲跌') + '</th>' +
+      '<th colspan="2" class="fg fgr"><span>漲跌幅 (%)' + fgi('近 N 個交易日的漲跌幅（右邊切 5／10／20 日）：個股＝這一檔；產業＝它所屬子產業全部成員的平均；大盤＝加權指數。同一天起算。點數字看走勢比較圖') + '</span>' +
         '<span class="favrn">' + [1, 5, 10, 20].map(function(n){ return '<b data-favrn="' + n + '"' + (n === FAV_RN ? ' class="on"' : '') + '>' + (n === 1 ? '當日' : n + ' 日') + '</b>'; }).join('') + '</span>' +
         (function(){ var mv = favRelMkt(); return '<span class="favrx">大盤 <b class="' + (mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + (mv == null ? '—' : (mv > 0 ? '+' : '') + mv.toFixed(2) + '%') + '</b></span>'; })() + '</th>' +
       ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<th colspan="2"></th>') +
@@ -6724,7 +6725,7 @@ function favCardHTML(){
       '<th colspan="' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? 1 : 2) + '"></th></tr>';
     body = '<div class="inner"><table class="gwtb favtb tsno"><thead>' + grp + '<tr>' +
       th('', '股票', '點一下回到加入順序（最新加的在最上面）', 1) + th('sec', '子產業', '依子產業名稱排序（同產業排在一起）', 1) + th('price', live ? '即時價' : '收盤', live ? '依即時價排序' : '依收盤價排序') +
-      th('chg', live ? '盤中漲跌' : '今日漲跌', '今天的股價漲跌幅；金底＝贏過大盤。點一下排序') +
+      // 2026-11-30 使用者：「今日漲跌」欄拿掉（跟漲跌幅選「當日」的個股欄一樣）
       th('rs', '<i class="fgic s"></i>個股', '這一檔近 N 日漲跌幅。點一下排序') + th('rg', '<i class="fgic g"></i>產業', '所屬子產業全部成員近 N 日的平均漲跌幅。點一下排序') +
       // 2026-11-05 使用者：盤中漲跌後面改成這 6 欄（原本股名後面的獲利、大戶標籤搬進來）；20 日漲幅、法人近 5 日買超金額、在榜條件拿掉；
       // 股名後面清空，其他標籤（在榜、ETF、籌碼集中、短沖、券商報告、趨勢、乖離過熱）併成最後一欄「其他標籤」
@@ -6741,7 +6742,7 @@ function favCardHTML(){
           '<td class="l nm"' + (by ? ' title="' + esc(by[0] + ' 加入於 ' + by[1]) + '"' : '') + '>' + esc((y && y.name) || stockName(i)) + '<span class="etc">' + esc(i) + '</span></td>' +
           '<td class="l favsec">' + secJumpHTML(secOfStock(i)) + '</td>' +
           '<td>' + (r.price != null ? r.price.toLocaleString('en-US', {maximumFractionDigits: 2}) + (r.lim === 'up' ? '<em class="rtlim">漲停</em>' : r.lim === 'down' ? '<em class="rtlim g">跌停</em>' : '') : '<span class="zero">—</span>') + '</td>' +
-          '<td>' + pc(r.chg, cBench) + '</td>' + favRel3Td(i, r.relR) +
+          favRel3Td(i, r.relR) +
           ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' :
           '<td class="l favc">' + (r.pst || z0) + '</td>' +
           '<td class="favc">' + (r.fch || z0) + '</td>') +
