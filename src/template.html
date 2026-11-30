@@ -1610,8 +1610,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rtcmpb{border:1px solid #C9A048;background:transparent;color:#4B3D27;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .rtcmpb:hover{background:#C9A048;color:#fff}
 .rottb tr.rtop td{background:var(--row-alt)}
-/* 2026-11-30 使用者：每個子產業左邊一條金色邊條，展開的公司列接著同一條 */
-.rottb tr.rtsec td:first-child,.rottb tr.rtstk td:first-child{box-shadow:inset 4px 0 0 #C9A048}
+/* 2026-11-30 使用者：金色邊條只放在子產業展開後的公司列（子產業列本身不要） */
+.rottb tr.rtstk td:first-child{box-shadow:inset 4px 0 0 #C9A048}
 .rottb tr.rtsec td:first-child{padding-left:14px}
 .rottb tr.rtstk{cursor:pointer} .rottb tr.rtstk td{font-size:15px;background:var(--row)} .rottb tr.rtstk td:first-child{padding-left:34px;background:var(--row)}
 .rottb tr.rtstk:hover td{background:var(--surface-hover)}
