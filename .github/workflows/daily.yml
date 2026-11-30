@@ -34,6 +34,9 @@ jobs:
       FLOW_CLOUD: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 排隊完成才取得預設分支最新資料，避免沿用觸發當時的舊提交。
+          ref: ${{ github.event.repository.default_branch }}
 
       - uses: actions/setup-python@v5
         with:
@@ -41,6 +44,9 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+
+      - name: 驗證資料同步與重試
+        run: python -m unittest discover -s .github/scripts -p test_save_data.py
 
       - name: 寫出設定（有 Secrets 才寫）
         env:
@@ -79,12 +85,5 @@ jobs:
 
       - name: 資料存回倉庫
         if: always()
-        run: |
-          git config user.name "flow-bot"
-          git config user.email "flow-bot@users.noreply.github.com"
-          git add -A data
-          if git diff --cached --quiet; then echo "資料沒有變動"; exit 0; fi
-          git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 每日更新"
-          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && exit 0; sleep 5; done
-          exit 1
+        run: python .github/scripts/save_data.py --label 每日更新
 

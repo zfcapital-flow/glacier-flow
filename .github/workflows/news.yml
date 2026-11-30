@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 # 不跟每日更新放同一組：GitHub 同一組只留一個排隊中的工作，新聞每小時一次會把排隊中的每日更新擠掉。
-# 兩邊改的檔案不重疊（這裡只動 data/_mediakw、data/_policy、data/_tr），存回倉庫時用 rebase 合併。
+# 只存回 data/_mediakw、data/_policy、data/_tr；以最新遠端版本合併本輪差異。
 concurrency:
   group: news
   cancel-in-progress: true
@@ -32,6 +32,8 @@ jobs:
       FLOW_CLOUD: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       # 新聞、政策、翻譯只用 Python 內建模組：直接用機器上的 python3，不裝 Python、不跑 pip，
       # 每次不到 1 分鐘（GitHub 每個工作無條件進位到整分鐘計費，省下安裝時間＝每次少算 1～2 分鐘）。
@@ -54,12 +56,4 @@ jobs:
 
       - name: 資料存回倉庫
         if: always()
-        run: |
-          git config user.name "flow-bot"
-          git config user.email "flow-bot@users.noreply.github.com"
-          git add -A data/_mediakw data/_policy
-          if [ -d data/_tr ]; then git add -A data/_tr; fi
-          if git diff --cached --quiet; then echo "沒有新的新聞"; exit 0; fi
-          git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 重大新聞"
-          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && exit 0; sleep 5; done
-          exit 1
+        run: python3 .github/scripts/save_data.py --label 重大新聞 --paths data/_mediakw data/_policy data/_tr

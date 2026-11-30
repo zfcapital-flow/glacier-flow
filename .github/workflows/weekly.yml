@@ -24,6 +24,8 @@ jobs:
       FLOW_CLOUD: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       - uses: actions/setup-python@v5
         with:
@@ -55,12 +57,5 @@ jobs:
 
       - name: 資料存回倉庫
         if: always()
-        run: |
-          git config user.name "flow-bot"
-          git config user.email "flow-bot@users.noreply.github.com"
-          git add -A data
-          if git diff --cached --quiet; then echo "資料沒有變動"; exit 0; fi
-          git commit -q -m "data: $(date '+%Y-%m-%d %H:%M') 每週集保"
-          for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && exit 0; sleep 5; done
-          exit 1
+        run: python .github/scripts/save_data.py --label 每週集保
 
