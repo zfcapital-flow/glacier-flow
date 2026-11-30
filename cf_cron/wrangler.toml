@@ -1,0 +1,9 @@
+# 準時觸發每日更新的 Cloudflare 定時程式（2026-11-30）。部署：.github/workflows/cron_worker.yml
+name = "flow-cron"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false          # 沒有對外網址，只靠定時觸發
+
+[triggers]
+# UTC 時間；台灣 = UTC+8。平日 08:00、15:30、17:30、21:10（跟 .github/workflows/daily.yml 的時段一樣）
+crons = ["0 0 * * MON-FRI", "30 7 * * MON-FRI", "30 9 * * MON-FRI", "10 13 * * MON-FRI"]

@@ -1,0 +1,42 @@
+# 部署 Cloudflare 定時程式（cf_cron/）：平日 08:00、15:30、17:30、21:10 準時觸發每日更新（2026-11-30 使用者）。
+# 要先在 GitHub Secrets 放 CRON_DISPATCH_TOKEN（細粒度權杖，只給這個倉庫的 Actions 讀寫）；
+# CLOUDFLARE_API_TOKEN 要有「Workers Scripts：編輯」權限（只有 Pages 權限會部署失敗）。
+name: 部署準時觸發
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cf_cron/**'
+      - '.github/workflows/cron_worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 檢查設定
+        env:
+          T: ${{ secrets.CRON_DISPATCH_TOKEN }}
+          C: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then echo "::error::還沒有 CRON_DISPATCH_TOKEN（GitHub 細粒度權杖），先放進 Secrets"; exit 1; fi
+          if [ -z "$C" ]; then echo "::error::沒有 CLOUDFLARE_API_TOKEN"; exit 1; fi
+      - name: 部署
+        working-directory: cf_cron
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.149.0 deploy --var "GH_REPO:${{ github.repository }}"
+      - name: 寫入權杖
+        working-directory: cf_cron
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          T: ${{ secrets.CRON_DISPATCH_TOKEN }}
+        run: printf '%s' "$T" | npx --yes wrangler@4.149.0 secret put GH_DISPATCH_TOKEN
