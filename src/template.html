@@ -1838,6 +1838,10 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 @media(max-width:600px){.rottb .rtv{width:86px;min-width:86px}}
 /* 2026-11-30 使用者：膠囊裡的數字置中（原本靠右） */
 .rottb .rtv{text-align:center}
+/* 2026-11-30 使用者：量價型態「置中」圖示鈕，放在全螢幕上面 */
+.pkhome.pkfit{bottom:62px;display:inline-flex;align-items:center;justify-content:center;padding:5px 7px}
+/* 2026-11-30 使用者：漏斗移到領先期數文字前面 */
+.rottb th[data-rtk="w"] .rtfw{margin:0 6px 0 0}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15697,8 +15701,8 @@ function renderRot(){
   rotTools();
   var h = '' +
     // 欄位順序＝子產業（企業數併在裡面）> 領先期數 > 當日 > 5日 > 10日 > 20日 > 比較圖
-    '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + th('name', '<i class="mkico trend"></i>產業觀測', 1).replace('</th>', '<span class="rthx">' + gsel + '</span></th>') +
-    th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace('</th>', wsel + '</th>') +
+    '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + '<th class="l rtnmh"><i class="mkico trend"></i>產業觀測<span class="rthx">' + gsel + '</span></th>' +
+    th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace(/^(<th[^>]*>)/, function(m0){ return m0 + wsel; }) +   // 2026-11-30 使用者：漏斗放在「領先期數」文字前面
     ROT_COLS.map(function(c){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
       return on ? th(c[0], ck + c[1]) : '<th class="rtoff">' + ck + c[1] + '</th>';

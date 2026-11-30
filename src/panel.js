@@ -3561,6 +3561,20 @@ var PANEL = (function(){
         ch.timeScale().setVisibleLogicalRange({from: rows.length - (MO ? 36 : W ? 60 : 130), to: rows.length + 3});
       };
       box.appendChild(hb);
+      // 2026-11-30 使用者：置中鈕（圖示）。時間段維持現在看的範圍不動，只把股價、成交量重新放回圖的中間（價格、量的上下縮放與拖曳還原成自動）
+      var cfo = box.querySelector('.pkfit');
+      if (cfo) cfo.parentNode.removeChild(cfo);
+      var cf = document.createElement('button');
+      cf.className = 'pkhome pkfit'; cf.title = '股價、成交量移回圖的中間（時間段不變）'; cf.setAttribute('aria-label', cf.title);
+      cf.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 1.5v4M6 3.8l2 1.9 2-1.9M8 14.5v-4M6 12.2l2-1.9 2 1.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      cf.onmousedown = function(e){ e.stopPropagation(); };
+      cf.onclick = function(e){
+        e.stopPropagation();
+        kSetZoom(1); vSetZoom(1);
+        try { ch.priceScale('right').applyOptions({autoScale: true}); } catch (er) {}
+        try { vch.priceScale('right').applyOptions({autoScale: true}); } catch (er) {}
+      };
+      box.appendChild(cf);
       // 全螢幕鈕（2026-11-03 使用者：放在「復原」旁邊）：復原正上方那一格（價格軸在量區那段是空的）；Esc 或再按一次離開
       var fbo = box.querySelector('.pkfull');
       if (fbo) fbo.parentNode.removeChild(fbo);
