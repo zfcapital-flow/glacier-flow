@@ -34,13 +34,13 @@ GitHub Actions（排程、抓資料、建置）──wrangler──▶ Cloudflar
 |---|---|---|
 | `.github/workflows/daily.yml` 每日更新 | 平日 08:00、17:50、21:40 | 抓證交所／櫃買資料 → 建置 → 上架 → 資料存回倉庫 |
 | `.github/workflows/weekly.yml` 每週集保 | 週六 09:00 | 集保官方開放資料 → 建置 → 上架 |
-| `.github/workflows/news.yml` 重大新聞 | 台灣週一 00:10～週六 05:10 每小時 10 分 | 只抓重大新聞、政策專區，存回倉庫（不建置、不上架；網站在下一次每日更新時跟著更新） |
+| `.github/workflows/news.yml` 重大新聞 | 台灣週一 00:10～週六 04:10 每 2 小時（偶數點 10 分） | 只抓重大新聞、政策專區，存回倉庫（不建置、不上架；網站在下一次每日更新時跟著更新） |
 | `.github/workflows/rebuild.yml` 重建上架 | 推了 `src/`、`cf_pages/` 的修改就自動跑（也可手動） | 不抓資料，只重建、上架，約 3 分鐘（每日更新約 9 分鐘，其中 6 分鐘在抓資料） |
 
 - 一天三次的理由：收盤價約 15:40、三大法人約 17:45、融資約 21:00 公布；08:00 那次是盤前看美股收盤。GitHub 排程常晚 5～30 分鐘。
 - 每次都是完整流程，已抓過的跳過、沒公布的下次補，所以少跑一次不會缺資料。
 - 每日、每週與新聞工作在實際開始時取得預設分支最新版，避免排隊期間資料已更新卻仍從舊版抓取。資料由 `.github/scripts/save_data.py` 存回：只提交本輪指定的 `data/` 差異；每次推送競爭或網路失敗都重新抓遠端並合併，最多 4 次。合併不改工作目錄與原索引、不強制推送；真正重疊的資料衝突會停止並記錄快照，不覆蓋遠端資料。回歸測試：`python -m unittest discover -s .github/scripts -p test_save_data.py`。
-- 重大新聞要每小時抓：Seeking Alpha 的 RSS 只留最新 7 則，約 1 小時就換一輪，沒抓到就拿不回來。
+- 重大新聞每 2 小時抓一次（2026-11-30 為了壓在 Actions 每月免費時數內，從每小時改來）：Seeking Alpha 的 RSS 只留最新 7 則，約 1 小時就換一輪，所以這個來源會漏掉一部分。
 - 用量大約：每日更新一個月約 66 次、新聞約 720 次（每次約 1 分鐘）；Cloudflare 上架一個月約 70 次（免費方案上限 500）。
 
 為什麼不全放 Cloudflare：建置要跑好幾分鐘的 Python（pandas 等），還要累積 `data/` 的歷史資料；
@@ -52,7 +52,7 @@ Cloudflare 的程式一次只能跑幾十秒、也沒有地方放這些檔案，
 src/            程式。畫面是 template.html＋chart.js＋panel.js，建置時把資料塞進去
   daily.py      每日更新：抓資料 → 建置 → 上架（沒設定上架就略過）
   weekly.py     每週集保
-  info_refresh.py 重大新聞＋政策專區（news.yml 每小時跑）
+  info_refresh.py 重大新聞＋政策專區（news.yml 每 2 小時跑）
   selfbuilt.py  建置主程式：讀 data/ → 產出 output/資金流向選股對照_自建.html（單檔）＋ web/（上線用拆檔版）
   fast_render.py 只改畫面時的快速重畫（用上次建置留下的 data/_cache/last_bundle.json）
 cf_pages/       Cloudflare Pages：wrangler 設定、畫線 API 的登入驗證（_middleware.js）、K 線畫線 API 與個人設定同步 API（D1）、法說簡報預覽

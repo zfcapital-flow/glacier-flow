@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """資訊更新（對外版）：重大新聞＋政策專區，接著把英文標題翻成中文。
-由 GitHub Actions（.github/workflows/news.yml）每小時跑一次，只抓資料、存回倉庫，不建置、不上架；
+由 GitHub Actions（.github/workflows/news.yml）每 2 小時跑一次（2026-11-30 從每小時改來），只抓資料、存回倉庫，不建置、不上架；
 網站上的新聞在下一次每日建置（08:00／17:50／21:40）時一起更新。
 為什麼要每小時抓：Seeking Alpha 的 RSS 只留最新幾則，約 1 小時就換一輪，沒抓到就拿不回來。
 
