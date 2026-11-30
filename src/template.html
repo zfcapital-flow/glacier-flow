@@ -15547,7 +15547,7 @@ function renderRot(){
   all.forEach(function(r){ if (!gs[r.gn]){ gs[r.gn] = {i: r.gi, n: 0}; gl.push(r.gn); } if (rotFltW(r)) gs[r.gn].n++; });
   gl.sort(function(a, b){ return gs[a].i - gs[b].i; });
   if (ROT.g && !gs[ROT.g]) ROT.g = '';
-  var gsel = '<select class="rtwsel" data-rtgs="1" title="依大產業分類篩選">' + [['', '大產業：全部（' + all.filter(rotFltW).length + '）']].concat(gl.map(function(g){ return [g, g + '（' + gs[g].n + '）']; })).map(function(o){
+  var gsel = '<select class="rtwsel" data-rtgs="1" title="依主產業分類篩選">' + [['', '主產業：全部（' + all.filter(rotFltW).length + '）']].concat(gl.map(function(g){ return [g, g + '（' + gs[g].n + '）']; })).map(function(o){
     return '<option value="' + esc(o[0]) + '"' + (ROT.g === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
   // 領先期數（2026-11-30 使用者：欄名可以排序，也可以選 0/4～4/4 篩選）：下拉放在欄名裡
   var cnt = function(f){ return all.filter(function(r){ return (!ROT.g || r.gn === ROT.g) && (f < 0 || (r.wn === nP && r.w === f)); }).length; };
@@ -15565,7 +15565,7 @@ function renderRot(){
   rotTools();
   var h = '' +
     // 欄位順序＝子產業（企業數併在裡面）> 領先期數 > 當日 > 5日 > 10日 > 20日 > 比較圖
-    '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + th('name', '<i class="mkico trend"></i>子產業', 1).replace('</th>', '<span class="rthx">' + gsel + '</span></th>') +
+    '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + th('name', '<i class="mkico trend"></i>產業觀測', 1).replace('</th>', '<span class="rthx">' + gsel + '</span></th>') +
     th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace('</th>', wsel + '</th>') +
     ROT_COLS.map(function(c){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
