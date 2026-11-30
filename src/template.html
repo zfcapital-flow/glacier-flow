@@ -1781,6 +1781,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb tr.rtmkt td{font-size:18px} .rottb tr.rtmkt td.l > b:first-child{font-size:15.5px;padding:2px 10px} .rottb tr.rtmkt .rtsid{font-size:15px;margin-left:8px}   /* 2026-11-30 使用者：大盤列字體放大 */
 #rtpmodal th[data-rtpdk]{cursor:grab} #rtpmodal th.rtdragging{opacity:.45} #rtpmodal th.rtdragover{box-shadow:inset 3px 0 0 var(--zc,#155766)}
 .rottb tr.rtsec .rtv.rtbeat{background:#DCE9EE}   /* 2026-11-30 使用者：子產業強過大盤的底色改成跟 1/4 色塊同色 */
+.rottb thead tr:first-child th:first-child{font-size:21px;font-weight:800}   /* 2026-11-30 使用者：子產業標題字級、粗細跟「自選清單」標題一樣 */
+.twqhd b,.usqhd b{font-weight:800}   /* 2026-11-30 使用者：各頁標題一致（21px、粗細 800），大盤觀測原本是 700 */
+.rottb thead tr:first-child th .mkico{filter:none}   /* 2026-11-30 使用者：子產業標題的圖示改用黃色（同自選清單的星星） */
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -6726,7 +6729,7 @@ function favCardHTML(){
     // 2026-11-09 使用者設計稿：上面一排深藍分組標題——「即時行情（當日）」（即時價、盤中漲跌）、「區間漲跌幅 (%)」（個股／產業／大盤，5／10／20 日切換）
     var fgi = function(){ return ''; };   // 2026-11-10 使用者：分組標題旁的 ⓘ 不用（說明文字原本放在滑鼠提示，一起拿掉）
     var grp = '<tr class="favgrp"><th colspan="2"></th>' +
-      '<th colspan="1" class="fg">' + (live ? '即時行情（當日）' : '當日行情') + fgi(live ? '即時價與今天到現在的漲跌（盤中每 5 秒更新）' : '收盤價與今天的漲跌') + '</th>' +
+      '<th colspan="1" class="fg">' + (live ? '即時行情（當日）' : '股價') + fgi(live ? '即時價與今天到現在的漲跌（盤中每 5 秒更新）' : '收盤價與今天的漲跌') + '</th>' +
       '<th colspan="2" class="fg fgr"><span>漲跌幅 (%)' + fgi('近 N 個交易日的漲跌幅（右邊切 5／10／20 日）：個股＝這一檔；產業＝它所屬子產業全部成員的平均；大盤＝加權指數。同一天起算。點數字看走勢比較圖') + '</span>' +
         '<span class="favrn">' + [1, 5, 10, 20].map(function(n){ return '<b data-favrn="' + n + '"' + (n === FAV_RN ? ' class="on"' : '') + '>' + (n === 1 ? '當日' : n + ' 日') + '</b>'; }).join('') + '</span>' +
         (function(){ var mv = favRelMkt(); return '<span class="favrx">大盤 <b class="' + (mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + (mv == null ? '—' : (mv > 0 ? '+' : '') + mv.toFixed(2) + '%') + '</b></span>'; })() + '</th>' +
@@ -6734,7 +6737,7 @@ function favCardHTML(){
       '<th colspan="' + Math.max(1, OB.length) + '" class="fg fgobs"><span>觀測項目</span>' + favObsMenuHTML(OB) + '</th>' +
       '<th colspan="' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? 1 : 2) + '"></th></tr>';
     body = '<div class="inner"><table class="gwtb favtb tsno"><thead>' + grp + '<tr>' +
-      th('', '股票', '點一下回到加入順序（最新加的在最上面）', 1) + th('sec', '子產業', '依子產業名稱排序（同產業排在一起）', 1) + th('price', live ? '即時價' : '股價', live ? '依即時價排序' : '依股價排序') +
+      th('', '股票', '點一下回到加入順序（最新加的在最上面）', 1) + th('sec', '子產業', '依子產業名稱排序（同產業排在一起）', 1) + th('price', live ? '即時價' : '收盤', live ? '依即時價排序' : '依收盤價排序') +
       // 2026-11-30 使用者：「今日漲跌」欄拿掉（跟漲跌幅選「當日」的個股欄一樣）
       th('rs', '<i class="fgic s"></i>個股', '這一檔近 N 日漲跌幅。點一下排序') + th('rg', '<i class="fgic g"></i>子產業', '所屬子產業全部成員近 N 日的平均漲跌幅。點一下排序') +
       // 2026-11-05 使用者：盤中漲跌後面改成這 6 欄（原本股名後面的獲利、大戶標籤搬進來）；20 日漲幅、法人近 5 日買超金額、在榜條件拿掉；
