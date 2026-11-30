@@ -57,19 +57,27 @@ def _write(f: Path, obj) -> bool:
     return True
 
 
-def _asset(repo: str, tok: str = ""):
-    """回傳 (下載網址, 更新時間, headers)；拿不到回 None。"""
-    h = {"Accept": "application/vnd.github+json", "User-Agent": "glacier-flow"}
-    if tok:
-        h["Authorization"] = f"Bearer {tok}"
-    try:
-        with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/tags/{TAG}", headers=h), timeout=60) as r:
-            rel = json.loads(r.read().decode("utf-8"))
-        a = next(x for x in rel.get("assets", []) if x.get("name") == ASSET)
-        return a["url"], a.get("updated_at") or "", h
-    except Exception as e:                                    # noqa: BLE001
-        log(f"  {repo}：拿不到資料庫資訊（{type(e).__name__} {getattr(e, 'code', '')}）")
-        return None
+def _asset(repo: str, toks=("",)):
+    """回傳 (下載網址, 更新時間, headers)；拿不到回 None。toks 依序試，第一個成功的就用。
+
+    2026-11-29 使用者：11/26 晚上公開倉庫的查詢沒帶權杖，被 GitHub 的次數限制擋掉（403），
+    結果只剩私人倉庫 11/19 的舊資料庫可用。公開倉庫也改成帶權杖查（雲端用 Actions 自帶的 GITHUB_TOKEN），
+    權杖不能用時才退回不帶權杖。
+    """
+    err = None
+    for tok in dict.fromkeys(toks):
+        h = {"Accept": "application/vnd.github+json", "User-Agent": "glacier-flow"}
+        if tok:
+            h["Authorization"] = f"Bearer {tok}"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/tags/{TAG}", headers=h), timeout=60) as r:
+                rel = json.loads(r.read().decode("utf-8"))
+            a = next(x for x in rel.get("assets", []) if x.get("name") == ASSET)
+            return a["url"], a.get("updated_at") or "", h
+        except Exception as e:                                # noqa: BLE001
+            err = e
+    log(f"  {repo}：拿不到資料庫資訊（{type(err).__name__} {getattr(err, 'code', '')}）")
+    return None
 
 
 def _download(gz: Path) -> str:
@@ -79,7 +87,8 @@ def _download(gz: Path) -> str:
     兩邊都看，挑資料庫比較新的那一份；哪一邊停了都不會卡住。
     """
     tok = "".join((os.environ.get("ZF_STOCK_TOKEN") or "").split())   # 貼的時候多了空白或換行也照樣能用
-    cands = [(PUBLIC, _asset(PUBLIC))] + ([(REPO, _asset(REPO, tok))] if tok else [])
+    gtok = "".join((os.environ.get("GITHUB_TOKEN") or "").split())
+    cands = [(PUBLIC, _asset(PUBLIC, (gtok, tok, "")))] + ([(REPO, _asset(REPO, (tok,)))] if tok else [])
     cands = [(r, x) for r, x in cands if x]
     if cands:
         repo, (url, upd, h) = max(cands, key=lambda c: c[1][1])
@@ -104,10 +113,27 @@ def _download(gz: Path) -> str:
     return "gh"
 
 
+def _have_prices() -> str:
+    """目前存著的股價最新日期（沒有回空字串）。"""
+    return max((f.stem for f in OUT.glob("20??-??-??.json")), default="")
+
+
+def _have_filter() -> str:
+    """目前存著的篩選紀錄最新日期（沒有回空字串）。"""
+    try:
+        return json.loads((GDIR / "index.json").read_text(encoding="utf-8")).get("last_date") or ""
+    except Exception:                                         # noqa: BLE001
+        return ""
+
+
 def _prices(c) -> int:
     ds = [r[0] for r in c.execute("SELECT DISTINCT date FROM daily_price ORDER BY date DESC LIMIT ?", (KEEP,))][::-1]
     if not ds:
         log("  [注意] 選股站資料庫沒有股價")
+        return 0
+    have = _have_prices()
+    if ds[-1] < have:                                         # 2026-11-29 使用者：下載到的資料庫比現有的舊，不蓋掉
+        log(f"  [注意] 下載的資料庫股價只到 {ds[-1]}，比現有的 {have} 舊，技術面沿用現有的")
         return 0
     OUT.mkdir(parents=True, exist_ok=True)
     day: dict[str, dict] = {d: {} for d in ds}
@@ -161,6 +187,10 @@ def _glacier(c) -> None:
         stocks[sid] = {"n": nm or sid, "m": "tw", "i": ind_of(cat, cat2, c1, c2), "e": typ or "", "ms": sorted(stock_ms.get(sid, ()), reverse=True)}
     allr = [r for m in months.values() for r in m]
     first, last = min(r["d"] for r in allr), max(r["d"] for r in allr)
+    have = _have_filter()
+    if last < have:                                           # 2026-11-29 使用者：下載到的資料庫比現有的舊，不蓋掉
+        log(f"  [注意] 下載的資料庫篩選紀錄只到 {last}，比現有的 {have} 舊，股票清單沿用現有的")
+        return
     idx = {"generated_at": last, "total_records": len(allr), "total_stocks": len(stocks),
            "first_date": first, "last_date": last, "months": sorted(months, reverse=True), "stocks": stocks}
     n = sum(_write(GDIR / f"{m}.json", recs) for m, recs in months.items())

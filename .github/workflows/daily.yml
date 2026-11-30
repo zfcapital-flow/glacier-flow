@@ -62,6 +62,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}   # 2026-11-29：查公開倉庫的選股資料庫時帶上，避免沒帶權杖被次數限制擋掉（見 src/gpx.py）
           ZF_STOCK_TOKEN: ${{ secrets.ZF_STOCK_TOKEN }}   # 2026-11-19：公司私人倉庫 zf-stock-system 的唯讀權杖（下載選股資料庫，見 src/gpx.py）
         run: python src/daily.py
 
