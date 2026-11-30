@@ -546,7 +546,7 @@ svg.favrs .g{stroke:#0c2443;stroke-width:1.7}svg.favrs .me{stroke:#12A5B8;stroke
 .favtb .fgi{font-style:normal;font-weight:400;margin-left:6px;opacity:.85;cursor:help}
 .favtb thead tr.favgrp .favrn{display:inline-flex;margin:0;background:#fff;border-radius:999px;padding:2px;gap:2px;vertical-align:middle}
 .favtb thead tr.favgrp .favrn b{border:0;background:none;color:#4B3D27;font-size:13px;line-height:1.6;padding:1px 14px}
-.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb td.nm{white-space:nowrap}.favtb td.nm,.favtb thead tr:not(.favgrp) th:nth-child(1){width:auto;max-width:none;min-width:6.5em}.favtb td.favsec{white-space:nowrap!important}.favsrch,.favadd{position:relative}.favsug{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:240px;z-index:50;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 24px rgba(12,36,67,.14);padding:4px;text-align:left}.favsi{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:14.5px}.favsi:hover{background:var(--row-alt)}.favsi span{color:var(--text-dim);font-size:13px}.favsi em{margin-left:auto;font-style:normal;font-size:12px;color:#98713B}.favtb th.favdrg{cursor:grab}.favtb th.favdragging{opacity:.45}.favtb th.favdragover{box-shadow:inset 3px 0 0 #155766}.favtb td.favsec,.favtb thead tr:not(.favgrp) th:nth-child(2){width:auto;max-width:none;min-width:230px}.favtb td.favsec a,.favtb td.favsec .sjp{white-space:nowrap!important;display:inline}.favtb td.favsec wbr{display:none}   /* 2026-11-30 使用者：自選清單股票名稱、子產業都不換行（每列一樣高），第一欄寬度跟著名稱撐開（原本固定 6.5em 會被切掉） */.favtb thead tr.favgrp th.fgr{padding-right:28px!important}.favtb thead tr.favgrp .favrx{margin-left:12px;padding:2px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#3D2F1C;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
+.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb td.nm{white-space:nowrap}.favtb td.nm,.favtb thead tr:not(.favgrp) th:nth-child(1){width:auto;max-width:none;min-width:6.5em}.favtb td.favsec{white-space:nowrap!important}.favsrch,.favadd{position:relative}.favsug{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:240px;z-index:50;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 24px rgba(12,36,67,.14);padding:4px;text-align:left}.favsi{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:14.5px}.favsi:hover{background:var(--row-alt)}.favsi span{color:var(--text-dim);font-size:13px}.favsi em{margin-left:auto;font-style:normal;font-size:12px;color:#98713B}.favtb th.favdrg{cursor:grab}.favtb th.favdragging{opacity:.45}.favtb th.favdragover{box-shadow:inset 3px 0 0 #155766}.favtb tr.favrdrg{cursor:grab}.favtb tr.favdragging{opacity:.45}.favtb tr.favdrop-up > td{box-shadow:inset 0 3px 0 #155766}.favtb tr.favdrop-dn > td{box-shadow:inset 0 -3px 0 #155766}.favtb td.favsec,.favtb thead tr:not(.favgrp) th:nth-child(2){width:auto;max-width:none;min-width:230px}.favtb td.favsec a,.favtb td.favsec .sjp{white-space:nowrap!important;display:inline}.favtb td.favsec wbr{display:none}   /* 2026-11-30 使用者：自選清單股票名稱、子產業都不換行（每列一樣高），第一欄寬度跟著名稱撐開（原本固定 6.5em 會被切掉） */.favtb thead tr.favgrp th.fgr{padding-right:28px!important}.favtb thead tr.favgrp .favrx{margin-left:12px;padding:2px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#3D2F1C;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
 .favtb thead tr.favgrp + tr th{background:#F7F2EC!important;color:#4B3D27}   /* 2026-11-09 使用者：金色太黃 → 三選一挑 A：上排＝網站表頭米色、下排更淡 */
 .favtb td.favr3{cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}.favtb td.favr3:hover{background:var(--surface-hover)}
 .favtb td.favr3 b.up{color:var(--rise)}.favtb td.favr3 b.down{color:var(--fall)}
@@ -1821,6 +1821,18 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 2026-11-30 使用者：連點收合時不要把文字選成藍色；自選清單的子產業可以點（有產業觀測的帳號） */
 .rottb tbody tr.rtsec,.rottb tbody tr.rtstk{-webkit-user-select:none;user-select:none}
 .favtb td.favsec[data-rotgo]{cursor:pointer}.favtb td.favsec[data-rotgo]:hover .psecx{color:var(--frame,#0C2443);text-decoration:underline!important;text-underline-offset:3px}
+/* 2026-11-30 使用者：搜尋建議照對內版 → 股名固定一行，產業名稱太長就截掉（…），不要把股名擠成直排 */
+.sgi{white-space:nowrap} .sgi > b{flex:none} .sgi .sgs{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;padding-left:12px}
+/* 2026-11-30 使用者：個股頁標題列「比較」旁的同子產業書籤膠囊與清單 */
+.pkpeerb{display:inline-flex;align-items:center;justify-content:center;padding:4px 12px!important;border-radius:999px!important}
+.pkpeerdd .kddm{width:min(300px,calc(100vw - 40px));max-height:min(420px,70vh);overflow:auto;right:0;left:auto;padding:6px}
+.pkpeerdd .kddh{padding:6px 8px 8px;font-size:13px;color:var(--text-dim);white-space:normal}
+.pkpeeri{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:15px;color:var(--text);text-align:left}
+.pkpeeri:hover{background:var(--row-alt,#F4EFE6)} .pkpeeri.on{background:#F6EBCF;cursor:default}
+.pkpeeri b{font-weight:600;white-space:nowrap} .pkpeeri span{color:var(--text-dim);font-size:13px} .pkpeeri em{margin-left:auto;font-style:normal;font-size:14px}
+.pkpeeri em.up{color:var(--rise)} .pkpeeri em.down{color:var(--fall)}
+/* 2026-11-30 使用者：同子產業清單的標題不要斷行 → 清單照內容加寬，太長才截掉 */
+.pkpeerdd .kddm{width:max-content;min-width:260px;max-width:calc(100vw - 40px)} .pkpeerdd .kddh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -6912,6 +6924,29 @@ function bindFav(){
       var r = th.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
       a.splice(i < 0 ? a.length : i + (after ? 1 : 0), 0, favDrag); favDrag = null;
       favObsPut(a); favObsRerender();
+    };
+  });
+  // 2026-11-30 使用者：個股列也可以拖拉決定誰在最上面（電腦滑鼠）；拖完就照拖的順序，原本點欄名的排序取消
+  var favRowDrag = null;
+  if (!favIsPick()) [].forEach.call(document.querySelectorAll('#view .favtb tbody tr.stk[data-sid]'), function(tr){
+    tr.setAttribute('draggable', 'true'); tr.classList.add('favrdrg');
+    tr.ondragstart = function(e){ if (e.target !== tr) return; favRowDrag = tr.getAttribute('data-sid'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', favRowDrag); } catch (er) {} tr.classList.add('favdragging'); };
+    tr.ondragover = function(e){ if (!favRowDrag) return; e.preventDefault(); var r = tr.getBoundingClientRect(), dn = e.clientY > r.top + r.height / 2; tr.classList.toggle('favdrop-up', !dn); tr.classList.toggle('favdrop-dn', dn); };
+    tr.ondragleave = function(){ tr.classList.remove('favdrop-up', 'favdrop-dn'); };
+    tr.ondragend = function(){ favRowDrag = null; [].forEach.call(document.querySelectorAll('#view .favtb tr.favdragging, #view .favtb tr.favdrop-up, #view .favtb tr.favdrop-dn'), function(x){ x.classList.remove('favdragging', 'favdrop-up', 'favdrop-dn'); }); };
+    tr.ondrop = function(e){
+      e.preventDefault(); tr.classList.remove('favdrop-up', 'favdrop-dn');
+      if (!favRowDrag) return;
+      var to = tr.getAttribute('data-sid'), mv = favRowDrag; favRowDrag = null;
+      if (to === mv) return;
+      var vis = [].map.call(document.querySelectorAll('#view .favtb tbody tr.stk[data-sid]'), function(x){ return x.getAttribute('data-sid'); });
+      var a = vis.filter(function(k){ return k !== mv; }), i = a.indexOf(to);
+      var r = tr.getBoundingClientRect(), dn = e.clientY > r.top + r.height / 2;
+      a.splice(i < 0 ? a.length : i + (dn ? 1 : 0), 0, mv);
+      favCur().forEach(function(k){ if (a.indexOf(k) < 0) a.push(k); });
+      favSave(a);
+      favSort = {k: '', d: -1}; try { localStorage.setItem('glacier_fav_sort', JSON.stringify(favSort)); } catch (er) {}
+      renderFav();
     };
   });
   [].forEach.call(document.querySelectorAll('#view [data-favrm]'), function(b){
@@ -15958,6 +15993,16 @@ document.addEventListener('click', function(e){
 document.addEventListener('mouseover', function(e){
   var r = rotFavSec(e.target);
   if (r && !r[0].hasAttribute('data-rotgo')){ r[0].setAttribute('data-rotgo', '1'); r[0].title = '到產業觀測看這一組'; }
+});
+// 2026-11-30 使用者：產業觀測頁點表格外面的空白處（左右兩側、上方）＝展開的子產業全部收合
+document.addEventListener('click', function(e){
+  if (view !== 'rot' || !Object.keys(ROT.open).length) return;
+  var t = e.target;
+  if (!t || !t.closest || t.closest('.rottb, a, button, input, select, label, textarea, [onclick], [data-rtall], #tabs, #pmodal, #rtpmodal, .kwsug, .sgbox, .kdd, .rtfm, [role=dialog]')) return;
+  var pm = document.getElementById('pmodal');
+  if (document.getElementById('rtpmodal') || (pm && pm.children.length)) return;   // 同業表或個股頁開著時不動
+  if (String(getSelection ? getSelection() : '')) return;
+  ROT.open = {}; renderRot();
 });
 function refresh(){
   viewHash();

@@ -4072,6 +4072,22 @@ var PANEL = (function(){
         w.querySelector('.kddm').appendChild(cp);
         um.appendChild(w);
       }
+      // 2026-11-30 使用者：比較旁邊加一顆書籤膠囊，點開列出同一個子產業的公司，點一下直接換成那一檔
+      var psec = typeof secOfStock === 'function' ? secOfStock(id) : null;
+      var pz = psec && (D.sectors || []).filter(function(z){ return z.name === psec; })[0];
+      if (pz && pz.stocks && pz.stocks.length > 1){
+        var pw = document.createElement('span');
+        pw.className = 'kdd pkpeerdd';
+        var pl = pz.stocks.slice().sort(function(a, b){ return (b.chg == null ? -999 : b.chg) - (a.chg == null ? -999 : a.chg); });
+        pw.innerHTML = '<button class="kddb ulx pkpeerb" type="button" title="同子產業的公司（點一下換成那一檔）">' +
+          '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M5 2.5h10a1 1 0 0 1 1 1V17.5l-6-3.6-6 3.6V3.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 7h6M7 10h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
+          '<div class="kddm pkpeerm"><div class="kddh">' + esc(psec) + '（' + pz.stocks.length + ' 檔）</div>' + pl.map(function(x){
+            var c = x.chg, cs = c == null ? '' : (c > 0 ? 'up' : c < 0 ? 'down' : '');
+            return '<button type="button" class="pkpeeri' + (x.id === id ? ' on' : '') + '" data-pkpeer="' + esc(x.id) + '"><b>' + esc(x.name || stockName(x.id)) + '</b><span>' + esc(x.id) + '</span>' +
+              '<em class="' + cs + '">' + (c == null ? '—' : (c > 0 ? '+' : '') + (+c).toFixed(2) + '%') + '</em></button>';
+          }).join('') + '</div>';
+        um.appendChild(pw);
+      }
     })();
     if (window.ResizeObserver){
       _kRO = new ResizeObserver(function(){ if (_kChart && box.clientWidth){ _kChart.applyOptions({width: box.clientWidth}); if (_kVol) _kVol.applyOptions({width: box.clientWidth}); } });
@@ -4088,6 +4104,12 @@ var PANEL = (function(){
   // 判斷突破用的「今天的線值」：線段沒畫到今天就順著同一個斜率延伸（圖上用虛線表示延伸的部分）。
   var _ulMode = null, _ulFirst = null, _ulSnap = true, _ulTimer = null;
   document.addEventListener('click', function(e){
+    var pp = e.target.closest && e.target.closest('[data-pkpeer]');
+    if (pp){
+      [].forEach.call(document.querySelectorAll('.kdd.open'), function(x){ x.classList.remove('open'); });
+      if (!pp.classList.contains('on')) open(pp.getAttribute('data-pkpeer'), false);
+      return;
+    }
     var b = e.target.closest && e.target.closest('.kddb'), opened = document.querySelectorAll('.kdd.open');
     if (b){
       var d = b.closest('.kdd'), was = d.classList.contains('open');
