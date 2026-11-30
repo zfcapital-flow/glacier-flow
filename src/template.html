@@ -1733,6 +1733,20 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb tr.gshit td{background:#FBE7BE!important;transition:background .3s}   /* 搜尋找到的那一列標亮 */
 @media(min-width:1101px){.rottb th .rthx{display:inline-flex;float:right;margin:0 0 0 16px;flex-wrap:nowrap}}   /* 2026-11-30 使用者：比較區間、產業別往右做（電腦版跟「產業觀測」同一行、靠右）
 @media(min-width:1101px){.rottb th .rthx{gap:4px 8px}.rottb th .rthx .rtper{gap:4px 8px}.rottb th .rthx .rtwsel{max-width:190px;padding:3px 8px}}
+@media(min-width:1101px){.rottb th .rthx{float:none;margin:0 0 0 14px;vertical-align:middle}}   /* 2026-11-30 使用者：由左至右＝產業觀測 → 產業下拉 → 四個勾選（緊接在標題後面，不靠右） */
+@media(min-width:1300px){.rottb thead tr:first-child th:first-child{min-width:640px}.rottb th .rthx .rtwsel{max-width:180px}}   /* 電腦版第一欄放寬，產業觀測、產業下拉、四個勾選排成一行 */
+@media(min-width:1300px){.rottb thead tr:first-child th:first-child{min-width:600px}.rottb th .rthx{margin-left:10px}.rottb th .rthx .rtwsel{max-width:165px}}
+/* 2026-11-30 使用者：深藍標題列裡不要用黃色（同業的時間段選中、表頭勾選、比較圖按鈕、圖示） */
+#rtpmodal .rtpseg button.on,#rtpmodal .rtpsec.c .rtpseg button.on{background:#fff;border-color:#fff;color:var(--zc,#155766)}
+.rottb thead tr:first-child th .mkico{filter:brightness(0) invert(1)}
+.rottb th .rthx .rtper input{accent-color:#fff}
+.rottb thead .rtcmpb{border-color:rgba(255,255,255,.6);color:#fff} .rottb thead .rtcmpb:hover{background:#fff;color:var(--frame)}
+.rottb thead tr:first-child th:hover{color:#CFE3EE}
+/* 5. 產業觀測這一頁的底色用淡藍色 */
+body.rotpg{background:#EAF2F7}
+/* 6. 點開的子產業列固定在大盤列下面（捲動公司時一直看得到） */
+.rottb tbody tr.rtsec.rtop td{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px));z-index:2;box-shadow:0 2px 0 rgba(4,41,62,.08)}
+.rottb tbody tr.rtsec.rtop td:first-child{z-index:3}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15430,15 +15444,15 @@ function renderRot(){
     '<button class="rtbtn" data-rtall="1">全部展開</button><button class="rtbtn" data-rtall="0">全部收合</button>' +
     '<button class="rtbtn" data-rtxls="1">↓ 匯出 Excel</button></div>' +
     // 欄位順序＝產業觀測（企業數併在裡面）> 當日 > 5日 > 10日 > 20日 > 領先期數 > 比較圖
-    '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + th('name', '<i class="mkico trend"></i>產業觀測', 1).replace('</th>', '<span class="rthx">' + per + gsel + '</span></th>') +
+    '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + th('name', '<i class="mkico trend"></i>子產業', 1).replace('</th>', '<span class="rthx">' + gsel + per + '</span></th>') +
     cols.map(function(c){ return th(c[0], c[1]); }).join('') +
     th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace('</th>', wsel + '</th>') +
     '<th class="rtcmph"><button class="rtcmpb" data-rtcmp="1">比較圖' + (nSel ? '（' + nSel + '）' : '') + '</button></th></tr>' + mkRow + '</thead><tbody>';
   rows.forEach(function(r){
     var op = !!ROT.open[r.name];
     h += '<tr class="rtsec' + (op ? ' rtop' : '') + '"><td class="l rtnm"><button class="rtarr" data-rtx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
-      '<span class="rtpeer" data-rtp="' + esc(r.name) + '">' + esc(r.name) + '</span>' +
-      (ST.indexOf(r.name) >= 0 ? '<button class="rtstar on" data-rtstar="' + esc(r.name) + '" title="取消置頂">★</button>' : '<button class="rtstar" data-rtstar="' + esc(r.name) + '" title="加星號置頂">☆</button>') + '<span class="rtex rtcnt">' + r.n + ' 檔</span></td>' +
+      '<span class="rtpeer" data-rtp="' + esc(r.name) + '">' + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
+      (ST.indexOf(r.name) >= 0 ? '<button class="rtstar on" data-rtstar="' + esc(r.name) + '" title="取消置頂">★</button>' : '<button class="rtstar" data-rtstar="' + esc(r.name) + '" title="加星號置頂">☆</button>') + '</td>' +
       cols.map(function(c){ return rotPc(r[c[0]], M[c[0]], undefined, '優於同期間大盤'); }).join('') + rotWTd(r) +
       '<td class="rtck"><input type="checkbox" data-rtsel="' + esc(r.name) + '"' + (ROT.sel[r.name] ? ' checked' : '') + '></td></tr>';
     if (op){
@@ -15461,6 +15475,8 @@ function renderRot(){
   // 表頭高度會隨勾選、下拉換行改變 → 量實際高度給大盤列固定在欄名下面用
   var tb = host.querySelector('.rottb'), hr = tb && tb.tHead && tb.tHead.rows[0];
   if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px');
+  var mr = tb && tb.querySelector('thead tr.rtmkt');
+  if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
 }
 function rotGroups(names){
   var by = {};
@@ -15629,7 +15645,7 @@ function rotPeerHTML(name){
           return '<tr class="rtprow" data-rtpid="' + esc(r.id) + '"><td>' + esc(r.id) + '</td><td class="l">' + esc(stockName(r.id)) + '</td>' + cols.map(function(m, c){ return cell(r, c); }).join('') + '</tr>';
         }).join('') + '</tbody></table></div>' : '<div class="pempty">這一期沒有資料。</div>') + '</div>';
   };
-  return '<div class="rtphd"><b>' + esc(name) + '｜同業損益基期比較</b><span class="rtplab"></span><button class="rtpx" data-rtpclose="1" title="關閉">✕</button></div>' +
+  return '<div class="rtphd"><b>' + esc(name) + '</b><span class="rtplab"></span><button class="rtpx" data-rtpclose="1" title="關閉">✕</button></div>' +
     table('f') + table('c') +
     '<details class="rtphelp"><summary>說明</summary><p>同一個子產業，兩張表都依營收由小到大排；點欄名可以排序，點一列開那一檔的個股頁。兩張表各自按「選擇指標」勾要看的數據，勾選結果記在這台電腦。</p>' +
     '<p>營收、毛利率、營業利益率、稅後淨利率、EPS、營運槓桿只用財報數字：當季＝同組多數公司已公布的最新一季單季財報，近四季＝最近四季加總，近一年＝最近一個完整年度。稅後淨利率用母公司淨利。</p>' +
@@ -15772,6 +15788,7 @@ function refresh(){
   else if (view === 'picksys') renderPicksys();
   else if (view === 'rot') renderRot();
   else renderRank();
+  document.body.classList.toggle('rotpg', view === 'rot');   // 2026-11-30 使用者：產業觀測這一頁的底色用淡藍色
   renderOrphans();
 }
 // 選股系統分頁＝美股版今日訊號（2026-11-04 使用者選 A：版面照今日訊號，用選股系統的美股資料自己畫，取代原本嵌進來的同事網頁）。
