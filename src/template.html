@@ -1747,6 +1747,7 @@ body.rotpg{background:#EAF2F7}
 /* 6. 點開的子產業列固定在大盤列下面（捲動公司時一直看得到） */
 .rottb tbody tr.rtsec.rtop td{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px));z-index:2;box-shadow:0 2px 0 rgba(4,41,62,.08)}
 .rottb tbody tr.rtsec.rtop td:first-child{z-index:3}
+.rottb th[data-rtk="w"] .rtwf{margin-left:0;margin-right:4px}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15432,7 +15433,7 @@ function renderRot(){
     return '<option value="' + esc(o[0]) + '"' + (ROT.g === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
   // 領先期數（2026-11-30 使用者：欄名可以排序，也可以選 0/4～4/4 篩選）：下拉放在欄名裡
   var cnt = function(f){ return all.filter(function(r){ return (!ROT.g || r.gn === ROT.g) && (f < 0 || (r.wn === nP && r.w === f)); }).length; };
-  var fo = [[-1, '全部']];
+  var fo = [[-1, '領先期數：全部']];
   for (var f = nP; f >= 0; f--) fo.push([f, f + '/' + nP]);
   var wsel = '<select class="rtwf" data-rtfs="1" title="只看領先幾期的子產業">' + fo.map(function(o){
     return '<option value="' + o[0] + '"' + (ROT.f === o[0] ? ' selected' : '') + '>' + o[1] + '（' + cnt(o[0]) + '）</option>'; }).join('') + '</select>';
@@ -15446,7 +15447,7 @@ function renderRot(){
     // 欄位順序＝產業觀測（企業數併在裡面）> 當日 > 5日 > 10日 > 20日 > 領先期數 > 比較圖
     '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + th('name', '<i class="mkico trend"></i>子產業', 1).replace('</th>', '<span class="rthx">' + gsel + per + '</span></th>') +
     cols.map(function(c){ return th(c[0], c[1]); }).join('') +
-    th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace('</th>', wsel + '</th>') +
+    th('w', '', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace('<i class="tsi">', wsel + '<i class="tsi">') +   // 2026-11-30 使用者：欄名「領先期數」四個字拿掉，只留下拉（第一個選項寫領先期數）
     '<th class="rtcmph"><button class="rtcmpb" data-rtcmp="1">比較圖' + (nSel ? '（' + nSel + '）' : '') + '</button></th></tr>' + mkRow + '</thead><tbody>';
   rows.forEach(function(r){
     var op = !!ROT.open[r.name];
