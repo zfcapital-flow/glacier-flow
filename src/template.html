@@ -546,7 +546,7 @@ svg.favrs .g{stroke:#0c2443;stroke-width:1.7}svg.favrs .me{stroke:#12A5B8;stroke
 .favtb .fgi{font-style:normal;font-weight:400;margin-left:6px;opacity:.85;cursor:help}
 .favtb thead tr.favgrp .favrn{display:inline-flex;margin:0;background:#fff;border-radius:999px;padding:2px;gap:2px;vertical-align:middle}
 .favtb thead tr.favgrp .favrn b{border:0;background:none;color:#4B3D27;font-size:13px;line-height:1.6;padding:1px 14px}
-.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb td.nm{white-space:nowrap}   /* 2026-11-30 使用者：自選清單股票名稱不換行 */.favtb thead tr.favgrp .favrx{margin-left:12px;padding:2px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#3D2F1C;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
+.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb td.nm{white-space:nowrap}.favtb td.nm,.favtb thead tr:not(.favgrp) th:nth-child(1){width:auto;max-width:none;min-width:6.5em}.favtb td.favsec{white-space:nowrap!important}.favtb td.favsec,.favtb thead tr:not(.favgrp) th:nth-child(2){width:auto;max-width:none;min-width:230px}.favtb td.favsec a,.favtb td.favsec .sjp{white-space:nowrap!important;display:inline}.favtb td.favsec wbr{display:none}   /* 2026-11-30 使用者：自選清單股票名稱、子產業都不換行（每列一樣高），第一欄寬度跟著名稱撐開（原本固定 6.5em 會被切掉） */.favtb thead tr.favgrp .favrx{margin-left:12px;padding:2px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#3D2F1C;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
 .favtb thead tr.favgrp + tr th{background:#F7F2EC!important;color:#4B3D27}   /* 2026-11-09 使用者：金色太黃 → 三選一挑 A：上排＝網站表頭米色、下排更淡 */
 .favtb td.favr3{cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}.favtb td.favr3:hover{background:var(--surface-hover)}
 .favtb td.favr3 b.up{color:var(--rise)}.favtb td.favr3 b.down{color:var(--fall)}
@@ -1777,6 +1777,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb .rtcmpx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:12px;line-height:20px;cursor:pointer;padding:0}
 .rottb .rtcmpx:hover{background:#fff;color:var(--frame)}
 #rtdtools{margin-left:auto;display:inline-flex;gap:8px}
+.rottb th .rthx .rtper{margin-left:14px}   /* 2026-11-30 使用者：四個勾選稍微往右，跟產業下拉拉開一點 */
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
