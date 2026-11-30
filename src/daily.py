@@ -207,6 +207,14 @@ def main(argv: list) -> int:
             print(f"  檢查最近 {TWSE_BACK} 個平日，已快取的會跳過。")
             print("")
             twse.main(["--back", str(TWSE_BACK)])
+            # 2026-11-30：21 點後那一輪（21:40），最新一天的上市成交量再對一次（收盤後的鉅額交易晚上才併進總量，16 點多抓的會少）。
+            # 跟對內版同一套（twse.refresh_vol），兩邊的成交量才一致
+            from datetime import datetime as _dtv
+            if _dtv.now().hour >= 21:
+                try:
+                    twse.refresh_vol(twse.available()[-1])
+                except Exception as e:                                   # noqa: BLE001
+                    print(f"  [注意] 成交量複查失敗（{e}），沿用下午抓的。")
             # 開高低收（K 線、大盤觀測「站上均線比例／MMTH」）。補最近 10 個平日、已抓過的跳過。
             # data/_ohlc 有進倉庫，雲端也有歷史，照常抓。
             try:

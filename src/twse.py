@@ -530,12 +530,53 @@ def index_backfill() -> int:
     return 0
 
 
+def refresh_vol(d: str) -> int:
+    """晚上再對一次上市的成交量／成交金額（對內版 2026-11-20 起就有；2026-11-30 搬到對外版，兩邊資料才會一樣）。
+    16:00 多抓的時候法人已出齊，程式就當這天完整、不再重抓；但收盤後的鉅額交易（最晚到 17:00 左右）
+    證交所晚上才併進當天總量 → 11/09、11/10、11/16 各約 26 檔大型股量少 1～5%（11/16 台積電少 4.6%）。
+    只打 MI_INDEX 一個端點、只改 data/_twse 的 [7]成交金額 [8]成交股數 與 data/_ohlc 的成交張數，不動價格與法人。回傳改了幾檔。"""
+    p = OUT_DIR / f"{d}.json"
+    if not p.exists():
+        return 0
+    px = parse_mi(get(MI.format(d=d.replace("-", ""))))
+    if len(px) < 900:                                     # 抓不到或不完整：不動
+        log(f"  {d} 成交量複查：證交所回應不完整（{len(px)} 檔），略過")
+        return 0
+    rec = json.loads(p.read_text(encoding="utf-8"))
+    st, n = rec.get("stocks") or {}, 0
+    oh_p = OUT_DIR.parent / "_ohlc" / f"{d}.json"
+    oh = json.loads(oh_p.read_text(encoding="utf-8")) if oh_p.exists() else {}
+    n_oh = 0
+    for sid, x in px.items():
+        r = st.get(sid)
+        if r and len(r) >= 9 and (r[7] != x["amt"] or r[8] != x["vol"]):
+            r[7], r[8] = x["amt"], x["vol"]
+            n += 1
+        o = oh.get(sid)
+        if o and len(o) >= 5 and o[4] != round(x["vol"] / 1000):
+            o[4] = round(x["vol"] / 1000)
+            n_oh += 1
+    if n:
+        p.write_text(json.dumps(rec, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if n_oh:
+        oh_p.write_text(json.dumps(oh, separators=(",", ":")), encoding="utf-8")
+    log(f"  {d} 成交量複查：法人檔更新 {n} 檔、K 線檔更新 {n_oh} 檔" if n or n_oh else f"  {d} 成交量複查：沒有變動")
+    return n + n_oh
+
+
 def main(argv: list) -> int:
     def dates_in(args):
         return [a for a in args if len(a) == 10 and a.count("-") == 2 and not a.startswith("-")]
 
     if "--index-backfill" in argv:
         return index_backfill()
+
+    if "--refresh-vol" in argv:                           # python src/twse.py --refresh-vol 2026-11-09 2026-11-16
+        for k, d in enumerate(dates_in(argv) or available()[-1:]):
+            if k:
+                time.sleep(GAP)
+            refresh_vol(d)
+        return 0
 
     if "--verify" in argv:
         d = dates_in(argv)

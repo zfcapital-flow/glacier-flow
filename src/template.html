@@ -1842,6 +1842,20 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .pkhome.pkfit{bottom:62px;display:inline-flex;align-items:center;justify-content:center;padding:5px 7px}
 /* 2026-11-30 使用者：漏斗移到領先期數文字前面 */
 .rottb th[data-rtk="w"] .rtfw{margin:0 6px 0 0}
+/* 2026-11-30 使用者：表頭最右邊「ⓘ 說明」＋展開的說明區 */
+.rottb thead .rthelpb{margin-left:6px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;vertical-align:middle}
+.rottb thead .rthelpb:hover,.rottb thead .rthelpb.on{background:#fff;color:var(--frame)}
+.rottb thead .rtcmpb{min-width:0;width:auto;padding:3px 10px}
+.rottb th.rtcmph,.rottb td.rtck{width:144px;min-width:144px;max-width:144px;padding-right:6px;white-space:nowrap}
+@media(min-width:1560px){.rottb th.rtcmph,.rottb td.rtck{width:196px;min-width:196px;max-width:196px;padding-right:36px}}
+.rottb thead tr.rthelp td{position:static;background:#F4F8FA;border-bottom:1px solid var(--border);padding:12px 20px;text-align:left;white-space:normal}
+.rthelpbox{display:grid;gap:8px;font-size:14.5px;line-height:1.7;color:var(--text);max-width:1100px}
+.rthelpbox b{color:var(--frame)}
+.rottb thead .rtcmpb{padding:3px 8px}.rottb thead .rthelpb{margin-left:4px;padding:3px 8px}
+@media(max-width:600px){.rottb th.rtcmph{white-space:nowrap!important}}
+/* 說明區不要跟著表格一起左右捲：寬度、位置由 rotHelpFit() 對齊目前看得到的範圍 */
+.rottb thead tr.rthelp td:first-child{position:static}
+@media(max-width:600px){.rthelpbox{font-size:14px}.rottb thead tr.rthelp td{padding:12px}}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15707,7 +15721,7 @@ function renderRot(){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
       return on ? th(c[0], ck + c[1]) : '<th class="rtoff">' + ck + c[1] + '</th>';
     }).join('') +
-    '<th class="rtcmph">' + rotCmpHTML() + '</th></tr>' + mkRow + '</thead><tbody>';
+    '<th class="rtcmph">' + rotCmpHTML() + '</th></tr>' + rotHelpHTML() + mkRow + '</thead><tbody>';
   rows.forEach(function(r){
     var op = !!ROT.open[r.name];
     h += '<tr class="rtsec' + (op ? ' rtop' : '') + '"><td class="l rtnm"><button class="rtarr" data-rtx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
@@ -15737,11 +15751,35 @@ function renderRot(){
   if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px');
   var mr = tb && tb.querySelector('thead tr.rtmkt');
   if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
+  if (ROT_HELP) rotHelpFit();
 }
 // 比較圖按鈕；有勾選時右邊多一個 ✕ 一次清掉（2026-11-30 使用者）
 function rotCmpHTML(){
   var n = Object.keys(ROT.sel).length + Object.keys(ROT.ss).length;
-  return '<button class="rtcmpb" data-rtcmp="1">比較圖' + (n ? '（' + n + '）' : '') + '</button>' + (n ? '<button class="rtcmpx" data-rtcmpclr="1" title="清除比較圖的勾選">✕</button>' : '');
+  return '<button class="rtcmpb" data-rtcmp="1">比較圖' + (n ? '（' + n + '）' : '') + '</button>' + (n ? '<button class="rtcmpx" data-rtcmpclr="1" title="清除比較圖的勾選">✕</button>' : '') +
+    '<button class="rthelpb' + (ROT_HELP ? ' on' : '') + '" data-rthelp="1" title="領先期數怎麼算">ⓘ 說明</button>';   // 2026-11-30 使用者：最右邊加說明
+}
+// 2026-11-30 使用者：「ⓘ 說明」展開的說明區（表頭下面、大盤列上面）；開關記在瀏覽器（登入時跟著帳號同步）
+var ROT_HELP = (function(){ try { return localStorage.getItem('glacier_rot_help') === '1'; } catch (e) { return false; } })();
+// 說明區對齊表格目前看得到的那一段（手機上表格會左右捲，說明文字不要跟著跑出畫面）
+function rotHelpFit(){
+  var w = document.querySelector('#view .rtwrap'), bx = w && w.querySelector('.rthelpbox');
+  if (!bx) return;
+  var td = bx.parentNode, pl = parseFloat(getComputedStyle(td).paddingLeft) || 0;
+  bx.style.width = Math.max(200, Math.min(1100, w.clientWidth - pl * 2)) + 'px';
+  bx.style.marginLeft = w.scrollLeft + 'px';
+  if (!w._rthf){ w._rthf = 1; w.addEventListener('scroll', function(){ if (ROT_HELP) rotHelpFit(); }, {passive: true}); }
+}
+window.addEventListener('resize', function(){ if (typeof view !== 'undefined' && view === 'rot' && ROT_HELP) rotHelpFit(); });
+function rotHelpHTML(){
+  return '<tr class="rthelp"' + (ROT_HELP ? '' : ' hidden') + '><td colspan="' + (ROT_COLS.length + 3) + '"><div class="rthelpbox">' +
+    '<div><b>子產業領先期數</b>：在上方勾選的比較區間裡（當日、5日、10日、20日），子產業的漲跌幅<b>高於同期間大盤（加權指數）</b>的有幾個。子產業的漲跌幅是它所有成分股的平均。' +
+      '例：四個區間都勾、其中三個贏大盤 → 3/4；只勾兩個區間時，分母就是 2。</div>' +
+    '<div><b>企業領先期數</b>（展開子產業後，每家公司那一格）：同樣在勾選的區間裡，這家公司的漲跌幅<b>同時高於所屬子產業、也高於大盤</b>的有幾個，只贏其中一個不算。' +
+      '例：5日漲 8%、子產業 5%、大盤 3% → 這一期算領先。</div>' +
+    '<div><b>顏色</b>：子產業列淺藍底＝這一期贏大盤，期數膠囊越深、領先越多期；公司列米色底＝這一期同時贏子產業和大盤，期數膠囊用金色，越深越多期。</div>' +
+    '<div><b>篩選與排序</b>：「領先期數」前面的漏斗可以只看某個期數（例如只看 4/4）；預設依領先期數由多到少排，期數一樣時依當日漲跌排。</div>' +
+    '</div></td></tr>';
 }
 function rotCmpPaint(){ var h = document.querySelector('#view .rottb th.rtcmph'); if (h) h.innerHTML = rotCmpHTML(); }
 // 全部展開／全部收合：放在日期那一行最右邊，只有產業觀測頁顯示
@@ -15954,6 +15992,14 @@ document.addEventListener('click', function(e){
   var al0 = t.closest('#rtdtools [data-rtall]');
   if (al0 && view === 'rot'){ ROT.open = {}; if (al0.getAttribute('data-rtall') === '1') (D.sectors || []).forEach(function(z){ ROT.open[z.name] = 1; }); renderRot(); return; }
   if (view !== 'rot' || !t.closest('#view')) return;
+  if (t.closest('[data-rthelp]')){
+    ROT_HELP = !ROT_HELP;
+    try { localStorage.setItem('glacier_rot_help', ROT_HELP ? '1' : '0'); } catch (er) {}
+    var hr0 = document.querySelector('#view .rottb tr.rthelp'); if (hr0) hr0.hidden = !ROT_HELP;
+    var hb0 = document.querySelector('#view .rottb [data-rthelp]'); if (hb0) hb0.classList.toggle('on', ROT_HELP);
+    if (ROT_HELP) rotHelpFit();
+    return;
+  }
   if (t.closest('[data-rtcmpclr]')){ ROT.sel = {}; ROT.ss = {}; renderRot(); return; }
   if (t.closest('[data-rtfun]')){ ROT_FOPEN = !ROT_FOPEN; renderRot(); return; }
   var fv = t.closest('[data-rtfv]');
