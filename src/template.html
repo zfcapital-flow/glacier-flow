@@ -1818,6 +1818,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb th .rthx .rtwsel option{font-weight:400;text-align:left}
 /* 2026-11-30 使用者：右半邊往中間移、別擠在右邊 → 寬螢幕時數字欄放寬、比較圖欄右邊多留空 */
 @media(min-width:1560px){.rottb tr > :nth-child(n+3):nth-child(-n+6){width:128px;min-width:128px;max-width:128px}.rottb tr > :nth-child(2){width:164px;min-width:164px;max-width:164px}.rottb th.rtcmph,.rottb td.rtck{width:176px;min-width:176px;max-width:176px;padding-right:48px}}
+/* 2026-11-30 使用者：連點收合時不要把文字選成藍色；自選清單的子產業可以點（有產業觀測的帳號） */
+.rottb tbody tr.rtsec,.rottb tbody tr.rtstk{-webkit-user-select:none;user-select:none}
+.favtb td.favsec[data-rotgo]{cursor:pointer}.favtb td.favsec[data-rotgo]:hover .psecx{color:var(--frame,#0C2443);text-decoration:underline!important;text-underline-offset:3px}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -6078,7 +6081,7 @@ function alsoGroupsHTML(id, prim){
   if (!order.length) return '';
   return '<span class="palso">也屬於</span>' + order.map(function(p){
     var sup = typeof supOf === 'function' ? supOf(p) : '';
-    return '<button class="pchip psecx palsochip" data-secjump="' + esc(p) + '" title="到產業輪動看這一組">' +
+    return '<button class="pchip psecx palsochip" data-secjump="' + esc(p) + '" title="到產業觀測看這一組">' +
       (sup && sup !== '其他' ? '<em>' + esc(sup) + ' ›</em> ' : '') + esc(p) +
       (by[p].length ? '<i>（' + by[p].map(esc).join('、') + '）</i>' : '') + '</button>';
   }).join('');
@@ -8499,7 +8502,7 @@ function otherPicks(date){
 // 外層 tr 的「點列開面板」碰到 <a> 會放行（見 #view 的捕獲階段委派）
 function secJumpHTML(sec){
   // 每一段包成 .sjp（不斷字），段落之間的「｜」後面可以換行：窄的表格（今天量大強漲／消失並排）只在｜換行，不會把字切斷
-  return sec && sec !== '未分類' ? '<a class="psecx scseclink" data-secjump="' + esc(sec) + '" title="到產業輪動看這一組">' +
+  return sec && sec !== '未分類' ? '<a class="psecx scseclink" data-secjump="' + esc(sec) + '" title="到產業觀測看這一組">' +
     sec.split('｜').map(function(s){ return '<span class="sjp">' + esc(s) + '</span>'; }).join('｜<wbr>') + '</a>' : '—';
 }
 function otherBoxHTML(date){
@@ -10894,7 +10897,7 @@ function scanSecHTML(){
         [r.va, r.vr].map(function(v){
           return '<td>' + (v == null ? '<span class="zero">—</span>' : '<b class="' + (v >= VOL_X ? 'up' : '') + '">' + v.toFixed(1) + ' 倍</b>') + '</td>'; }).join('') +
         '<td class="l">' + (SCAN_TAB === 'vm' ? '<em class="gwsg vmlv vm' + x.lv + (x.st ? '' : ' vmdn') + '" title="' + (x.st ? '上漲中' : '沒漲或下跌中') + '">' + x.lv + (x.lv >= 5 ? ' 倍以上' : ' 倍') + (x.st ? '' : '・跌') + '</em>' : x.st === 1 ? '<em class="gwsg">成立</em>' : x.st === 0.5 ? '<em class="gwsg scmay">可能</em>' : '<span class="zero">已回落</span>') + '</td>' +
-        '<td class="l gwg">' + (sec && sec !== '未分類' ? '<a class="psecx scseclink" data-secjump="' + esc(sec) + '" title="到產業輪動看這一組">' + esc(sec) + '</a>' : '—') +
+        '<td class="l gwg">' + (sec && sec !== '未分類' ? '<a class="psecx scseclink" data-secjump="' + esc(sec) + '" title="到產業觀測看這一組">' + esc(sec) + '</a>' : '—') +
           (function(){ var g = secOf(x); return SCAN_SORT.k === 'sec' && g && secN[g] >= 2 ? ' <em class="scsn">' + (SCAN_SECLV === 'top' ? esc(g) + ' ' : '') + secN[g] + ' 檔</em>' : ''; })() + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   return h + tbl + '</div>';   // 爆量專區 2026-11-03 起也只有一張表（量先價後專區併進來，vmZoneHTML 不再用）
@@ -10925,7 +10928,7 @@ function vmGroupHTML(id, G){
   var z = secOfStock(id);
   if (!z || z === '未分類') return '<span class="zero">—</span>';
   var g = G[z];
-  return '<a class="psecx scseclink" data-secjump="' + esc(z) + '" title="到產業輪動看這一組">' + esc(z) + '</a>' +
+  return '<a class="psecx scseclink" data-secjump="' + esc(z) + '" title="到產業觀測看這一組">' + esc(z) + '</a>' +
     (g ? '<span class="vmgrs">同組量增 <b class="' + (g.vm.length >= 3 ? 'up' : '') + '">' + g.vm.length + '</b>／' + g.n + ' 檔' +
       (g.shx == null ? '' : '・佔比 <b class="' + (g.shx >= 1.3 ? 'up' : g.shx <= 0.77 ? 'down' : '') + '">×' + g.shx.toFixed(2) + '</b>') +
       (g.res ? ' <em class="heatbadge">共振</em>' : '') + '</span>' : '');
@@ -12000,7 +12003,7 @@ function bindSignal(){
   [].forEach.call(document.querySelectorAll('[data-fgo]'), function(c){
     c.onclick = function(e){
       if (e.target.closest && e.target.closest('[data-sid]')) return;
-      // 2026-11-04 今日訊號的族群列表拿掉了 → 點小卡改到產業輪動看這一組（同 data-gosec）
+      // 2026-11-04 今日訊號的族群列表拿掉了 → 點小卡改到產業觀測看這一組（同 data-gosec）
       entryFocus = c.getAttribute('data-fgo');
       entrySrc = 'sector'; entrySup = ''; entryPar = ''; view = 'entry';
       [].forEach.call(document.querySelectorAll('.tab'), function(o){
@@ -15836,6 +15839,14 @@ document.addEventListener('click', function(e){
   if (stb){ rotStarToggle(stb.getAttribute('data-rtstar')); renderRot(); return; }
   var fvb = t.closest('[data-rtfav]');
   if (fvb){ favToggle(fvb.getAttribute('data-rtfav')); renderRot(); return; }
+  // 2026-11-30 使用者：展開後點個股列的空白處（不是股名、數字、星號）＝收合所屬子產業
+  var sbk = (t.tagName === 'TD' || t.tagName === 'TR') && t.closest('#view .rottb tbody tr.rtstk');
+  if (sbk){
+    var up = sbk.previousElementSibling;
+    while (up && !up.classList.contains('rtsec')) up = up.previousElementSibling;
+    var ux = up && up.querySelector('[data-rtx]');
+    if (ux){ delete ROT.open[ux.getAttribute('data-rtx')]; renderRot(); return; }
+  }
   var sid = t.closest('[data-rtsid]');
   if (sid){ PANEL.open(sid.getAttribute('data-rtsid'), '量價型態'); return; }   // 2026-11-30 使用者：點公司直接看量價（股價圖）
   var x = t.closest('[data-rtx]');
@@ -15929,6 +15940,25 @@ document.addEventListener('drop', function(e){
   if (ROT_PEER) rotPeerOpen(ROT_PEER);
 });
 document.addEventListener('dragend', function(){ ROT_DRAG = null; [].forEach.call(document.querySelectorAll('#rtpmodal .rtdragging,#rtpmodal .rtdragover'), function(x){ x.classList.remove('rtdragging', 'rtdragover'); }); });
+// 2026-11-30 使用者：自選清單點子產業 → 直接跳到產業觀測、展開那一組（只有看得到產業觀測的帳號）
+function rotFavSec(t){
+  var td = view === 'fav' && ROT_OK === true && t && t.closest && t.closest('#view .favtb td.favsec');
+  var a = td && td.querySelector('[data-secjump]');
+  return a ? [td, a.getAttribute('data-secjump')] : null;
+}
+document.addEventListener('click', function(e){
+  var r = rotFavSec(e.target);
+  if (!r) return;
+  e.preventDefault(); e.stopPropagation();
+  var tb = document.querySelector('#tabs .tab[data-v="rot"]');
+  if (!tb) return;
+  tb.click();
+  setTimeout(function(){ rotFind(r[1]); }, 30);
+}, true);
+document.addEventListener('mouseover', function(e){
+  var r = rotFavSec(e.target);
+  if (r && !r[0].hasAttribute('data-rotgo')){ r[0].setAttribute('data-rotgo', '1'); r[0].title = '到產業觀測看這一組'; }
+});
 function refresh(){
   viewHash();
   recompute();
