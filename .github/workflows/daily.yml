@@ -1,20 +1,30 @@
 # 對外版：每日更新。抓資料 → 建置 → 推到 Cloudflare Pages（有 CLOUDFLARE_API_TOKEN 才上架）→ 資料存回倉庫。
 #
-# 對外版只看盤前、盤後（2026-11-11 使用者：08:00／16:00／18:00／21:40；時間是 UTC，台灣 = UTC+8；GitHub 的排程常晚 5～30 分鐘才開始）：
-#   08:00  盤前：美股收盤、費半、站上均線比例（重大新聞、政策專區由 news.yml 每小時抓）
-#   16:00  盤後：收盤價（約 15:40）、選股結果（約 15:00）
-#   18:00  盤後：三大法人（約 17:45）
-#   21:40  晚上：融資融券、融資維持率（約 21:00）；週五順便抓本週集保
+# 對外版只看盤前、盤後（2026-11-30 使用者：對外版改成抓資料的主力、盡量提早 → 08:00／15:30／17:30／21:10；cron 是 UTC，台灣 = UTC+8）：
+#   08:00  盤前：美股收盤、費半、站上均線比例（重大新聞、政策專區由 news.yml 每 2 小時抓）
+#   15:30  盤後：收盤價（約 14:30～15:00）、大盤／櫃買／期貨、三大法人全市場總表（約 15:00）、選股結果
+#   17:30  盤後：個股三大法人（上市約 16:15～17:45、上櫃稍晚；上櫃還沒出就先收半天份，下一輪補）
+#   21:10  晚上：融資融券、融資維持率（約 20:40～21:00）、鉅額交易併進成交量；週五順便抓本週集保
+# 準時觸發：GitHub 自己的排程每天都晚 50～60 分鐘，所以由 Cloudflare 的定時程式（cf_cron/，見 cron_worker.yml）
+# 在上面這四個時間準時呼叫 workflow_dispatch（source=cf）。下面的 schedule 留著當備援：同一個時段準時那次已經成功就跳過。
 # 每次都是完整的 daily.py：已抓過的會跳過，晚一點跑也會補齊，不會缺日子。
 name: 每日更新
 
 on:
   schedule:
     - cron: '0 0 * * 1-5'    # 08:00 美股收盤、前一晚資料
-    - cron: '0 8 * * 1-5'    # 16:00 收盤價（約 15:40）、選股結果（約 15:00）
-    - cron: '0 10 * * 1-5'   # 18:00 三大法人（約 17:45）
-    - cron: '40 13 * * 1-5'  # 21:40 融資融券（約 21:00）
+    - cron: '30 7 * * 1-5'   # 15:30 收盤價、大盤／櫃買／期貨、三大法人總表
+    - cron: '30 9 * * 1-5'   # 17:30 個股三大法人
+    - cron: '10 13 * * 1-5'  # 21:10 融資融券、鉅額交易成交量
   workflow_dispatch:
+    inputs:
+      source:
+        description: 'cf＝Cloudflare 準時觸發（備援排程看到這個成功過就跳過）'
+        required: false
+        default: ''
+        type: string
+
+run-name: 每日更新${{ inputs.source == 'cf' && '（準時）' || '' }}
 
 # 跟每週集保共用同一組：一次只跑一個，不會兩個同時改資料、互相蓋掉
 concurrency:
@@ -23,9 +33,31 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
+  # 備援排程：同一個時段（最近 100 分鐘內）Cloudflare 準時觸發的那次已經成功，就不再跑一次（省 Actions 時數）
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.dup.outputs.skip }}
+    steps:
+      - id: dup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip=0
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            since=$(date -u -d '-100 minutes' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/daily.yml/runs?event=workflow_dispatch&status=success&created=%3E${since}"                   --jq '[.workflow_runs[] | select(.display_title | contains("準時"))] | length' || echo 0)
+            if [ "${n:-0}" -gt 0 ]; then skip=1; echo "準時那次已經跑過，這次跳過"; fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
   run:
+    needs: check
+    if: needs.check.outputs.skip != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
