@@ -546,7 +546,7 @@ svg.favrs .g{stroke:#0c2443;stroke-width:1.7}svg.favrs .me{stroke:#12A5B8;stroke
 .favtb .fgi{font-style:normal;font-weight:400;margin-left:6px;opacity:.85;cursor:help}
 .favtb thead tr.favgrp .favrn{display:inline-flex;margin:0;background:#fff;border-radius:999px;padding:2px;gap:2px;vertical-align:middle}
 .favtb thead tr.favgrp .favrn b{border:0;background:none;color:#4B3D27;font-size:13px;line-height:1.6;padding:1px 14px}
-.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb td.nm{white-space:nowrap}.favtb td.nm,.favtb thead tr:not(.favgrp) th:nth-child(1){width:auto;max-width:none;min-width:6.5em}.favtb td.favsec{white-space:nowrap!important}.favtb td.favsec,.favtb thead tr:not(.favgrp) th:nth-child(2){width:auto;max-width:none;min-width:230px}.favtb td.favsec a,.favtb td.favsec .sjp{white-space:nowrap!important;display:inline}.favtb td.favsec wbr{display:none}   /* 2026-11-30 使用者：自選清單股票名稱、子產業都不換行（每列一樣高），第一欄寬度跟著名稱撐開（原本固定 6.5em 會被切掉） */.favtb thead tr.favgrp .favrx{margin-left:12px;padding:2px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#3D2F1C;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
+.favtb thead tr.favgrp .favrn b.on{background:#4B3D27;color:#fff}.favtb td.nm{white-space:nowrap}.favtb td.nm,.favtb thead tr:not(.favgrp) th:nth-child(1){width:auto;max-width:none;min-width:6.5em}.favtb td.favsec{white-space:nowrap!important}.favsrch,.favadd{position:relative}.favsug{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:240px;z-index:50;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 24px rgba(12,36,67,.14);padding:4px;text-align:left}.favsi{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:14.5px}.favsi:hover{background:var(--row-alt)}.favsi span{color:var(--text-dim);font-size:13px}.favsi em{margin-left:auto;font-style:normal;font-size:12px;color:#98713B}.favtb th.favdrg{cursor:grab}.favtb th.favdragging{opacity:.45}.favtb th.favdragover{box-shadow:inset 3px 0 0 #155766}.favtb td.favsec,.favtb thead tr:not(.favgrp) th:nth-child(2){width:auto;max-width:none;min-width:230px}.favtb td.favsec a,.favtb td.favsec .sjp{white-space:nowrap!important;display:inline}.favtb td.favsec wbr{display:none}   /* 2026-11-30 使用者：自選清單股票名稱、子產業都不換行（每列一樣高），第一欄寬度跟著名稱撐開（原本固定 6.5em 會被切掉） */.favtb thead tr.favgrp .favrx{margin-left:12px;padding:2px 12px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#3D2F1C;white-space:nowrap;vertical-align:middle}.favtb thead tr.favgrp .favrx b{font-weight:700}.favtb thead tr.favgrp .favrx b.up{color:var(--rise)}.favtb thead tr.favgrp .favrx b.down{color:var(--fall)}
 .favtb thead tr.favgrp + tr th{background:#F7F2EC!important;color:#4B3D27}   /* 2026-11-09 使用者：金色太黃 → 三選一挑 A：上排＝網站表頭米色、下排更淡 */
 .favtb td.favr3{cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}.favtb td.favr3:hover{background:var(--surface-hover)}
 .favtb td.favr3 b.up{color:var(--rise)}.favtb td.favr3 b.down{color:var(--fall)}
@@ -1778,6 +1778,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb .rtcmpx:hover{background:#fff;color:var(--frame)}
 #rtdtools{margin-left:auto;display:inline-flex;gap:8px}
 .rottb th .rthx .rtper{margin-left:14px}   /* 2026-11-30 使用者：四個勾選稍微往右，跟產業下拉拉開一點 */
+.rottb tr.rtmkt td{font-size:18px} .rottb tr.rtmkt td.l > b:first-child{font-size:15.5px;padding:2px 10px} .rottb tr.rtmkt .rtsid{font-size:15px;margin-left:8px}   /* 2026-11-30 使用者：大盤列字體放大 */
+#rtpmodal th[data-rtpdk]{cursor:grab} #rtpmodal th.rtdragging{opacity:.45} #rtpmodal th.rtdragover{box-shadow:inset 3px 0 0 var(--zc,#155766)}
+.rottb tr.rtsec .rtv.rtbeat{background:#DCE9EE}   /* 2026-11-30 使用者：子產業強過大盤的底色改成跟 1/4 色塊同色 */
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -4742,7 +4745,7 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
-TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['rot', '產業觀測'], ['info', '最新資訊']];   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容）   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
+TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rot', '產業觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊']];   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容），放在大盤觀測後面   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
 // 個股動態＝同一個排行頁（view 仍是 rank），只是 rkMode 固定個股別；分頁按鈕用 rankstk 分辨
 function tabKey(){ return view === 'rank' && rkMode !== 'sector' ? 'rankstk' : (isFlowView(view) ? 'flow' : view); }   // 2026-11-11 使用者：原本的指標篩選（I）移除，II 改名指標篩選
 view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
@@ -6832,6 +6835,45 @@ function bindFav(){
   };
   if (ab) ab.onclick = add;
   if (inp) inp.onkeydown = function(e){ if (e.key === 'Enter') add(); };
+  // 2026-11-30 使用者：加入股票打字時要有建議清單（代號開頭相符或名稱包含，最多 8 檔；點一下加入）
+  if (inp){
+    var sug = document.createElement('div'); sug.className = 'favsug'; sug.style.display = 'none';
+    inp.parentNode.appendChild(sug);
+    var sugPaint = function(){
+      var q = (inp.value || '').trim().toUpperCase().replace(/臺/g, '台');
+      if (!q){ sug.style.display = 'none'; return; }
+      inUniverse('');
+      var L = Object.keys(_uni).filter(function(i){ return isTwCode(i); }).map(function(i){ return [i, String(stockName(i) || '')]; })
+        .filter(function(x){ return x[0].indexOf(q) === 0 || x[1].toUpperCase().replace(/臺/g, '台').indexOf(q) >= 0; })
+        .sort(function(a, b){ return (a[0] === q ? -1 : 0) - (b[0] === q ? -1 : 0) || (a[0].indexOf(q) === 0 ? -1 : 1) - (b[0].indexOf(q) === 0 ? -1 : 1) || a[0].localeCompare(b[0]); }).slice(0, 8);
+      sug.innerHTML = L.map(function(x){ return '<div class="favsi" data-favsi="' + esc(x[0]) + '"><b>' + esc(x[1]) + '</b><span>' + esc(x[0]) + '</span>' + (favHas(x[0]) ? '<em>已加入</em>' : '') + '</div>'; }).join('');
+      sug.style.display = L.length ? '' : 'none';
+    };
+    inp.addEventListener('input', sugPaint);
+    inp.addEventListener('blur', function(){ setTimeout(function(){ sug.style.display = 'none'; }, 150); });
+    sug.addEventListener('mousedown', function(e){
+      var it = e.target.closest && e.target.closest('[data-favsi]');
+      if (!it) return;
+      e.preventDefault(); inp.value = it.getAttribute('data-favsi'); sug.style.display = 'none'; add();
+    });
+  }
+  // 2026-11-30 使用者：觀測項目欄可以拖拉換位置（電腦滑鼠），順序存在這台瀏覽器
+  var favDrag = null;
+  [].forEach.call(document.querySelectorAll('#view .favtb thead th[data-favsk^="o_"]'), function(th){
+    th.setAttribute('draggable', 'true'); th.classList.add('favdrg');
+    th.ondragstart = function(e){ favDrag = th.getAttribute('data-favsk').slice(2); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', favDrag); } catch (er) {} th.classList.add('favdragging'); };
+    th.ondragover = function(e){ if (!favDrag) return; e.preventDefault(); th.classList.add('favdragover'); };
+    th.ondragleave = function(){ th.classList.remove('favdragover'); };
+    th.ondragend = function(){ favDrag = null; th.classList.remove('favdragging'); };
+    th.ondrop = function(e){
+      e.preventDefault(); th.classList.remove('favdragover');
+      if (!favDrag) return;
+      var to = th.getAttribute('data-favsk').slice(2), a = favObsGet().filter(function(k){ return k !== favDrag; }), i = a.indexOf(to);
+      var r = th.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
+      a.splice(i < 0 ? a.length : i + (after ? 1 : 0), 0, favDrag); favDrag = null;
+      favObsPut(a); favObsRerender();
+    };
+  });
   [].forEach.call(document.querySelectorAll('#view [data-favrm]'), function(b){
     b.onclick = function(){ favToggle(b.getAttribute('data-favrm')); };
   });
@@ -6870,9 +6912,7 @@ function bindFav(){
       c.onchange = function(){
         var a = favObsGet(), k = c.getAttribute('data-favobs'), j = a.indexOf(k);
         if (c.checked && j < 0){
-          var ord = FAV_OBS.map(function(o){ return o.k; });
-          a.push(k);
-          a.sort(function(x, z){ var dx = FAV_OBS_DEF.indexOf(x), dz = FAV_OBS_DEF.indexOf(z); if (dx >= 0 || dz >= 0) return (dx < 0 ? 99 : dx) - (dz < 0 ? 99 : dz); return ord.indexOf(x) - ord.indexOf(z); });
+          a.push(k);   // 2026-11-30 使用者：觀測項目可以拖拉排序 → 新勾的排在最後，不再照預設順序重排
         }
         if (!c.checked && j >= 0) a.splice(j, 1);
         favObsPut(a); FAV_OBS_OPEN = true; favObsRerender();
@@ -15665,7 +15705,8 @@ function rotPeerHTML(name){
     }).join('') + '<div class="rtpmact"><button class="rtpmlink" data-rtpmall="' + t + '">全選</button><button class="rtpmlink" data-rtpmdef="' + t + '">恢復預設</button></div></div>';
   };
   var table = function(t){
-    var sel = rotPmSel(t), cols = ROT_PM.filter(function(m){ return rotPmKind(m) === t && sel.indexOf(m.k) >= 0; });
+    // 2026-11-30 使用者：欄位順序照勾選（拖拉過的）順序
+    var sel = rotPmSel(t), cols = sel.map(function(k){ return ROT_PM.filter(function(m){ return m.k === k && rotPmKind(m) === t; })[0]; }).filter(Boolean);
     var rows = ord.map(function(i){ var v = cols.map(function(m){ return val(i, m); }); return v.some(function(x){ return x != null; }) ? {id: i, v: v} : null; }).filter(Boolean);
     var nHl = rows.length >= 6 ? 3 : rows.length >= 3 ? 1 : 0;
     var hl = cols.map(function(m, c){
@@ -15692,7 +15733,7 @@ function rotPeerHTML(name){
     var thx = function(m){
       var u = m.u && m.u !== '%' ? '（' + m.u + '）' : '';
       var note = m.src === 'scr' && py === 'T4' ? '<i class="rtpnote">近一年</i>' : '';
-      return '<th' + (m.tip ? ' title="' + esc(m.tip) + '"' : '') + '>' + esc(m.n) + u + note + '</th>';
+      return '<th draggable="true" data-rtpdk="' + m.k + '" data-rtpdt="' + t + '"' + (m.tip ? ' title="' + esc(m.tip) + '（可拖拉換位置）"' : ' title="可拖拉換位置"') + '>' + esc(m.n) + u + note + '</th>';
     };
     var lab = t === 'f' ? (q1 ? (qi >= 0 ? FQ[qi] : '') : py === 'Y1' ? String(PY[k] || '') + ' 全年' : (F.pt || '')) : curDate.replace(/-/g, '/');
     var seg = t !== 'f' ? '' : '<span class="rtpseg">' + [['Q1', '當季'], ['T4', '近四季'], ['Y1', '近一年']].map(function(o){
@@ -15790,7 +15831,7 @@ document.addEventListener('change', function(e){
     var mt = c.getAttribute('data-rtpmt'), cur = rotPmSel(mt), mk = c.getAttribute('data-rtpmk');
     if (c.checked){ if (cur.indexOf(mk) < 0) cur.push(mk); } else cur = cur.filter(function(x){ return x !== mk; });
     if (!cur.length){ c.checked = true; return; }   // 每張表至少留一個指標
-    rotPmSave(mt, ROT_PM.map(function(m){ return m.k; }).filter(function(x){ return cur.indexOf(x) >= 0; }));
+    rotPmSave(mt, cur);   // 新勾的排在最後（不再照清單順序重排，保留拖拉過的順序）
     if (ROT_PEER) rotPeerOpen(ROT_PEER);
     return;
   }
@@ -15820,6 +15861,33 @@ function rotFind(sec, sid){
   }, 60);
   return true;
 }
+// 2026-11-30 使用者：同業表格的指標欄可以拖拉換位置（電腦滑鼠）；順序存在這台瀏覽器
+var ROT_DRAG = null;
+document.addEventListener('dragstart', function(e){
+  var th = e.target && e.target.closest && e.target.closest('#rtpmodal th[data-rtpdk]');
+  if (!th) return;
+  ROT_DRAG = {k: th.getAttribute('data-rtpdk'), t: th.getAttribute('data-rtpdt')};
+  try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ROT_DRAG.k); } catch (er) {}
+  th.classList.add('rtdragging');
+});
+document.addEventListener('dragover', function(e){
+  var th = ROT_DRAG && e.target && e.target.closest && e.target.closest('#rtpmodal th[data-rtpdk]');
+  if (!th || th.getAttribute('data-rtpdt') !== ROT_DRAG.t) return;
+  e.preventDefault();
+  [].forEach.call(document.querySelectorAll('#rtpmodal th.rtdragover'), function(x){ if (x !== th) x.classList.remove('rtdragover'); });
+  th.classList.add('rtdragover');
+});
+document.addEventListener('drop', function(e){
+  var th = ROT_DRAG && e.target && e.target.closest && e.target.closest('#rtpmodal th[data-rtpdk]');
+  if (!th || th.getAttribute('data-rtpdt') !== ROT_DRAG.t){ ROT_DRAG = null; return; }
+  e.preventDefault();
+  var to = th.getAttribute('data-rtpdk'), a = rotPmSel(ROT_DRAG.t).filter(function(k){ return k !== ROT_DRAG.k; }), i = a.indexOf(to);
+  var r = th.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
+  a.splice(i < 0 ? a.length : i + (after ? 1 : 0), 0, ROT_DRAG.k);
+  rotPmSave(ROT_DRAG.t, a); ROT_DRAG = null;
+  if (ROT_PEER) rotPeerOpen(ROT_PEER);
+});
+document.addEventListener('dragend', function(){ ROT_DRAG = null; [].forEach.call(document.querySelectorAll('#rtpmodal .rtdragging,#rtpmodal .rtdragover'), function(x){ x.classList.remove('rtdragging', 'rtdragover'); }); });
 function refresh(){
   viewHash();
   recompute();
