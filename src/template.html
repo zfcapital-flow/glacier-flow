@@ -3792,7 +3792,7 @@ var HANDOVER = true;   // 交接版開關（2026-11-09）：只提供最新資�
 // 存在雲端 D1（線上版 /internal/api/myprefs，記在登入的 Email 下），換電腦、換手機都是同一份。
 // 做法：網頁原本就把設定存在瀏覽器（glacier_ 開頭的鍵）；這裡在所有功能讀設定之前，先把雲端那份寫進瀏覽器，
 // 之後網頁每存一個設定，就把那一個鍵送上雲端（一次只改有變的鍵，兩台裝置改不同設定不會互相蓋掉）。
-// 嵌入官網那個網址沒有登入、本機預覽沒有雲端：問不到就照舊只存在這台瀏覽器。
+// 嵌入官網那個網址沒有登入：改請官網頁面替我們存（見下面 ②）；本機預覽兩者都沒有，照舊只存在這台瀏覽器。
 var PREF_API = /^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/internal/api/myprefs' : null;
 // 自選清單合併：同名表單的股票合在一起（a 的順序在前），b 多出來的表單接在後面；不刪任何一檔
 function prefFavMerge(a, b){
@@ -3809,71 +3809,104 @@ function prefFavMerge(a, b){
   });
   return JSON.stringify(pa);
 }
+// 2026-12-01 使用者（做法 B）：嵌在官網會員頁裡的那份沒有登入，改請外層的官網頁面替我們存在會員自己的 WordPress 帳號裡。
+// 官網那邊（Code Snippets）收到「glacier-prefs-hello」就回這位會員存的設定，收到「glacier-prefs-save」就存起來；只認官網這兩個網址傳來的訊息。
+var PREF_PARENTS = ['https://www.glaciercapital.com.tw', 'https://glaciercapital.com.tw'];
 var PREF_SYNC = (function(){
   var LS = null;
   try { LS = window.localStorage; } catch (e) {}
-  if (!PREF_API || !LS) return false;
+  if (!LS) return false;
   var NO = /^glacier_(picks|lines|rt_|custom_groups|sync_|zp2_)/;   // 共用資料的暫存、盤中提醒紀錄、同步自己的記號不同步；指標篩選的條件（zp2_）照 2026-11 的原則只留在這台瀏覽器
   var ok = function(k){ return typeof k === 'string' && /^glacier_[0-9A-Za-z_.:-]{1,80}$/.test(k) && !NO.test(k); };
   var mine = function(){ var o = {}; for (var i = 0; i < LS.length; i++){ var k = LS.key(i); if (ok(k)) o[k] = LS.getItem(k); } return o; };
-  // 同步請求：要在下面各功能讀設定之前就把雲端那份換進來（請求很小，雲端回得很快）
-  var srv = null;
-  try {
-    var x = new XMLHttpRequest();
-    x.open('GET', PREF_API, false);
-    x.send(null);
-    if (x.status === 200){ var j = JSON.parse(x.responseText); if (j && j.prefs && typeof j.prefs === 'object') srv = j.prefs; }
-  } catch (e) {}
-  if (!srv) return false;
   var sI = Storage.prototype.setItem, rI = Storage.prototype.removeItem;
   var put = function(k, v){ try { sI.call(LS, k, v); } catch (e) {} };
-  var loc = mine(), up = {}, first = LS.getItem('glacier_sync_dev') !== '1';
-  if (!Object.keys(srv).length){
-    up = loc;   // 這個帳號第一次同步：把這台的設定整份搬上去
-  } else {
-    Object.keys(srv).forEach(function(k){ if (ok(k) && loc[k] !== srv[k]) put(k, srv[k]); });
-    if (first){
-      // 這台第一次同步：雲端沒有的設定搬上去；自選清單兩邊合併（不刪任何一檔）
-      Object.keys(loc).forEach(function(k){ if (!(k in srv)) up[k] = loc[k]; });
-      var m = prefFavMerge(srv.glacier_fav_lists, loc.glacier_fav_lists);
-      if (m && m !== srv.glacier_fav_lists){ put('glacier_fav_lists', m); up.glacier_fav_lists = m; }
+  // 把存好的那份（srv）換進這台瀏覽器；回傳要送回去的設定（up）、這台有沒有被改到（changed）
+  var apply = function(srv){
+    var loc = mine(), up = {}, changed = false, first = LS.getItem('glacier_sync_dev') !== '1';
+    if (!Object.keys(srv).length){
+      up = loc;   // 這個帳號第一次同步：把這台的設定整份送上去
     } else {
-      // 之後以雲端為準：這台有、雲端沒有的＝在別台刪掉了
-      Object.keys(loc).forEach(function(k){ if (!(k in srv)) { try { rI.call(LS, k); } catch (e) {} } });
+      Object.keys(srv).forEach(function(k){ if (ok(k) && typeof srv[k] === 'string' && loc[k] !== srv[k]){ put(k, srv[k]); changed = true; } });
+      if (first){
+        // 這台第一次同步：存的那份沒有的設定送上去；自選清單兩邊合併（不刪任何一檔）
+        Object.keys(loc).forEach(function(k){ if (!(k in srv)) up[k] = loc[k]; });
+        var m = prefFavMerge(srv.glacier_fav_lists, loc.glacier_fav_lists);
+        if (m && m !== srv.glacier_fav_lists){ put('glacier_fav_lists', m); up.glacier_fav_lists = m; changed = true; }
+      } else {
+        // 之後以存的那份為準：這台有、存的那份沒有的＝在別台刪掉了
+        Object.keys(loc).forEach(function(k){ if (!(k in srv)){ try { rI.call(LS, k); } catch (e) {} changed = true; } });
+      }
     }
-  }
-  put('glacier_sync_dev', '1');
-  var dirty = {}, timer = null;
-  var send = function(set, del, keep){
-    var ks = Object.keys(set);
-    if (!ks.length && !del.length) return;
+    put('glacier_sync_dev', '1');
+    return {up: up, changed: changed};
+  };
+  // 網頁每存一個設定就記下來，1.2 秒後一起送（send 由下面兩種管道各自提供）
+  var hook = function(send, up){
+    var dirty = {}, timer = null;
+    var flush = function(keep){
+      var ks = Object.keys(dirty);
+      dirty = {};
+      var set = {}, del = [];
+      ks.forEach(function(k){ var v = LS.getItem(k); if (v == null) del.push(k); else if (v.length <= 200000) set[k] = v; });
+      var sk = Object.keys(set);
+      for (var i = 0; i < Math.max(sk.length, 1); i += 250){
+        var part = {};
+        sk.slice(i, i + 250).forEach(function(k){ part[k] = set[k]; });
+        if (Object.keys(part).length || (i === 0 && del.length)) send(part, i === 0 ? del : [], keep, function(failed){ failed.forEach(function(k){ dirty[k] = 1; }); clearTimeout(timer); timer = setTimeout(flush, 15000); });
+      }
+    };
+    var mark = function(k){ dirty[k] = 1; clearTimeout(timer); timer = setTimeout(flush, 1200); };
+    Storage.prototype.setItem = function(k, v){ sI.call(this, k, v); if (this === LS && ok(k)) mark(k); };
+    Storage.prototype.removeItem = function(k){ rI.call(this, k); if (this === LS && ok(k)) mark(k); };
+    window.addEventListener('pagehide', function(){ clearTimeout(timer); flush(true); });
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden'){ clearTimeout(timer); flush(true); } });
+    Object.keys(up).forEach(function(k){ dirty[k] = 1; });
+    if (Object.keys(dirty).length) timer = setTimeout(flush, 300);
+    return function(){ clearTimeout(timer); flush(false); };   // 馬上送出還沒送的
+  };
+  // ① 登入的正式站：同步請求雲端（要在下面各功能讀設定之前就換好；請求很小，雲端回得很快）
+  var srv = null;
+  if (PREF_API){
     try {
-      fetch(PREF_API, {method: 'POST', headers: {'Content-Type': 'application/json'}, credentials: 'same-origin', keepalive: !!keep,
-        body: JSON.stringify({set: set, del: del})}).then(function(r){
-        if (!r.ok) throw 0;
-      }).catch(function(){ ks.concat(del).forEach(function(k){ dirty[k] = 1; }); clearTimeout(timer); timer = setTimeout(flush, 15000); });
+      var x = new XMLHttpRequest();
+      x.open('GET', PREF_API, false);
+      x.send(null);
+      if (x.status === 200){ var j = JSON.parse(x.responseText); if (j && j.prefs && typeof j.prefs === 'object') srv = j.prefs; }
     } catch (e) {}
-  };
-  var flush = function(keep){
-    var ks = Object.keys(dirty);
-    dirty = {};
-    var set = {}, del = [];
-    ks.forEach(function(k){ var v = LS.getItem(k); if (v == null) del.push(k); else if (v.length <= 200000) set[k] = v; });
-    var sk = Object.keys(set);
-    for (var i = 0; i < Math.max(sk.length, 1); i += 250){
-      var part = {};
-      sk.slice(i, i + 250).forEach(function(k){ part[k] = set[k]; });
-      send(part, i === 0 ? del : [], keep);
+  }
+  if (srv){
+    hook(function(set, del, keep, fail){
+      try {
+        fetch(PREF_API, {method: 'POST', headers: {'Content-Type': 'application/json'}, credentials: 'same-origin', keepalive: !!keep,
+          body: JSON.stringify({set: set, del: del})}).then(function(r){ if (!r.ok) throw 0; })
+          .catch(function(){ fail(Object.keys(set).concat(del)); });
+      } catch (e) {}
+    }, apply(srv).up);
+    return true;
+  }
+  // ② 嵌在官網會員頁裡：請外層的官網頁面拿這位會員存的設定（官網沒裝那段程式、會員沒登入就不會回，照舊只存在這台瀏覽器）
+  var inFrame = false;
+  try { inFrame = window.parent !== window; } catch (e) { inFrame = true; }
+  if (!inFrame) return false;
+  var from = null;
+  window.addEventListener('message', function(ev){
+    var d = ev.data;
+    if (from || ev.source !== window.parent || PREF_PARENTS.indexOf(ev.origin) < 0 || !d || d.type !== 'glacier-prefs' || !d.prefs || typeof d.prefs !== 'object') return;
+    from = ev.origin;
+    var r = apply(d.prefs);
+    var now = hook(function(set, del){ try { window.parent.postMessage({type: 'glacier-prefs-save', set: set, del: del}, from); } catch (e) {} }, r.up);
+    PREF_SYNC = true;
+    if (!r.changed && typeof view !== 'undefined' && view === 'fav' && typeof renderFav === 'function') renderFav();   // 自選清單下面那行說明換成「跟著帳號」
+    // 換成會員存的那份後重新整理一次，各功能才會用新的設定畫（同一個分頁只重整一次，避免來回重整）
+    if (r.changed){
+      var again = false;
+      try { again = sessionStorage.getItem('glacier_sync_rl') === '1'; sessionStorage.setItem('glacier_sync_rl', '1'); } catch (e) { again = true; }
+      if (!again){ now(); setTimeout(function(){ location.reload(); }, 300); }   // 先把合併後的清單交給官網存好，再重新整理（不然重整後拿回去的是舊的那份）
     }
-  };
-  var mark = function(k){ dirty[k] = 1; clearTimeout(timer); timer = setTimeout(flush, 1200); };
-  Storage.prototype.setItem = function(k, v){ sI.call(this, k, v); if (this === LS && ok(k)) mark(k); };
-  Storage.prototype.removeItem = function(k){ rI.call(this, k); if (this === LS && ok(k)) mark(k); };
-  window.addEventListener('pagehide', function(){ clearTimeout(timer); flush(true); });
-  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden'){ clearTimeout(timer); flush(true); } });
-  Object.keys(up).forEach(function(k){ dirty[k] = 1; });
-  if (Object.keys(dirty).length) timer = setTimeout(flush, 300);
-  return true;
+  });
+  try { window.parent.postMessage({type: 'glacier-prefs-hello'}, '*'); } catch (e) {}
+  return false;
 })();
 __CHART_JS__
 </script>
@@ -4175,7 +4208,7 @@ function renderHead(){
     // 不講的話使用者會把「資料還沒出」讀成「沒有資金進出」——結論正好相反。
     (D.partial
       ? '　<span class="mgwarn">法人買賣超尚未發布（證交所約 17:30~18:00 出），'
-        + '當日法人買賣超顯示「—」，近 5／20 日累計暫時只含已發布的交易日。產業輪動與漲幅不受影響。</span>'
+        + '當日法人買賣超顯示「—」，近 5／20 日累計暫時只含已發布的交易日。股價漲跌與產業觀測不受影響。</span>'
       : '');
   // **拿掉了落後提示橫幅**（2026-10-12，使用者要求）。
   //
@@ -7007,7 +7040,7 @@ function favCardHTML(){
     })() :
     '<div class="favls">' + tabs + (pick ? '' : '<span class="favlact"><button id="favlren">改名</button>' + (store.lists.length > 1 ? '<button id="favldel">刪除這張</button>' : '') + '</span>') +
       '<span class="favadd"><input id="favin" placeholder="代號或名稱，例 2330" maxlength="20" autocomplete="off"><button id="favaddb">加入</button></span></div>') +
-    body + (ids.length && !pick ? '<div class="favnote">' + (typeof PREF_SYNC !== 'undefined' && PREF_SYNC ? '表單跟著登入的帳號存在雲端，換電腦、手機都是同一份。' : '表單存在這台瀏覽器，手機和電腦各自一份。') + '</div>' : '') +
+    body + (ids.length && !pick ? '<div class="favnote">' + (typeof PREF_SYNC !== 'undefined' && PREF_SYNC ? '表單跟著登入的帳號，換電腦、手機都是同一份。' : '表單存在這台瀏覽器，手機和電腦各自一份。') + '</div>' : '') +
     '</div>';
 }
 function bindFav(){
@@ -7228,7 +7261,7 @@ function membersHTML(ids, name, src, me){
     '<div class="pvr pvm"><span class="pvn">大盤</span><span class="pvv"></span>' +
       '<span class="pvv">' + pc(m.pct) + '</span><span class="pvo"></span></div>' +
     '<button class="pvgo slkgo" data-go-src="' + src + '" data-go-name="' + esc(name) + '">' +
-      '到產業輪動看完整觀測表 \u2192</button>' +
+      '到產業觀測看完整觀測表 \u2192</button>' +
     '</div>';
 }
 
@@ -9208,7 +9241,7 @@ function renderSignal(){
       '<div class="sghd"><span class="sgnm">' + esc(g.sec) + '</span>' +
         (kd ? '<span class="sgtag">' + esc(SIGKIND[kd][0]) + '</span>' : '') +
         '<span class="sgcnt">這組 ' + g.total + ' 檔　今天在榜 ' + g.onNow + ' 檔' +
-          '<a class="negoto" data-gosec="' + esc(g.sec) + '">到產業輪動看這組 →</a></span></div>' +
+          '<a class="negoto" data-gosec="' + esc(g.sec) + '">到產業觀測看這組 →</a></span></div>' +
       (g.news.length
         ? '<div class="nesay">' + (function(){
             var nm = function(a){ return '<b>' + a.map(function(i){ return esc(stockName(i)); }).join('、') + '</b>'; };

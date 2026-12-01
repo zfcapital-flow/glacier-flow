@@ -1695,8 +1695,8 @@ var PANEL = (function(){
     var IC_SUB = '<svg viewBox="0 0 16 16" class="pico"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 14h4M8 11v3"/></svg>';
     var chips = (x.sectors || []).map(function(s){
       var sup = (typeof supOf === 'function' ? supOf(s) : '').replace(/^[\u2460-\u2473]\s*/, '');
-      return (sup && sup !== '其他' ? '<button class="pchip psecx" data-secjump="'+esc(s)+'" title="到產業輪動看這一組">'+IC_SUP+esc(sup)+'</button>' : '')+
-             '<button class="pchip psecx" data-secjump="'+esc(s)+'" title="到產業輪動看這一組">'+IC_SUB+esc(s)+'</button>'; }).join('') +
+      return (sup && sup !== '其他' ? '<button class="pchip psecx" data-secjump="'+esc(s)+'" title="到產業觀測看這一組">'+IC_SUP+esc(sup)+'</button>' : '')+
+             '<button class="pchip psecx" data-secjump="'+esc(s)+'" title="到產業觀測看這一組">'+IC_SUB+esc(s)+'</button>'; }).join('') +
       ((x.sectors || []).length && ctx.chainHTML && !chH ? '<span class="pnochain">沒有歸在任何細產業</span>' : '') +
       (typeof alsoGroupsHTML === 'function' ? alsoGroupsHTML(id, x.sectors || []) : '');   // 也屬於（2026-10-28）
     var tags = ctx.tagsOf ? ctx.tagsOf(x) : '';
