@@ -1892,6 +1892,17 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rthh b{color:#fff}
 .rthi{width:28px;height:28px;border-radius:50%;background:#C9A048;color:#fff;box-shadow:none}
 .rthi svg{width:17px;height:17px}
+/* 2026-12-01 使用者：個股 > 子產業 > 大盤 三格盡量排一行 */
+.rthflow{gap:5px}.rthc{padding:3px 7px;font-size:12.5px}
+/* 2026-12-01 使用者：「產業觀測」標題（不能點排序）滑鼠移過去不變色 */
+.rottb thead tr:first-child th.rtnmh:hover,.rottb thead tr:first-child th.rtcmph:hover{color:#fff}
+/* 2026-12-01 使用者（做法 1）：電腦版產業觀測、自選清單的日期列固定在功能列下面 */
+@media(min-width:700px){
+  body.stkhd .wrap > header{position:sticky;top:calc(var(--tbh,61px) + 12px);z-index:30;background:var(--bg);margin-bottom:0;padding:6px 0 14px;box-shadow:0 -12px 0 var(--bg),0 22px 0 var(--bg)}   /* 固定在原本的位置；上下的空隙也蓋住，捲過去的列不會從縫裡露出來 */
+}
+/* 2026-12-01 使用者：比較圖（和下面的勾選框）稍微往右 */
+.rottb th.rtcmph,.rottb td.rtck{padding-right:12px}
+@media(min-width:1560px){.rottb th.rtcmph,.rottb td.rtck{padding-right:30px}}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -6655,7 +6666,15 @@ function favFreeze(){
   [].forEach.call(tb.querySelectorAll('.favfz'), function(c){ c.classList.remove('favfz', 'favfzl', 'favf0'); c.style.left = ''; });
   [].forEach.call(hr.children, function(c){ c.style.removeProperty('top'); });
   box.classList.remove('favfzbox'); tb.classList.remove('favfzon');
-  if (tb.offsetWidth <= box.clientWidth + 2) return;              // 沒有往右捲就不用固定
+  // 2026-12-01 使用者（做法 1）：電腦版表格框剛好填滿到畫面底，往下捲只捲框裡的股票，上面的日期列、清單標題、表頭都不動
+  var fit = window.innerWidth >= 700;
+  box.style.maxHeight = fit ? Math.max(320, Math.round(window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - 14)) + 'px' : '';
+  box.style.overflowY = fit ? 'auto' : '';
+  var g1 = tb.querySelector('thead tr.favgrp');
+  if (tb.offsetWidth <= box.clientWidth + 2){                     // 沒有往右捲就不用固定左邊幾欄
+    if (fit && g1) [].forEach.call(hr.children, function(c){ c.style.setProperty('top', g1.offsetHeight + 'px', 'important'); });
+    return;
+  }
   // 捲動框左右不留內距、表格框線分開畫：捲過去的欄才不會從固定欄旁邊的縫露出來
   box.classList.add('favfzbox'); tb.classList.add('favfzon');
   var N = 6, hc = hr.children;   // 2026-11-30：今日漲跌拿掉；漲跌幅＝個股、子產業、大盤
@@ -13395,6 +13414,15 @@ function scrollUpper(el){
   var scan = function(){
     busy = false;
     var tb = document.getElementById('topbar'), TB = tb ? tb.offsetHeight : 0;
+    document.body.style.setProperty('--tbh', TB + 'px');
+    // 2026-12-01：日期那一列也固定住的頁面（body.stkhd，電腦版），頁面上的表頭要再往下讓出它的高度
+    var hd0 = document.querySelector('.wrap > header'), vw0 = document.getElementById('view');
+    if (hd0 && vw0 && getComputedStyle(hd0).position === 'sticky'){
+      // 表頭釘的位置＝它沒捲動時原本的位置（日期列固定的位置也是原本的位置），捲動時才完全不會移動
+      var th0 = vw0.querySelector('table > thead');
+      if (th0 && (window.scrollY < 2 || scan.gap == null)) scan.gap = Math.max(0, th0.getBoundingClientRect().top - hd0.getBoundingClientRect().bottom);
+      TB += 12 + hd0.getBoundingClientRect().height + (scan.gap || 0);
+    }
     T = [];
     [].forEach.call(document.querySelectorAll('table > thead'), function(h){
       var tbl = h.parentNode;
@@ -15813,7 +15841,7 @@ function rotHelpHTML(){
       '</div>' +   // 2026-12-01 使用者：卡片一下面那行小字拿掉
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.bars + '</span><b>企業領先期數</b></div>' +
       '<p>在勾選的期間，個股漲跌幅<b>同時高於所屬子產業與大盤</b>的期數；漲幅僅高於其中一項則不視為領先。</p>' +
-      '<div class="rthflow">' + chip('個股漲跌幅') + gt + chip('子產業漲跌幅') + '<i class="rthgt">＆</i>' + chip('大盤漲跌幅') + '</div>' +
+      '<div class="rthflow">' + chip('個股漲跌幅') + gt + chip('子產業漲跌幅') + gt + chip('大盤漲跌幅') + '</div>' +
       '<div class="rthex"><span class="rthexl">例</span><span>5日：個股 8%、子產業 5%、大盤 3%</span><span class="rtw rtwk rtw1">領先</span></div></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.palette + '</span><b>色彩識別</b></div>' +
       '<div class="rthsw"><span class="rthsq rthsq1"></span><b>產業領先</b><span>產業漲跌幅 ＞ 大盤</span></div>' +
@@ -15975,7 +16003,7 @@ function rotPeerHTML(name){
     var cell = function(r, c){
       var m = cols[c], v = r.v[c], d = m.d == null ? 1 : m.d;
       if (v == null) return '<td><span class="zero">—</span></td>';
-      var tx, cl = hl[c].indexOf(r.id) >= 0 ? 'pphl' : '';
+      var tx, cl = '';   // 2026-12-01 使用者：排序前三名的底色拿掉
       if (m.src === 'chip'){
         var lvl = m.k === 'h400' || m.k === 'h1000' || m.k === 'mgr';
         tx = lvl ? v.toFixed(d) : num(v, d);
@@ -16223,7 +16251,7 @@ function refresh(){
   else if (view === 'picksys') renderPicksys();
   else if (view === 'rot') renderRot();
   else renderRank();
-  document.body.classList.toggle('rotpg', view === 'rot'); var rdt = document.getElementById('rtdtools'); if (rdt) rdt.style.display = view === 'rot' ? '' : 'none';   // 2026-11-30 使用者：產業觀測這一頁的底色用淡藍色
+  document.body.classList.toggle('rotpg', view === 'rot'); document.body.classList.toggle('stkhd', view === 'rot' || view === 'fav'); var rdt = document.getElementById('rtdtools'); if (rdt) rdt.style.display = view === 'rot' ? '' : 'none';   // 2026-11-30 使用者：產業觀測這一頁的底色用淡藍色
   renderOrphans();
 }
 // 選股系統分頁＝美股版今日訊號（2026-11-04 使用者選 A：版面照今日訊號，用選股系統的美股資料自己畫，取代原本嵌進來的同事網頁）。
