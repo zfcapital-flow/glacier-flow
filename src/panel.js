@@ -2809,7 +2809,7 @@ var PANEL = (function(){
         pinfo +
         // 瘦身隱藏股（2026-10-20）：說明為什麼它不在任何族群裡
         ((typeof BUNDLE !== 'undefined' && BUNDLE.hidden && BUNDLE.hidden[x.id])
-          ? '<div class="pnote">瘦身時隱藏的股票，不列入族群與首頁統計。建議分類：' +
+          ? '<div class="pnote">未納入產業分類，不列入族群統計。參考分類：' +
             esc(BUNDLE.hidden[x.id][1] || '—') + (BUNDLE.hidden[x.id][2] ? '｜' + esc(BUNDLE.hidden[x.id][2]) : '') + '</div>'
           : '') +
 

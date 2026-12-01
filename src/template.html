@@ -4174,7 +4174,7 @@ function buildStocks(){
     var o={}; for (var k in x) o[k]=x[k];
     // 瘦身隱藏股（2026-10-20 方案 A）：只放進 BYID 讓個股面板打得開，
     // **不放進 STOCKS**——排行榜、泡泡圖、各種統計都照舊不含它們。
-    if (HB[x.id]){ o.sectors=['瘦身隱藏']; seen[x.id]=o; return; }
+    if (HB[x.id]){ o.sectors=['未分類']; seen[x.id]=o; return; }   // 2026-12-01 使用者：隱藏股維持隱藏，畫面用語改「未分類」
     o.sectors=[]; seen[x.id]=o; out.push(o);
   });
   BYID = seen;
@@ -7302,7 +7302,7 @@ function hiddenLookupHTML(id){
   return '<div class="slk">' +
     '<div class="slkh"><span class="slkst"' + (canOpen ? ' data-sid="' + esc(id) + '" title="開個股頁"' : '') + '>' +
       esc(id) + ' ' + esc(hb[0]) + (canOpen ? ' ↗' : '') + '</span>' +
-      '<span class="slkme">瘦身時隱藏的股票：不列入族群與首頁統計</span>' +
+      '<span class="slkme">未納入產業分類：不列入族群統計</span>' +
       '<button class="slkx" id="slkx" title="關閉">✕</button></div>' +
     '<div class="slkhid">' +
       '<div><span>建議分類</span><b>' + esc(hb[1] || '—') + (hb[2] ? '｜' + esc(hb[2]) : '') + '</b></div>' +
@@ -7540,7 +7540,7 @@ function bindSignalLookup(){
         return '<div class="sgi sggrp' + (k === idx ? ' on' : '') + '" data-k="' + k + '"><b>族群</b> 含「' + esc(x.grp) + '」的 ' +
                x.n + ' 個族群<i class="sgs">' + esc(x.eg) + (x.n > 3 ? '…' : '') + '</i></div>';
       return '<div class="sgi' + (k === idx ? ' on' : '') + '" data-k="' + k + '"><b>' + esc(x.id) + '</b> ' +
-             esc(x.name) + '<i class="sgs">' + esc(x.hid ? '瘦身隱藏' : ((x.sectors && x.sectors[0]) || '')) + '</i></div>';
+             esc(x.name) + '<i class="sgs">' + esc(x.hid ? '未分類' : ((x.sectors && x.sectors[0]) || '')) + '</i></div>';
     }).join('');
     sug.style.display = '';
   }
