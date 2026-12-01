@@ -1856,6 +1856,10 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 說明區不要跟著表格一起左右捲：寬度、位置由 rotHelpFit() 對齊目前看得到的範圍 */
 .rottb thead tr.rthelp td:first-child{position:static}
 @media(max-width:600px){.rthelpbox{font-size:14px}.rottb thead tr.rthelp td{padding:12px}}
+/* 2026-12-01 使用者：說明鈕搬到「全部收合」旁邊；比較圖欄恢復原本寬度 */
+#rtdtools .rthelpb.on{background:var(--frame,#0C2443);color:#fff;border-color:var(--frame,#0C2443)}
+.rottb th.rtcmph,.rottb td.rtck{width:128px;min-width:128px;max-width:128px;padding-right:26px}
+@media(min-width:1560px){.rottb th.rtcmph,.rottb td.rtck{width:176px;min-width:176px;max-width:176px;padding-right:48px}}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15756,8 +15760,7 @@ function renderRot(){
 // 比較圖按鈕；有勾選時右邊多一個 ✕ 一次清掉（2026-11-30 使用者）
 function rotCmpHTML(){
   var n = Object.keys(ROT.sel).length + Object.keys(ROT.ss).length;
-  return '<button class="rtcmpb" data-rtcmp="1">比較圖' + (n ? '（' + n + '）' : '') + '</button>' + (n ? '<button class="rtcmpx" data-rtcmpclr="1" title="清除比較圖的勾選">✕</button>' : '') +
-    '<button class="rthelpb' + (ROT_HELP ? ' on' : '') + '" data-rthelp="1" title="領先期數怎麼算">ⓘ 說明</button>';   // 2026-11-30 使用者：最右邊加說明
+  return '<button class="rtcmpb" data-rtcmp="1">比較圖' + (n ? '（' + n + '）' : '') + '</button>' + (n ? '<button class="rtcmpx" data-rtcmpclr="1" title="清除比較圖的勾選">✕</button>' : '');
 }
 // 2026-11-30 使用者：「ⓘ 說明」展開的說明區（表頭下面、大盤列上面）；開關記在瀏覽器（登入時跟著帳號同步）
 var ROT_HELP = (function(){ try { return localStorage.getItem('glacier_rot_help') === '1'; } catch (e) { return false; } })();
@@ -15787,7 +15790,9 @@ function rotTools(){
   var u = document.getElementById('lastupd'), x = document.getElementById('rtdtools');
   if (!x && u){ x = document.createElement('span'); x.id = 'rtdtools'; u.parentNode.insertBefore(x, u.nextSibling); }
   if (!x) return;
-  x.innerHTML = '<button class="rtbtn" data-rtall="1">全部展開</button><button class="rtbtn" data-rtall="0">全部收合</button>';
+  // 2026-12-01 使用者：「ⓘ 說明」從表頭搬到「全部收合」旁邊
+  x.innerHTML = '<button class="rtbtn" data-rtall="1">全部展開</button><button class="rtbtn" data-rtall="0">全部收合</button>' +
+    '<button class="rtbtn rthelpb' + (ROT_HELP ? ' on' : '') + '" data-rthelp="1" title="領先期數怎麼算">ⓘ 說明</button>';
   x.style.display = '';
 }
 function rotGroups(names){
@@ -15991,15 +15996,15 @@ document.addEventListener('click', function(e){
   if (pr){ var pid = pr.getAttribute('data-rtpid'); rotPeerClose(); PANEL.open(pid); return; }
   var al0 = t.closest('#rtdtools [data-rtall]');
   if (al0 && view === 'rot'){ ROT.open = {}; if (al0.getAttribute('data-rtall') === '1') (D.sectors || []).forEach(function(z){ ROT.open[z.name] = 1; }); renderRot(); return; }
-  if (view !== 'rot' || !t.closest('#view')) return;
-  if (t.closest('[data-rthelp]')){
+  if (view === 'rot' && t.closest('#rtdtools [data-rthelp]')){
     ROT_HELP = !ROT_HELP;
     try { localStorage.setItem('glacier_rot_help', ROT_HELP ? '1' : '0'); } catch (er) {}
     var hr0 = document.querySelector('#view .rottb tr.rthelp'); if (hr0) hr0.hidden = !ROT_HELP;
-    var hb0 = document.querySelector('#view .rottb [data-rthelp]'); if (hb0) hb0.classList.toggle('on', ROT_HELP);
+    var hb0 = document.querySelector('#rtdtools [data-rthelp]'); if (hb0) hb0.classList.toggle('on', ROT_HELP);
     if (ROT_HELP) rotHelpFit();
     return;
   }
+  if (view !== 'rot' || !t.closest('#view')) return;
   if (t.closest('[data-rtcmpclr]')){ ROT.sel = {}; ROT.ss = {}; renderRot(); return; }
   if (t.closest('[data-rtfun]')){ ROT_FOPEN = !ROT_FOPEN; renderRot(); return; }
   var fv = t.closest('[data-rtfv]');
