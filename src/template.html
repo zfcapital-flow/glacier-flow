@@ -4847,7 +4847,7 @@ function noteBox(key, html){
 document.addEventListener('click', function(e){
   // 個股頁的「大類 › 產業別」：跳到產業輪動、只看那一個產業別（2026-10-27）
   var sj = e.target.closest && e.target.closest('.psecx[data-secjump]');
-  if (sj && typeof HANDOVER !== 'undefined' && HANDOVER) return;   // 2026-11-11 使用者：對外版沒有產業輪動頁，產業標籤不能點
+  // 2026-12-01 使用者：產業觀測開放給所有人 → 對外版點產業標籤也能跳（下面改到 entry，refresh 會轉到產業觀測、展開那一組）
   if (sj && view === 'watch' && sj.closest('#view')){ slOpen(sj.getAttribute('data-secjump')); return; }   // 2026-11-05 使用者：盤中觀測點子產業＝看整組盤中走勢
   if (sj){
     if (typeof PANEL !== 'undefined' && PANEL.close) PANEL.close();
@@ -16253,6 +16253,12 @@ document.addEventListener('click', function(e){
   ROT.open = {}; renderRot();
 });
 function refresh(){
+  if (view === 'entry' && typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版不出現舊的族群頁（選股站內容），從任何地方跳過來都改到產業觀測
+    var efx = entryFocus; view = 'rot';
+    [].forEach.call(document.querySelectorAll('.tab'), function(o){ o.classList.toggle('on', o.getAttribute('data-v') === 'rot'); });
+    if (typeof buildControls === 'function') buildControls();
+    if (efx) setTimeout(function(){ rotFind(efx); }, 30);
+  }
   viewHash();
   recompute();
   TYPES.forEach(function(t){
@@ -16525,6 +16531,12 @@ function pJumpDefault(){
     box.style.display = hits.length ? 'block' : 'none';
   };
   var toEntry = function(sec, sup, sid){
+    if (typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版沒有舊的族群頁（內容是選股站的）→ 一律到產業觀測、展開那一組
+      var rtb = document.querySelector('#tabs .tab[data-v="rot"]');
+      if (rtb && view !== 'rot') rtb.click();
+      setTimeout(function(){ if (!rotFind(sec, sid) && sid) PANEL.open(sid, null); }, 30);
+      return;
+    }
     entrySrc = 'sector'; entryFocus = sec; entrySup = ''; entryPar = ''; entryFromSup = sup || '';
     var tb = document.querySelector('.tab[data-v="entry"]');
     if (tb) tb.click(); else renderEntry();

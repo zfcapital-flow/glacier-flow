@@ -2079,7 +2079,7 @@ var PANEL = (function(){
       var mlab = function(m){ return +m.slice(5) + '月'; };
       var pctS = function(v){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; };
       var tags = [];
-      if (fl.indexOf('h') >= 0) tags.push(hiN >= 36 ? '近 3 年新高' : '創 ' + hiN + ' 個月新高');
+      if (fl.indexOf('h') >= 0) tags.push(hiN >= 36 ? '近 3 年最高' : hiN + ' 個月來最高');   // 2026-12-01 使用者：對外版不出現「新高」字眼
       if (fl.indexOf('a') >= 0) tags.push('年增加速');
       if (fl.indexOf('t') >= 0) tags.push('年增轉正');
       revMSub = esc(RM[RM.length - 1]) + '　每月 10 日前公布';
@@ -3473,9 +3473,9 @@ var PANEL = (function(){
       };
       var lg = document.createElement('div');
       lg.id = 'pkvleg'; lg.className = 'pkvleg';
-      lg.innerHTML = '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
+      lg.innerHTML = ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
         [['--tag-strong', '強勢'], ['--tag-newhigh', '新高'], ['--tag-sx', '三線開花'], ['--tag-vol', '量大強漲']].map(function(c){
-          return '<span class="pkvli"><i style="background:var(' + c[0] + ')"></i>' + c[1] + '</span>'; }).join('') + '</span>' +
+          return '<span class="pkvli"><i style="background:var(' + c[0] + ')"></i>' + c[1] + '</span>'; }).join('') + '</span>') +
         // 2026-11-05 使用者：圖例的記號要跟 K 棒上的一樣；同日稍晚改成兩邊都用三角形（圖上是 triDraw 畫的）
         '<span class="pkvtri"' + (kTriOn ? '' : ' style="display:none"') + '><span class="pkvli">' + triIco(1) + '帶量三盤過</span>' +
         '<span class="pkvli">' + triIco(0) + '三盤破</span></span>';
