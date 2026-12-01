@@ -1903,6 +1903,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 2026-12-01 使用者：比較圖（和下面的勾選框）稍微往右 */
 .rottb th.rtcmph,.rottb td.rtck{padding-right:12px}
 @media(min-width:1560px){.rottb th.rtcmph,.rottb td.rtck{padding-right:30px}}
+/* 2026-12-01 使用者：同子產業清單的標題被壓扁、字被切掉 → 清單裡的標題、每一列都不縮，超過高度就捲動 */
+.pkpeerdd .kddm > *{flex:none} .pkpeerdd .kddm{max-height:min(480px,75vh)}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
