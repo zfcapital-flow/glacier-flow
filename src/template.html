@@ -1885,6 +1885,13 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rthrow em{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#C9A048;color:#fff;font-size:11.5px;font-weight:800;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
 @media(max-width:1100px){.rthelpcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.rthelpcards{grid-template-columns:1fr;gap:10px}}
+/* 2026-12-01 使用者：卡片標題改成跟量化指標分類標題一樣：深藍綠底、白字、金色圓形圖示 */
+.rthk{padding:0 0 16px;overflow:hidden}
+.rthk > :not(.rthh){margin-left:16px;margin-right:16px}
+.rthh{background:#155766;margin:0 0 10px;padding:12px 16px;border-bottom:0}
+.rthh b{color:#fff}
+.rthi{width:28px;height:28px;border-radius:50%;background:#C9A048;color:#fff;box-shadow:none}
+.rthi svg{width:17px;height:17px}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15792,7 +15799,7 @@ var ROT_HELP = (function(){ try { return localStorage.getItem('glacier_rot_help'
 var ROT_HI = {
   trend: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5 16l5-6 4 3 5-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h4v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   bars: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="13" width="3.5" height="7" rx="1" fill="currentColor"/><rect x="10.25" y="9" width="3.5" height="11" rx="1" fill="currentColor"/><rect x="16.5" y="4" width="3.5" height="16" rx="1" fill="currentColor"/></svg>',
-  palette: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.4-1.1.3-2.4 1.6-2.4H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z" fill="currentColor"/><circle cx="7.5" cy="11" r="1.4" fill="#fff"/><circle cx="10" cy="7.3" r="1.4" fill="#fff"/><circle cx="14.6" cy="7.3" r="1.4" fill="#fff"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.4-1.1.3-2.4 1.6-2.4H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z" fill="currentColor"/><circle cx="7.5" cy="11" r="1.4" fill="#C9A048"/><circle cx="10" cy="7.3" r="1.4" fill="#C9A048"/><circle cx="14.6" cy="7.3" r="1.4" fill="#C9A048"/></svg>',
   funnel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>',
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5" cy="6" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="18" r="1.3" fill="currentColor"/></svg>'
 };
@@ -15800,10 +15807,10 @@ function rotHelpHTML(){
   var chip = function(t){ return '<span class="rthc">' + t + '</span>'; }, gt = '<i class="rthgt">＞</i>';
   return '<div class="rthelpcards"' + (ROT_HELP ? '' : ' hidden') + '>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>子產業領先期數</b></div>' +
-      '<p>在勾選的期間（當日、5日、10日、20日），子產業漲跌幅<b>高於大盤</b>的期數。</p>' +
+      '<p>在勾選的期間（當日、5日、10日、20日），子產業漲跌幅（所有成分股的平均）<b>高於大盤</b>的期數。</p>' +
       '<div class="rthflow">' + chip('子產業漲跌幅') + gt + chip('大盤漲跌幅') + '</div>' +
       '<div class="rthex"><span class="rthexl">例</span><span>勾選 4 個期間，贏大盤 3 個</span><span class="rtw rtw3">3/4</span></div>' +
-      '<p class="rthsm">若只勾 2 個期間，分母為 2（如 2/2、1/2）。子產業漲跌幅＝所有成分股的平均。</p></div>' +
+      '</div>' +   // 2026-12-01 使用者：卡片一下面那行小字拿掉
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.bars + '</span><b>企業領先期數</b></div>' +
       '<p>在勾選的期間，個股漲跌幅<b>同時高於所屬子產業與大盤</b>的期數；只贏其中一方不計入。</p>' +
       '<div class="rthflow">' + chip('個股漲跌幅') + gt + chip('子產業漲跌幅') + '<i class="rthgt">＆</i>' + chip('大盤漲跌幅') + '</div>' +
