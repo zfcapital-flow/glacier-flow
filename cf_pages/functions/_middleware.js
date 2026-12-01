@@ -105,6 +105,8 @@ export async function onRequest(ctx) {
   }
   if (!(path === '/internal' || path.startsWith('/internal/'))) return ctx.next();
   const email = await verifiedEmail(ctx.request);
+  // 2026-12-01 使用者：產業觀測開放給所有人。嵌入官網那個網址沒有 Access 身分，問分頁名單時直接放行（沒有身分＝不藏任何分頁）
+  if (!email && path === '/internal/api/me' && isEmbedHost(url.hostname)) { ctx.data.email = ''; return ctx.next(); }
   if (!email || !path.startsWith('/internal/api/')) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store'}});
   ctx.data.email = email;                                    // 個人畫線 functions/internal/api/mylines.js 用這個分人存
   return ctx.next();
