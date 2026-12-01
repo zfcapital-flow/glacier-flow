@@ -1905,6 +1905,10 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 @media(min-width:1560px){.rottb th.rtcmph,.rottb td.rtck{padding-right:30px}}
 /* 2026-12-01 使用者：同子產業清單的標題被壓扁、字被切掉 → 清單裡的標題、每一列都不縮，超過高度就捲動 */
 .pkpeerdd .kddm > *{flex:none} .pkpeerdd .kddm{max-height:min(480px,75vh)}
+/* 2026-12-01 使用者：手機版跑版 → 子產業名稱欄放寬（最多兩行）、標題不斷行、主產業下拉放到標題下面整排、大盤那格不斷行、領先期數欄收窄 */
+@media(max-width:600px){.rottb td:first-child,.rottb th:first-child{width:188px;min-width:188px;max-width:188px} .rottb th.rtnmh{white-space:nowrap} .rottb th.rtnmh .rthx{display:flex;margin:6px 0 0} .rottb th.rtnmh .rtwsel{width:100%;max-width:100%} .rottb tr.rtmkt td:first-child{white-space:nowrap} .rottb tr > :nth-child(2){width:100px;min-width:100px;max-width:100px} .rottb thead tr:first-child th:nth-child(2){white-space:normal;line-height:1.25}}
+/* 2026-12-01 使用者：手機個股頁的開／高／低框，「低」超出框外 → 間距收緊、平均分配，真的放不下才換行 */
+@media(max-width:600px){#pmodal .pklg3 .pkc .pkcs{flex-wrap:wrap;gap:4px 8px;padding:6px 10px;justify-content:space-between;align-self:stretch} #pmodal .pklg3 .pkcs .pklgs2{margin:2px 0} #pmodal .pklg3 .pkcs .pklgi b{font-size:15px}}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15078,6 +15082,29 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-01', [
+    '新增「產業觀測」：子產業與大盤的當日、5日、10日、20日漲跌比較，可展開成分股、看同業比較與比較圖',
+    '搜尋子產業可直接到產業觀測並展開',
+    '自選清單可拖拉調整股票順序，點子產業直接看產業觀測',
+    '個股頁新增同子產業清單，可快速切換',
+    '量價型態新增置中按鈕']],
+  ['2026-11-23', [
+    '比較與自選清單可直接輸入股票名稱',
+    '新增「資源回收與廢棄物處理」族群',
+    '修正手機上下拉選單被切到']],
+  ['2026-11-21', [
+    '手機版面全面調整：分頁列滑動、搜尋框加大、大盤卡片重新排列']],
+  ['2026-11-17', [
+    '指標篩選籌碼面分成法人買賣、大戶持股、個股融資三類',
+    '指標篩選新增法人連續買賣超天數、融資維持率等條件',
+    '各頁配色與標題列統一']],
+  ['2026-11-16', [
+    '功能列調整：產業動態、個股動態分開',
+    '網站圖示更新',
+    '報告與新聞改用新分頁開啟']],
+  ['2026-11-14', [
+    '自選清單新增可自訂的觀測項目',
+    '大盤觀測卡片新增說明']],
   ['2026-11-11', [
     '指標篩選整合為一頁，可設共同條件與條件組',
     '功能列重新排序、更名',
@@ -15831,6 +15858,8 @@ function renderRot(){
     '<th class="rtcmph">' + rotCmpHTML() + '</th></tr>' + mkRow + '</thead><tbody>';
   rows.forEach(function(r){
     var op = !!ROT.open[r.name];
+    // 2026-12-01 使用者：展開的子產業列鎖在上方，但捲過那一組就要放開（不然一路蓋住下面、好幾組疊在一起）→ 展開的那一組自己一個 tbody，固定範圍只到這一組
+    if (op) h += '</tbody><tbody class="rtgrp">';
     h += '<tr class="rtsec' + (op ? ' rtop' : '') + '"><td class="l rtnm"><button class="rtarr" data-rtx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
       '<span class="rtpeer" data-rtp="' + esc(r.name) + '">' + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
       (ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + '</td>' + rotWTd(r) +
@@ -15848,6 +15877,7 @@ function renderRot(){
           ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(s[c[0]], r[c[0]], M[c[0]], '優於所屬子產業，也優於大盤') : '<td class="rtoffc"></td>'; }).join('') +
           '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '></td></tr>';
       });
+      h += '</tbody><tbody>';
     }
   });
   h += '</tbody></table></div>';
@@ -16189,7 +16219,7 @@ window.addEventListener('resize', function(){ var tb = document.querySelector('#
 // 2026-11-30 使用者：日期旁邊的搜尋欄（全站搜尋，有建議清單）在產業觀測頁也要能用 → 選子產業＝展開那一組；選股票＝展開它所屬的子產業、標出那一家
 function rotFind(sec, sid){
   if (!(D.sectors || []).some(function(q){ return q.name === sec; })) return false;
-  ROT.g = ''; ROT.f = -1; ROT.open[sec] = 1;
+  ROT.g = ''; ROT.f = -1; ROT.open = {}; ROT.open[sec] = 1;   // 2026-12-01 使用者：從自選清單、搜尋跳過來只展開這一組，之前展開的收起來
   renderRot();
   setTimeout(function(){
     var el = sid ? document.querySelector('#view .rottb tr.rtstk[data-rtsid="' + sid + '"]') : null;
@@ -16254,6 +16284,27 @@ document.addEventListener('click', function(e){
   if (String(getSelection ? getSelection() : '')) return;
   ROT.open = {}; renderRot();
 });
+// 2026-12-01 使用者：展開的子產業列鎖在上方，捲過那一組時要被推走（瀏覽器的 sticky 只會一路鎖到整張表底，好幾組會疊在一起、蓋住下面的列）
+function rotStickPush(){
+  if (view !== 'rot') return;
+  [].forEach.call(document.querySelectorAll('#view .rottb tbody.rtgrp'), function(g){
+    var tr = g.rows[0];
+    if (!tr || !tr.classList.contains('rtop')) return;
+    var td = tr.cells[0], cs = getComputedStyle(td);
+    var tds = [].slice.call(tr.cells);
+    if (cs.position !== 'sticky' || cs.top === 'auto'){ tds.forEach(function(c){ c.style.transform = ''; c.style.visibility = ''; }); return; }
+    tds.forEach(function(c){ c.style.transform = ''; });
+    var over = parseFloat(cs.top) + tr.offsetHeight - g.getBoundingClientRect().bottom;
+    tds.forEach(function(c){
+      c.style.transform = over > 0 ? 'translateY(' + (-Math.min(over, tr.offsetHeight)) + 'px)' : '';
+      c.style.visibility = over >= tr.offsetHeight ? 'hidden' : '';
+    });
+  });
+}
+window.addEventListener('scroll', rotStickPush, {passive: true});
+window.addEventListener('resize', rotStickPush);
+var _rotRender0 = renderRot;   // 重畫後也算一次（停在中間時重畫，鎖住的列位置要對）
+renderRot = function(){ _rotRender0.apply(this, arguments); rotStickPush(); };
 function refresh(){
   if (view === 'entry' && typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版不出現舊的族群頁（選股站內容），從任何地方跳過來都改到產業觀測
     var efx = entryFocus; view = 'rot';
