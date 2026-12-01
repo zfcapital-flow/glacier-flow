@@ -7,6 +7,7 @@
 //
 // 2026-11-30 使用者：產業輪動還在建置中，暫時只開放給指定帳號 → GitHub 變數 ROT_SHOW（可以看的 Email，逗號分開），
 // 不在名單裡的回 hide 加上 'rot'（嵌入官網那個網址沒有登入身分，也一律藏）。要開放給所有人：刪掉變數 ROT_SHOW（或清空）再重建上架。
+// 2026-12-01 使用者：所有人都開放（登入版、嵌入官網版都看得到）→ 已刪掉變數 ROT_SHOW。
 const PICK2_HIDE = 'YOUR_PICK2_HIDE';
 const ROT_SHOW = 'YOUR_ROT_SHOW';
 
