@@ -6672,9 +6672,17 @@ function favFreeze(){
   box.style.overflowY = fit ? 'auto' : '';
   var g1 = tb.querySelector('thead tr.favgrp');
   if (tb.offsetWidth <= box.clientWidth + 2){                     // 沒有往右捲就不用固定左邊幾欄
-    if (fit && g1) [].forEach.call(hr.children, function(c){ c.style.setProperty('top', g1.offsetHeight + 'px', 'important'); });
+    // 2026-12-01 使用者錄影「表頭會穿越」：框上面有 9px 內距，表頭釘在內距下面，捲過去的股票從那條縫露出來 → 內距改成框外的間距
+    box.style.paddingTop = ''; box.style.marginTop = '';
+    if (fit){
+      var bcs = getComputedStyle(box), pt = parseFloat(bcs.paddingTop) || 0;
+      if (pt){ box.style.marginTop = ((parseFloat(bcs.marginTop) || 0) + pt) + 'px'; box.style.paddingTop = '0px'; }
+      box.style.maxHeight = Math.max(320, Math.round(window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - 14)) + 'px';
+      if (g1) [].forEach.call(hr.children, function(c){ c.style.setProperty('top', g1.offsetHeight + 'px', 'important'); });
+    }
     return;
   }
+  box.style.paddingTop = ''; box.style.marginTop = '';
   // 捲動框左右不留內距、表格框線分開畫：捲過去的欄才不會從固定欄旁邊的縫露出來
   box.classList.add('favfzbox'); tb.classList.add('favfzon');
   var N = 6, hc = hr.children;   // 2026-11-30：今日漲跌拿掉；漲跌幅＝個股、子產業、大盤
