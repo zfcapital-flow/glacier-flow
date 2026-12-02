@@ -193,6 +193,7 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     tpl = tp.read_text(encoding="utf-8")
     tpl = tpl.replace("__CHART_JS__", cp.read_text(encoding="utf-8"))
     tpl = tpl.replace("__PANEL_JS__", pp.read_text(encoding="utf-8"))
+    tpl = tpl.replace("__MEMBER_WATCHLISTS_JS__", (Path(__file__).parent / "member_watchlists.js").read_text(encoding="utf-8"))
     # 載入進度（同步 script 下載時瀏覽器會先把前面的畫面畫出來，所以看得到數字在跑）
     tags = ['<div id="ldbar" style="position:fixed;left:50%%;top:42%%;transform:translateX(-50%%);z-index:99;background:#fff;'
             'border:1px solid rgba(12,36,67,.15);border-radius:12px;padding:14px 22px;font:15px/1.5 sans-serif;color:#0c2443;'

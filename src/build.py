@@ -415,6 +415,7 @@ def render(bundle: dict) -> str:
     tpl = TEMPLATE_PATH.read_text(encoding="utf-8")
     tpl = tpl.replace("__CHART_JS__", CHART_PATH.read_text(encoding="utf-8"))
     tpl = tpl.replace("__PANEL_JS__", PANEL_PATH.read_text(encoding="utf-8"))
+    tpl = tpl.replace("__MEMBER_WATCHLISTS_JS__", (SRC_DIR / "member_watchlists.js").read_text(encoding="utf-8"))
     payload = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
     # 避免 JSON 內容提前關閉 <script> 標籤
     payload = payload.replace("</", r"<\/")

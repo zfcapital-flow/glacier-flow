@@ -3819,9 +3819,11 @@ function prefFavMerge(a, b){
   return JSON.stringify(pa);
 }
 // 2026-12-01 使用者（做法 B）：嵌在官網會員頁裡的那份沒有登入，改請外層的官網頁面替我們存在會員自己的 WordPress 帳號裡。
-// 官網那邊（Code Snippets）收到「glacier-prefs-hello」就回這位會員存的設定，收到「glacier-prefs-save」就存起來；只認官網這兩個網址傳來的訊息。
+// 官網會員自選清單使用 zff-watchlists-v1，儲存確認、帳號隔離與重試由 member_watchlists.js 處理。
 var PREF_PARENTS = ['https://www.glaciercapital.com.tw', 'https://glaciercapital.com.tw'];
+__MEMBER_WATCHLISTS_JS__
 var PREF_SYNC = (function(){
+  if (MemberWatchlists) return false;
   var LS = null;
   try { LS = window.localStorage; } catch (e) {}
   if (!LS) return false;
@@ -6694,7 +6696,7 @@ function b55TagHTML(id){
   return b != null && b >= B55_X ? '<em class="b3dtag" title="收盤比 55 日均線高 ' + b.toFixed(1) + '%（過熱）；盤中跌破前兩天最低價（三盤破）會發最高級提醒">乖 ' + b.toFixed(0) + '%</em>' : '';   // 2026-11-02 使用者：原「55MA 乖離 N%」太長，簡稱「乖 N%」（滑鼠停留看全名）
 }
 function renderFav(){
-  document.getElementById('view').innerHTML = favCardHTML();
+  document.getElementById('view').innerHTML = (MemberWatchlists ? MemberWatchlists.controls() : '') + ((!MemberWatchlists || MemberWatchlists.ready()) ? favCardHTML() : '');
   bindFav();
   favFreeze();
 }
@@ -7049,7 +7051,7 @@ function favCardHTML(){
     })() :
     '<div class="favls">' + tabs + (pick ? '' : '<span class="favlact"><button id="favlren">改名</button>' + (store.lists.length > 1 ? '<button id="favldel">刪除這張</button>' : '') + '</span>') +
       '<span class="favadd"><input id="favin" placeholder="代號或名稱，例 2330" maxlength="20" autocomplete="off"><button id="favaddb">加入</button></span></div>') +
-    body + (ids.length && !pick ? '<div class="favnote">' + (typeof PREF_SYNC !== 'undefined' && PREF_SYNC ? '表單跟著登入的帳號，換電腦、手機都是同一份。' : '表單存在這台瀏覽器，手機和電腦各自一份。') + '</div>' : '') +
+    body + (ids.length && !pick ? '<div class="favnote">' + (((MemberWatchlists && MemberWatchlists.ready()) || (typeof PREF_SYNC !== 'undefined' && PREF_SYNC)) ? '表單跟著登入的帳號，換電腦、手機都是同一份。' : '表單存在這台瀏覽器，手機和電腦各自一份。') + '</div>' : '') +
     '</div>';
 }
 function bindFav(){
