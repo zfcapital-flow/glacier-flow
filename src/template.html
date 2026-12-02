@@ -1909,6 +1909,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 @media(max-width:600px){.rottb td:first-child,.rottb th:first-child{width:188px;min-width:188px;max-width:188px} .rottb th.rtnmh{white-space:nowrap} .rottb th.rtnmh .rthx{display:flex;margin:6px 0 0} .rottb th.rtnmh .rtwsel{width:100%;max-width:100%} .rottb tr.rtmkt td:first-child{white-space:nowrap} .rottb tr > :nth-child(2){width:100px;min-width:100px;max-width:100px} .rottb thead tr:first-child th:nth-child(2){white-space:normal;line-height:1.25}}
 /* 2026-12-01 使用者：手機個股頁的開／高／低框，「低」超出框外 → 間距收緊、平均分配，真的放不下才換行 */
 @media(max-width:600px){#pmodal .pklg3 .pkc .pkcs{flex-wrap:wrap;gap:4px 8px;padding:6px 10px;justify-content:space-between;align-self:stretch} #pmodal .pklg3 .pkcs .pklgs2{margin:2px 0} #pmodal .pklg3 .pkcs .pklgi b{font-size:15px}}
+/* 2026-12-02 使用者：第一檔個股比較勾選右邊的「全選」 */
+.rottb td.rtck:has(.rtssall){position:relative} .rottb td.rtck .rtssall{position:absolute;top:50%;left:calc(50% + 14px);transform:translateY(-50%);font:inherit;font-size:12.5px;font-weight:700;line-height:1;padding:4px 10px;border-radius:999px;border:1px solid var(--gold,#b09765);background:#fff;color:var(--gold-deep,#7a6642);cursor:pointer;white-space:nowrap}
+.rottb td.rtck .rtssall:hover{background:#F6EBCF} .rottb td.rtck .rtssall[data-on="1"]{background:var(--gold,#b09765);color:#fff}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15870,12 +15873,15 @@ function renderRot(){
       // 2026-11-30 使用者：展開後的公司預設領先期數 4/4 在最上面 → 先依領先期數由高到低，期數一樣再照目前選的欄位排
       var sk = byN || ROT.k === 'w' ? cols[0][0] : ROT.k, sd = byN || ROT.k === 'w' ? -1 : ROT.d;
       // 2026-11-30 使用者：點個股書籤後位置不要跳動 → 書籤不影響順序（先依領先期數，再照目前選的欄位）
-      rotSort(r.z.stocks.map(function(x){ return rotWinStk(rotStk(x), r, M); }), sk, sd).sort(function(a, b){ return (b.w || 0) - (a.w || 0); }).forEach(function(s){
+      // 2026-12-02 使用者：第一檔個股的比較勾選旁加「全選」＝這個子產業的公司全部勾進比較（都勾了按鈕變實心，再按一次取消）
+      var allIds = r.z.stocks.map(function(x){ return x.id; }), allOn = allIds.every(function(i){ return ROT.ss[i]; });
+      rotSort(r.z.stocks.map(function(x){ return rotWinStk(rotStk(x), r, M); }), sk, sd).sort(function(a, b){ return (b.w || 0) - (a.w || 0); }).forEach(function(s, si){
         h += '<tr class="rtstk" data-rtsid="' + esc(s.id) + '"><td class="l"><span class="rtsnm">' + esc(s.name) + '</span><span class="rtsid">' + esc(s.id) + '</span>' + rotExTag(s.id) +
           // 2026-11-30 使用者：子產業是圖釘（置頂）、個股是星星（加入自選）
           (favHas(s.id) ? '<button class="rtstar on" data-rtfav="' + esc(s.id) + '" title="已在自選清單「' + esc(favCurName()) + '」（點一下移出）">★</button>' : '<button class="rtstar" data-rtfav="' + esc(s.id) + '" title="加入自選清單「' + esc(favCurName()) + '」">☆</button>') + '</td>' + rotWTd(s, 1) +
           ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(s[c[0]], r[c[0]], M[c[0]], '優於所屬子產業，也優於大盤') : '<td class="rtoffc"></td>'; }).join('') +
-          '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '></td></tr>';
+          '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '>' +
+          (si === 0 ? '<button type="button" class="rtssall" data-rtssall="' + esc(r.name) + '" data-on="' + (allOn ? 1 : 0) + '" title="' + (allOn ? '取消勾選這個子產業的公司' : '這個子產業的公司全部勾進比較') + '">全選</button>' : '') + '</td></tr>';
       });
       h += '</tbody><tbody>';
     }
@@ -15952,7 +15958,9 @@ function rotXls(){
 }
 // 同業損益基期比較（子產業整組）：跟個股頁那份同一套數字（BUNDLE.fin），時間段 當季／近四季／近一年 跟個股頁共用設定
 var ROT_PEER = null;
-function rotPeerY(){ var v = null; try { v = localStorage.getItem('glacier_peer_y'); } catch (e) {} return v === 'Q1' || v === 'Y1' ? v : 'T4'; }
+// 2026-12-02 使用者：同業視窗的基本面每次點開都先看「當季」；視窗開著時切近四季／近一年照切
+var ROT_PY = '';
+function rotPeerY(){ if (ROT_PY) return ROT_PY; var v = null; try { v = localStorage.getItem('glacier_peer_y'); } catch (e) {} return v === 'Q1' || v === 'Y1' ? v : 'T4'; }
 // 2026-11-30 使用者：同業損益改成選單，基本面、籌碼面全部放進來讓使用者自己勾（勾選記在這台瀏覽器）。
 // g：分組；src：'pl'＝損益（跟著當季／近四季／近一年）、'scr'＝指標篩選同一份財報數字、'chip'＝籌碼（頁首那一天）；neg：負值紅字不寫負號（同業損益原本的寫法）；hl：橘底標同組最低／最高 3 檔
 // 2026-11-30 使用者：分類、名稱、圖示、配色跟「指標篩選 > 量化指標」一樣（基本面：獲利能力、財務體質、成長表現、營運動能；籌碼面：法人買賣、大戶持股、個股融資）。
@@ -16113,6 +16121,7 @@ function rotPeerHTML(name){
     '<p>橘底＝營收、毛利率、營業利益率、稅後淨利率是同組最低 3 檔；營運槓桿是最高 3 檔。基本面紅字＝負值（不另外寫負號）；「—」＝沒有那個數字。</p></details>';
 }
 function rotPeerOpen(name){
+  if (ROT_PEER !== name) ROT_PY = 'Q1';
   ROT_PEER = name;
   var m = document.getElementById('rtpmodal');
   if (!m){ m = document.createElement('div'); m.id = 'rtpmodal'; document.body.appendChild(m); }
@@ -16124,7 +16133,7 @@ document.addEventListener('click', function(e){
   if (!t || !t.closest) return;
   if (t.id === 'rtpmodal' || t.closest('[data-rtpclose]')){ rotPeerClose(); return; }
   var py = t.closest('[data-rtpy]');
-  if (py){ try { localStorage.setItem('glacier_peer_y', py.getAttribute('data-rtpy')); } catch (er) {} if (ROT_PEER) rotPeerOpen(ROT_PEER); return; }
+  if (py){ ROT_PY = py.getAttribute('data-rtpy'); try { localStorage.setItem('glacier_peer_y', ROT_PY); } catch (er) {} if (ROT_PEER) rotPeerOpen(ROT_PEER); return; }
   var pmb = t.closest('[data-rtpm]');
   if (pmb){ var pt = pmb.getAttribute('data-rtpm'); ROT_PM_OPEN = ROT_PM_OPEN === pt ? '' : pt; if (ROT_PEER) rotPeerOpen(ROT_PEER); return; }
   var pma = t.closest('[data-rtpmall]');
@@ -16146,6 +16155,12 @@ document.addEventListener('click', function(e){
   }
   if (view !== 'rot' || !t.closest('#view')) return;
   if (t.closest('[data-rtcmpclr]')){ ROT.sel = {}; ROT.ss = {}; renderRot(); return; }
+  var ssa = t.closest('[data-rtssall]');
+  if (ssa){
+    var zz = (D.sectors || []).filter(function(q){ return q.name === ssa.getAttribute('data-rtssall'); })[0], on1 = ssa.getAttribute('data-on') === '1';
+    if (zz) zz.stocks.forEach(function(x){ if (on1) delete ROT.ss[x.id]; else ROT.ss[x.id] = 1; });
+    renderRot(); return;
+  }
   if (t.closest('[data-rtfun]')){ ROT_FOPEN = !ROT_FOPEN; renderRot(); return; }
   var fv = t.closest('[data-rtfv]');
   if (fv){ ROT.f = +fv.getAttribute('data-rtfv'); ROT_FOPEN = false; renderRot(); return; }
