@@ -6598,26 +6598,27 @@ var sigLkOpen = {};        // 結果卡裡哪幾個族群展開了成員名單�
 // ── 自選清單（2026-10-26 使用者：首頁一張自選清單，個股面板名稱旁按星號就加進來）──
 // 存在這台瀏覽器（localStorage），跟畫線一樣：手機和電腦各自一份，清瀏覽器資料會不見。
 // 順序＝加入順序，最新加的在最上面。
+function favStorage(){ return MemberWatchlists ? MemberWatchlists.storage : localStorage; }
 var FAV_KEY = 'glacier_fav';
-var favOpen = (function(){ try { return localStorage.getItem('glacier_fav_open') !== '0'; } catch (e) { return true; } })();
+var favOpen = (function(){ try { return favStorage().getItem('glacier_fav_open') !== '0'; } catch (e) { return true; } })();
 var favMsg = '';
 // 排序（2026-10-27 使用者）：點表頭依那一欄排，再點一次換方向；點「股票」回到加入順序。記在這台瀏覽器。
-var favSort = (function(){ try { var o = JSON.parse(localStorage.getItem('glacier_fav_sort') || 'null'); return o && o.k ? o : {k: '', d: -1}; } catch (e) { return {k: '', d: -1}; } })();
+var favSort = (function(){ try { var o = JSON.parse(favStorage().getItem('glacier_fav_sort') || 'null'); return o && o.k ? o : {k: '', d: -1}; } catch (e) { return {k: '', d: -1}; } })();
 // 多張表單（2026-10-30 使用者：自選清單升成獨立分頁、放在今日訊號前面，底下要能建至少 3 張不同的表單）
 // 存在 glacier_fav_lists：{cur: 目前表單的位置, lists: [{n: 名稱, ids: [...]}]}。第一次用時把舊的 glacier_fav 搬進「清單 1」（舊資料留著不刪）。
 var FAV_LISTS_KEY = 'glacier_fav_lists', FAV_MAX = 10;
 function favStore(){
   var o = null;
-  try { o = JSON.parse(localStorage.getItem(FAV_LISTS_KEY) || 'null'); } catch (e) {}
+  try { o = JSON.parse(favStorage().getItem(FAV_LISTS_KEY) || 'null'); } catch (e) {}
   if (o && Array.isArray(o.lists) && o.lists.length){
     if (!(o.cur >= 0 && o.cur < o.lists.length)) o.cur = 0;
     return o;
   }
   var old = [];
-  try { var v = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); if (Array.isArray(v)) old = v.filter(function(x){ return typeof x === 'string'; }); } catch (e) {}
+  try { var v = JSON.parse(favStorage().getItem(FAV_KEY) || '[]'); if (Array.isArray(v)) old = v.filter(function(x){ return typeof x === 'string'; }); } catch (e) {}
   return {cur: 0, lists: [{n: '清單 1', ids: old}, {n: '清單 2', ids: []}, {n: '清單 3', ids: []}]};
 }
-function favPut(o){ try { localStorage.setItem(FAV_LISTS_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+function favPut(o){ try { favStorage().setItem(FAV_LISTS_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
 // 藏鋒精選（2026-11-02 使用者）：所有人共用同一份，所有登入的人都能加減；也算進盤中提醒範圍。
 // 存在 D1（線上版 functions/internal/api/picks.js、本機版 realtime.py /picks），這台瀏覽器只留一份快取讓畫面先出來。
 // 自選清單的分頁列最前面固定一顆「藏鋒精選」；選到它時 favStore().pick＝true，☆／★、輸入代號加入都改成寫共用名單。
@@ -6746,7 +6747,7 @@ window.addEventListener('resize', function(){ if (typeof view !== 'undefined' &&
 // 自選清單「相對走勢」（2026-11-09 使用者：一眼看出個股跟產業、大盤的比較，點下去跳出走勢比較圖）：
 // 一格小圖三條線——個股（青綠粗線）、族群平均（深藍）、加權指數（灰虛線），算法同比較圖（同一天起算 0%、族群平均＝子產業全部成員平均）。
 // 期間 5／10／20 日在欄名旁切換，記在這台瀏覽器；點小圖開大的走勢比較圖（同期間）
-var FAV_RN = (function(){ try { var v = +localStorage.getItem('glacier_fav_rn'); return [1, 5, 10, 20].indexOf(v) >= 0 ? v : 20; } catch (e) { return 20; } })();   // 2026-11-30 使用者：多一個「當日」（1）
+var FAV_RN = (function(){ try { var v = +favStorage().getItem('glacier_fav_rn'); return [1, 5, 10, 20].indexOf(v) >= 0 ? v : 20; } catch (e) { return 20; } })();   // 2026-11-30 使用者：多一個「當日」（1）
 var FAV_REL_C = {};
 function favRelPts(id, ds){
   var AD = BUNDLE.dates, i0 = AD.indexOf(ds[0]), bp = null;
@@ -6851,13 +6852,13 @@ function favObsRerender(){
 }
 function favObsGet(){
   var a = null;
-  try { a = JSON.parse(localStorage.getItem('glacier_fav_obs') || 'null'); } catch (e) {}
+  try { a = JSON.parse(favStorage().getItem('glacier_fav_obs') || 'null'); } catch (e) {}
   if (!Array.isArray(a)) a = FAV_OBS_DEF.slice();
   var ok = {};
   FAV_OBS.forEach(function(o){ ok[o.k] = o; });
   return a.filter(function(k){ return ok[k]; });
 }
-function favObsPut(a){ try { localStorage.setItem('glacier_fav_obs', JSON.stringify(a)); } catch (e) {} }
+function favObsPut(a){ try { favStorage().setItem('glacier_fav_obs', JSON.stringify(a)); } catch (e) {} }
 function favObsDef(k){ for (var i = 0; i < FAV_OBS.length; i++) if (FAV_OBS[i].k === k) return FAV_OBS[i]; return null; }
 // 每一欄的排序值
 function favObsVal(k, r){
@@ -7162,7 +7163,7 @@ function bindFav(){
       a.splice(i < 0 ? a.length : i + (dn ? 1 : 0), 0, mv);
       favCur().forEach(function(k){ if (a.indexOf(k) < 0) a.push(k); });
       favSave(a);
-      favSort = {k: '', d: -1}; try { localStorage.setItem('glacier_fav_sort', JSON.stringify(favSort)); } catch (er) {}
+      favSort = {k: '', d: -1}; try { favStorage().setItem('glacier_fav_sort', JSON.stringify(favSort)); } catch (er) {}
       renderFav();
     };
   });
@@ -7173,7 +7174,7 @@ function bindFav(){
     b.onclick = function(e){
       e.stopPropagation();
       FAV_RN = +b.getAttribute('data-favrn');
-      try { localStorage.setItem('glacier_fav_rn', String(FAV_RN)); } catch (er) {}
+      try { favStorage().setItem('glacier_fav_rn', String(FAV_RN)); } catch (er) {}
       renderFav();
     };
   });
@@ -7230,7 +7231,7 @@ function bindFav(){
       e.stopPropagation();
       var k = t.getAttribute('data-favsk');
       favSort = !k ? {k: '', d: -1} : favSort.k === k ? {k: k, d: -favSort.d} : {k: k, d: -1};   // 第一次點＝大到小
-      try { localStorage.setItem('glacier_fav_sort', JSON.stringify(favSort)); } catch (er) {}
+      try { favStorage().setItem('glacier_fav_sort', JSON.stringify(favSort)); } catch (er) {}
       renderFav();
     };
   });

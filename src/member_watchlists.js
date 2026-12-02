@@ -3,19 +3,20 @@ var MemberWatchlists = (function () {
   'use strict';
   if (window.parent === window) return null;
   var parents = ['https://www.glaciercapital.com.tw', 'https://glaciercapital.com.tw'];
-  var ls = window.localStorage, proto = Storage.prototype;
+  var ls = null, proto = Storage.prototype;
+  try { ls = window.localStorage; } catch (_) {}
   var get = proto.getItem, set = proto.setItem, remove = proto.removeItem;
   var matches = function (k) { return /^glacier_fav(?:_lists|_open|_sort|_rn|_obs)?$/.test(k); };
   var legacy = {}, prefs = {}, owner = '', revision = 0, from = '', ready = false;
   var pending = null, dirty = false, conflict = null, timer, timeout;
   var state = '正在讀取帳號清單';
   ['glacier_fav', 'glacier_fav_lists', 'glacier_fav_open', 'glacier_fav_sort', 'glacier_fav_rn', 'glacier_fav_obs'].forEach(function (k) {
-    var v = get.call(ls, k); if (v !== null) legacy[k] = v;
+    try { var v = ls && get.call(ls, k); if (v != null) legacy[k] = v; } catch (_) {}
   });
   function id() { return 'wl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function cache() {
-    if (!owner) return;
+    if (!owner || !ls) return;
     try { set.call(ls, 'zff-watchlists:' + owner, JSON.stringify({revision: revision, prefs: prefs, dirty: dirty})); } catch (_) {}
   }
   function repaint() {
@@ -92,7 +93,7 @@ var MemberWatchlists = (function () {
     if (!ready) {
       owner = doc.owner; ready = true;
       var saved;
-      try { saved = JSON.parse(get.call(ls, 'zff-watchlists:' + owner)); } catch (_) {}
+      try { saved = ls && JSON.parse(get.call(ls, 'zff-watchlists:' + owner)); } catch (_) {}
       adopt(doc);
       if (saved && saved.dirty && saved.prefs) {
         prefs = saved.prefs; dirty = true;
@@ -128,7 +129,8 @@ var MemberWatchlists = (function () {
       if (old) { prefs.glacier_fav_lists = prefFavMerge(prefs.glacier_fav_lists, old); changed(); repaint(); }
     }
     if (action === 'remote' && conflict && confirm('改用帳號最新清單？這台尚未儲存的版本會保留在此裝置的備份。')) {
-      set.call(ls, 'zff-watchlists-backup:' + owner, JSON.stringify(prefs)); adopt(conflict);
+      try { if (ls) set.call(ls, 'zff-watchlists-backup:' + owner, JSON.stringify(prefs)); } catch (_) { return; }
+      adopt(conflict);
     }
     if (action === 'local' && conflict && confirm('以這台的清單取代帳號目前版本？')) {
       revision = conflict.revision; conflict = null; pending = null; dirty = true; cache(); flush(); repaint();
@@ -143,6 +145,13 @@ var MemberWatchlists = (function () {
   var hello = setInterval(function () { if (ready) clearInterval(hello); else load(); }, 4000);
   setTimeout(load, 0);
   return {
+    storage: {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(prefs, k) ? prefs[k] : null; },
+      setItem: function (k, v) {
+        if (!ready) throw new Error('帳號清單尚未載入');
+        prefs[k] = String(v); changed();
+      }
+    },
     ready: function () { return ready; },
     controls: function () {
       return '<div class="favsync" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">' +

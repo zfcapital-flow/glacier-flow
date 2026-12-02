@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../src/member_watchlists.js'), 'utf8');
-function device(initial = {}) {
+function device(initial = {}, blocked = false) {
   const data = {...initial}, posts = [], events = {}, timers = new Map(); let seq = 0;
   class Storage {
     getItem(k) { return data[k] ?? null; }
@@ -15,6 +15,7 @@ function device(initial = {}) {
     setTimeout(fn, ms) { timers.set(++seq, {fn, ms}); return seq; }, clearTimeout(i) { timers.delete(i); },
     setInterval() { return 1; }, clearInterval() {}, confirm() { return true; },
     addEventListener(k, fn) { events[k] = fn; }};
+  if (blocked) Object.defineProperty(context, 'localStorage', {get() { throw new Error('裝置儲存停用'); }});
   context.window = context; vm.createContext(context); vm.runInContext(source, context);
   return {context, posts, data,
     tick(ms) { const found = [...timers].find(([, v]) => v.ms === ms); assert.ok(found, '計時器存在'); timers.delete(found[0]); found[1].fn(); },
@@ -67,4 +68,10 @@ test('登入失效後清空顯示並禁止繼續修改', () => {
   assert.equal(d.context.MemberWatchlists.ready(), false);
   assert.equal(d.context.localStorage.getItem('glacier_fav_lists'), null);
   assert.throws(() => d.context.localStorage.setItem('glacier_fav_lists', 'B'));
+});
+test('瀏覽器禁止 iframe 裝置儲存時仍能使用帳號清單', () => {
+  const d = device({}, true); d.receive(doc('account-A', 1, {glacier_fav_lists: '帳號清單'}));
+  assert.equal(d.context.MemberWatchlists.storage.getItem('glacier_fav_lists'), '帳號清單');
+  d.context.MemberWatchlists.storage.setItem('glacier_fav_open', '0'); d.tick(650);
+  assert.equal(d.posts.at(-1).prefs.glacier_fav_open, '0');
 });
