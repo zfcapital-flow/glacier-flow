@@ -1912,6 +1912,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 2026-12-02 使用者：第一檔個股比較勾選右邊的「全選」 */
 .rottb td.rtck:has(.rtssall){position:relative} .rottb td.rtck .rtssall{position:absolute;top:50%;left:calc(50% + 14px);transform:translateY(-50%);font:inherit;font-size:12.5px;font-weight:700;line-height:1;padding:4px 10px;border-radius:999px;border:1px solid var(--gold,#b09765);background:#fff;color:var(--gold-deep,#7a6642);cursor:pointer;white-space:nowrap}
 .rottb td.rtck .rtssall:hover{background:#F6EBCF} .rottb td.rtck .rtssall[data-on="1"]{background:var(--gold,#b09765);color:#fff}
+
+.rtfavm{position:fixed;z-index:9000}
 .sncols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* 今天新進／今天回鍋改上下排（2026-11-04 使用者：不要左右） */
 .sntl{font-weight:700;color:var(--navy);font-size:15.5px;margin:10px 2px 6px}.sntl b{color:var(--gold-deep);font-size:17px}
@@ -15743,6 +15745,57 @@ function rotPerSel(){
 // 2026-11-30 使用者：子產業的置頂改用圖釘、個股加自選改用星星
 var ROT_PIN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 3.5h6l-1 5.5 3.5 3.5v1.5H6.5V12.5L10 9z" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 14v6.5" stroke-width="1.7" stroke-linecap="round"/></svg>';
 function rotStars(){ var v = null; try { v = JSON.parse(localStorage.getItem('glacier_rot_star') || '[]'); } catch (e) {} return Array.isArray(v) ? v : []; }
+// 2026-12-02 使用者：點星星不要直接加進清單 1，跳出選單讓我選要加進哪幾張（跟個股頁的星星一樣）
+function rotFavIn(id){ return favMenuRows(id).filter(function(r){ return r.on; }).map(function(r){ return r.n; }); }
+function rotFavStar(id){
+  var inN = rotFavIn(id), t = inN.length ? '已在「' + inN.join('、') + '」（點開可改）' : '加入自選清單（可選哪一張）';
+  return '<button class="rtstar' + (inN.length ? ' on' : '') + '" data-rtfav="' + esc(id) + '" title="' + esc(t) + '">' + (inN.length ? '★' : '☆') + '</button>';
+}
+var ROT_FAVM = null;
+function rotFavClose(){ if (ROT_FAVM){ ROT_FAVM.remove(); ROT_FAVM = null; } }
+function rotFavOpen(btn){
+  var id = btn.getAttribute('data-rtfav');
+  if (ROT_FAVM && ROT_FAVM.getAttribute('data-id') === id){ rotFavClose(); return; }
+  rotFavClose();
+  var m = document.createElement('div');
+  m.className = 'pfavm rtfavm'; m.setAttribute('data-id', id);
+  document.body.appendChild(m); ROT_FAVM = m;
+  m.onclick = function(ev){ ev.stopPropagation(); };
+  var paint = function(){
+    m.innerHTML = '<div class="pfavmh">加入自選清單</div>' + favMenuRows(id).map(function(r){
+      return '<label><input type="checkbox" data-fk="' + r.k + '"' + (r.on ? ' checked' : '') + '>' + esc(r.n) + '</label>';
+    }).join('') +
+      (favStore().lists.length < (typeof FAV_MAX === 'number' ? FAV_MAX : 10) ? '<button class="pfavnew" type="button">＋ 新增自選清單</button>' : '');
+    [].forEach.call(m.querySelectorAll('[data-fk]'), function(c){
+      c.onchange = function(){ var k = c.getAttribute('data-fk'); favToggleIn(id, k === 'pk' ? 'pk' : +k); rotFavSync(id); paint(); };
+    });
+    var nb = m.querySelector('.pfavnew');
+    if (nb) nb.onclick = function(){
+      var o = favStore(), n0 = '清單 ' + (o.lists.length + 1), nm = window.prompt('新清單的名稱', n0);
+      if (nm == null) return;
+      nm = nm.trim().slice(0, 20) || n0;
+      o.lists.push({n: nm, ids: [id]});
+      favPut(o);
+      rotFavSync(id); paint();
+    };
+  };
+  paint();
+  var r = btn.getBoundingClientRect(), h = m.offsetHeight, w = m.offsetWidth;
+  var top = r.bottom + 6;
+  if (top + h > window.innerHeight - 8 && r.top - 6 - h > 8) top = r.top - 6 - h;
+  m.style.top = Math.max(8, top) + 'px';
+  m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+}
+// 只換這一檔的星星，不重畫整張表（選單才不會被關掉、位置也不跳）
+function rotFavSync(id){
+  var h = rotFavStar(id);
+  [].forEach.call(document.querySelectorAll('#view .rottb [data-rtfav]'), function(b){
+    if (b.getAttribute('data-rtfav') === id) b.outerHTML = h;
+  });
+}
+document.addEventListener('click', function(ev){ if (ROT_FAVM && !ev.target.closest('.rtfavm, [data-rtfav]')) rotFavClose(); }, true);
+window.addEventListener('scroll', function(ev){ if (ROT_FAVM && !(ev.target && ev.target.closest && ev.target.closest('.rtfavm'))) rotFavClose(); }, true);
+window.addEventListener('resize', rotFavClose);
 function rotStarToggle(n){ var a = rotStars(), i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); try { localStorage.setItem('glacier_rot_star', JSON.stringify(a)); } catch (e) {} }
 function rotCols(){ var P = rotPerSel(); return ROT_COLS.filter(function(c){ return P.indexOf(c[0]) >= 0; }); }
 // 2026-11-30 使用者：這一頁暫時只開放給指定帳號（名單在 GitHub 變數 ROT_SHOW，見 functions/internal/api/me.js）；問過 /internal/api/me 之前不畫內容（本機、單檔版直接顯示）
@@ -15881,7 +15934,7 @@ function renderRot(){
       rotSort(r.z.stocks.map(function(x){ return rotWinStk(rotStk(x), r, M); }), sk, sd).sort(function(a, b){ return (b.w || 0) - (a.w || 0); }).forEach(function(s, si){
         h += '<tr class="rtstk" data-rtsid="' + esc(s.id) + '"><td class="l"><span class="rtsnm">' + esc(s.name) + '</span><span class="rtsid">' + esc(s.id) + '</span>' + rotExTag(s.id) +
           // 2026-11-30 使用者：子產業是圖釘（置頂）、個股是星星（加入自選）
-          (favHas(s.id) ? '<button class="rtstar on" data-rtfav="' + esc(s.id) + '" title="已在自選清單「' + esc(favCurName()) + '」（點一下移出）">★</button>' : '<button class="rtstar" data-rtfav="' + esc(s.id) + '" title="加入自選清單「' + esc(favCurName()) + '」">☆</button>') + '</td>' + rotWTd(s, 1) +
+          rotFavStar(s.id) + '</td>' + rotWTd(s, 1) +
           ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(s[c[0]], r[c[0]], M[c[0]], '優於所屬子產業，也優於大盤') : '<td class="rtoffc"></td>'; }).join('') +
           '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '>' +
           (si === 0 ? '<button type="button" class="rtssall" data-rtssall="' + esc(r.name) + '" data-on="' + (allOn ? 1 : 0) + '" title="' + (allOn ? '取消勾選這個子產業的公司' : '這個子產業的公司全部勾進比較') + '">全選</button>' : '') + '</td></tr>';
@@ -16178,7 +16231,7 @@ document.addEventListener('click', function(e){
   var stb = t.closest('[data-rtstar]');
   if (stb){ rotStarToggle(stb.getAttribute('data-rtstar')); renderRot(); return; }
   var fvb = t.closest('[data-rtfav]');
-  if (fvb){ favToggle(fvb.getAttribute('data-rtfav')); renderRot(); return; }
+  if (fvb){ rotFavOpen(fvb); return; }
   // 2026-11-30 使用者：個股列點哪裡（含空白處）都是開個股頁；收合改成點表格外面的空白處
   var sid = t.closest('[data-rtsid]');
   if (sid){ PANEL.open(sid.getAttribute('data-rtsid'), '量價型態'); return; }   // 2026-11-30 使用者：點公司直接看量價（股價圖）
