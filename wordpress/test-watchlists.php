@@ -52,3 +52,4 @@ $req['prefs'] = array('private_secret' => '"x"');
 check(zff_watchlist_save(new Request($req)) instanceof WP_Error, '拒絕清單以外的資料鍵');
 $uid = 11;
 check(zff_watchlist_read()['revision'] === 2, '另一會員的寫入不改動原會員資料');
+check(is_object(zff_watchlist_response(array('prefs' => array(), 'revision' => 0))->data['prefs']), '空清單仍回傳物件，後續可新增設定');

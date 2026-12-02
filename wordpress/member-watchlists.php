@@ -7,6 +7,7 @@ function zff_watchlist_read() {
     return $doc ?: array('revision' => 0, 'prefs' => new stdClass(), 'request' => '');
 }
 function zff_watchlist_response($doc, $status = 200) {
+    $doc['prefs'] = (object)$doc['prefs'];
     $doc['owner'] = hash_hmac('sha256', (string)get_current_user_id(), wp_salt('auth'));
     unset($doc['request']);
     $r = new WP_REST_Response($doc, $status);
