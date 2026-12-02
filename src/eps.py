@@ -147,9 +147,21 @@ def main(argv: list | None = None) -> int:
         if not d:
             log(f"  {y}Q{s}：還沒有公司公布，略過")
             continue
-        (DATA_DIR / f"{y}Q{s}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        # 2026-12-01 使用者：12/1 晚上上櫃那邊回了空頁（沒被擋、也沒斷線），只剩上市的 1095 家把整季 1987 家蓋掉，上櫃公司近四季全空。
+        # → 新抓到的併進舊檔：有抓到的公司更新，這次沒抓到的保留舊值，一季的家數只會變多不會變少。
+        f = DATA_DIR / f"{y}Q{s}.json"
+        old = {}
+        if f.exists():
+            try:
+                old = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:                                  # noqa: BLE001
+                old = {}
+        kept = [c for c in old if c not in d]
+        merged = dict(old)
+        merged.update(d)
+        f.write_text(json.dumps(merged, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         ok += 1
-        log(f"  {y}Q{s}：{len(d)} 家")
+        log(f"  {y}Q{s}：{len(merged)} 家（這次抓到 {len(d)} 家" + (f"，{len(kept)} 家這次沒抓到、保留舊的）" if kept else "）"))
     log(f"完成：{ok}/{len(todo)} 季")
     return 0
 
