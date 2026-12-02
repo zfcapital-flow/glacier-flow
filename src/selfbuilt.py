@@ -49,7 +49,43 @@ def load_days() -> dict:
     out = {}
     for d in twse.available():
         out[d] = json.loads((twse.OUT_DIR / f"{d}.json").read_text(encoding="utf-8"))["stocks"]
-    return dict(sorted(out.items()))
+    out = dict(sorted(out.items()))
+    _fill_no_trade(out)
+    return out
+
+
+NO_TRADE_KEEP = 20   # 最後一次成交後，最多再補幾個交易日（下市、停牌太久的就不留）
+
+
+def _fill_no_trade(days: dict) -> None:
+    """整天沒有成交的冷門股，那天的官方資料裡根本沒有這一檔。
+
+    2026-12-02 使用者：6997 博弘「原本在雲端資安，現在不見了」。它一天只成交一兩張，
+    沒成交的那天就從最新一天消失，搜尋、產業觀測、族群都找不到它。
+    → 沿用前一天的收盤價、漲跌 0、成交量 0 補進去（法人：完整日補 0，半天份補 None）。
+    """
+    last, gap = {}, {}
+    for d, st in days.items():
+        part = False
+        try:
+            part = bool(json.loads((twse.OUT_DIR / f"{d}.json").read_text(encoding="utf-8")).get("partial"))
+        except Exception:
+            pass
+        filled = set()
+        for sid, r in list(last.items()):
+            if sid in st:
+                continue
+            gap[sid] = gap.get(sid, 0) + 1
+            if gap[sid] > NO_TRADE_KEEP:
+                del last[sid]
+                continue
+            z = None if part else 0
+            st[sid] = [z, z, z, z, r[4], 0.0, r[6] if len(r) > 6 else 0] + [0.0] * max(0, len(r) - 7)
+            filled.add(sid)
+        for sid, r in st.items():
+            if sid not in filled and r and len(r) > 6 and r[4]:
+                gap[sid] = 0
+                last[sid] = r
 
 
 def load_partial_days() -> set:
