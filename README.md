@@ -22,6 +22,8 @@
 
 這些在 `src/template.html`、`src/panel.js` 用 `HANDOVER` 開關關掉（搜尋 `HANDOVER` 就看得到關了哪些）。
 
+官網嵌入版的自選清單自 2026-12-02 起綁定官網會員帳號，透過官網私有 API 儲存，不需要 Cloudflare Access 名單。舊裝置清單保留，可按「匯入這台裝置的清單」轉入目前帳號。安裝、版本保護與回退方式見 [官網會員同步](wordpress/README.md)。
+
 ## 怎麼運作
 
 ```
