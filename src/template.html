@@ -8496,7 +8496,7 @@ function cmpHTML(){
   var CFS = 10.5, nameW = Math.max(52, Math.max.apply(null, S.map(function(s){ return nm(s).length; }).concat([0])) * CFS + 34), valW = 56;
   var capMax = nameW + 6 + valW;
   var W = 1100, H = 420, PL = 54, PR = Math.ceil(capMax) + 18, PT = 14, PB = 28;   // 2026-11-06 使用者：報酬率貼近色塊 → 右邊只留色塊＋數字需要的寬度（原本至少 236／168，多的空白都擠在色塊和數字中間）
-  var xs = [], ys = [], FA = G.grp ? all.filter(function(s){ return CMP.off[s.key] && !s.idx && !s.avg; }) : [];
+  var xs = [], ys = [], FA = [];   // 2026-12-02 使用者：沒開的公司不要畫淡色線，不好判讀
   S.concat(FA).forEach(function(s){ s.pts.forEach(function(p){ xs.push(p[0]); ys.push(p[1]); }); });
   var x0 = 0, x1 = CMP.rng === 0 ? 270 : Math.max(1, cmpDays().length - 1);
   var lo = Math.min.apply(null, ys.concat([0])), hi = Math.max.apply(null, ys.concat([0])), pad = (hi - lo) * .08 || 1;
