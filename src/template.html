@@ -2148,7 +2148,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .hint{color:var(--text-dim);font-size:14px;margin-top:9px;line-height:1.7}
 
 /* ---- 個股面板 ---- */
-.pbg{position:fixed;inset:0;background:rgba(12,36,67,.42);z-index:50;
+.pbg{position:fixed;inset:0;background:rgba(12,36,67,.42);z-index:50;overscroll-behavior:contain;
   display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto}
 .pcard{background:var(--surface);border-radius:var(--radius);width:100%;max-width:1440px;
   box-shadow:0 24px 70px rgba(12,36,67,.34);padding:28px 56px 36px;animation:pin .14s ease-out}
@@ -7909,7 +7909,7 @@ var UL_SH = {lines: {}, by: {}, edit: false};
 var UL_API = /^https?:$/.test(location.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/internal/api/lines' : null;
 // 對外版（2026-11-09 使用者：共用的功能都不能共用）：沒有共用畫線，只有每個人自己的線
 (function(){ if (typeof HANDOVER !== 'undefined' && HANDOVER) return; try { UL_SH.lines = JSON.parse(localStorage.getItem('glacier_lines_sh') || '{}') || {}; } catch (e) {} })();
-var MYL_API = UL_API ? UL_API.replace(/lines$/, 'mylines') : null;
+var MYL_API = UL_API && !MemberWatchlists ? UL_API.replace(/lines$/, 'mylines') : null;   // 2026-12-02 使用者：嵌在官網時畫線由官網會員設定同步存（沒有 Cloudflare 登入，打這支只會失敗跳警告）
 // 讀雲端的個人畫線。第一次（這台瀏覽器還沒搬過）：雲端沒有、瀏覽器裡有的那幾檔先搬上去，之後一律以雲端為準；搬失敗就留著瀏覽器的、下次再搬
 function ulMyLoad(){
   if (!MYL_API) return;
@@ -15075,12 +15075,12 @@ function zpTable(ids, conds, tag){
   var body = rows.map(function(r, k){
     if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td><td></td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       r.cv.map(function(){ return '<td></td>'; }).join('') + '<td></td></tr>';
-    var on = favHas(r.id);
+    var on = rotFavIn(r.id).length > 0;
     k = no++;
     return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
       '<td class="l">' + esc(secOfStock(r.id) || '') + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       r.cv.map(function(v, j){ return '<td>' + (GC ? (v ? '<span class="zpok">符合</span>' : '—') : zpFmt(v, conds[j])) + '</td>'; }).join('') +
-      '<td><button class="zpfav' + (on ? ' on' : '') + '" data-zpfav="' + esc(r.id) + '" title="' + (on ? '已在自選清單（點一下移出）' : '加入目前的自選清單') + '">' + (on ? '★' : '＋') + '</button></td></tr>';
+      '<td>' + zpFavBtn(r.id) + '</td></tr>';
   }).join('');
   return '<div class="inner zptw"><table class="zptb tsno"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
 }
@@ -15721,7 +15721,7 @@ document.addEventListener('click', function(e){
     ZP.sort = cs.k === sk ? {tag: tg, k: sk, d: -cs.d} : {tag: tg, k: sk, d: 1};
     renderPick(); return;
   }
-  if ((b = t.closest('[data-zpfav]'))){ e.stopPropagation(); favToggle(b.getAttribute('data-zpfav')); renderPick(); return; }
+  if ((b = t.closest('[data-zpfav]'))){ e.stopPropagation(); rotFavOpen(b, b.getAttribute('data-zpfav'), zpFavSync); return; }   // 2026-12-02 使用者：加入追蹤要能選加入哪一張清單
   if ((b = t.closest('tr.stk[data-sid]'))){ PANEL.open(b.getAttribute('data-sid')); return; }
 });
 
@@ -15753,8 +15753,9 @@ function rotFavStar(id){
 }
 var ROT_FAVM = null;
 function rotFavClose(){ if (ROT_FAVM){ ROT_FAVM.remove(); ROT_FAVM = null; } }
-function rotFavOpen(btn){
-  var id = btn.getAttribute('data-rtfav');
+// 2026-12-02 使用者：指標篩選的「加入追蹤」也用同一個選單（id0、sync0 由呼叫的地方給）
+function rotFavOpen(btn, id0, sync0){
+  var id = id0 || btn.getAttribute('data-rtfav'), rotFavSync = sync0 || rotFavSyncRot;
   if (ROT_FAVM && ROT_FAVM.getAttribute('data-id') === id){ rotFavClose(); return; }
   rotFavClose();
   var m = document.createElement('div');
@@ -15787,13 +15788,21 @@ function rotFavOpen(btn){
   m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
 }
 // 只換這一檔的星星，不重畫整張表（選單才不會被關掉、位置也不跳）
-function rotFavSync(id){
+function zpFavBtn(id){
+  var inN = rotFavIn(id), on = inN.length > 0;
+  return '<button class="zpfav' + (on ? ' on' : '') + '" data-zpfav="' + esc(id) + '" title="' + esc(on ? '已在「' + inN.join('、') + '」（點開可改）' : '加入自選清單（可選哪一張）') + '">' + (on ? '★' : '＋') + '</button>';
+}
+function zpFavSync(id){
+  var h = zpFavBtn(id);
+  [].forEach.call(document.querySelectorAll('#view [data-zpfav]'), function(b){ if (b.getAttribute('data-zpfav') === id) b.outerHTML = h; });
+}
+function rotFavSyncRot(id){
   var h = rotFavStar(id);
   [].forEach.call(document.querySelectorAll('#view .rottb [data-rtfav]'), function(b){
     if (b.getAttribute('data-rtfav') === id) b.outerHTML = h;
   });
 }
-document.addEventListener('click', function(ev){ if (ROT_FAVM && !ev.target.closest('.rtfavm, [data-rtfav]')) rotFavClose(); }, true);
+document.addEventListener('click', function(ev){ if (ROT_FAVM && !ev.target.closest('.rtfavm, [data-rtfav], [data-zpfav]')) rotFavClose(); }, true);
 window.addEventListener('scroll', function(ev){ if (ROT_FAVM && !(ev.target && ev.target.closest && ev.target.closest('.rtfavm'))) rotFavClose(); }, true);
 window.addEventListener('resize', rotFavClose);
 function rotStarToggle(n){ var a = rotStars(), i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); try { localStorage.setItem('glacier_rot_star', JSON.stringify(a)); } catch (e) {} }
