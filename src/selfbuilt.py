@@ -1575,6 +1575,45 @@ def _tech() -> dict:
     return {"d": ds, "s": s, "ix": ix, "mk": {c: mk.get(c) for c in s if mk.get(c)}}
 
 
+US_MIN_PX, US_MIN_AMT = 2.0, 5_000_000   # 美股篩選範圍：最新一天收盤 ≥ 2 美元、近 20 日平均成交金額 ≥ 500 萬美元
+
+
+def _ustech() -> dict:
+    """指標篩選「美股」（2026-12-03 使用者）：格式跟 _tech 一樣，大盤（ix.tse）換成標普 500，另外帶名稱、產業。
+
+    資料是 src/usx.py 每天從公司美股資料庫整理的 data/_usx。範圍只留最新一天有一定成交金額的普通股（約 2,900 檔），
+    太冷門的不放，檔案才不會太大。網頁版拆成獨立一支、切到美股才下載（web.py）。
+    """
+    ud = DATA_DIR / "_usx"
+    fs = sorted(ud.glob("20??-??-??.json"))[-TECH_N:]
+    try:
+        idx = json.loads((ud / "index.json").read_text(encoding="utf-8"))
+    except Exception:                                         # noqa: BLE001
+        return {}
+    if len(fs) < 60:
+        return {}
+    ds = [f.stem for f in fs]
+    days = [json.loads(f.read_text(encoding="utf-8")) for f in fs]
+    last = days[-1]
+    info = idx.get("stocks") or {}
+    s = {}
+    for c, r in last.items():
+        if c not in info or r[3] < US_MIN_PX:
+            continue
+        amt = [d[c][3] * d[c][4] * 1000 for d in days[-20:] if c in d]
+        if not amt or sum(amt) / len(amt) < US_MIN_AMT:
+            continue
+        rows = [d.get(c) for d in days]
+        if sum(1 for x in rows if x) < 60:
+            continue
+        s[c] = [[None if not x else x[k] for x in rows] for k in (3, 1, 2)] + [[None if not x else x[4] for x in rows]]
+    spx = idx.get("spx") or {}
+    log(f"  美股技術面：{len(s)} 檔，{ds[0]} ~ {ds[-1]}")
+    return {"d": ds, "s": s, "ix": {"tse": [spx.get(d) for d in ds]},
+            "nm": {c: info[c][0] for c in s}, "sec": {c: info[c][1] for c in s if info[c][1]},
+            "th": {c: info[c][2] for c in s if len(info[c]) > 2}}
+
+
 def _news() -> dict:
     """企業重訊（2026-10-30）：每檔最新 5 則的日期、時間、標題，跟季財報放同一支快取檔；全文點開才抓（mops_news.export_full）。"""
     try:
@@ -1716,6 +1755,7 @@ def main(argv: list) -> int:
         # 季 EPS／季營收／利潤率（2026-10-29，個股頁「價值面」）。見 _fin()／eps.py。
         "fin": _fin(),
         "tech": _tech(),                         # 選股專區技術面的原始資料（網頁版拆成獨立一支、用到才載入）
+        "ustech": _ustech(),                     # 指標篩選「美股」（2026-12-03），網頁版也拆成獨立一支
         "news": _news(),
         "usq": __import__("us_quotes").load(),   # 大盤觀測美股那排（對外版：建置時抓的那一份，見 us_quotes.py）
         "infonews": _infonews(),

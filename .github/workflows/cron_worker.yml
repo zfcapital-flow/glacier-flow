@@ -1,4 +1,4 @@
-# 部署 Cloudflare 定時程式（cf_cron/）：平日 08:00、15:30、17:30、21:10 準時觸發每日更新（2026-11-30 使用者）。
+# 部署 Cloudflare 定時程式（cf_cron/）：平日 08:30、15:30、17:30、21:10 準時觸發每日更新（2026-11-30 使用者）。
 # 要先在 GitHub Secrets 放 CRON_DISPATCH_TOKEN（細粒度權杖，只給這個倉庫的 Actions 讀寫）；
 # CLOUDFLARE_API_TOKEN 要有「Workers Scripts：編輯」權限（只有 Pages 權限會部署失敗）。
 name: 部署準時觸發
