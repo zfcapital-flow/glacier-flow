@@ -32,6 +32,7 @@ TAG, ASSET = "us-db-backup", "zf_trend_us.db.gz"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "_usx"
 KEEP = 330
+FMT = 2              # 整理方式改了就加 1：資料庫沒更新也會重做一次（2：整段歷史全留、4 位小數）
 
 # 不是普通股的：權證、單位、權利、優先股、債券（名稱判斷）
 SKIP = re.compile(r"\b(warrants?|units?,? each|rights?|preferred|preference|notes? due|debentures?|subordinated|depositary shares,? each representing a 1/)", re.I)
@@ -135,7 +136,7 @@ def _download(gz: Path) -> str | None:
     if not cands:
         raise RuntimeError("兩個倉庫都拿不到美股資料庫資訊")
     repo, (url, upd, h) = max(cands, key=lambda c: c[1][1])
-    if upd and upd == _have().get("upd"):
+    if upd and upd == _have().get("upd") and _have().get("fmt") == FMT:
         log(f"  美股資料庫沒有更新（{upd}），沿用現有的")
         return None
     with urllib.request.urlopen(urllib.request.Request(url, headers=dict(h, Accept="application/octet-stream")), timeout=900) as r, open(gz, "wb") as w:
@@ -183,7 +184,7 @@ def build(c, upd: str) -> int:
         if f.stem not in out:          # 太舊的、休市日誤留的都刪掉
             f.unlink()
     spx = {d: gpx._n(round(v, 2)) for d, v in c.execute("SELECT date, sp500 FROM us_market_index WHERE date >= ? ORDER BY date", (days[0],)) if v}
-    gpx._write(OUT / "index.json", {"upd": upd, "last": days[-1], "stocks": {s: info[s] for s in sorted(keep_ids)}, "spx": spx})
+    gpx._write(OUT / "index.json", {"upd": upd, "fmt": FMT, "last": days[-1], "stocks": {s: info[s] for s in sorted(keep_ids)}, "spx": spx})
     log(f"  美股股價：{days[0]} ~ {days[-1]}（{len(days)} 天、{len(keep_ids)} 檔，更新 {n} 個檔）")
     return len(days)
 
