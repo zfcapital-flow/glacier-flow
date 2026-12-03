@@ -176,9 +176,21 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     tech_name = None
     if tech:
         tech_name, sizes["tech"] = _hashed(d_dir, "tech", "BUNDLE.tech=" + dump(tech) + ";if(window.__techDone)window.__techDone();\n")
-    us_name = None
+    # 美股（2026-12-03）：全部美股約 34 MB，超過 Cloudflare 單檔 25 MB 上限（整次上架會失敗）→ 拆成幾支、每支約 8 MB，切到美股時依序載入
+    us_names = []
     if ustech:
-        us_name, sizes["ustech"] = _hashed(d_dir, "ustech", "BUNDLE.ustech=" + dump(ustech) + ";if(window.__usDone)window.__usDone();\n")
+        us_s = ustech.pop("s", {}) or {}
+        ks = sorted(us_s)
+        nparts = max(1, -(-len(dump(us_s)) // 8_000_000))
+        per = -(-len(ks) // nparts) if ks else 1
+        parts = [ks[i:i + per] for i in range(0, len(ks), per)] or [[]]
+        sizes["ustech"] = 0
+        for j, ck in enumerate(parts):
+            head = ("BUNDLE.ustech=" + dump(ustech) + ";BUNDLE.ustech.s={};") if j == 0 else ""
+            tail = ";if(window.__usDone)window.__usDone();" if j == len(parts) - 1 else ";"
+            nm, n = _hashed(d_dir, "ustech%d" % j, head + "Object.assign(BUNDLE.ustech.s," + dump({k: us_s[k] for k in ck}) + ")" + tail + "\n")
+            us_names.append(nm)
+            sizes["ustech"] += n
     br_name = None
     if branch:
         br_name, sizes["branch"] = _hashed(d_dir, "branch", "BUNDLE.branch=" + dump(branch) + ";if(window.__brDone)window.__brDone();\n")
@@ -209,8 +221,8 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
                  '<script>window.BR_SRC="%s/%s";</script>' % (data_url, br_name)]
     if tech_name:
         tags.append('<script>window.TECH_SRC="%s/%s";</script>' % (data_url, tech_name))
-    if us_name:
-        tags.append('<script>window.USTECH_SRC="%s/%s";</script>' % (data_url, us_name))
+    if us_names:
+        tags.append('<script>window.USTECH_SRC=%s;</script>' % json.dumps(["%s/%s" % (data_url, x) for x in us_names]))
     if old_files:
         tags.append('<script>window.OLD_DAYS=%s;</script>' % json.dumps(["%s/%s" % (data_url, f) for f in old_files]))
     tags += ['<script src="%s/%s" onload="__ld()"></script>' % (data_url, f) for f in files]

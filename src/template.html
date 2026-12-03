@@ -14758,9 +14758,10 @@ function zpTechLoad(){
     if (!window.USTECH_SRC || window.__usLoading) return;
     window.__usLoading = true;
     window.__usDone = function(){ if (view === 'pick' || view === 'pick2') renderPick(); };
-    var u = document.createElement('script');
-    u.src = window.USTECH_SRC;
-    document.head.appendChild(u);
+    // 美股資料拆成好幾支（單檔太大 Cloudflare 不收）：一支載完再載下一支，最後一支載完會呼叫 __usDone
+    var L = [].concat(window.USTECH_SRC), q = 0;
+    var next = function(){ if (q >= L.length) return; var u = document.createElement('script'); u.src = L[q++]; u.onload = next; document.head.appendChild(u); };
+    next();
     return;
   }
   if (!window.TECH_SRC || window.__techLoading) return;
