@@ -487,7 +487,7 @@ svg.twqsp{display:block;width:100%;height:80px;overflow:visible}.twqax{position:
 .mkcmk{display:flex;gap:10px;font-size:11.5px;color:var(--text-dim);margin-top:1px}.mkcmk i{display:inline-block;width:10px;height:2px;margin-right:3px;vertical-align:3px}
 .favls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 10px;border-bottom:1px solid var(--border);padding-bottom:8px}
 .favl{font:inherit;font-size:15px;border:1px solid var(--border);background:var(--surface);color:var(--text-mid);border-radius:999px;padding:4px 14px;cursor:pointer}
-.favl i{font-style:normal;font-size:12.5px;margin-left:6px;opacity:.75}
+.favl i{font-style:normal;font-size:12.5px;margin-left:7px;padding:1px 7px;border-radius:999px;background:rgba(12,36,67,.08)}.favl.on i{background:rgba(255,255,255,.22)}
 .favl.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
 .favl.add{border-style:dashed;color:var(--gold-deep)}
 .favl.favpk{border-color:var(--gold-deep);color:var(--gold-deep);font-weight:700;margin-right:10px}
@@ -4299,7 +4299,7 @@ function tsApply(t, c, d){
   tsLeaves(t).forEach(function(L){
     var th = L.th, on = L.col === c;
     th.classList.toggle('tson', !!on);
-    var i = th.querySelector('i.tsi'); if (i){ var s = on ? (d < 0 ? '▼' : '▲') : '⇅'; i.textContent = i.classList.contains('pre') ? s + ' ' : ' ' + s; }
+    var i = th.querySelector('i.tsi'); if (i){ var s = on ? (d < 0 ? '▼' : '▲') : ''; i.textContent = !s ? '' : i.classList.contains('pre') ? s + ' ' : ' ' + s; }
   });
 }
 // 個股頁 K 線工具列（2026-11-07 使用者：畫面不夠寬時跑版）：「均線…三盤」「刻度」換到下一行時，
@@ -4364,7 +4364,7 @@ function tsEnhance(t){
     th.classList.add('tssort');
     var pre = false;   // 2026-11-11 使用者：所有表格的 ⇅ 一律放欄名右邊（原本靠右的欄放字前面）
       // 2026-11-06 使用者：表頭跟欄位對齊——靠右的欄箭頭放字前面，字的右緣才跟數字切齊
-    th.insertAdjacentHTML(pre ? 'afterbegin' : 'beforeend', '<i class="tsi' + (pre ? ' pre' : '') + '">' + (pre ? '⇅ ' : ' ⇅') + '</i>');
+    th.insertAdjacentHTML(pre ? 'afterbegin' : 'beforeend', '<i class="tsi' + (pre ? ' pre' : '') + '"></i>');   // 2026-12-03 使用者：箭頭不要這麼多，照對內版——沒在排序的欄不顯示，排序中才填 ▲▼
     th.addEventListener('click', function(e){
       e.stopPropagation();
       var cur = TSORT[sig], v = tsVal((rows.filter(tsSortable)[0] || {cells: []}).cells[j]);
@@ -6993,7 +6993,7 @@ function favCardHTML(){
       var on = favSort.k === k || (!k && !favSort.k);
       // 2026-11-09 使用者：排序箭頭統一放字前面；「股票」那欄是回到加入順序，不放箭頭
       return '<th class="favsk' + (l ? ' l' : '') + (on ? ' on' : '') + '" data-favsk="' + k + '" title="' + tip + '">' +
-             lab + (k ? '<i class="tsi"> ' + (on ? (favSort.d < 0 ? '▼' : '▲') : '⇅') + '</i>' : '') + '</th>';   // 2026-11-11：⇅ 放欄名右邊
+             lab + (k ? '<i class="tsi"> ' + (on ? (favSort.d < 0 ? '▼' : '▲') : '') + '</i>' : '') + '</th>';   // 2026-11-11：⇅ 放欄名右邊
     };
     // 2026-11-09 使用者設計稿：上面一排深藍分組標題——「即時行情（當日）」（即時價、盤中漲跌）、「區間漲跌幅 (%)」（個股／產業／大盤，5／10／20 日切換）
     var fgi = function(){ return ''; };   // 2026-11-10 使用者：分組標題旁的 ⓘ 不用（說明文字原本放在滑鼠提示，一起拿掉）
@@ -11115,7 +11115,7 @@ function scanSecHTML(){
   var th = function(k, lab, cls, tip){
     var on = SCAN_SORT.k === k;
     return '<th class="scsortable' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-scsort="' + k + '"' + (tip ? ' title="' + tip + '"' : '') + '>' +
-      lab + '<i>' + (on ? (dir < 0 ? ' ▼' : ' ▲') : ' ⇅') + '</i></th>';
+      lab + '<i>' + (on ? (dir < 0 ? ' ▼' : ' ▲') : '') + '</i></th>';
   };
   var hot = Object.keys(secN).filter(function(z){ return secN[z] >= 2; }).sort(function(a, b){ return secN[b] - secN[a] || (a < b ? -1 : 1); });
   if (SCAN_SECF && !secN[SCAN_SECF]) SCAN_SECF = null;              // 換分頁、換產業群／子產業後那一組不在了 → 回到全部
@@ -11579,7 +11579,7 @@ function esbTableHTML(){
   if (!rows.length) return '<div class="empty">' + (ESB.kw.trim() && j && j.d ? '興櫃裡找不到「' + esc(ESB.kw.trim()) + '」。' : j && j.d ? '目前沒有。' : '盤中才有（連線中…）。') + '</div>';
   var th = function(k, lab, cls){
     var on = ESB.sort === k;
-    return '<th class="scsortable' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-esbs="' + k + '">' + lab + '<i>' + (on ? (ESB.dir < 0 ? ' ▼' : ' ▲') : ' ⇅') + '</i></th>';
+    return '<th class="scsortable' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-esbs="' + k + '">' + lab + '<i>' + (on ? (ESB.dir < 0 ? ' ▼' : ' ▲') : '') + '</i></th>';
   };
   return '<div class="inner"><table class="gwtb sctb esbtb"><thead><tr>' + th('id', '股票', 'l') + th('p', '成交') + th('chg', '漲跌（比前日均價）') + th('h', '最高／最低') + th('pa', '前日均價') +
     th('v', '成交量（張）') + th('v1', '昨日量（張）') + th('vr', '今日／昨日') + th('amt', '成交金額（萬）') + th('ind', '產業', 'l') + '</tr></thead><tbody>' +
@@ -12697,7 +12697,7 @@ function etSorted(T){
   });
 }
 function etSk(k){ return ' class="etsk' + (ET_SORT.k === k ? ' on' : '') + '" data-etsk="' + k + '" title="點一下排序"'; }
-function etSi(k){ return '<i class="tsi">' + (ET_SORT.k === k ? (ET_SORT.d < 0 ? ' ▼' : ' ▲') : ' ⇅') + '</i>'; }
+function etSi(k){ return '<i class="tsi">' + (ET_SORT.k === k ? (ET_SORT.d < 0 ? ' ▼' : ' ▲') : '') + '</i>'; }
 document.addEventListener('click', function(e){
   var s = e.target.closest && e.target.closest('[data-etsk]');
   if (!s) return;
@@ -13527,6 +13527,27 @@ function scrollUpper(el){
   // 表格重畫（每 5 秒的盤中更新、排序、換分頁、框的高度變了）後重新判斷
   new MutationObserver(kick).observe(document.documentElement, {childList: true, subtree: true});
 })();
+// 2026-12-03 使用者回報手機官網個股頁下半截變白：iPhone 在個股頁捲到頂／底後再滑，會改捲官網頁面，整個框被推上去（overscroll-behavior 在 iPhone 的 iframe 裡擋不住）
+// 嵌在別的網站裡、而且開著跳出視窗（個股頁、比較圖…）時：這一下滑動沒有任何框能再往那個方向捲，就把滑動吃掉，不交給官網
+(function(){
+  if (window.parent === window) return;
+  var y0 = 0, x0 = 0;
+  document.addEventListener('touchstart', function(e){ if (e.touches.length === 1){ y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } }, {passive: true});
+  document.addEventListener('touchmove', function(e){
+    if (e.touches.length !== 1 || e.defaultPrevented || document.body.style.overflow !== 'hidden') return;
+    var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;   // 每一小段都跟上一次比，中途換方向也判斷得對
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
+    if (Math.abs(dy) <= Math.abs(dx)) return;
+    for (var p = e.target; p && p.nodeType === 1 && p !== document.body && p !== document.documentElement; p = p.parentElement){
+      var oy = getComputedStyle(p).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1){
+        if (dy < 0 && p.scrollTop + p.clientHeight < p.scrollHeight - 1) return;
+        if (dy > 0 && p.scrollTop > 0) return;
+      }
+    }
+    if (e.cancelable) e.preventDefault();
+  }, {passive: false});
+})();
 function ownBar(el){
   if (!el || el._ownBar) return;
   el._ownBar = 1;
@@ -14353,7 +14374,7 @@ function renderMgRank(host){
     mgfPanel(all, M) +
     '<div class="inner"><table class="gwtb bhtb tsno"><thead><tr>' + ['#', '股票', '子產業', '維持率', '距追繳', '融資餘額（張）', '今日漲跌'].map(function(lab, j){
       var on = MG_SORT.c === j;
-      return '<th class="tssort' + (j === 1 || j === 2 ? ' l' : '') + (on ? ' tson' : '') + '" data-mgs="' + j + '">' + lab + '<i class="tsi"> ' + (on ? (MG_SORT.d < 0 ? '▼' : '▲') : '⇅') + '</i></th>';
+      return '<th class="tssort' + (j === 1 || j === 2 ? ' l' : '') + (on ? ' tson' : '') + '" data-mgs="' + j + '">' + lab + '<i class="tsi"> ' + (on ? (MG_SORT.d < 0 ? '▼' : '▲') : '') + '</i></th>';
     }).join('') + '</tr></thead><tbody>' +
     rows.map(function(id, k){
       var r = M.s[id], chg = (dayStock(curDate, id) || {}).chg, sec = secOfStock(id);
@@ -15061,7 +15082,7 @@ function zpTable(ids, conds, tag){
   var th = function(k, lab, cl){
     var on = S && S.k === String(k);
     // 2026-11-10 使用者：排序符號比照其他表格（⇅；靠右的欄放字前面）
-    var si = on ? (S.d > 0 ? '▼' : '▲') : '⇅', pre = cl !== 'l';
+    var si = on ? (S.d > 0 ? '▼' : '▲') : '', pre = cl !== 'l';
     return '<th class="zpsk tssort' + (cl ? ' ' + cl : '') + (on ? ' on tson' : '') + '" data-zpsk="' + k + '" data-zptag="' + tag + '" title="點一下排序">' +
       lab + '<i class="tsi"> ' + si + '</i></th>';   // 2026-11-11 使用者：⇅ 一律放欄名右邊
   };
@@ -15892,7 +15913,7 @@ function renderRot(){
     ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(M[c[0]], null) : '<td class="rtoffc"></td>'; }).join('') + '<td></td></tr>';
   var th = function(k, lab, l, tip){
     var on = ROT.k === k;
-    return '<th class="tssort' + (l ? ' l' : '') + (on ? ' tson' : '') + '" data-rtk="' + k + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + lab + '<i class="tsi"> ' + (on ? (ROT.d < 0 ? '▼' : '▲') : '⇅') + '</i></th>';
+    return '<th class="tssort' + (l ? ' l' : '') + (on ? ' tson' : '') + '" data-rtk="' + k + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + lab + '<i class="tsi"> ' + (on ? (ROT.d < 0 ? '▼' : '▲') : '') + '</i></th>';
   };
   // 大產業分類（2026-11-30 使用者：做在右上角，用下拉選單；數字＝那一類在目前領先期數篩選下有幾個子產業）
   var gs = {}, gl = [];
