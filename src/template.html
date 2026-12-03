@@ -14800,10 +14800,13 @@ function zpTechCheck(id, c, date){
     if (j < lo) return null;
     var s = 0, k = 0;
     for (var x = Math.max(lo, j - n + 1); x <= j; x++) if (C[x] != null){ s += C[x]; k++; }
+    if (ZP_US && k < n) return null;   // 2026-12-03 美股照公司美股程式：均線要滿 N 天才算（新股不用現有天數湊）
     return k ? s / k : null;
   };
-  var mx = function(A, a, b){ a = Math.max(a, lo); var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] > m)) m = A[x]; return m; };
-  var mn = function(A, a, b){ a = Math.max(a, lo); var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] < m)) m = A[x]; return m; };
+  // 美股：區間高低點至少要有一半天數的資料才算（公司美股程式的 min_periods＝區間的一半）
+  var enough = function(A, a, b){ if (!ZP_US) return true; var need = Math.max(Math.floor((b - a + 1) / 2), 1), k = 0; for (var x = Math.max(a, lo); x <= b; x++) if (A[x] != null) k++; return k >= need; };
+  var mx = function(A, a, b){ if (!enough(A, a, b)) return null; a = Math.max(a, lo); var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] > m)) m = A[x]; return m; };
+  var mn = function(A, a, b){ if (!enough(A, a, b)) return null; a = Math.max(a, lo); var m = null; for (var x = a; x <= b; x++) if (A[x] != null && (m == null || A[x] < m)) m = A[x]; return m; };
   var ret = function(A, n){ return i - n >= lo && A[i] != null && A[i - n] ? A[i] / A[i - n] - 1 : null; };
   var prv = function(n){ var r = []; for (var x = i - 1; x >= lo && r.length < n; x--) if (C[x] != null) r.push(x); return r; };
   if (C[i] == null) return false;
@@ -15195,7 +15198,7 @@ function zpTableUS(ids, conds, tag, GC){
 function zpHelp(){
   if (!ZP_US) return ZP_HELP;
   return ['美股只提供技術面（價格條件、均線條件、成交量能），用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」一律比標普 500。',
-    '範圍是最新一個交易日收盤 2 美元以上、近 20 日平均成交金額 500 萬美元以上的普通股；日期是美東的交易日。',
+    '範圍是所有美股普通股（權證、優先股、債券不含），上市未滿 60 個交易日的不列入；日期是美東的交易日。',
     ZP_HELP[ZP_HELP.length - 1]];
 }
 var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季（ROE、ROA 年化）；近一年＝最近一個完整年度；近 N 年平均＝最近 N 個完整年度的平均，有一年沒有資料就不算。',

@@ -5,8 +5,9 @@
 （約台灣早上 8 點前後更新；有 ZF_STOCK_TOKEN 時也看公司私人倉庫，兩邊挑新的）。
 
 寫出（內容沒變的檔不重寫）：
-  data/_usx/YYYY-MM-DD.json：{代號: [開, 高, 低, 收, 成交量(千股)]}，只留當天收盤 ≥ 1 美元、
-      近 20 日平均成交金額 ≥ 100 萬美元的普通股（權證、單位、優先股、債券、空殼公司不要）
+  data/_usx/YYYY-MM-DD.json：{代號: [開, 高, 低, 收, 成交量(千股)]}，普通股全部都留
+      （權證、單位、優先股、債券、空殼公司不要）。2026-12-03：原本每天只留成交夠多的，
+      冷門日子被拿掉後歷史有缺口，均線、高低點跟公司美股程式對不起來 → 改成整段都留；篩選範圍由建置時決定（selfbuilt._ustech）
   data/_usx/index.json：{"upd": 資料庫更新時間, "last": 最新日期, "stocks": {代號: [名稱, 中文產業, 藏鋒主題（有才有）]}, "spx": {日期: 標普 500}}
 
   python src/usx.py            # 下載後整理
@@ -31,7 +32,6 @@ TAG, ASSET = "us-db-backup", "zf_trend_us.db.gz"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "_usx"
 KEEP = 330
-MIN_PX, MIN_AMT = 1.0, 1_000_000      # 當天收盤價（美元）、近 20 日平均成交金額（美元）
 
 # 不是普通股的：權證、單位、權利、優先股、債券（名稱判斷）
 SKIP = re.compile(r"\b(warrants?|units?,? each|rights?|preferred|preference|notes? due|debentures?|subordinated|depositary shares,? each representing a 1/)", re.I)
@@ -107,6 +107,13 @@ def _skip(sid: str, nm: str, ind) -> bool:
     return bool(re.search(r"(-\s*units?|\bunits?)\s*$", nm or "", re.I)) and sid.replace(".", "").endswith("U")
 
 
+def _px(v):
+    """股價留 4 位小數：公司資料庫的價格有還原權息（不是整數美分），只留 2 位時新高會被四捨五入成平手（例如 57.259 和 57.26）。"""
+    if not v:
+        return None
+    return gpx._n(round(v, 4))
+
+
 def _have() -> dict:
     try:
         return json.loads((OUT / "index.json").read_text(encoding="utf-8"))
@@ -167,13 +174,9 @@ def build(c, upd: str) -> int:
     for sid, R in rows.items():
         for k in range(len(ds) - len(days), len(ds)):
             r = R[k]
-            if not r or r[3] < MIN_PX:
+            if not r:
                 continue
-            amt = [x[3] * x[4] for x in R[max(0, k - 19):k + 1] if x]
-            if not amt or sum(amt) / len(amt) < MIN_AMT:
-                continue
-            out[ds[k]][sid] = [gpx._n(round(r[0], 2)) if r[0] else None, gpx._n(round(r[1], 2)) if r[1] else None,
-                               gpx._n(round(r[2], 2)) if r[2] else None, gpx._n(round(r[3], 2)), int(r[4]) // 1000]
+            out[ds[k]][sid] = [_px(r[0]), _px(r[1]), _px(r[2]), _px(r[3]), int(r[4]) // 1000]
             keep_ids.add(sid)
     n = sum(gpx._write(OUT / f"{d}.json", out[d]) for d in days)
     for f in OUT.glob("20??-??-??.json"):
