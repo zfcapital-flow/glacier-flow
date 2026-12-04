@@ -2650,6 +2650,17 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .sumcard b.up{color:var(--rise)}.sumcard b.down{color:var(--fall)}
 .sumcard em{display:block;font-style:normal;font-size:13.5px;color:var(--text-dim);margin-top:2px}
 .sumcard em.up{color:var(--rise);font-weight:700}.sumcard em.down{color:var(--fall);font-weight:700}
+.pinstu{display:inline-flex;background:#fff;border-radius:999px;padding:3px;margin-left:auto;margin-right:12px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.pinstu button{border:0;background:none;padding:3px 12px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer}
+.pinstu button.on{background:var(--navy);color:#fff}
+.fzsubh{display:flex;align-items:baseline;gap:10px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:14px;color:var(--text-dim)}
+.fzsubh b{font-size:16px;font-weight:800;color:var(--navy)}
+.fzsubh em{font-style:normal;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy)}
+.fzsubh em.up{color:var(--rise)}.fzsubh em.down{color:var(--fall)}
+.sumcard em.ownoff{display:none}
+.sumcard em.fisplit{font-size:13.5px;margin-top:3px;color:var(--text-dim)}
+.sumcard em.fisplit i{white-space:nowrap;font-style:normal;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.sumcard em.fisplit i.up{color:var(--rise)}.sumcard em.fisplit i.down{color:var(--fall)}
 .tdkpi.sumcard b.sm{font-size:22px;line-height:1.4}
 .pbrtop.sumcard{display:grid}.pbkst.sumcard{display:grid}.pbkst.sumcard>div{border-radius:0}.pbrtop.sumcard span{margin-right:0}.pbrtop.sumcard .pbrdir b{font-size:28px}
 @media(max-width:900px){.sumcard{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.sumcard>div:nth-child(3n+1){border-left:0}}
@@ -3957,7 +3968,7 @@ function expand(c){
              strong:!!a[10], newhigh:!!a[11], r20:a[12],
              fg5:a[13], it5:a[14], dl5:a[15],
              mg:a[16], sh:a[17], mg5:a[18], sr:a[19],
-             amt:a[20], fpct:a[21], c5:a[22], vol:a[23], v1:a[24], pvol:a[25]};
+             amt:a[20], fpct:a[21], c5:a[22], vol:a[23], v1:a[24], pvol:a[25], f1:a[26], t1:a[27]};
     cache[id] = o; return o;
   }
   var sectors = c.sectors.map(function(a){
@@ -4096,7 +4107,7 @@ function dayStock(date, id){
           streak:a[6], fh:a[7], hit:!!a[8], types:a[9]||[],
           strong:!!a[10], newhigh:!!a[11], r20:a[12],
           fg5:a[13], it5:a[14], dl5:a[15],
-          mg:a[16], sh:a[17], mg5:a[18], sr:a[19]};
+          mg:a[16], sh:a[17], mg5:a[18], sr:a[19], v1:a[24], f1:a[26], t1:a[27]};
 }
 
 /* 取不晚於所看日期的那一週集保。規則與面板一致，避免表格看到未來的籌碼 */

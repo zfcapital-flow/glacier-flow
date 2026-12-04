@@ -157,41 +157,26 @@ var PANEL = (function(){
     while (dec < 4 && Math.abs(z * Math.pow(10, dec) - Math.round(z * Math.pow(10, dec))) > 1e-6) dec++;
     return (y * U[1]).toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}) + U[0];
   }
-  function flowZoomHTML(){
-    var V = _flow.vals, D = _flow.dates, N = D.length, k;
-    if (!_fz) _fz = {n: Math.min(FZ_DEF, N), end: N};
-    var n = Math.max(Math.min(_fz.n, N), Math.min(FZ_MIN, N));
-    var end = Math.min(Math.max(_fz.end, n), N), st = end - n;
-    _fz = {n: n, end: end};
-    var v = V.slice(st, end), d = D.slice(st, end);
-    var sparse = false;
-    for (k = 1; k < d.length; k++) if ((new Date(d[k]) - new Date(d[k - 1])) / 864e5 > 7){ sparse = true; break; }
+  // 法人買賣區的單位（2026-12-04 使用者：對外也要億張切換）。'y'＝億（預設）、'z'＝張，記在這台瀏覽器的 glacier_instu
+  function instU(){ try { return localStorage.getItem('glacier_instu') === 'z' ? 'z' : 'y'; } catch (e) { return 'y'; } }
+  // 張數：有號、千分位
+  function lotsN(x){ return x == null ? '— 張' : (x > 0 ? '+' : '') + Math.round(x).toLocaleString('en-US') + ' 張'; }
+  function lotsUnit(arr){
+    var mx = Math.max.apply(null, arr.filter(function(x){ return x != null; }).map(Math.abs).concat([0]));
+    return mx >= 10000 ? ['萬', 1e-4] : ['', 1];
+  }
+  // 這一串有沒有任何一天不是 0／沒資料（投信從沒買賣過的股票，畫一張平線沒有意義 → 整段都沒有就不畫、不列）
+  function anyNZ(a){ return (a || []).some(function(x){ return x != null && Math.abs(x) > 1e-9; }); }
+  // 一張雙軸圖：柱子＝每日買賣超（左軸）、橘線＝畫面區間累計（右軸），兩個軸的 0 在同一條線上。
+  // v、d＝畫面範圍內的資料與日期；o＝{H 高度, sparse, name 浮動框標籤, unit(arr) 刻度單位, val(x) 數字文字}
+  // 2026-12-04 從對內版搬來：合計圖和外資、投信分圖共用同一套畫法與縮放（單位都是億）。
+  function fzDraw(v, d, o){
+    var n = d.length, k, sparse = o.sparse;
     var c = [], acc = 0, seen = false;
     v.forEach(function(y){ if (y != null){ acc += y; seen = true; } c.push(seen ? acc : null); });
-
-    // 區間按鈕（跟集保的切換鈕同一個樣子）；範圍不到的不列，免得「3個月」跟「全部」一模一樣
-    var tabs = [[20, '1 個月'], [40, '2 個月'], [60, '3 個月'], [0, '全部']].filter(function(t){ return !t[0] || t[0] < N; })
-      .map(function(t){
-        var tn = t[0] || N, on = end === N && n === tn;
-        return '<button class="tdtab fzt' + (on ? ' on' : '') + '" data-fz="' + t[0] + '">' + t[1] + '</button>';
-      }).join('');
-
-    // 大數字：最新一日、近 5 日看整份資料的最後；區間累計看畫面範圍
-    var li = -1;
-    for (k = N - 1; k >= 0; k--) if (V[k] != null){ li = k; break; }
-    var s5 = 0, c5 = 0;
-    for (k = li; k >= 0 && c5 < 5; k--) if (V[k] != null){ s5 += V[k]; c5++; }
-    var cl = function(x){ return x == null || x === 0 ? 'zero' : x > 0 ? 'up' : 'down'; };
-    var kpi = function(lab, x, sub){
-      return '<div><span>' + lab + '</span><b class="' + cl(x) + '">' + (x == null ? '—' : amtN(x)) + '</b><em class="zero">' + sub + '</em></div>';
-    };
     var tot = null;
     for (k = c.length - 1; k >= 0; k--) if (c[k] != null){ tot = c[k]; break; }
-    // 2026-11-05 使用者設計稿：上面已有四格摘要，這裡只留區間按鈕（右上）；畫面區間累計標在累計線尾巴的對話框
-    var head = '<div class="psub fzhead"><span class="fzbtns">' + tabs + '</span></div>';
-
-    // ── 雙軸圖：兩個軸的 0 放在同一條線上 ──
-    var W = _pw, H = 320, PL = FZ_PL, PR = FZ_PR, PT = 44, PB = 30;   // PT 留給累計線尾巴的對話框
+    var W = _pw, H = o.H, PL = FZ_PL, PR = FZ_PR, PT = 44, PB = 30;   // PT 留給累計線尾巴的對話框
     var slot = (W - PL - PR) / n, X = function(k){ return PL + (k + .5) * slot; };
     var okv = v.filter(function(x){ return x != null; }), okc = sparse ? [] : c.filter(function(x){ return x != null; });
     var rng = function(a){ return [Math.max(0, Math.max.apply(null, a.concat([0]))), Math.max(0, -Math.min.apply(null, a.concat([0])))]; };
@@ -204,7 +189,7 @@ var PANEL = (function(){
     var A1 = span(r1), A2 = span(r2);
     var Yf = function(A){ return function(y){ return PT + (A[1] - y) / (A[1] - A[0]) * (H - PT - PB); }; };
     var Y1 = Yf(A1), Y2 = Yf(A2), y0 = Y1(0);
-    var U1 = fzUnit(okv), U2 = fzUnit(okc), st1 = niceTicks(A1[0], A1[1], 4)[2], st2 = niceTicks(A2[0], A2[1], 4)[2];
+    var U1 = o.unit(okv), U2 = o.unit(okc), st1 = niceTicks(A1[0], A1[1], 4)[2], st2 = niceTicks(A2[0], A2[1], 4)[2];
     var g = '', y;
     for (y = Math.ceil(A1[0] / st1) * st1; y <= A1[1] + 1e-9; y += st1){
       var z = Math.abs(y) < st1 / 1e6 ? 0 : y;
@@ -236,21 +221,58 @@ var PANEL = (function(){
           return '<circle class="fzd hcpt' + (j === P.length - 1 ? ' last' : '') + '" data-k="' + ks[j] + '" cx="' + pt[0].toFixed(1) + '" cy="' + pt[1].toFixed(1) + '" r="4"/>';
         }).join('');
       // 2026-11-05 使用者設計稿：線尾標畫面區間累計（橘色對話框「+1,649 萬」）
-      if (P.length && tot != null) g += rvCall(P[P.length - 1][0], P[P.length - 1][1] - 4, (tot > 0 ? '+' : '') + amtN(tot).replace(/^\+/, ''), W, PL, PR).replace('class="rvcall"', 'class="rvcall fzc"');
+      if (P.length && tot != null) g += rvCall(P[P.length - 1][0], P[P.length - 1][1] - 4, o.val(tot), W, PL, PR).replace('class="rvcall"', 'class="rvcall fzc"');
     }
     var tip = function(k){
-      var em = function(x){ return '<em class="' + (x == null ? '' : x >= 0 ? 'up' : 'dn') + '">' + (x == null ? '—' : amtN(x)) + '</em>'; };
+      var em = function(x){ return '<em class="' + (x == null ? '' : x >= 0 ? 'up' : 'dn') + '">' + o.val(x) + '</em>'; };
       return '<div class="ryth">' + esc(d[k]) + (k === cur ? '<span>所看日期</span>' : '') + '</div>' +
-             '<div><span>法人買賣超</span>' + em(v[k]) + '</div>' + (sparse ? '' : '<div><span>畫面區間累計</span>' + em(c[k]) + '</div>');
+             '<div><span>' + o.name + '</span>' + em(v[k]) + '</div>' + (sparse ? '' : '<div><span>畫面區間累計</span>' + em(c[k]) + '</div>');
     };
+    return hcChart(W, H, PT, PB, v.map(function(y, k){ return X(k); }), g, tip);
+  }
+  function flowZoomHTML(){
+    var Z = instU() === 'z', V = Z ? _flow.valsZ : _flow.vals, D = _flow.dates, N = D.length, k;
+    var UNIT = Z ? lotsUnit : fzUnit, VAL = Z ? lotsN : function(x){ return x == null ? '—' : amtN(x); };
+    if (!_fz) _fz = {n: Math.min(FZ_DEF, N), end: N};
+    var n = Math.max(Math.min(_fz.n, N), Math.min(FZ_MIN, N));
+    var end = Math.min(Math.max(_fz.end, n), N), st = end - n;
+    _fz = {n: n, end: end};
+    var v = V.slice(st, end), d = D.slice(st, end);
+    var sparse = false;
+    for (k = 1; k < d.length; k++) if ((new Date(d[k]) - new Date(d[k - 1])) / 864e5 > 7){ sparse = true; break; }
+
+    // 區間按鈕（跟集保的切換鈕同一個樣子）；範圍不到的不列，免得「3個月」跟「全部」一模一樣
+    var tabs = [[20, '1 個月'], [40, '2 個月'], [60, '3 個月'], [0, '全部']].filter(function(t){ return !t[0] || t[0] < N; })
+      .map(function(t){
+        var tn = t[0] || N, on = end === N && n === tn;
+        return '<button class="tdtab fzt' + (on ? ' on' : '') + '" data-fz="' + t[0] + '">' + t[1] + '</button>';
+      }).join('');
+    // 2026-11-05 使用者設計稿：上面已有四格摘要，這裡只留區間按鈕（右上）；畫面區間累計標在累計線尾巴的對話框
+    var head = '<div class="psub fzhead"><span class="fzbtns">' + tabs + '</span></div>';
+
+    // 外資、投信分圖（2026-12-04 從對內版搬來）：跟上面合計圖同一個畫面範圍，縮放、拖曳一起動；
+    // 各用自己的刻度（外資常是投信的十倍，放同一張會把投信壓平）
+    var di = D.indexOf(ctx.date);
+    var subs = [['外資', Z ? _flow.fgZ : _flow.fg], ['投信', Z ? _flow.itZ : _flow.it]].map(function(s){
+      var S = s[1] || [], sv = S.slice(st, end);
+      if (!anyNZ(S)) return '';        // 整段都沒買賣（或還沒有資料）：不畫（看整段不看畫面範圍，縮放時版面才不會一下有一下沒有）
+      var today = di >= 0 ? S[di] : null;
+      return '<div class="fzsubh"><b>' + s[0] + '買賣超</b><span>' + (di >= 0 ? esc(mmdd(D[di])) : '') + '</span>' +
+               '<em class="' + (today == null || today === 0 ? 'zero' : today > 0 ? 'up' : 'down') + '">' + VAL(today) + '</em></div>' +
+             '<div class="fzwrap">' + fzDraw(sv, d, {H: 240, sparse: sparse, name: s[0] + '買賣超', unit: UNIT, val: VAL}) + '</div>';
+    }).join('');
+    var hasSub = !!subs;
+
     return head +
       '<div class="rylg"><span><i class="fzlb"></i>每日法人買賣超（左軸，紅買綠賣）</span>' +
         (sparse ? '' : '<span><i style="background:#e8822d"></i>累計淨額（右軸，從畫面最左邊那天開始加）</span>') + '</div>' +
-      '<div class="fzwrap">' + hcChart(W, H, PT, PB, v.map(function(y, k){ return X(k); }), g, tip) + '</div>' +
+      '<div class="fzwrap">' + fzDraw(v, d, {H: 320, sparse: sparse, name: '法人買賣超', unit: UNIT, val: VAL}) + '</div>' +
+      subs +
       '<div class="fzhint">滾輪放大縮小、按住拖曳左右移動<button class="zreset" data-fzreset title="回到預設：近 2 個月、最新一天在最右邊">⟲ 復原</button></div>' +
       helpBox(['柱子＝外資＋投信＋自營商當天合計買賣超（看左軸）：紅＝買超、綠＝賣超。',
-        '橘線＝從畫面最左邊那天開始，把每天的買賣超加起來（看右軸）。線往上＝這段期間法人淨買進，往下＝淨賣出。',
-        '兩個軸的 0 在同一條線上；縮放或拖曳後，累計會從新的最左邊那天重新算。金色虛線＝目前所看的日期。']);
+        '橘線＝從畫面最左邊那天開始，把每天的買賣超加起來（看右軸）。線往上＝這段期間法人淨買進，往下＝淨賣出。']
+        .concat(hasSub ? ['下面兩張是外資、投信各自的每日買賣超（' + (Z ? '張' : '億') + '），各用自己的刻度；橘線一樣是畫面區間累計。標題列的「億｜張」可以切換單位。'] : [])
+        .concat(['兩個軸的 0 在同一條線上；縮放或拖曳後，累計會從新的最左邊那天重新算。金色虛線＝目前所看的日期。']));
   }
   function fzRedraw(){
     var wrap = document.getElementById('flowwrap');
@@ -1735,14 +1757,18 @@ var PANEL = (function(){
     var flowBox = '';
     _flow = null;
     if (ctx.dayStock && ctx.dates && ctx.dates.length >= 2){
-      var fd = ctx.dates.slice().sort(), fv = [], anyF = false;
+      var fd = ctx.dates.slice().sort(), fv = [], ff = [], ft = [], fvZ = [], ffZ = [], ftZ = [], anyF = false;
       fd.forEach(function(dt){
         var y = ctx.dayStock(dt, id);
         if (y && y.n1 != null){ fv.push(y.n1); anyF = true; }
         else fv.push(null);
+        // f1／t1 是張；×當天收盤價換成億（1 張＝1000 股，÷1e8 → 張×價÷1e5），跟 selfbuilt.flow() 的算法一樣
+        ff.push(y && y.f1 != null && y.price ? y.f1 * y.price / 1e5 : null);
+        ft.push(y && y.t1 != null && y.price ? y.t1 * y.price / 1e5 : null);
+        fvZ.push(y && y.v1 != null ? y.v1 : null); ffZ.push(y && y.f1 != null ? y.f1 : null); ftZ.push(y && y.t1 != null ? y.t1 : null);   // 張
       });
       if (anyF){
-        _flow = { dates: fd, vals: fv };
+        _flow = { dates: fd, vals: fv, fg: ff, it: ft, valsZ: fvZ, fgZ: ffZ, itZ: ftZ };
         // 整塊包在 #flowwrap 裡，切換範圍時直接換 innerHTML，
         // 不用靠子節點索引去拼接 DOM——那種寫法一改版面就壞。
         flowBox = '<div id="flowwrap">' + flowBoxHTML() + '</div>';
@@ -1765,24 +1791,51 @@ var PANEL = (function(){
     }
 
     // 法人買賣四格摘要（2026-11-05 使用者：照選股條件歷史那張白卡，細線分隔）＋法人動向與結構（力道變化、連續買賣、近 5 日拆解）
-    var sc = function(lab, val, cls, sub){ return '<div><span>' + lab + '</span><b class="' + (cls || '') + '">' + val + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; };
+    var sc = function(lab, val, cls, sub, own){ return '<div><span>' + lab + '</span><b class="' + (cls || '') + '">' + val + '</b>' + (sub ? '<em' + (own ? ' class="ownoff"' : '') + '>' + sub + '</em>' : '') + (own || '') + '</div>'; };
+    // 外資、投信拆分（2026-12-04 使用者：對內、對外都開放，從對內版搬來）：每格大數字下面加兩行，單位同樣是億。
+    // 數字跟著所看日期：當日／近 5／近 20 個交易日（半天份沒資料的那天跳過不算 0）。有這兩行時，原本的小字藏起來（CSS .ownoff）。
+    var fiw = function(arr, nd){
+      var di = _flow ? _flow.dates.indexOf(ctx.date) : -1;
+      if (di < 0 || !arr) return null;
+      var s = 0, got = 0;
+      for (var k = Math.max(0, di - nd + 1); k <= di; k++) if (arr[k] != null){ s += arr[k]; got++; }
+      return got ? s : null;
+    };
+    var IZ = instU() === 'z', uN = IZ ? lotsN : amtN;
+    var fiLine = function(nd){
+      if (!_flow || !_flow.fg) return '';
+      var FG = IZ ? _flow.fgZ : _flow.fg, IT = IZ ? _flow.itZ : _flow.it;
+      var f = fiw(FG, nd), t = fiw(IT, nd);
+      if (f == null && t == null) return '';
+      var one = function(lab, v, all){ return anyNZ(all) ? '<em class="fisplit">' + lab + ' <i class="' + sgn(v) + '">' + (v == null ? '—' : uN(v)) + '</i></em>' : ''; };
+      return one('外資', f, FG) + one('投信', t, IT);
+    };
+    // 張模式：三大法人當日＝v1（張）、近 5／20 日＝每日張數加總（同一個窗）；第四格換成交量（張）
+    var s1 = IZ ? x.v1 : x.n1, s5 = IZ ? (_flow ? fiw(_flow.valsZ, 5) : null) : x.n5, s20 = IZ ? (_flow ? fiw(_flow.valsZ, 20) : null) : x.n20;
     var instSum = '<div class="sumcard">' +
-      sc('法人當日買賣超', amtN(x.n1), sgn(x.n1), x.fpct == null ? '' : '佔成交金額 ' + n(x.fpct, 1) + '%') +
-      sc('近 5 日買賣超', amtN(x.n5), sgn(x.n5), '近 5 個交易日') +
-      sc('近 20 日累計', amtN(x.n20), sgn(x.n20), '近 20 個交易日') +
-      (x.amt == null ? '' : sc('成交金額', amtP(x.amt), '', '')) + '</div>';
+      sc('法人當日買賣超', uN(s1), sgn(s1), IZ ? (x.v1 == null || !x.vol ? '' : '佔成交量 ' + n(Math.abs(x.v1) / x.vol * 100, 1) + '%') : (x.fpct == null ? '' : '佔成交金額 ' + n(x.fpct, 1) + '%'), fiLine(1)) +
+      sc('近 5 日買賣超', uN(s5), sgn(s5), '近 5 個交易日', fiLine(5)) +
+      sc('近 20 日累計', uN(s20), sgn(s20), '近 20 個交易日', fiLine(20)) +
+      (IZ ? (x.vol == null ? '' : sc('成交量', Math.round(x.vol).toLocaleString('en-US') + ' 張', '', '')) : (x.amt == null ? '' : sc('成交金額', amtP(x.amt), '', ''))) + '</div>';
     var fw = (a == null || typeof CHART === 'undefined') ? null : CHART.flowWord(x.n5, x.n20);
     var pill = function(txt, s){ return '<b class="pipill ' + (s || '') + '">' + txt + '</b>'; };
-    var gap2 = (x.fg5 == null || x.n5 == null || x.it5 == null) ? null : x.n5 - x.fg5 - x.it5;
+    // 近 5 日拆解：億＝selfbuilt 的 fg5／it5；張＝每日張數加總（同一個窗）
+    var f5u = IZ ? (_flow ? fiw(_flow.fgZ, 5) : null) : x.fg5, t5u = IZ ? (_flow ? fiw(_flow.itZ, 5) : null) : x.it5, n5u = IZ ? s5 : x.n5;
+    var gap2 = (f5u == null || n5u == null || t5u == null) ? null : n5u - f5u - t5u;
+    var avgTxt = function(){
+      if (!IZ) return CHART.flowAvg(x.n5, x.n20);
+      var w = function(v){ return (v >= 0 ? '買 ' : '賣 ') + Math.round(Math.abs(v)).toLocaleString('en-US') + ' 張'; };
+      return s5 == null || s20 == null ? '' : '每天平均：近 5 日' + w(s5 / 5) + '，近 20 日' + w(s20 / 20);
+    };
     var instStruct = '<div class="pisub"><div class="pisubh"><i class="pisico"></i>法人動向與結構</div><div class="pistr">' +
       '<div class="pistc"><span class="ptip" title="近 5 日每天平均 − 近 20 日每天平均。往上＝轉強（買得更多，或賣得變少），不代表法人在買">力道變化 ⓘ</span>' + (fw ? pill(fw, sgn(a)) : '<b class="pipill">—</b>') +
-        (fw ? '<em>' + CHART.flowAvg(x.n5, x.n20) + '</em>' : '') + '</div>' +
+        (fw ? '<em>' + avgTxt() + '</em>' : '') + '</div>' +
       '<div class="pistc"><span>連續買賣</span>' + (x.streak == null ? '<b class="pipill">—</b>' : pill((x.streak > 0 ? '連買 ' : '連賣 ') + Math.abs(x.streak) + ' 天', sgn(x.streak))) + '</div>' +
       (x.fg5 == null ? '' : '<div class="pistx"><div class="pistxh">近 5 日買賣超拆解</div>' +
-        '<div class="pistxr"><span>外資</span><b class="' + sgn(x.fg5) + '">' + amtN(x.fg5) + '</b></div>' +
-        '<div class="pistxr"><span>投信</span><b class="' + sgn(x.it5) + '">' + amtN(x.it5) + '</b></div>' +
+        '<div class="pistxr"><span>外資</span><b class="' + sgn(f5u) + '">' + uN(f5u) + '</b></div>' +
+        '<div class="pistxr"><span>投信</span><b class="' + sgn(t5u) + '">' + uN(t5u) + '</b></div>' +
         // 自營商 2026-11-05 使用者要加回來（＝近 5 日合計 − 外資 − 投信；多半是權證、可轉債避險，不是看多看空）
-        (gap2 == null ? '' : '<div class="pistxr" title="近 5 日合計扣掉外資、投信；自營商多半是權證、可轉債的避險部位"><span>自營商</span><b class="' + sgn(gap2) + '">' + amtN(gap2) + '</b></div>') + '</div>') +
+        (gap2 == null ? '' : '<div class="pistxr" title="近 5 日合計扣掉外資、投信；自營商多半是權證、可轉債的避險部位"><span>自營商</span><b class="' + sgn(gap2) + '">' + uN(gap2) + '</b></div>') + '</div>') +
       '</div></div>';
 
     // 自建版獨有：融資融券（散戶籌碼）
@@ -2844,6 +2897,7 @@ var PANEL = (function(){
         // 2026-11-05 使用者設計稿：深藍標題列（日期切換在右邊）→ 四格摘要 → 法人動向與結構 → 法人買賣超趨勢
         '<div class="psec fnsec pinst" data-fk="inst">'+
           '<div class="psech pinsth" data-nav="法人買賣"><b class="fnt"><i class="fnico"></i>法人買賣</b>'+
+            '<span class="pinstu" title="法人買賣這一區的單位">' + [['y', '億'], ['z', '張']].map(function(o){ return '<button data-instu="' + o[0] + '"' + (instU() === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</span>'+
             '<span class="pdate">'+
               '<button class="pnav" id="pnext" title="後一個交易日（較新）">&#9664;</button>'+
               esc(ctx.date)+'　日更'+
@@ -2960,6 +3014,12 @@ var PANEL = (function(){
       nx.disabled = (di < 0 || di >= (ctx.dates || []).length - 1);
       // 2026-11-07 使用者：換日期不要跳走 → 記住按的是哪一區（法人買賣），重畫後停回同一個位置
       pv.onclick = function(e){ e.stopPropagation(); window._goNav = '法人買賣'; if (di > 0) ctx.goDate(ctx.dates[di-1], id); };
+      // 億｜張 切換：記住、重畫，停回法人買賣這一區
+      [].forEach.call(document.querySelectorAll('#pmodal [data-instu]'), function(b){
+        b.onclick = function(e){ e.stopPropagation(); var u = b.getAttribute('data-instu'); if (u === instU()) return;
+          try { localStorage.setItem('glacier_instu', u); } catch (e2) {}
+          window._goNav = '法人買賣'; ctx.goDate(ctx.date, id); };
+      });
       nx.onclick = function(e){ e.stopPropagation(); window._goNav = '法人買賣';
         if (di >= 0 && di < ctx.dates.length-1) ctx.goDate(ctx.dates[di+1], id); };
     }

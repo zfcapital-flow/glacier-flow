@@ -1320,6 +1320,10 @@ def build_model(date: str, days: dict, gindex: dict, picks_by_date: dict,
             # 才看得出今天的量是放大還是原本就大。
             "pvol": _prev_vol(days, dates, sid),
             "v1": (round(r[3] / 1000) if r[3] is not None else None),
+            # 外資、投信當日買賣超（張）。2026-12-04 使用者：個股頁法人買賣拆外資、投信（對內、對外都開放）。
+            # 半天份（法人還沒發布）r[0]/r[1] 是 None → None，不當 0。
+            "f1": (round(r[0] / 1000) if r[0] is not None else None),
+            "t1": (round(r[1] / 1000) if r[1] is not None else None),
             "n1": flow(sid, w1), "n5": flow(sid, w5), "n20": flow(sid, w20),
             "streak": streak(sid), "fh": None, "badge": "",
             # 自建獨有：法人分項（5 日）

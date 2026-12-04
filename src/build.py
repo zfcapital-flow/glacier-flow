@@ -282,6 +282,7 @@ def compact(m: dict) -> dict:
             y.get("mg"), y.get("sh"), y.get("mg5"), y.get("sr"),
             y.get("amt"), y.get("fpct"), y.get("c5"),
             y.get("vol"), y.get("v1"), y.get("pvol"),
+            y.get("f1"), y.get("t1"),
         ]
 
     stocks = {}
