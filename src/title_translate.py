@@ -124,7 +124,7 @@ def _ask(key: str, batch: list):
                 last = f"{model} 回的數量不對（{len(arr) if isinstance(arr, list) else '?'}／{len(batch)}）"
             except urllib.error.HTTPError as e:
                 last = f"{model} HTTP {e.code}"
-                if e.code in (400, 401, 403, 404):
+                if e.code in (400, 401, 402, 403, 404):            # 402＝金鑰的帳單／額度問題，重試也沒用
                     break                                   # 這個模型不能用，換下一個
             except Exception as e:                          # noqa: BLE001
                 last = f"{model} {type(e).__name__}"

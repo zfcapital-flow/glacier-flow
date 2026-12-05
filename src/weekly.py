@@ -36,7 +36,9 @@ def main(argv: list) -> int:
 
     try:
         step(1, 3, "更新集保")
-        tdcc_fetch.main(["--weekly"] + (["--include-sheet"] if include_sheet else []))
+        # 2026-12-05 全站維護：加 --all＝全市場。官方開放資料本來就是全市場一次下載，不多花時間；
+        # 原本只收曾被選到的股票，台揚 2314 等 47 檔有交易卻一直沒有集保
+        tdcc_fetch.main(["--weekly", "--all"] + (["--include-sheet"] if include_sheet else []))
 
         # **要重建的是自建版。**
         # 原本只有 build.main(["--rebuild"])，那重建的是 2026-09-30 就停更的

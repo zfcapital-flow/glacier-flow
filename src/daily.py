@@ -229,7 +229,10 @@ def main(argv: list) -> int:
             # 重大新聞、政策專區由每小時的 news.yml 負責，這裡不重複抓（兩邊同時改同一份檔，存回倉庫時會衝突）。
             # 資產負債表、現金流量表（2026-11-10：ROE／ROA、營業現金流、負債比、資產負債結構），公布期間跟 EPS 一樣
             for mod, what in (("revenue", "月營收"), ("eps", "EPS／季財報"), ("fin_more", "資產負債表／現金流量表"), ("mops_news", "企業重訊"),
-                              ("conf_slides", "法說會簡報清單"), ("gpx", "選股站股價（選股專區技術面）"),
+                              ("conf_slides", "法說會簡報清單"),
+                              # 2026-12-05 全站維護：除權息原本沒有排進每日流程，資料停在 11/11 → 技術面還原股價漏了之後的除權息
+                              ("exright", "除權息（技術面還原股價）"),
+                              ("gpx", "選股站股價（選股專區技術面）"),
                               ("usx", "美股股價（指標篩選美股）")):
                 try:
                     print("")
@@ -269,7 +272,7 @@ def main(argv: list) -> int:
                 print("")
                 print("  週五晚上：試抓本週集保（還沒出來就跳過，週六早上會再抓）。")
                 try:
-                    tdcc_fetch.main(["--weekly"])
+                    tdcc_fetch.main(["--weekly", "--all"])     # 全市場（見 weekly.py）
                 except SystemExit as e:
                     print(f"  [注意] 本週集保試抓沒有完成（{e}），週六早上會再抓。")
 
