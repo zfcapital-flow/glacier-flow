@@ -209,10 +209,25 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     dates = bundle.get("dates") or []
     sizes["days"] = 0
     old_files, cut = [], max(0, len(dates) - RECENT)
+    # 載入加速（2026-12-05 使用者選方案 3）：舊日期裡「整個月都已經是舊日期」的月份合併成一支（d/m2026-07.xxx.js），
+    # 檔數從上百支變成幾支，同一個月一起壓縮也比較小；月份檔內容不會因為每天往前滾而變，瀏覽器快取一直有效。
+    # 還有日子在最近 25 天裡的那個月（以及最近 25 天）照舊一天一支。
+    cut_m = dates[cut][:7] if cut < len(dates) else "9999-99"
+    months = {}
     for k, d in enumerate(dates):
-        name, n = _hashed(d_dir, d, "BUNDLE.days[" + dump(d) + "]=" + dump(days.get(d, {})) + ";\n")
+        js = "BUNDLE.days[" + dump(d) + "]=" + dump(days.get(d, {})) + ";\n"
+        if k < cut and d[:7] < cut_m:
+            months.setdefault(d[:7], []).append(js)
+            continue
+        name, n = _hashed(d_dir, d, js)
         sizes["days"] += n
         (old_files if k < cut else files).append(name)
+    m_files = []
+    for m in sorted(months):
+        name, n = _hashed(d_dir, "m" + m, "".join(months[m]))
+        sizes["days"] += n
+        m_files.append(name)
+    old_files = m_files + old_files
 
     # 骨架：把 __DATA_SCRIPTS__ 換成依序載入的 script 標籤，__DATA__ 留空物件
     # （那一行永遠不會被 parse，但留著讓單檔版與網頁版共用同一份 template）。
