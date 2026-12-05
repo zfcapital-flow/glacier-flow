@@ -20,7 +20,7 @@ jobs:
       TZ: Asia/Taipei
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: 程式碼與資料打標籤
         run: |
@@ -39,7 +39,7 @@ jobs:
         run: python3 -X utf8 tools/d1_backup.py d1_backup
 
       - name: 存成附件
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: d1-backup
           path: d1_backup/

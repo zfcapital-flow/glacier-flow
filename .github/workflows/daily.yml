@@ -65,12 +65,12 @@ jobs:
       PYTHONIOENCODING: utf-8
       FLOW_CLOUD: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # 排隊完成才取得預設分支最新資料，避免沿用觸發當時的舊提交。
           ref: ${{ github.event.repository.default_branch }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
           cache: pip
