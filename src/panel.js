@@ -1565,7 +1565,7 @@ var PANEL = (function(){
   // open(id, 段落標題或分頁)；沒給就問 template 的 pJumpDefault()（看目前在哪一頁）；false＝不跳（面板內切日期）。
   // 跳轉只換這一次看的分頁（_pvOv），不改記在瀏覽器的偏好
   var PSEC_PANE = {'選股條件歷史': 'time', '產業輪動觀測': 'time', '同業損益基期比較': 'time',
-    '量價型態': 'fund', '買賣訊號': 'fund', '法人買賣': 'fund', '大戶持股': 'fund', '融資融券': 'fund', '主力分點': 'fund', '個股新聞': 'fund',
+    '量價型態': 'fund', '買賣訊號': 'fund', '條件符合紀錄': 'fund', '法人買賣': 'fund', '大戶持股': 'fund', '融資融券': 'fund', '主力分點': 'fund', '個股新聞': 'fund',
     '營收': 'basic', '月營收': 'basic', '季營收': 'basic', '利潤率': 'basic', '費用率': 'basic', 'EPS': 'basic',
     '資本報酬': 'basic', '現金流量表': 'basic', '盈餘品質': 'basic', '資本支出': 'basic', '資產負債結構': 'basic', '負債比': 'basic', '合約負債': 'basic',   // 2026-11-10
     '藏鋒 AI 報告': 'val', '券商報告': 'val', '獲利預期': 'val', '財報法說': 'val', '企業重訊': 'val', '個股筆記': 'note'};
@@ -2020,6 +2020,60 @@ var PANEL = (function(){
             '其餘顯示「無資金資料」：那是我們沒存，不是當天沒有資金流動。',
             '有資金數字的列可點擊切換日期。'])+
         '</div>';
+    }
+
+    // 條件符合紀錄（2026-12-05 使用者）：照選股條件歷史那張卡的樣子，條件換成使用者自己在指標篩選存的組合（template zpStockHist）
+    var zph = '';
+    var ZH = ctx.zpHist ? ctx.zpHist(id) : null;
+    if (ZH){
+      var zHelp = helpBox(['用你在「指標篩選」存成「我的條件」的每一組，逐日重算這一檔；條件只存在這台電腦的瀏覽器。',
+        '技術面用最近 300 個交易日的股價計算；籌碼面用本站每天存下的資料。',
+        '基本面條件沒有過去每一天的財報，不列入計算；欄名旁的 ⓘ 會寫略過幾項。',
+        '上面的組名可以點選要顯示哪幾組（預設前 3 組），摘要和表格只看顯示中的組；選擇記在這台電腦的瀏覽器。', '金框＝目前所看日期，日期加粗＝那天至少有一組符合；點任一列可以切換日期。']);
+      var zHead = '<div class="psech" data-nav="條件符合紀錄"><b class="fnt"><i class="fnico"></i>條件符合紀錄</b><span>我的條件</span></div>';
+      if (!ZH.lists.length){
+        zph = '<div class="psec fnsec phsec" data-fk="zph">' + zHead + '<div class="pempty">還沒有存任何「我的條件」。</div>' + zHelp + '</div>';
+      } else if (ZH.wait){
+        zph = '<div class="psec fnsec phsec zphwait" data-fk="zph">' + zHead + '<div class="pempty">技術面資料載入中…</div></div>';
+      } else {
+        // 2026-12-05 使用者：組數多時加勾選，只顯示勾的那幾組（預設前 3 組；記組名在這台瀏覽器 glacier_zph_sel）
+        var zSel = null;
+        try { zSel = JSON.parse(localStorage.getItem('glacier_zph_sel') || 'null'); } catch (e) {}
+        var zNames = ZH.lists.map(function(L){ return L.n; });
+        var zOn = ZH.lists.map(function(L, k){ return zSel ? zSel.indexOf(L.n) >= 0 : k < 3; });
+        var zShow = ZH.lists.map(function(L, k){ return k; }).filter(function(k){ return zOn[k]; });
+        var zPick = ZH.lists.length > 1 ? '<div class="zphsel">' + ZH.lists.map(function(L, k){
+            return '<button class="' + (zOn[k] ? 'on' : '') + '" data-zphs="' + k + '" title="' + (zOn[k] ? '點一下隱藏這組' : '點一下顯示這組') + '">' + esc(L.n) + '</button>';
+          }).join('') + '</div>' : '';
+        window._zphNames = zNames; window._zphOn = zOn;
+        var zds = (ctx.dates || []).slice().sort().reverse(), anyOf = function(dt){ var o = ZH.ok[dt] || []; return zShow.some(function(k){ return o[k] === true; }); };
+        var zLast = null, zStart = null;
+        for (var zi = 0; zi < zds.length; zi++) if (anyOf(zds[zi])){ zLast = zds[zi]; break; }
+        if (zLast){ zStart = zLast; for (var zj = zds.indexOf(zLast) + 1; zj < zds.length && anyOf(zds[zj]); zj++) zStart = zds[zj]; }
+        var zNow = zShow.filter(function(k){ return (ZH.ok[ctx.date] || [])[k] === true; }).map(function(k){ return ZH.lists[k].n; });
+        var zth = zShow.map(function(k){ var L = ZH.lists[k];
+          var tip = !L.c.length ? '這組只有基本面條件，無法逐日回看' : L.skip ? '略過 ' + L.skip + ' 項基本面條件' : '';
+          return '<th style="text-align:center"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + esc(L.n) + (tip ? ' ⓘ' : '') + '</th>';
+        }).join('');
+        var zbody = zds.map(function(dt){
+          var y = ctx.dayStock ? ctx.dayStock(dt, id) : null, o = ZH.ok[dt] || [];
+          var flow = y
+            ? '<td>' + (y.price == null ? DASH : y.price) + '</td><td class="' + sgn(y.chg) + '">' + n(y.chg, 2) + '%</td>' +
+              '<td class="' + sgn(y.n1) + '">' + n(y.n1, 2) + '</td><td class="' + sgn(y.n5) + '">' + n(y.n5, 2) + '</td><td class="' + sgn(y.n20) + '">' + n(y.n20, 2) + '</td>'
+            : '<td colspan="5" class="zero nof">無資料</td>';
+          return '<tr class="' + (anyOf(dt) ? 'picked' : '') + (dt === ctx.date ? ' cur' : '') + '"' + (y ? ' data-d="' + dt + '"' : '') + '>' +
+            '<td>' + esc(dt) + '</td>' + flow +
+            zShow.map(function(k){ return '<td style="text-align:center">' + (o[k] === true ? '<span class="zpok">符合</span>' : '<span class="zero">' + DASH + '</span>') + '</td>'; }).join('') + '</tr>';
+        }).join('');
+        zph = '<div class="psec fnsec phsec" data-fk="zph">' + zHead + zPick +
+          '<div class="phsum ph3">' +
+            '<div><span>最近開始符合</span><b>' + esc(zStart || DASH) + '</b></div>' +
+            '<div><span>最後符合</span><b>' + esc(zLast || DASH) + '</b></div>' +
+            '<div><span>所看日期</span><b class="phst">' + (zNow.length ? zNow.map(function(s){ return '<span class="zpok">' + esc(s) + '</span>'; }).join(' ') : '<span class="zero">不符合</span>') + '</b></div>' +
+          '</div>' +
+          '<div class="phwrap"><table class="phist"><thead><tr><th>日期</th><th>收盤</th><th>漲跌</th><th>法人 1 日</th><th>法人 5 日</th><th>法人 20 日</th>' + zth + '</tr></thead><tbody>' + zbody + '</tbody></table></div>' +
+          zHelp + '</div>';
+      }
     }
 
     var tdate = (t && t.dates && d0 >= 0) ? t.dates[d0] : null;
@@ -2912,6 +2966,7 @@ var PANEL = (function(){
         marg+
         // 網頁版分點資料還在背景下載（2026-11-04）：先放一個「載入中」，下載完 template 會重開這一頁
         (brHTML || (window.BR_PENDING ? '<div class="psec pbrwait" data-brid="' + esc(id) + '"><div class="psech">主力分點<span>載入中…</span></div></div>' : ''))+
+        zph +                                                // 條件符合紀錄（2026-12-05 使用者）
         stockNewsHTML(id) +                                  // 個股新聞（2026-11-02 使用者：放資金心理）
         '</div>' +
         // 基本面（2026-11-02 使用者）：月營收 → 季營收 → 利潤率 → 費用率 → EPS，原本在企業價值「歷史損益數據」那段
@@ -3014,6 +3069,13 @@ var PANEL = (function(){
       nx.disabled = (di < 0 || di >= (ctx.dates || []).length - 1);
       // 2026-11-07 使用者：換日期不要跳走 → 記住按的是哪一區（法人買賣），重畫後停回同一個位置
       pv.onclick = function(e){ e.stopPropagation(); window._goNav = '法人買賣'; if (di > 0) ctx.goDate(ctx.dates[di-1], id); };
+      // 條件符合紀錄：點組名切換顯示（記組名）、重畫，停回這一區
+      [].forEach.call(document.querySelectorAll('#pmodal [data-zphs]'), function(b){
+        b.onclick = function(e){ e.stopPropagation(); var k = +b.getAttribute('data-zphs'), on = (window._zphOn || []).slice(), nm = window._zphNames || [];
+          on[k] = !on[k];
+          try { localStorage.setItem('glacier_zph_sel', JSON.stringify(nm.filter(function(x, i){ return on[i]; }))); } catch (e2) {}
+          window._goNav = '條件符合紀錄'; ctx.goDate(ctx.date, id); };
+      });
       // 億｜張 切換：記住、重畫，停回法人買賣這一區
       [].forEach.call(document.querySelectorAll('#pmodal [data-instu]'), function(b){
         b.onclick = function(e){ e.stopPropagation(); var u = b.getAttribute('data-instu'); if (u === instU()) return;

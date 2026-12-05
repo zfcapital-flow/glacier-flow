@@ -7,6 +7,8 @@
 ── 來源 ───────────────────────────────────────────────────
   https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_<民國年>_<月>_0.html   上市
   https://mopsov.twse.com.tw/nas/t21/otc/t21sc03_<民國年>_<月>_0.html   上櫃
+  結尾 _0 是國內公司、_1 是外國公司（KY 股，例如 3661 世芯-KY、6415 矽力*-KY），兩頁都要抓。
+  （2026-12-05 使用者發現世芯沒有月營收：原本只抓 _0，KY 股整串漏掉。）
   一頁就是全市場（依產業分表），欄位：代號、名稱、當月、上月、去年當月、
   上月增減%、去年同月增減%、當月累計、去年累計、累計增減%、備註。單位千元，Big5。
   （openapi.twse.com.tw 的 t187ap05_L 只有最新一個月、只有上市，所以不用它。）
@@ -32,7 +34,7 @@ from datetime import date
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "_rev"
-URL = "https://mopsov.twse.com.tw/nas/t21/{mk}/t21sc03_{roc}_{m}_0.html"
+URL = "https://mopsov.twse.com.tw/nas/t21/{mk}/t21sc03_{roc}_{m}_{k}.html"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0"}
 BACK = 37            # 3 年新高要 36 個月＋當月
 GAP = 3.0
@@ -63,10 +65,10 @@ def num(s: str):
 
 
 def fetch_month(y: int, m: int) -> dict | None:
-    """一個月的上市＋上櫃。任一邊抓不到回 None（不要存半份）。"""
+    """一個月的上市＋上櫃（國內 _0＋外國 _1）。任一頁抓不到回 None（不要存半份）。"""
     out = {}
-    for mk in ("sii", "otc"):
-        u = URL.format(mk=mk, roc=y - 1911, m=m)
+    for mk, k in (("sii", 0), ("sii", 1), ("otc", 0), ("otc", 1)):
+        u = URL.format(mk=mk, roc=y - 1911, m=m, k=k)
         raw = None
         for attempt in range(1, 4):
             try:
@@ -76,7 +78,7 @@ def fetch_month(y: int, m: int) -> dict | None:
                 break
             except Exception as e:                             # noqa: BLE001
                 if attempt == 3:
-                    log(f"    {y}-{m:02d} {mk} 下載失敗：{type(e).__name__}")
+                    log(f"    {y}-{m:02d} {mk}_{k} 下載失敗：{type(e).__name__}")
                     return None
                 time.sleep(2 ** attempt)
         t = raw.decode("cp950", errors="replace")
