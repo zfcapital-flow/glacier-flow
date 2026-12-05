@@ -144,6 +144,12 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     days = bundle.get("days") or {}
     tdcc = bundle.get("tdcc") or {}
     core = {k: v for k, v in bundle.items() if k not in ("days", "tdcc")}
+    # 載入加速（2026-12-05 使用者選方案 1）：glacier_latest 每天都變，原本寫在每一天的日檔裡，
+    # 害舊日期的檔名（hash）每天全換、瀏覽器快取整包作廢。改放 core 一份，日檔裡拿掉（template 讀 BUNDLE.glatest 補回）
+    gl = [v.get("glacier_latest") for v in days.values() if isinstance(v, dict) and v.get("glacier_latest")]
+    if gl:
+        core["glatest"] = max(gl)
+    days = {d: ({k: x for k, x in v.items() if k != "glacier_latest"} if isinstance(v, dict) else v) for d, v in days.items()}
 
     def dump(o) -> str:
         return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
@@ -169,10 +175,15 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     # core 先建立 BUNDLE，之後每支日檔往裡面塞一天。順序由 index.html 保證。
     for stem, expr in (("core", "var BUNDLE=" + dump(core) + ";BUNDLE.days={};BUNDLE.tdcc={};\n"),
                        ("tdcc", "BUNDLE.tdcc=" + dump(tdcc) + ";\n"),
-                       ("revy", "if(BUNDLE.rev)BUNDLE.rev.y=" + dump(revy or {}) + ";BUNDLE.fin=" + dump(fin) + ";BUNDLE.news=" + dump(news) + ";BUNDLE.infonews=" + dump(infonews) + ";BUNDLE.policy=" + dump(policy) + ";BUNDLE.inst=" + dump(inst) + ";BUNDLE.conf=" + dump(conf) + ";\n")):
+                       ("revy", "if(BUNDLE.rev)BUNDLE.rev.y=" + dump(revy or {}) + ";BUNDLE.news=" + dump(news) + ";BUNDLE.infonews=" + dump(infonews) + ";BUNDLE.policy=" + dump(policy) + ";BUNDLE.inst=" + dump(inst) + ";BUNDLE.conf=" + dump(conf) + ";\n")):
         name, sizes[stem] = _hashed(d_dir, stem, expr)
         files.append(name)
 
+    # 載入加速（2026-12-05 使用者選方案 2）：財報（EPS、融資維持率歷史、指標篩選基本面）壓縮後約 3.8 MB，
+    # 不放同步清單：畫面先出來，背景下載完再重畫（template 的 __finDone）
+    fin_name = None
+    if fin:
+        fin_name, sizes["fin"] = _hashed(d_dir, "fin", "BUNDLE.fin=" + dump(fin) + ";if(window.__finDone)window.__finDone();\n")
     tech_name = None
     if tech:
         tech_name, sizes["tech"] = _hashed(d_dir, "tech", "BUNDLE.tech=" + dump(tech) + ";if(window.__techDone)window.__techDone();\n")
@@ -219,6 +230,9 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
         # preload：跟同步那批一起開始下載，等主程式跑完才真的掛上去執行（掛上去時直接吃快取）
         tags += ['<link rel="preload" as="script" href="%s/%s">' % (data_url, br_name),
                  '<script>window.BR_SRC="%s/%s";</script>' % (data_url, br_name)]
+    if fin_name:
+        tags += ['<link rel="preload" as="script" href="%s/%s">' % (data_url, fin_name),
+                 '<script>window.FIN_SRC="%s/%s";</script>' % (data_url, fin_name)]
     if tech_name:
         tags.append('<script>window.TECH_SRC="%s/%s";</script>' % (data_url, tech_name))
     if us_names:

@@ -3980,7 +3980,7 @@ function expand(c){
   return {date:c.date, updated_at:c.updated_at, market_chg:c.market_chg, partial:!!c.partial,
           market_idx:c.market_idx, market_chg5:c.market_chg5,
           margin_ok:c.margin_ok,
-          glacier_latest:c.glacier_latest, lag:(c.glacier_latest > c.date),
+          glacier_latest:(c.glacier_latest || BUNDLE.glatest), lag:((c.glacier_latest || BUNDLE.glatest || '') > c.date),
           pick_count:c.pick_count, sector_total:sectors.length,
           sectors:sectors, orphans:(c.orphans||[]).map(S), fut:c.fut||null,
           green_up:BUNDLE.green_up, generated:BUNDLE.generated};
@@ -17094,6 +17094,23 @@ loadDay(curDate, true);
   var s = document.createElement('script');
   s.src = window.BR_SRC;
   s.onerror = function(){ window.BR_PENDING = false; };
+  document.body.appendChild(s);
+})();
+// 財報背景載入（2026-12-05 使用者選方案 2）：網頁版的 BUNDLE.fin 不在同步清單裡（web.py 拆出去），
+// 到了以後重畫目前的畫面；個股頁開著就重開、捲回原本的位置
+(function(){
+  if (!window.FIN_SRC || BUNDLE.fin) return;
+  window.FIN_PENDING = true;
+  window.__finDone = function(){
+    window.FIN_PENDING = false;
+    var y = window.scrollY, pc = document.querySelector('#pmodal .pcode'), pid = pc && window._phId, bg = document.getElementById('pbg'), py = bg ? bg.scrollTop : 0;
+    refresh();
+    window.scrollTo(0, y);
+    if (pid){ PANEL.open(pid, false); var b2 = document.getElementById('pbg'); if (b2) b2.scrollTop = py; }
+  };
+  var s = document.createElement('script');
+  s.src = window.FIN_SRC;
+  s.onerror = function(){ window.FIN_PENDING = false; };
   document.body.appendChild(s);
 })();
 // 舊日檔背景載入（2026-11-06 使用者選做法一）：畫面先用最近 25 天畫出來，這裡一次把更舊的全部掛上去（HTTP/2 並行），
