@@ -16496,7 +16496,7 @@ function uspPaint(){
     pr.map(function(x){ return '<tr' + (x.id === id ? ' class="on"' : ' data-usp="' + esc(x.id) + '"') + '><td class="l"><b>' + esc(x.id) + '</b></td><td class="l">' + esc(x.nm) + '</td><td>' + uspPx(x.c) + '</td>' + pc(x.r1) + pc(x.r5) + pc(x.r20) + pc(x.ry) + '</tr>'; }).join('') + '</tbody></table>';
   var rg = [[60, '3 個月'], [120, '6 個月'], [250, '1 年']].map(function(o){ return '<button class="' + (USP.n === o[0] ? 'on' : '') + '" data-uspn="' + o[0] + '">' + o[1] + '</button>'; }).join('');
   m.innerHTML = '<div class="uspbox"><div class="usphd"><div class="usptl"><b class="uspid">' + esc(id) + '</b><span class="uspnm">' + esc(U.nm[id] || '') + '</span>' +
-      '<div class="usptags"><span class="uspind">' + esc(ind || '未分類') + (sec ? '・' + esc(sec) : '') + '</span>' + (U.th[id] ? '<span class="uspth">藏鋒主題 ' + esc(U.th[id]) + '</span>' : '') + tags + '</div></div>' +
+      '<div class="usptags"><span class="uspind">' + esc(ind || '未分類') + ((U.ind0 || {})[id] ? '（' + esc(U.ind0[id]) + '）' : '') + (sec ? '・' + esc(sec) : '') + '</span>' + (U.th[id] ? '<span class="uspth">藏鋒主題 ' + esc(U.th[id]) + '</span>' : '') + tags + '</div></div>' +
       '<div class="usppx"><span>收盤（' + d[i].replace(/-/g, '/') + '）</span><b>' + uspPx(c[i]) + '</b><em class="' + cls(r1) + '">' + (r1 == null ? '' : num(r1, 2) + '%') + '</em></div>' +
       '<button class="cmpx" data-uspx="1" title="關閉">✕</button></div>' +
     '<div class="dvkpi uspkpi">' + kc('年初至今', ytd == null ? '—' : num(ytd, 2) + '%', '標普 500 ' + (usYtd(U.spx, i) == null ? '—' : num(usYtd(U.spx, i), 2) + '%'), ytd == null ? '' : ytd >= 0 ? 'up' : 'down') +
