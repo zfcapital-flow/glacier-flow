@@ -47,6 +47,7 @@ jobs:
           ACCESS_AUD: ${{ vars.ACCESS_AUD }}
           PICK2_HIDE: ${{ vars.PICK2_HIDE }}
           ROT_SHOW: ${{ vars.ROT_SHOW }}   # 2026-11-30：產業輪動暫時只給這些 Email 看（見 me.js）
+          VID_SHOW: ${{ vars.VID_SHOW }}   # 2026-12-07：比較圖錄影只給這些 Email（沒設＝誰都看不到，見 me.js）
         run: python .github/scripts/write_config.py
 
       - name: 安裝 wrangler（要上架才裝）

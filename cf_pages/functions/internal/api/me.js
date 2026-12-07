@@ -10,6 +10,9 @@
 // 2026-12-01 使用者：所有人都開放（登入版、嵌入官網版都看得到）→ 已刪掉變數 ROT_SHOW。
 const PICK2_HIDE = 'YOUR_PICK2_HIDE';
 const ROT_SHOW = 'YOUR_ROT_SHOW';
+// 2026-12-07 使用者：比較圖「錄成影片」先只給三個帳號 → GitHub 變數 VID_SHOW（Email，逗號分開）。
+// 跟上面兩個相反，沒設或空的＝誰都看不到（新功能預設不開）；要開放給所有登入的人設成 *。嵌入官網沒有登入身分，一律藏。
+const VID_SHOW = 'YOUR_VID_SHOW';
 
 const J = (o) => new Response(JSON.stringify(o), {
   headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'},
@@ -21,5 +24,7 @@ export async function onRequestGet(ctx) {
   const hide = email && list.indexOf(email) >= 0 ? ['pick2'] : [];
   const rot = ROT_SHOW.startsWith('YOUR_') ? [] : ROT_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (rot.length && !(email && rot.indexOf(email) >= 0)) hide.push('rot');
+  const vid = VID_SHOW.startsWith('YOUR_') ? [] : VID_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  if (!(email && (vid.indexOf('*') >= 0 || vid.indexOf(email) >= 0))) hide.push('vid');
   return J({hide});
 }
