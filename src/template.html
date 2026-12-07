@@ -1969,7 +1969,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 #cmpvid .cmpvidft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}#cmpvid .cmpvidpg{font-size:13.5px;color:var(--text-dim)}
 #cmpvid .cmpvidgo{font:inherit;font-weight:700;border:0;border-radius:999px;background:#155766;color:#fff;padding:6px 18px;cursor:pointer}#cmpvid .cmpvidgo.stop{background:#d64545}
 .cmpk.cmpall.cmpvidb{background:#155766;border-color:#155766;color:#fff}.cmpk.cmpall.cmpvidb:hover{background:#0f4450}
-#cmpvid .cmpvidest{padding-left:0;margin:6px 0}#cmpvid .cmpvidgo:disabled{opacity:.5;cursor:default}
+#cmpvid .cmpvidest{padding-left:0;margin:10px 0 6px}#cmpvid .cmpvidgo:disabled{opacity:.5;cursor:default}
 .cmplg{align-items:center}.cmplg .cmpsep{width:1px;height:22px;background:var(--border);margin:0 8px;flex:none}
 .cmpk.cmpall{border-style:solid}.cmpk.cmpall.on{background:#DCEAF3;border-color:#DCEAF3;color:var(--navy);font-weight:700}
 .cmpk.focus{border-color:#12A5B8;box-shadow:0 0 0 1px #12A5B8 inset;font-weight:700}
@@ -8661,7 +8661,13 @@ document.addEventListener('change', function(e){
 // ── 比較圖錄成影片（2026-12-07 使用者：對外版也要錄影，先做簡單版——20 日滾動、橫式、一天一秒）──
 // 照搬對內版的畫圖與編碼（cmpVidDraw／cmpVidStart），設定固定：A 固定長度平移、每段 20 個交易日、從最早的日期開始、1920×1080、一天 1 秒。
 // 能用 WebCodecs 就一格一格算好直接編成 MP4（十幾秒就好），不行才照實際時間錄（MediaRecorder）。只用日資料。
-var CMP_VID = {mode: 'A', from: 'first', size: 'h', spd: 1, len: 20, day: ''};
+// 2026-12-07 使用者：面板上的說明改成可以調的選項（方式、長度、起點、速度）；選過的記在這台電腦。尺寸只有橫式
+var CMP_VID = (function(){
+  var d = {mode: 'A', from: 'first', size: 'h', spd: 1, len: 20, day: ''};
+  try { var o = JSON.parse(localStorage.getItem('glacier_cmp_vid_ext') || 'null'); if (o) ['mode', 'from', 'spd', 'len', 'day'].forEach(function(k){ if (o[k] != null) d[k] = o[k]; }); } catch (e) {}
+  return d;
+})();
+function cmpVidSave(){ try { localStorage.setItem('glacier_cmp_vid_ext', JSON.stringify({mode: CMP_VID.mode, from: CMP_VID.from, spd: CMP_VID.spd, len: CMP_VID.len, day: CMP_VID.day})); } catch (e) {} }
 // 2026-12-07 使用者：先只給三個帳號用（名單在 GitHub 變數 VID_SHOW，見 functions/internal/api/me.js）；線上問過 /internal/api/me 才顯示按鈕，本機預覽一律顯示
 var VID_OK = !(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 var CMP_VREC = null;
@@ -8757,7 +8763,7 @@ function cmpVidDraw(c, L, G, S, lab, x1, tCut, yr, ttl, sub, P){
   c.textAlign = 'left'; c.fillText(P.ds[P.n].replace(/-/g, '/'), tx1 + 18, ty + L.af * .32);
   c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 6; c.lineCap = 'round';
   c.beginPath(); c.moveTo(tx0, ty); c.lineTo(tx1, ty); c.stroke();
-  var wa = tx0 + (tx1 - tx0) * P.t / n, wb = tx0 + (tx1 - tx0) * Math.min(n, P.t + P.len) / n;
+  var wa = tx0 + (tx1 - tx0) * (P.a != null ? P.a : P.t) / n, wb = tx0 + (tx1 - tx0) * Math.min(n, P.t + P.len) / n;
   c.strokeStyle = GOLD; c.lineWidth = 10; c.beginPath(); c.moveTo(wa, ty); c.lineTo(wb, ty); c.stroke();
   c.fillStyle = '#fff'; c.beginPath(); c.arc(wb, ty, 9, 0, 7); c.fill();
   c.lineCap = 'butt';
@@ -8902,13 +8908,13 @@ function cmpVidStart(panel){
     }
     var tg = rangeOf(S, cut);
     yr = yr ? {lo: ease(yr.lo, tg.lo), hi: ease(yr.hi, tg.hi)} : tg;
-    cmpVidDraw(c, L, G, S, lab, x1, cut, yr, ttl, sub, {t: t, n: ds.length - 1, len: dat.len, ds: ds});
+    cmpVidDraw(c, L, G, S, lab, x1, cut, yr, ttl, sub, CMP_VID.mode === 'A' ? {t: t, n: ds.length - 1, len: dat.len, ds: ds} : {t: t, a: 0, n: ds.length - 1, len: 0, ds: ds});
   };
   frame(0);
   var save = function(blob, ext){
     var d0 = dat.full.ds[0], d1 = D[D.length - 1];
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = (cmpLblGet(G, '_title') || cmpAutoTitle(G, dat.full.S, function(s){ return cmpVidNm(G, s); }, 1)).replace(/[\\/:*?"<>|｜]/g, '_') + '_' + (CMP_VID.mode === 'A' ? '平移' : '成長') + '_' + d0.replace(/-/g, '') + '-' + d1.replace(/-/g, '') + '_' + (L.v ? '直式' : '橫式') + '.' + ext;
+    a.download = (cmpLblGet(G, '_title') || cmpAutoTitle(G, dat.full.S, function(s){ return cmpVidNm(G, s); }, 1)).replace(/[\\/:*?"<>|｜]/g, '_') + '_' + (CMP_VID.mode === 'A' ? '滾動' + dat.len + '日' : '累積') + '_' + d0.replace(/-/g, '') + '-' + d1.replace(/-/g, '') + '_' + (L.v ? '直式' : '橫式') + '.' + ext;
     document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     cmpVidMsg(panel, '已下載：' + a.download + (ext === 'webm' ? '（這個瀏覽器只能存 WebM）' : ''));
   };
@@ -9018,17 +9024,34 @@ function cmpVidEst(){
   var s0 = Math.max(0, CMP_VID.mode === 'A' ? Math.min(rg.s0, last - len) : Math.min(rg.s0, last - 5));
   var steps = CMP_VID.mode === 'A' ? Math.max(0, last - s0 - len) : last - s0;
   var sec = Math.round(steps * CMP_VID.spd + 2), md = function(d){ return d.slice(5).replace('-', '/'); };
-  return '約 ' + (sec >= 60 ? Math.floor(sec / 60) + ' 分 ' + (sec % 60) + ' 秒' : sec + ' 秒') + '（' + md(D[s0]) + ' ～ ' + md(D[last]) + '，' + steps + ' 天' + (CMP_VID.mode === 'A' ? '，每段 ' + len + ' 個交易日' : '') + '）';
+  return '約 ' + (sec >= 60 ? Math.floor(sec / 60) + ' 分 ' + (sec % 60) + ' 秒' : sec + ' 秒') + '（' + md(D[s0]) + ' ～ ' + md(D[last]) + '，' + steps + ' 天' + (CMP_VID.mode === 'A' ? '，區間 ' + len + ' 日' : '') + '）';
 }
 // 較早的日期是背景載入的（見結尾 OLD_DAYS）：還沒載完就先不能錄，不然影片只有最近 25 天
+document.addEventListener('change', function(e){
+  var t = e.target, p = document.getElementById('cmpvid');
+  if (!p || !p.contains(t) || !t.hasAttribute('data-vi') || CMP_VREC) return;
+  if (t.getAttribute('data-vi') === 'len'){ var n = Math.round(+t.value); CMP_VID.len = n >= 2 ? n : 20; }
+  else if (t.value){ CMP_VID.day = t.value; CMP_VID.from = 'day'; }
+  cmpVidSave();
+  // 輸入框改值不整個重畫（重畫會把正在離開的輸入框拿掉，瀏覽器會報錯）：只換選取狀態和預估時間
+  p.querySelectorAll('[data-vk]').forEach(function(b){ var k = b.getAttribute('data-vk'), v = b.getAttribute('data-vv'); b.classList.toggle('on', String(CMP_VID[k]) === v); });
+  var est = p.querySelector('.cmpvidest'); if (est && !cmpVidPend()) est.textContent = '橫式 1920×1080｜' + cmpVidEst();
+});
 function cmpVidPend(){ return !!(DATES_ALL && !window.__oldDaysDone); }
 function cmpVidPanel(){
   var p = document.getElementById('cmpvid');
   if (!p){ p = document.createElement('div'); p.id = 'cmpvid'; document.body.appendChild(p); }
-  var pend = cmpVidPend();
+  var pend = cmpVidPend(), D = BUNDLE.dates, rg = cmpVidRange(), md = function(d){ return d ? d.slice(5).replace('-', '/') : ''; };
+  var opt = function(k, v, lab){ return '<button class="chip' + (CMP_VID[k] === v ? ' on' : '') + '" data-vk="' + k + '" data-vv="' + v + '">' + lab + '</button>'; };
+  var LENS = [10, 20, 40, 60], own = +CMP_VID.len > 0 && LENS.indexOf(+CMP_VID.len) < 0;
   p.innerHTML = '<div class="cmpvidbox"><div class="cmpvidhd"><b>錄成影片</b><button class="cmpx" data-vx="1" title="關閉">✕</button></div>' +
-    '<div class="cmpvidest">每段 20 個交易日，一天往前滑一天；橫式 1920×1080，一天 1 秒。</div>' +
-    '<div class="cmpvidest">' + (pend ? '較早的日期還在載入，載完就能錄。' : cmpVidEst()) + '</div>' +
+    '<div class="cmpvidrow"><span>方式</span>' + opt('mode', 'A', '滾動區間') + opt('mode', 'B', '從起點累積') + '</div>' +
+    (CMP_VID.mode === 'A' ? '<div class="cmpvidrow"><span>區間</span>' + LENS.map(function(n){ return opt('len', n, n + ' 日'); }).join('') +
+      '<label class="cmpvidin">自訂 <input type="number" data-vi="len" min="2" max="' + (rg.last - 1) + '" step="1" value="' + (own ? +CMP_VID.len : '') + '"> 日</label></div>' : '') +
+    '<div class="cmpvidrow"><span>起點</span>' + opt('from', 'first', '最早（' + md(D[0]) + '）') + opt('from', 'cur', '目前起點（' + md(D[rg.ia]) + '）') + opt('from', 'day', '指定日期') +
+      (CMP_VID.from === 'day' ? '<input type="date" class="cmpviddt" data-vi="day" min="' + D[0] + '" max="' + D[rg.last] + '" value="' + (CMP_VID.day || D[rg.s0]) + '">' : '') + '</div>' +
+    '<div class="cmpvidrow"><span>速度</span>' + opt('spd', 1, '每日 1 秒') + opt('spd', 0.5, '每日 0.5 秒') + opt('spd', 0.25, '每日 0.25 秒') + '</div>' +
+    '<div class="cmpvidest">橫式 1920×1080｜' + (pend ? '較早的日期還在載入，載完就能錄。' : cmpVidEst()) + '</div>' +
     '<div class="cmpvidpv"></div><div class="cmpvidft"><span class="cmpvidpg"></span><button class="cmpvidgo" data-vgo="1"' + (pend ? ' disabled' : '') + '>開始錄製</button></div></div>';
   cmpVidUI(p);
   return p;
@@ -9036,8 +9059,15 @@ function cmpVidPanel(){
 document.addEventListener('click', function(e){
   var p = document.getElementById('cmpvid');
   if (!p || !p.contains(e.target)) return;
-  var t = e.target.closest('[data-vx],[data-vgo]');
+  var t = e.target.closest('[data-vx],[data-vgo],[data-vk]');
   if (!t) return;
+  if (t.hasAttribute('data-vk')){
+    if (CMP_VREC) return;
+    var k = t.getAttribute('data-vk'), v = t.getAttribute('data-vv');
+    CMP_VID[k] = k === 'spd' || k === 'len' ? +v : v;
+    if (k === 'from' && v === 'day' && !CMP_VID.day) CMP_VID.day = BUNDLE.dates[cmpVidRange().ia];
+    cmpVidSave(); cmpVidPanel(); return;
+  }
   if (t.hasAttribute('data-vx')){ if (CMP_VREC){ CMP_VREC.cancel = true; CMP_VREC.stop = true; CMP_VREC.rec.stop(); } p.remove(); return; }
   if (CMP_VREC){ CMP_VREC.cancel = true; CMP_VREC.stop = true; CMP_VREC.rec.stop(); return; }
   if (cmpVidPend()){ cmpVidPanel(); return; }
