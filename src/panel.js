@@ -3010,7 +3010,6 @@ var PANEL = (function(){
                 ((typeof HANDOVER !== 'undefined' && HANDOVER) ? null : '成交量下面四排色塊＝那天選股站選到的條件：綠＝強勢、金＝新高、紫＝三線開花、橘＝量大強漲。'),   // 對外版不提選股站
                 '價格沒有還原權息，除權息日會有缺口。']) + '</div>'
           : '') +
-        divHTML(id) +                                       // 配股配息（2026-12-07 使用者，對內版移植）
         // 買賣訊號那段 2026-11-04 使用者刪除（sigHTML 留著不呼叫）
         // 2026-11-05 使用者設計稿：深藍標題列（日期切換在右邊）→ 四格摘要 → 法人動向與結構 → 法人買賣超趨勢
         '<div class="psec fnsec pinst" data-fk="inst">'+
@@ -3036,7 +3035,8 @@ var PANEL = (function(){
         // 基本面（2026-11-02 使用者）：月營收 → 季營收 → 利潤率 → 費用率 → EPS，原本在企業價值「歷史損益數據」那段
         '<div class="pvpane' + (pView() === 'basic' ? '' : ' off') + '" data-pane="basic">' +
           // 2026-11-10 使用者：分三組，跳轉列左邊的選單切換（獲利能力／現金流量／財務體質），一次只顯示一組
-          ((revCard + mgHTML + oxHTML + finHTML) ? fnGrpHTML([['獲利能力', revCard + mgHTML + oxHTML + finHTML + roeHTML], ['現金流量', ocfHTML + ocnHTML + cpxHTML], ['財務體質', stHTML + drHTML + clbHTML]]) : '<div class="pempty">這一檔還沒有基本資訊。</div>') +
+          // 2026-12-07 使用者：配股配息從資金心理搬到基本資訊的「獲利能力」最後面
+          ((revCard + mgHTML + oxHTML + finHTML) ? fnGrpHTML([['獲利能力', revCard + mgHTML + oxHTML + finHTML + roeHTML + divHTML(id)], ['現金流量', ocfHTML + ocnHTML + cpxHTML], ['財務體質', stHTML + drHTML + clbHTML]]) : '<div class="pempty">這一檔還沒有基本資訊。</div>') +
         '</div>' +
         '<div class="pvpane' + (pView() === 'val' ? '' : ' off') + '" data-pane="val">' +
           // 2026-10-29 使用者選「先觀點再事實」，2026-10-31 同事同事定順序；2026-11-02 損益數字搬到基本面
