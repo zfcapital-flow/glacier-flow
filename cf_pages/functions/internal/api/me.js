@@ -15,6 +15,8 @@ const ROT_SHOW = 'YOUR_ROT_SHOW';
 const VID_SHOW = 'YOUR_VID_SHOW';
 // 2026-12-07 使用者：選股專區II 的「美股」也先只給三個帳號 → GitHub 變數 US_SHOW（規則同 VID_SHOW：沒設＝誰都看不到，* ＝所有登入的人）
 const US_SHOW = 'YOUR_US_SHOW';
+// 2026-12-07 使用者：個股頁「配股配息」先只給自己 → GitHub 變數 DIV_SHOW（規則同 VID_SHOW：沒設＝誰都看不到，* ＝所有登入的人）
+const DIV_SHOW = 'YOUR_DIV_SHOW';
 
 const J = (o) => new Response(JSON.stringify(o), {
   headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'},
@@ -30,5 +32,7 @@ export async function onRequestGet(ctx) {
   if (!(email && (vid.indexOf('*') >= 0 || vid.indexOf(email) >= 0))) hide.push('vid');
   const us = US_SHOW.startsWith('YOUR_') ? [] : US_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('us');
+  const dv = DIV_SHOW.startsWith('YOUR_') ? [] : DIV_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('div');
   return J({hide});
 }

@@ -1497,6 +1497,52 @@ var PANEL = (function(){
       }).join('')) + '</div>';
   }
   // 買賣訊號（2026-10-31 同事同事）：BUNDLE.trend 每天的狀況 bit（trend_tags.py），列這檔最近出現過的
+  // 配股配息（2026-12-07 使用者：示意圖確認後動工）。資料 BUNDLE.div（dividend.py）：
+  // 上：近 12 個月現金股利／殖利率（÷ 最新收盤）／下次除權息（預告表有才有金額）；左下每年現金股利；右下最近 8 次＋填息天數
+  // 填息＝除息日起第幾個交易日收盤回到除息前收盤（當天＝1）；負數＝還沒填、已過幾個交易日；null＝那時還沒有收盤資料（2024-10 以前）
+  function divHTML(id){
+    var B = typeof BUNDLE !== 'undefined' && BUNDLE.div;
+    if (!B || (typeof DIV_OK !== 'undefined' && !DIV_OK)) return '';   // 對外版 2026-12-07：先只給名單帳號（見 template 的 DIV_OK）
+    var E = (B.E || {})[id] || [], U = (B.U || {})[id], Y = (B.Y || {})[id] || [], c = (B.c || {})[id];
+    if (!E.length && !U) return '';
+    var ymd = function(d){ return d.slice(0, 4) + '/' + d.slice(5, 7) + '/' + d.slice(8, 10); };
+    var f2 = function(v){ return (+v).toFixed(2); };
+    var px = function(v){ return (+v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+    var dv = function(v){ return (+v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };   // 2026-12-07 使用者：配息金額一律小數兩位（3.9996→4.00、0.068→0.07）
+    var t0 = new Date(B.asof + 'T00:00:00'); t0.setDate(t0.getDate() - 365);
+    var cut = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2);
+    var y12 = E.filter(function(r){ return r[0] > cut && r[1] > 0; });
+    var cash12 = y12.reduce(function(s, r){ return s + r[1]; }, 0);
+    var nf = y12.length, freq = {1: '年配', 2: '半年配', 4: '季配', 12: '月配'}[nf] || (nf ? '一年 ' + nf + ' 次' : '近 12 個月沒有配息');
+    var kc = function(k, v, sub, cl){ return '<div class="dvk"><div class="dvkl">' + k + '</div><b' + (cl ? ' class="' + cl + '"' : '') + '>' + v + '</b><div class="dvks">' + sub + '</div></div>'; };
+    var nx;
+    if (U){
+      var ref = U[1] != null && c ? (c - U[1]) / (1 + (U[2] || 0) / 10) : null;
+      nx = kc('下次除權息', ymd(U[0]).slice(5) + ' <small>' + (U[2] > 0 ? (U[1] > 0 ? '除權息' : '除權') : '除息') + '</small>',
+        (U[1] == null ? '現金股利待公告' : (U[1] > 0 ? '現金 ' + dv(U[1]) + ' 元' : '')) + (U[2] > 0 ? (U[1] > 0 ? '・' : '') + '配股 ' + dv(U[2]) + ' 元' : '') +
+        (ref ? '・參考價試算 ' + px(ref) : ''));
+    } else nx = kc('下次除權息', '還沒公告', '交易所預告表沒有這檔', 'dim');
+    var yr = +B.asof.slice(0, 4), ys = {}, ymax = 0;
+    Y.forEach(function(r){ ys[r[0]] = r[1]; ymax = Math.max(ymax, r[1]); });
+    var bars = '';
+    for (var y = yr - 5; y <= yr; y++){
+      var v = ys[y];
+      bars += '<div class="dvbar"><div class="dvbv">' + (v ? f2(v) : '—') + '</div><div class="dvbb" style="height:' + (v && ymax ? Math.max(2, v / ymax * 110) : 0).toFixed(0) + 'px"></div>' +
+        '<div class="dvbl">' + y + (y === yr ? '<small>（到今天）</small>' : '') + '</div></div>';
+    }
+    var kind = function(r){ return r[1] > 0 && r[2] > 0 ? '現金＋配股' : r[2] > 0 ? '配股' : '現金'; };
+    var fill = function(f){ return f == null ? '<span class="dim">—</span>' : f === 1 ? '<span class="dvok">當天填息</span>' : f > 0 ? '<span class="dvok">' + f + ' 天</span>' : '<span class="dvno">還沒填息（已 ' + (-f) + ' 天）</span>'; };
+    var rows = E.slice(-8).reverse().map(function(r){
+      return '<tr><td class="l">' + ymd(r[0]) + '</td><td class="l">' + kind(r) + '</td><td>' + (r[1] > 0 ? dv(r[1]) : '<span class="dim">0</span>') + '</td><td>' + (r[2] > 0 ? dv(r[2]) : '<span class="dim">0</span>') + '</td>' +
+        '<td>' + (r[3] ? px(r[3]) : '—') + '</td><td>' + (r[3] && r[1] > 0 ? f2(r[1] / r[3] * 100) + '%' : '—') + '</td><td>' + fill(r[4]) + '</td></tr>';
+    }).join('');
+    return '<div class="psec fnsec" data-fk="div"><div class="psech" data-nav="配股配息"><b class="fnt"><i class="fnico"></i>配股配息</b><span>資料到 ' + ymd(B.asof) + '</span></div>' +
+      '<div class="dvkpi">' + kc('近 12 個月現金股利', y12.length ? f2(cash12) + ' <small>元</small>' : '0 <small>元</small>', y12.length ? nf + ' 次・' + freq : freq) +
+        kc('殖利率', c && cash12 ? f2(cash12 / c * 100) + '%' : '—', c ? '近 12 個月股利 ÷ 收盤 ' + px(c) : '沒有收盤資料', 'hl') + nx + '</div>' +
+      (E.length ? '<div class="dvgrid"><div><div class="dpst">每年現金股利（元）</div><div class="dvbars">' + bars + '</div></div>' +
+        '<div><div class="dpst">最近 ' + Math.min(8, E.length) + ' 次</div><div class="dvtw"><table class="pbr pctb dvtb"><thead><tr><th class="l">除權息日</th><th class="l">類型</th><th>現金股利</th><th>股票股利</th><th>除息前收盤</th><th>單次殖利率</th><th>填息</th></tr></thead><tbody>' + rows + '</tbody></table></div></div></div>' : '') +
+      '</div>';
+  }
   function sigHTML(id){
     var T = (typeof BUNDLE !== 'undefined' && BUNDLE.trend) || null;
     if (!T) return '';
@@ -1565,7 +1611,7 @@ var PANEL = (function(){
   // open(id, 段落標題或分頁)；沒給就問 template 的 pJumpDefault()（看目前在哪一頁）；false＝不跳（面板內切日期）。
   // 跳轉只換這一次看的分頁（_pvOv），不改記在瀏覽器的偏好
   var PSEC_PANE = {'選股條件歷史': 'time', '產業輪動觀測': 'time', '同業損益基期比較': 'time',
-    '量價型態': 'fund', '買賣訊號': 'fund', '條件符合紀錄': 'fund', '法人買賣': 'fund', '大戶持股': 'fund', '融資融券': 'fund', '主力分點': 'fund', '個股新聞': 'fund',
+    '量價型態': 'fund', '買賣訊號': 'fund', '條件符合紀錄': 'fund', '法人買賣': 'fund', '大戶持股': 'fund', '融資融券': 'fund', '主力分點': 'fund', '個股新聞': 'fund', '配股配息': 'fund',
     '營收': 'basic', '月營收': 'basic', '季營收': 'basic', '利潤率': 'basic', '費用率': 'basic', 'EPS': 'basic',
     '資本報酬': 'basic', '現金流量表': 'basic', '盈餘品質': 'basic', '資本支出': 'basic', '資產負債結構': 'basic', '負債比': 'basic', '合約負債': 'basic',   // 2026-11-10
     '藏鋒 AI 報告': 'val', '券商報告': 'val', '獲利預期': 'val', '財報法說': 'val', '企業重訊': 'val', '個股筆記': 'note'};
@@ -2947,6 +2993,7 @@ var PANEL = (function(){
                 ((typeof HANDOVER !== 'undefined' && HANDOVER) ? null : '成交量下面四排色塊＝那天選股站選到的條件：綠＝強勢、金＝新高、紫＝三線開花、橘＝量大強漲。'),   // 對外版不提選股站
                 '價格沒有還原權息，除權息日會有缺口。']) + '</div>'
           : '') +
+        divHTML(id) +                                       // 配股配息（2026-12-07 使用者，對內版移植）
         // 買賣訊號那段 2026-11-04 使用者刪除（sigHTML 留著不呼叫）
         // 2026-11-05 使用者設計稿：深藍標題列（日期切換在右邊）→ 四格摘要 → 法人動向與結構 → 法人買賣超趨勢
         '<div class="psec fnsec pinst" data-fk="inst">'+

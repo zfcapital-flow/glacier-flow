@@ -30,6 +30,7 @@ import build      # noqa: E402  沿用 compact / render / 集保 / 入選紀錄
 import neighbors  # noqa: E402
 import mdj_super                                           # noqa: E402
 import twse       # noqa: E402
+import dividend   # noqa: E402  配股配息（2026-12-07）
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -1754,6 +1755,8 @@ def main(argv: list) -> int:
         "exch": {"t": sorted(k for k, v in (gindex.get("stocks") or {}).items() if (v or {}).get("e") == "twse"),
                  "o": sorted(k for k, v in (gindex.get("stocks") or {}).items() if (v or {}).get("e") == "tpex")},
         # 月營收（接到單）。2026-10-17 本機試做中，上線版不帶。見 _revenue()。
+        # 配股配息（2026-12-07 使用者）：個股頁資金心理「配股配息」段。見 dividend.py
+        "div": dividend.bundle(),
         "rev": _revenue(),
         # 季 EPS／季營收／利潤率（2026-10-29，個股頁「價值面」）。見 _fin()／eps.py。
         "fin": _fin(),

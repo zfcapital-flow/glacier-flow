@@ -1932,6 +1932,18 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .snstack .sntb td.sec .sjp{white-space:normal}   /* 子產業名太長時在格子裡換行，不要擠到下一欄（2026-11-04） */
 .sntb td.sntag{white-space:normal}.sntb td.sntag .tag,.sntb td.sntag > span{display:inline-block;margin:1px 3px 1px 0;white-space:nowrap}
 .tag.snst.nw{border-color:#14683A;color:#14683A}.tag.snst.od{border-color:#4a5a6e;color:#4a5a6e}
+/* 配股配息（2026-12-07） */
+.dvkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 0 12px}
+.dvk{border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--row-alt)}.dvkl{font-size:14px;color:var(--text-dim);margin-bottom:4px}
+.dvk b{font-size:26px;color:var(--navy)}.dvk b small{font-size:15px;font-weight:400;color:var(--text-mid)}.dvk b.hl{color:var(--gold-deep)}.dvk b.dim{font-size:20px;color:var(--text-dim)}.dvks{font-size:13.5px;color:var(--text-dim);margin-top:3px}
+.dvgrid{display:grid;grid-template-columns:0.8fr 1.6fr;gap:18px}.dvgrid>div{min-width:0}
+.dvbars{display:flex;align-items:flex-end;gap:12px;padding:0 4px}.dvbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.dvbb{width:70%;background:#155766;border-radius:4px 4px 0 0}.dvbv{font-size:13px;color:var(--text-mid);margin-bottom:3px}
+.dvbl{font-size:13px;color:var(--text-dim);border-top:1px solid var(--border);width:100%;height:34px;padding-top:4px;text-align:center;line-height:1.2}.dvbl small{display:block;font-size:11px}
+.dvtw{overflow-x:auto}.dvtb td .dim,.dvtb td span.dim{color:var(--text-dim)}.dvok{color:#2e8b57;font-weight:700}.dvno{color:#c0392b;font-weight:700}
+@media(max-width:900px){.dvgrid{grid-template-columns:1fr}}
+@media(max-width:640px){.dvkpi{grid-template-columns:1fr}.dvk b{font-size:22px}}
+.dpst{font-size:15px;font-weight:700;color:var(--text-mid);margin:2px 0 6px}
 /* 美股版今日訊號（2026-11-04） */
 .ussnav{display:flex;align-items:center;gap:10px;margin:0}.ussnav b{font-size:24px;color:var(--navy);font-weight:800}.ussnav .dnav[disabled]{opacity:.35;cursor:default}
 .ussdt{color:var(--text-dim);font-size:15px}
@@ -5072,8 +5084,9 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   // 2026-11-30 使用者：產業輪動暫時只給指定帳號（me.js 回的 hide 有 'rot' 就藏）；問不到名單時產業輪動一律藏起來，選股專區II照舊顯示
   var KS = ['pick2', 'rot'];
   KS.forEach(function(k){ var b = document.querySelector('.tab[data-v="' + k + '"]'); if (b) b.style.display = 'none'; });
-  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['rot', 'vid', 'us']}; }).catch(function(){ return {hide: ['rot', 'vid', 'us']}; }).then(function(j){
+  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['rot', 'vid', 'us', 'div']}; }).catch(function(){ return {hide: ['rot', 'vid', 'us', 'div']}; }).then(function(j){
     VID_OK = (j.hide || []).indexOf('vid') < 0;   // 比較圖錄影（2026-12-07）：不在名單＝不顯示按鈕
+    DIV_OK = (j.hide || []).indexOf('div') < 0;   // 個股頁配股配息（2026-12-07）：不在名單＝不顯示那一段
     US_OK = (j.hide || []).indexOf('us') < 0;     // 選股專區II 的美股（2026-12-07）：不在名單＝沒有台股／美股切換
     if (US_OK && (view === 'pick' || view === 'pick2') && typeof renderPick === 'function') renderPick();
     if (VID_OK && typeof cmpPaint === 'function' && document.getElementById('cmpbox')) cmpPaint();
@@ -15192,6 +15205,8 @@ var ZP_US = false;
 var ZP_MKT = (function(){ try { return localStorage.getItem('glacier_zp_mkt') === 'us' ? 'us' : 'tw'; } catch (e) { return 'tw'; } })();
 // 2026-12-03 使用者：美股先只開在會員版，官網內嵌的（被嵌在別的網頁裡、或嵌入用網址）暫時不顯示
 // 2026-12-07 使用者：美股先只給三個帳號（GitHub 變數 US_SHOW，見 functions/internal/api/me.js）；線上問過 /internal/api/me 才打開，本機預覽一律打開
+// 2026-12-07 使用者：個股頁「配股配息」先只給自己（GitHub 變數 DIV_SHOW）；線上問過 /internal/api/me 才顯示，本機預覽一律顯示
+var DIV_OK = !(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 var US_OK = !(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 function zpHasUS(){
   if (!US_OK || window.parent !== window || /embed/.test(location.hostname)) return false;
