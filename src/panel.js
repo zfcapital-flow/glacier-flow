@@ -1740,6 +1740,464 @@ var PANEL = (function(){
     var y = h.getBoundingClientRect().top - bg.getBoundingClientRect().top + bg.scrollTop - (stk ? stk.offsetHeight : 0) - 8;
     bg.scrollTo({top: Math.max(0, y)});
   }
+  // 基本資訊的財報各段（營收、利潤率、費用率、EPS、資本報酬、現金流量、資本支出、合約負債、資產負債結構、負債比）。
+  // 原本寫在 open() 裡，2026-12-07 抽出來讓美股個股頁共用（_US 時讀 BUNDLE.usobs.fin，格式跟 BUNDLE.fin 一樣，金額單位億美元）
+  var US_FSRC = '資料來源：美國證管會 SEC EDGAR 公開財報（10-Q 季報、10-K 年報）。';
+  function fnU(){ return _US ? '億美元' : '億'; }
+  function finParts(id, RV, revMSub, revMBody, revYrHTML){
+    // BUNDLE.fin（selfbuilt._fin／eps.py，觀測站綜合損益表彙總表）：s[id]＝[EPS, 營收億, 營收年增, 毛利率, 營業費用率, 營益率, 淨利率, 月營收補的, 近四季 EPS]
+    // 2026-11-04 使用者：營收 年／季／月、利潤率 年／季、費用率 年／季、EPS 年／季／近四季 可以切換。
+    // 四種圖收成吃「一組期別」C 的函式：C.N 幾期、C.lab 橫軸字、C.tt 提示框標題、C.X 位置，加上各數列（年度＝FN.a 的年初累計）
+    var FN = (typeof BUNDLE !== 'undefined' && (_US ? (BUNDLE.usobs || {}).fin : BUNDLE.fin)) || {}, fr = FN.s && FN.s[id], finHTML = '', revCard = '', mgHTML = '', oxHTML = '';
+    var W2 = _pw || 760;
+    var XN = function(N){ return function(k, PL, PR){ return PL + (k + .5) * (W2 - PL - PR) / N; }; };
+    var pc1 = function(v){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; };
+    var eS = function(v){ return v == null ? '—' : v.toFixed(2); };
+    var fHas = function(a){ return !!a && a.some(function(v){ return v != null; }); };
+    // 2026-11-06 使用者：最後幾期還沒有財報（季別是跟著月營收排到最新一季）→ 利潤率、費用率的圖不要延伸到那幾期，橫軸只畫到最後一期有數字的
+    var fnTrim = function(C, arrs){
+      var last = -1;
+      arrs.forEach(function(a){ (a || []).forEach(function(v, k){ if (v != null && k > last) last = k; }); });
+      if (last < 0 || last >= C.N - 1) return C;
+      var o = {}; for (var k in C) o[k] = C[k];
+      o.N = last + 1; o.X = XN(last + 1);
+      ['EP', 'QR', 'QY', 'QF', 'GM', 'OX', 'OM', 'NM', 'ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(k){ if (Array.isArray(o[k])) o[k] = o[k].slice(0, o.N); });
+      if (o.cur >= o.N) o.cur = o.N - 1;
+      return o;
+    };
+    // ① EPS：單一數列的柱狀圖，從 0 起算（EPS 有正有負，0 是有意義的基準），紅＝獲利、綠＝虧損（台股慣例）
+    var epsChart = function(C){
+      C = fnTrim(C, [C.EP]);
+      // 2026-11-06 使用者：加年增率折線（右軸，%），跟月營收那張一樣；年增＝跟 lag 期前（季＝去年同季、年＝前一年）比，前期虧損或沒資料就不算
+      var EP = C.EP, N = C.N, H = 250, PL = FN_PL, PR = 56, PT = 28, PB = 30, ok = EP.filter(function(v){ return v != null; });
+      if (!ok.length) return '';
+      var YY = EP.map(function(v, k){ var b = k >= C.lag ? EP[k - C.lag] : null; return v != null && b != null && b > 0 ? (v / b - 1) * 100 : null; });
+      var okY = YY.filter(function(v){ return v != null; }), tr = okY.length ? niceTicks(Math.min.apply(null, okY.concat([0])), Math.max.apply(null, okY.concat([0])), 4) : null;
+      var YR = function(v){ return H - PB - (v - tr[0]) / (tr[1] - tr[0]) * (H - PT - PB); };
+      var t = niceTicks(Math.min.apply(null, ok.concat([0])), Math.max.apply(null, ok.concat([0])), 4);
+      var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
+      var bw = (W2 - PL - PR) / N, rbw = Math.min(bw * .6, 40), g = '', gE = '', gL = '', y, mx = Math.max.apply(null, ok), LOe = labGet('eps'), ELp = {};
+      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
+        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
+             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(2)) + '</text>';
+      g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="rv0"/>';
+      if (tr) for (y = tr[0]; y <= tr[1] + tr[2] / 2; y += tr[2])
+        g += '<text x="' + (W2 - PR + 8) + '" y="' + (YR(y) + 4).toFixed(1) + '" class="rya rvr">' + (+y.toFixed(1)) + '%</text>';
+      EP.forEach(function(v, k){
+        var x = C.X(k, PL, PR);
+        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
+        if (v == null) return;
+        var y0 = Y(0), y1 = Y(v), top = Math.min(y0, y1), h = Math.max(2, Math.abs(y1 - y0));
+        gE += '<rect class="fneb hcpt ' + (v >= 0 ? 'fnpos' : 'fnneg') + (k === C.cur ? ' cur' : '') + '" data-k="' + k + '" x="' + (x - rbw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
+             '" width="' + rbw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
+        var bl = v >= 0 ? labBarLine(top, labOn(LOe, 'EPS', k, N, bw), YY[k] != null && tr ? YR(YY[k]) : 0, YY[k] != null && !!tr && labOn(LOe, '年增率', k, N, bw)) : {bar: top + h + 14, up: true, inBar: false};
+        ELp[k] = bl.up;
+        if (labOn(LOe, 'EPS', k, N, bw))   // 2026-11-06：原本固定標最新、最高、虧損的 → 改成「數值」選單決定標哪一段
+          gE += '<text x="' + x.toFixed(1) + '" y="' + bl.bar.toFixed(1) + '" class="rvv' + (k === C.cur ? ' cur' : '') + (bl.inBar ? ' inb' : '') + '" text-anchor="middle">' + v.toFixed(2) + '</text>';
+      });
+      if (tr){
+        var P = [];
+        YY.forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), YR(v)]); });
+        if (P.length > 1) gL += '<path d="' + smoothD(P) + '" fill="none" stroke="#C9A048" stroke-width="2.4" stroke-linejoin="round"/>';
+        YY.forEach(function(v, k){ if (v != null) gL += '<circle class="rvd hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + YR(v).toFixed(1) + '" r="3.5"/>'; });
+        YY.forEach(function(v, k){ if (v != null && labOn(LOe, '年增率', k, N, bw)) gL += labTag(C.X(k, PL, PR), YR(v), (v > 0 ? '+' : '') + v.toFixed(1) + '%', '#C9A048', ELp[k] !== false, true, PL, W2 - PR); });
+      }
+      // 圖例開關（2026-11-06 使用者：同月營收，點 EPS／年增率開關那一組；年、季、近四季三張共用同一份選擇）
+      var eH = tgHidden('epsv');
+      if (eH['EPS'] && eH['年增率']) eH = {};
+      var eG = function(k, inner){ return '<g data-s="' + k + '"' + (eH[k] ? ' style="display:none"' : '') + '>' + inner + '</g>'; };
+      _tg.epsv = {hide: eH, keys: tr ? ['EPS', '年增率'] : ['EPS'], redraw: function(b){
+        [].forEach.call(b.parentNode.nextElementSibling.querySelectorAll('[data-s]'), function(e){ e.style.display = eH[e.getAttribute('data-s')] ? 'none' : ''; });
+      }};
+      return '<div class="rylg">' + tgBtn('epsv', 'EPS', eH, '<i class="rvlb fnepslb"></i>' + C.epsName + '（左軸，' + (_US ? '美元' : '元') + '）') + (tr ? tgBtn('epsv', '年增率', eH, '<i class="rvll"></i>年增率（右軸，%）') : '') +
+          labCtl('eps', tr ? ['EPS', '年增率'] : ['EPS'], '期') + '</div>' + hcChart(W2, H, PT, PB, EP.map(function(v, k){ return C.X(k, PL, PR); }), g + eG('EPS', gE) + eG('年增率', gL), function(k){
+        var e4 = k >= C.lag ? EP[k - C.lag] : null;
+        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div><span>' + C.epsName + '</span><b>' + eS(EP[k]) + (_US ? ' 美元' : ' 元') + '</b></div>' +
+               '<div><span>' + C.lagName + '</span><b>' + (e4 == null ? '—' : eS(e4) + (_US ? ' 美元' : ' 元')) + '</b></div>' +   // 2026-11-06 使用者：跟上面那行一樣（粗體＋元）
+               (C.lag === 4 ? '<div><span>季增率</span>' + (function(){ var a = EP[k], b = k ? EP[k - 1] : null, d = a != null && b > 0 ? (a / b - 1) * 100 : null;
+                 return '<em class="' + (d == null ? '' : d >= 0 ? 'up' : 'dn') + '">' + pc1(d) + '</em>'; })() + '</div>' : '') +
+               '<div><span>年增率</span><em class="' + (YY[k] == null ? '' : YY[k] >= 0 ? 'up' : 'dn') + '">' + pc1(YY[k]) + '</em></div>' +
+               (C.QF && C.QF[k] ? '<div class="fnnote">財報還沒公布</div>' : '');
+      }) + fnTbl(EP.map(function(v, k){ return C.lab(k); }), [{n: C.epsName === 'EPS' ? 'EPS（' + (_US ? '美元' : '元') + '）' : '近四季EPS(' + (_US ? '美元' : '元') + ')', v: EP, f: 'eps', dqk: 'rate1'}, {n: '年增率', v: YY, f: 'pctc', dqk: 'none'}], C.lag === 4 ? '季增率' : null, {W: W2, PL: PL, PR: PR});
+    };
+    // ② 營收：跟月營收同一種圖（2026-10-26 使用者選的：柱＝營收、折線＝年增）；用月營收補的柱子用斜線
+    var revChart = function(C){
+      var QR = C.QR, QY = C.QY, QF = C.QF || [], N = C.N;
+      var H = 274, PL = FN_PL, PR = 56, PT = 44, PB = 30, ok = QR.filter(function(v){ return v != null; });
+      if (!ok.length) return '';
+      var mx = Math.max.apply(null, ok), mn = Math.min.apply(null, ok), fl0 = mn - (mx - mn) * .15, RU = revUnit(mx);
+      if (!(mx > fl0)) fl0 = 0;
+      var tl = niceTicks(Math.max(0, fl0), mx, 4), okY = QY.filter(function(v){ return v != null; });
+      var tr = niceTicks(Math.min.apply(null, okY.concat([0])), Math.max.apply(null, okY.concat([0])), 4);
+      var YL = function(v){ return H - PB - (v - tl[0]) / (tl[1] - tl[0]) * (H - PT - PB); };
+      var YR = function(v){ return H - PB - (v - tr[0]) / (tr[1] - tr[0]) * (H - PT - PB); };
+      var bw = (W2 - PL - PR) / N, rbw = Math.min(bw * .6, 40), g = '', y, LOr = labGet('rev'), RLp = {};
+      for (y = tl[0]; y <= tl[1] + tl[2] / 2; y += tl[2])
+        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + YL(y).toFixed(1) + '" y2="' + YL(y).toFixed(1) + '" class="ryg"/>' +
+             '<text x="' + (PL - 8) + '" y="' + (YL(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + revAxLab(y, tl[1], tl[2], RU) + '</text>';
+      for (y = tr[0]; y <= tr[1] + tr[2] / 2; y += tr[2])
+        g += '<text x="' + (W2 - PR + 8) + '" y="' + (YR(y) + 4).toFixed(1) + '" class="rya rvr">' + (+y.toFixed(1)) + '%</text>';
+      g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + YR(0).toFixed(1) + '" y2="' + YR(0).toFixed(1) + '" class="rv0"/>';
+      QR.forEach(function(v, k){
+        var x = C.X(k, PL, PR);
+        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
+        if (v == null) return;
+        var top = YL(Math.max(v, tl[0])), cls = k === N - 1 ? ' cur' : '';
+        g += '<rect class="rvb hcpt' + cls + (QF[k] ? ' fnfill' : '') + '" data-k="' + k + '" x="' + (x - rbw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
+             '" width="' + rbw.toFixed(1) + '" height="' + Math.max(2, H - PB - top).toFixed(1) + '" rx="3"/>';
+        // 最新一期的對話框 2026-11-06 拿掉（同月營收：會被年增率的線擋住）；改由「數值」選單標
+        var bl = labBarLine(top, labOn(LOr, '營收', k, N, bw), QY[k] != null ? YR(QY[k]) : 0, QY[k] != null && labOn(LOr, '年增率', k, N, bw));
+        RLp[k] = bl.up;
+        if (labOn(LOr, '營收', k, N, bw)) g += '<text x="' + x.toFixed(1) + '" y="' + bl.bar.toFixed(1) + '" class="rvv' + (bl.inBar ? ' inb' : '') + '" text-anchor="middle">' + revVLab(v, RU) + '</text>';
+      });
+      var P = [];
+      QY.forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), YR(v)]); });
+      if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="#C9A048" stroke-width="2.4" stroke-linejoin="round"/>';
+      QY.forEach(function(v, k){ if (v != null) g += '<circle class="rvd hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + YR(v).toFixed(1) + '" r="3.5"/>'; });
+      QY.forEach(function(v, k){ if (v != null && labOn(LOr, '年增率', k, N, bw)) g += labTag(C.X(k, PL, PR), YR(v), (v > 0 ? '+' : '') + v.toFixed(1) + '%', '#C9A048', RLp[k] !== false, true, PL, W2 - PR); });
+      return '<div class="rylg"><span><i class="rvlb"></i>' + C.revName + '（左軸，' + RU.u + (_US ? '美元' : '元') + '）</span><span><i class="rvll"></i>年增率（右軸，%）</span>' +
+             (QF.indexOf(1) >= 0 ? '<span><i class="fnfilllb"></i>' + C.fillLeg + '</span>' : '') + labCtl('rev', ['營收', '年增率'], '期') + '</div>' +
+        hcChart(W2, H, PT, PB, QR.map(function(v, k){ return C.X(k, PL, PR); }), g, function(k){
+          return '<div class="ryth">' + esc(C.tt(k)) + (QF[k] ? C.fillTT : '') + '</div>' +
+                 '<div><span>營收</span><b>' + (QR[k] == null ? '—' : revFmt(QR[k], RU) + ' ' + RU.u + (_US ? '美元' : '')) + '</b></div>' +
+                 (C.lag === 4 ? '<div><span>季增率</span>' + (function(){ var a = QR[k], b = k ? QR[k - 1] : null, d = a != null && b > 0 ? (a / b - 1) * 100 : null;
+                   return '<em class="' + (d == null ? '' : d >= 0 ? 'up' : 'dn') + '">' + pc1(d) + '</em>'; })() + '</div>' : '') +
+                 '<div><span>年增率</span><em class="' + (QY[k] == null ? '' : QY[k] >= 0 ? 'up' : 'dn') + '">' + pc1(QY[k]) + '</em></div>';
+        }) + fnTbl(QR.map(function(v, k){ return C.lab(k); }), [{n: C.revName + '（' + RU.u + '）', v: QR, f: RU.f, dqk: 'rate1'}, {n: '年增率', v: QY, f: 'pctc', dqk: 'none'}], C.lag === 4 ? '季增率' : null, {W: W2, PL: PL, PR: PR});
+    };
+    // ③ 利潤率：毛利率／營益率／淨利率三條線，同一個 % 軸。線尾的名字＋數值 2026-11-06 使用者拿掉（上面有圖例、滑鼠移上去有數字）
+    // tg＝圖例開關記在哪個名字（季 mg、年 mgy，各記各的）
+    var mgChart = function(C, tg){
+      var S = [['毛利率', C.GM, '#2563a8'], ['營益率', C.OM, '#e8822d'], ['淨利率', C.NM, '#8e5bd0']].filter(function(s){ return fHas(s[1]); });
+      if (!S.length) return '';
+      C = fnTrim(C, S.map(function(s){ return s[1]; }));
+      S = [['毛利率', C.GM, '#2563a8'], ['營益率', C.OM, '#e8822d'], ['淨利率', C.NM, '#8e5bd0']].filter(function(s){ return fHas(s[1]); });
+      var N = C.N, H = 240, PL = FN_PL, PR = 20, PT = 16, PB = 30;
+      var mgH = tgHidden(tg);
+      if (S.every(function(s){ return mgH[s[0]]; })) mgH = {};
+      // 2026-10-31 使用者：跟歷年單月營收一樣，點名字開關那條線；畫圖收成函式，% 軸跟著留下來的線縮放
+      var mgDraw = function(hide){
+        var V = S.filter(function(s){ return !hide[s[0]]; }), all = [];
+        V.forEach(function(s){ s[1].forEach(function(v){ if (v != null) all.push(v); }); });
+        var t = niceTicks(Math.min.apply(null, all.concat([0])), Math.max.apply(null, all), 4);
+        var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
+        var bw = (W2 - PL - PR) / N, g = '', y;
+        for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
+          g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
+               '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(1)) + '%</text>';
+        if (t[0] < 0) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="rv0"/>';
+        for (var k = 0; k < N; k++)
+          if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + C.X(k, PL, PR).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
+        V.forEach(function(s){
+          var P = [];
+          s[1].forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), Y(v)]); });
+          if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round"/>';
+          s[1].forEach(function(v, k){ if (v != null) g += '<circle class="hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="' + s[2] + '" stroke="var(--surface)" stroke-width="2"/>'; });
+        });
+        // 點上數值（2026-11-06）：同一期最高那條標上方、其他標下方
+        var LOg = labGet('mg');
+        for (var kk = 0; kk < N; kk++){
+          g += labStack(C.X(kk, PL, PR), V.filter(function(s){ return s[1][kk] != null && labOn(LOg, s[0], kk, N, bw); })
+            .map(function(s){ return {y: Y(s[1][kk]), txt: s[1][kk].toFixed(1) + '%', col: s[2]}; }), PL, W2 - PR);
+        }
+        return g;
+      };
+      _tg[tg] = {hide: mgH, keys: S.map(function(s){ return s[0]; }), redraw: function(b){ b.parentNode.nextElementSibling.querySelector('.hcin').innerHTML = mgDraw(mgH); }};
+      var xs = []; for (var k = 0; k < N; k++) xs.push(C.X(k, PL, PR));
+      return '<div class="rylg">' + S.map(function(s){ return tgBtn(tg, s[0], mgH, '<i style="background:' + s[2] + '"></i>' + s[0]); }).join('') + labCtl('mg', S.map(function(s){ return s[0]; }), '期') + '</div>' +
+        hcChart(W2, H, PT, PB, xs, '<g class="hcin">' + mgDraw(mgH) + '</g>', function(k){
+          return '<div class="ryth">' + esc(C.tt(k)) + '</div>' +
+            // 營業費用率 2026-11-05 使用者拿掉（下面費用率那張圖就有）
+            S.filter(function(s){ return !mgH[s[0]]; }).map(function(s){ return '<div class="r4"><span><i class="fndot" style="background:' + s[2] + '"></i>' + s[0] + '</span><b>' + (s[1][k] == null ? '—' : s[1][k].toFixed(1) + '%') + '</b>' + tipCmp(C.lag === 1 ? '年增減' : '季增減', s[1][k], k ? s[1][k - 1] : null) + '</div>'; }).join('');
+        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return {n: s[0], v: s[1], f: 'pct'}; }), C.lag === 1 ? '年增減' : '季增減', {W: W2, PL: PL, PR: PR});
+    };
+    // 營業費用率（2026-11-02 使用者：基本面分頁要有費用率；推銷／管理／研發三項拆開要 XBRL，使用者決定先不拆）
+    var oxChart = function(C){
+      if (!fHas(C.OX)) return '';
+      C = fnTrim(C, [C.OX]);
+      var OX = C.OX, N = C.N;
+      var H = 200, PL = FN_PL, PR = 20, PT = 16, PB = 30, ok = OX.filter(function(v){ return v != null; }), col = '#5f6b7a';
+      var t = niceTicks(Math.min.apply(null, ok.concat([0])), Math.max.apply(null, ok), 4);
+      var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
+      var bw = (W2 - PL - PR) / N, g = '', y, P = [], xs = [];
+      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
+        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
+             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(1)) + '%</text>';
+      for (var k = 0; k < N; k++){
+        xs.push(C.X(k, PL, PR));
+        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + C.X(k, PL, PR).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
+      }
+      OX.forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), Y(v)]); });
+      if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>';
+      OX.forEach(function(v, k){ if (v != null) g += '<circle class="hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="' + col + '" stroke="var(--surface)" stroke-width="2"/>'; });
+      var LOx = labGet('ox');
+      OX.forEach(function(v, k){ if (v != null && labOn(LOx, '營業費用率', k, N, bw)) g += labTag(C.X(k, PL, PR), Y(v), v.toFixed(1) + '%', col, true, true, PL, W2 - PR); });
+      return '<div class="rylg">' + labCtl('ox', ['營業費用率'], '期') + '</div>' + hcChart(W2, H, PT, PB, xs, g, function(k){
+        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div class="r4"><span>營業費用率</span><b>' + (OX[k] == null ? '—' : OX[k].toFixed(1) + '%') + '</b>' + tipCmp(C.lag === 1 ? '年增減' : '季增減', OX[k], k ? OX[k - 1] : null) + '</div>';
+      }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), [{n: '營業費用率', v: OX, f: 'pct'}], C.lag === 1 ? '年增減' : '季增減', {W: W2, PL: PL, PR: PR});
+    };
+
+    // ── 資本報酬、現金流量、財務體質（2026-11-10 使用者）：三種圖，畫法、表格、浮動框都跟利潤率那幾張一樣 ──
+    // lnChart：幾條 % 線（defs＝[[名稱, C 的欄位, 顏色]]），tg＝圖例開關、數值標籤記在哪個名字
+    // defs＝[[名稱, C 的欄位, 顏色, r]]；r＝這條畫在右邊的 % 軸（2026-11-10 資本支出：金額三條在左軸、資本支出% 在右軸，一張圖一張表）
+    var lnChart = function(C, tg, defs, u){   // u＝'億' 時左軸畫金額（可正可負、軸不帶 %），沒給＝百分比
+      var isM = u === '億';
+      var S0 = defs.filter(function(d){ return fHas(C[d[1]]); });
+      if (!S0.length) return '';
+      C = fnTrim(C, S0.map(function(d){ return C[d[1]]; }));
+      var S = S0.map(function(d){ return [d[0], C[d[1]], d[2], !!d[3]]; });
+      var pc = function(s){ return !isM || s[3]; };
+      var fv = function(s, v){ return pc(s) ? nfx(v, 1) + '%' : nfx(v, 1); };
+      var hasR = S.some(function(s){ return s[3]; });
+      var N = C.N, H = 240, PL = FN_PL, PR = hasR ? 60 : 20, PT = 30, PB = 30, hid = tgHidden(tg);   // PT 30：最高點上方的數值標籤不會被切掉
+      if (S.every(function(s){ return hid[s[0]]; })) hid = {};
+      var ax = function(V){
+        var all = [];
+        V.forEach(function(s){ s[1].forEach(function(v){ if (v != null) all.push(v); }); });
+        if (!all.length) return null;
+        var lo0 = Math.min.apply(null, all.concat([0])), hi0 = Math.max.apply(null, all.concat([0]));
+        var t = niceTicks(lo0 < 0 ? lo0 - (hi0 - lo0) * 0.12 : lo0, hi0 + (hi0 - lo0) * 0.08, 4);   // 上下多留一點：最高點不貼頂線、負值的標籤不壓到下面的季別
+        return {t: t, Y: function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); }};
+      };
+      var draw = function(hide){
+        var V = S.filter(function(s){ return !hide[s[0]]; }), A = ax(V.filter(function(s){ return !s[3]; })), B = ax(V.filter(function(s){ return s[3]; }));
+        var YY = function(s){ return (s[3] ? B : A).Y; };
+        var bw = (W2 - PL - PR) / N, g = '', y;
+        if (A) for (y = A.t[0]; y <= A.t[1] + A.t[2] / 2; y += A.t[2])
+          g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + A.Y(y).toFixed(1) + '" y2="' + A.Y(y).toFixed(1) + '" class="ryg"/>' +
+               '<text x="' + (PL - 8) + '" y="' + (A.Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (isM ? (+y.toFixed(0)).toLocaleString('en-US') : (+y.toFixed(1)) + '%') + '</text>';
+        if (B) for (y = B.t[0]; y <= B.t[1] + B.t[2] / 2; y += B.t[2]){
+          if (!A) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + B.Y(y).toFixed(1) + '" y2="' + B.Y(y).toFixed(1) + '" class="ryg"/>';
+          g += '<text x="' + (W2 - PR + 8) + '" y="' + (B.Y(y) + 4).toFixed(1) + '" class="rya rvr">' + (+y.toFixed(0)) + '%</text>';
+        }
+        if (A && A.t[0] < 0) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + A.Y(0).toFixed(1) + '" y2="' + A.Y(0).toFixed(1) + '" class="rv0"/>';
+        for (var k = 0; k < N; k++)
+          if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + C.X(k, PL, PR).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
+        V.forEach(function(s){
+          var P = [], Y = YY(s);
+          s[1].forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), Y(v)]); });
+          if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round"' + (s[3] ? ' stroke-dasharray="6 4"' : '') + '/>';
+          s[1].forEach(function(v, k){ if (v != null) g += '<circle class="hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="' + s[2] + '" stroke="var(--surface)" stroke-width="2"/>'; });
+        });
+        var LO = labGet(tg);
+        for (var kk = 0; kk < N; kk++)
+          g += labStack(C.X(kk, PL, PR), V.filter(function(s){ return s[1][kk] != null && labOn(LO, s[0], kk, N, bw); })
+            .map(function(s){ return {y: YY(s)(s[1][kk]), txt: fv(s, s[1][kk]), col: s[2]}; }), PL, W2 - PR);
+        return g;
+      };
+      _tg[tg] = {hide: hid, keys: S.map(function(s){ return s[0]; }), redraw: function(b){ b.parentNode.nextElementSibling.querySelector('.hcin').innerHTML = draw(hid); }};
+      var xs = []; for (var k = 0; k < N; k++) xs.push(C.X(k, PL, PR));
+      var dq = C.lag === 1 ? '年增減' : '季增減';
+      return '<div class="rylg">' + (S.length > 1 ? S.map(function(s){ return tgBtn(tg, s[0], hid, '<i style="background:' + s[2] + '"></i>' + s[0] + (s[3] ? '（右軸）' : '')); }).join('') : '') + labCtl(tg, S.map(function(s){ return s[0]; }), '期') + '</div>' +
+        hcChart(W2, H, PT, PB, xs, '<g class="hcin">' + draw(hid) + '</g>', function(k){
+          return '<div class="ryth">' + esc(C.tt(k)) + '</div>' + S.filter(function(s){ return !hid[s[0]]; }).map(function(s){
+            return '<div class="r4"><span><i class="fndot" style="background:' + s[2] + '"></i>' + s[0] + '</span><b>' + (s[1][k] == null ? '—' : fv(s, s[1][k]) + (pc(s) ? '' : ' 億')) + '</b>' +
+              (pc(s) && !isM ? tipCmp(dq, s[1][k], k ? s[1][k - 1] : null) : '') + '</div>'; }).join('');
+        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return pc(s) ? {n: s[0], v: s[1], f: 'pct', dqk: isM ? 'none' : undefined} : {n: s[0], v: s[1], f: s[0] === '資本支出' ? 'revred' : 'rev', dqk: 'none'}; }), isM ? null : dq, {W: W2, PL: PL, PR: PR});
+    };
+    // brChart：有正有負的柱狀圖（億），紅＝流入、綠＝流出（台股慣例），從 0 起算
+    var brChart = function(C, tg, name, key){
+      if (!fHas(C[key])) return '';
+      C = fnTrim(C, [C[key]]);
+      var V = C[key], N = C.N, H = 240, PL = FN_PL, PR = 20, PT = 32, PB = 30, ok = V.filter(function(v){ return v != null; });
+      var t = niceTicks(Math.min.apply(null, ok.concat([0])), Math.max.apply(null, ok.concat([0])), 4);
+      var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
+      var bw = (W2 - PL - PR) / N, rbw = Math.min(bw * .6, 40), g = '', y, xs = [], LO = labGet(tg);
+      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
+        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
+             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(1)).toLocaleString('en-US') + '</text>';
+      g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="rv0"/>';
+      V.forEach(function(v, k){
+        var x = C.X(k, PL, PR); xs.push(x);
+        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
+        if (v == null) return;
+        var y0 = Y(0), y1 = Y(v), top = Math.min(y0, y1), h = Math.max(2, Math.abs(y1 - y0));
+        g += '<rect class="fneb hcpt ' + (v >= 0 ? 'fnpos' : 'fnneg') + '" data-k="' + k + '" x="' + (x - rbw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + rbw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
+        if (labOn(LO, name, k, N, bw)) g += '<text x="' + x.toFixed(1) + '" y="' + (v >= 0 ? top - 6 : top + h + 14).toFixed(1) + '" class="rvv" text-anchor="middle">' + nfx(v, 1) + '</text>';
+      });
+      var dq = C.lag === 1 ? '年增率' : '季增率';
+      return '<div class="rylg">' + labCtl(tg, [name], '期') + '</div>' + hcChart(W2, H, PT, PB, xs, g, function(k){
+        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div class="r4"><span>' + name + '</span><b>' + (V[k] == null ? '—' : nfx(V[k], 2) + ' 億') + '</b></div>';
+      }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), [{n: name, v: V, f: 'rev', dqk: 'none'}], null, {W: W2, PL: PL, PR: PR});   // 單位（億）寫在標題右邊，列名欄放不下
+    };
+    // stChart：資產負債結構——每一期兩根並排的堆疊柱：左＝資產（流動、非流動），右＝負債＋權益（流動負債、非流動負債、權益），單位億
+    var stChart = function(C){
+      var A = [['流動資產', 'CA', '#2563a8'], ['非流動資產', 'NCA', '#8fb3dc']], B = [['流動負債', 'CL', '#d9534f'], ['非流動負債', 'NCL', '#f0a39f'], ['權益', 'EQ', '#c9a048']];
+      if (!fHas(C.CA) || !fHas(C.CL)) return '';
+      C = fnTrim(C, [C.CA]);
+      var N = C.N, H = 250, PL = FN_PL, PR = 20, PT = 16, PB = 30, mx = 0, xs = [];
+      for (var k = 0; k < N; k++){
+        var sa = (C.CA[k] || 0) + (C.NCA[k] || 0), sb = (C.CL[k] || 0) + (C.NCL[k] || 0) + (C.EQ[k] || 0);
+        mx = Math.max(mx, sa, sb);
+      }
+      var t = niceTicks(0, mx || 1, 4), Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
+      var bw = (W2 - PL - PR) / N, cw = Math.min(bw * .34, 22), g = '', y;
+      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
+        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
+             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(0)).toLocaleString('en-US') + '</text>';
+      var stack = function(defs, k, x){
+        var acc = 0, o = '';
+        defs.forEach(function(d){
+          var v = C[d[1]][k];
+          if (v == null || v <= 0) return;
+          o += '<rect x="' + x.toFixed(1) + '" y="' + Y(acc + v).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + Math.max(1, Y(acc) - Y(acc + v)).toFixed(1) + '" fill="' + d[2] + '"/>';
+          acc += v;
+        });
+        return o;
+      };
+      for (k = 0; k < N; k++){
+        var x = C.X(k, PL, PR); xs.push(x);
+        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
+        if (C.CA[k] == null && C.CL[k] == null) continue;
+        g += '<g class="hcpt" data-k="' + k + '">' + stack(A, k, x - cw - 1) + stack(B, k, x + 1) + '</g>';
+      }
+      var all = A.concat(B), f2 = function(v){ return v == null ? '—' : nfx(v, 1) + ' 億'; };
+      return '<div class="rylg">' + all.map(function(d){ return '<span class="rybtn"><i style="background:' + d[2] + '"></i>' + d[0] + '</span>'; }).join('') + '</div>' +
+        hcChart(W2, H, PT, PB, xs, g, function(k){
+          var sa = (C.CA[k] || 0) + (C.NCA[k] || 0);
+          // 2026-11-10 使用者：資產＝負債＋權益 → 非流動資產下面一條分隔線；名稱、數值、百分比三欄對齊
+          // 2026-11-11 使用者：資產、負債＋權益分成兩塊不同底色
+          return '<div class="ryth">' + esc(C.tt(k)) + '</div><table class="stt"><tbody class="sta">' + all.map(function(d, j){
+            var v = C[d[1]][k];
+            return (j === 2 ? '</tbody><tbody class="stsp"><tr><td colspan="3"></td></tr></tbody><tbody class="stl">' : '') + '<tr><td><span class="sttn"><i class="fndot" style="background:' + d[2] + '"></i>' + d[0] + '</span></td><td class="sv">' + f2(v) + '</td><td class="sp"><span>' + (v != null && sa > 0 ? nfx(v / sa * 100, 1) + '%' : '—') + '</span></td></tr>';
+          }).join('') + '</tbody></table>';
+        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), (function(){
+          // 2026-11-10 使用者：表格分「資產」一欄、「負債權益」一欄，各加總計；百分比（佔總資產）預設隱藏，按左上角的鈕才出現
+          var TA = C.CA.map(function(v, k){ return v == null && C.NCA[k] == null ? null : (v || 0) + (C.NCA[k] || 0); });
+          var TL = C.CL.map(function(v, k){ return v == null && C.NCL[k] == null && C.EQ[k] == null ? null : (v || 0) + (C.NCL[k] || 0) + (C.EQ[k] || 0); });
+          var sh = function(V){ return V.map(function(v, k){ return v == null || !TA[k] ? null : v / TA[k] * 100; }); };
+          var row = function(n, V){ return {n: n, v: V, f: 'int', dqk: 'share', sh: sh(V), dqn: '　佔總資產'}; };
+          return [row('流動資產', C.CA), row('非流動資產', C.NCA), {n: '資產總計', v: TA, f: 'int', dqk: 'none', cls: 'fnsum'},
+                  row('流動負債', C.CL), row('非流動負債', C.NCL), row('權益', C.EQ), {n: '負債＋權益', v: TL, f: 'int', dqk: 'none', cls: 'fnsum'}];
+        })(), '佔比', {W: W2, PL: PL, PR: PR});
+    };
+
+    // 季：觀測站單季（本季累計 − 上季累計）
+    var CQ = null, CY = null, CT = null, CRY = null;
+    if (fr && FN.q){
+      var FQ = FN.q, ql = function(q){ return q.slice(2, 4) + 'Q' + q[5]; };
+      CQ = {N: FQ.length, X: XN(FQ.length), lab: function(k){ return ql(FQ[k]); }, tt: function(k){ return FQ[k]; },
+            EP: fr[0], QR: fr[1], QY: fr[2], GM: fr[3], OX: fr[4], OM: fr[5], NM: fr[6], QF: fr[7] || [],
+            lag: 4, lagName: '去年同季', epsName: 'EPS', revName: '季營收', fillLeg: '財報未出，用月營收加總', fillTT: '（月營收加總）'};
+      // 2026-11-10：資本報酬、現金流量、財務體質（selfbuilt 第 10～19 欄）
+      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(nm, j){ CQ[nm] = fr[9 + j] || []; });
+      CQ.cur = -1;
+      for (var k0 = CQ.N - 1; k0 >= 0; k0--) if (CQ.EP[k0] != null){ CQ.cur = k0; break; }
+      // 近四季：每一季往回加總四季的 EPS（selfbuilt 第 9 欄）
+      if (fHas(fr[8])){
+        CT = {N: CQ.N, X: CQ.X, lab: CQ.lab, tt: function(k){ return FQ[k] + ' 往回四季'; }, EP: fr[8], lag: 4, lagName: '一年前', epsName: '近四季 EPS', cur: -1};
+        for (k0 = CT.N - 1; k0 >= 0; k0--) if (CT.EP[k0] != null){ CT.cur = k0; break; }
+      }
+    }
+    // 年：該年最後一季的年初累計；當年還沒結束＝前 N 季
+    var FA = FN.a && FN.a[id], YA = FN.ya || [];
+    if (FA && YA.length){
+      var fcol = function(j){ return FA.map(function(r){ return r ? r[j] : null; }); };
+      var fyl = function(k){ var r = FA[k]; return YA[k] + (r && r[7] < 4 ? ' 前 ' + r[7] + ' 季' : ''); };
+      CY = {N: YA.length, X: XN(YA.length), lab: fyl, tt: fyl, EP: fcol(0), GM: fcol(3), OX: fcol(4), OM: fcol(5), NM: fcol(6), lag: 1, lagName: '前一年', epsName: 'EPS'};
+      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(nm, j){ CY[nm] = fcol(8 + j); });
+      CY.cur = -1;
+      for (k0 = CY.N - 1; k0 >= 0; k0--) if (CY.EP[k0] != null){ CY.cur = k0; break; }
+    }
+    // 年營收：用月營收加總（每月都有，比財報早），今年＝1～N 月累計、年增跟去年同樣幾個月比
+    var RYa = RV.y && RV.y[id];
+    if (RYa){
+      var rvYs = Object.keys(RYa).sort(), rvS = [], rvG = [], rvF = [], rvN = [];
+      rvYs.forEach(function(y, k){
+        var m = RYa[y], n = 0, s = 0, p = 0, pm = k ? RYa[rvYs[k - 1]] : null, pok = !!pm;
+        m.forEach(function(v, j){ if (v == null) return; n = j + 1; s += v; if (pm && pm[j] != null) p += pm[j]; else pok = false; });
+        rvS.push(n ? +s.toFixed(2) : null); rvN.push(n); rvF.push(n && n < 12 ? 1 : 0);
+        rvG.push(n && pok && p > 0 ? +((s / p - 1) * 100).toFixed(1) : null);
+      });
+      var rvL = function(k){ return rvYs[k] + (rvN[k] && rvN[k] < 12 ? ' 1～' + rvN[k] + ' 月' : ''); };
+      if (fHas(rvS)) CRY = {N: rvYs.length, X: XN(rvYs.length), lab: rvL, tt: rvL, QR: rvS, QY: rvG, QF: rvF, revName: '年營收', fillLeg: '今年還沒過完，累計到最新月份', fillTT: '（累計）'};
+    }
+
+    if (_US && CY) CRY = {N: CY.N, X: CY.X, lab: CY.lab, tt: CY.tt, QR: FA.map(function(r){ return r ? r[1] : null; }), QY: FA.map(function(r){ return r ? r[2] : null; }), QF: [], revName: '年營收', fillLeg: '', fillTT: ''};
+    var qSub = CQ ? esc(CQ.lab(CQ.N - 1)) : '';
+    var revQ = CQ ? revChart(CQ) : '', revY = CRY ? revChart(CRY) : '';
+    revCard = fnCard('rev', {nav: '營收', y: '年度營收與年增率', q: '季度營收與年增率', m: '月營收與年增率', h: '歷年單月營收'}, [
+      {v: 'y', lab: '年', sub: '月營收加總', body: revY && revY + helpBox(['每年的營收＝那一年 12 個月的月營收加總；今年還沒過完的是累計到最新月份（柱子是斜線），年增率跟去年同樣幾個月比。'])},
+      {v: 'q', lab: '季', sub: qSub, body: revQ && revQ + helpBox(['季營收用財報的營業收入；最新一季財報還沒出來時，先用三個月的月營收加總（柱子是斜線）。', '資料來源：公開資訊觀測站 綜合損益表彙總表、每月營業收入。'])},
+      {v: 'm', lab: '月', sub: revMSub, body: revMBody},
+      {v: 'h', lab: '歷年', sub: '每一年一條線', body: revYrHTML}], 'm');
+    if (_US) revCard = fnCard('rev', {nav: '營收', y: '年度營收與年增率', q: '季度營收與年增率'}, [
+      {v: 'y', lab: '年', sub: '會計年度', body: revY && revY + helpBox(['每年的營收＝年報（10-K）的全年營收，年別＝會計年度大部分落在哪一年；金額單位億美元。', US_FSRC])},
+      {v: 'q', lab: '季', sub: qSub, body: revQ && revQ + helpBox(['季營收用季報（10-Q）；第四季＝全年減前三季。季別＝那一季大部分落在哪個日曆季（例：9 月底結束的那一季算 Q3）；金額單位億美元。', US_FSRC])}], 'q');
+    var mgHelp = ['毛利率＝營業毛利 ÷ 營收；營益率＝營業利益 ÷ 營收；淨利率＝歸屬母公司淨利 ÷ 營收。點上面的名字可以開關那條線。', '金融業沒有毛利、營益，只畫得出淨利率。'];
+    var mgY = CY ? mgChart(CY, 'mgy') : '', mgQ = CQ ? mgChart(CQ, 'mg') : '';
+    mgHTML = fnCard('mg', {nav: '利潤率', t: '利潤率走勢'}, [
+      {v: 'y', lab: '年', sub: '全年', body: mgY && mgY + helpBox(mgHelp.concat(['年＝全年累計數字算的；今年還沒過完的是前幾季累計。']))},
+      {v: 'q', lab: '季', sub: '單季', body: mgQ && mgQ + helpBox(mgHelp)}], 'q');
+    var oxY = CY ? oxChart(CY) : '', oxQ = CQ ? oxChart(CQ) : '';
+    oxHTML = fnCard('ox', {nav: '費用率', t: '費用率走勢'}, [
+      {v: 'y', lab: '年', sub: '全年', body: oxY && oxY + helpBox(['營業費用率＝營業費用 ÷ 營收（推銷、管理、研發三項合計）。年＝全年累計，今年還沒過完的是前幾季累計。'])},
+      {v: 'q', lab: '季', sub: '單季', body: oxQ && oxQ + helpBox(['營業費用率＝營業費用 ÷ 營收（推銷、管理、研發三項合計）。'])}], 'q');
+    if (CQ){
+      var li = CQ.cur, EP = CQ.EP;
+      // 2026-11-06 使用者：EPS 上面的「最新一季／近四季 EPS」、「年度 EPS」那排、每張圖上的「每季 EPS（元）」小標都拿掉，只留圖
+      var epsQ = epsChart(CQ) || '<div class="pempty">還沒有 EPS 資料。</div>', epsY = CY ? epsChart(CY) : '', epsT = CT ? epsChart(CT) : '';
+      var epsSrc = _US ? US_FSRC : '資料來源：公開資訊觀測站 綜合損益表彙總表。';
+      finHTML = fnCard('eps', {nav: 'EPS', t: 'EPS 每股盈餘'}, [
+        {v: 'y', lab: '年', sub: '', body: epsY && epsY + helpBox(['年度 EPS＝全年累計的基本每股盈餘；今年還沒過完的是前幾季累計。', epsSrc])},
+        {v: 'q', lab: '季', sub: '', body: epsQ +
+          helpBox(['EPS＝基本每股盈餘，單季＝這一季累計減上一季累計（財報公布的是年初累計）；年度 EPS 是全年累計，當年還沒結束的寫「前 N 季」。', epsSrc])},
+        {v: 't', lab: '近四季', sub: '', body: epsT && epsT +
+          helpBox(['近四季 EPS＝這一季往回加總四季的 EPS（本季年初累計＋去年全年－去年同期累計），每一季都滾動算一次。', epsSrc])}], 'q',
+        esc(li >= 0 ? CQ.lab(li) : CQ.lab(CQ.N - 1)) + (_US ? '　EPS 為稀釋每股盈餘（美元）' : '　財報：Q1 5/15、Q2 8/14、Q3 11/14、Q4 隔年 3/31 前'));
+    }
+
+    // ── 資本報酬、現金流量、財務體質的卡片（2026-11-10 使用者）──
+    var fsrc = _US ? US_FSRC : '資料來源：公開資訊觀測站 綜合損益表、資產負債表、現金流量表彙總表。';
+    var fq2 = function(f){ return CQ ? f(CQ) : ''; }, fy2 = function(f){ return CY ? f(CY) : ''; };
+    var roeH = ['ROE（股東權益報酬率）＝歸屬母公司淨利 ÷ 平均歸屬母公司權益；ROA（資產報酬率）＝本期淨利 ÷ 平均總資產。', '都換算成一年：單季 × 4、前 N 季 × 4 ÷ N；平均＝期初、期末兩個餘額的平均。', fsrc];
+    var roeHTML = fnCard('roe', {nav: '資本報酬', t: 'ROE／ROA'}, [
+      {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(roeH); })(fy2(function(C){ return lnChart(C, 'roey', [['ROE', 'ROE', '#c9a048'], ['ROA', 'ROA', '#2563a8']]); }))},
+      {v: 'q', lab: '季', sub: '單季年化', body: (function(b){ return b && b + helpBox(roeH); })(fq2(function(C){ return lnChart(C, 'roe', [['ROE', 'ROE', '#c9a048'], ['ROA', 'ROA', '#2563a8']]); }))}], 'q');
+    // 2026-11-10 使用者（同事意見＋參考圖）：現金流量表一張圖五條線
+    var CFS = [['營業現金流', 'OCF', '#e0b03a'], ['投資現金流', 'ICF', '#3b82c4'], ['融資現金流', 'FNC', '#d9534f'], ['淨現金流', 'NCF', '#a08a3c']];   // 2026-11-10 使用者更正：不要自由現金流
+    var ocfH = ['營業、投資、融資現金流＝現金流量表的三大活動（營業活動、投資活動、籌資活動）淨現金流入（流出）；財報公布的是年初累計，單季＝這季累計減上季累計。',
+                '淨現金流＝營業＋投資＋融資現金流（不含匯率影響）。點上面的名字可以開關那條線。', fsrc];
+    var ocfHTML = fnCard('ocf', {nav: '現金流量表', t: '現金流量表'}, [
+      {v: 'y', lab: '年', sub: '全年（' + fnU() + '）', body: (function(b){ return b && b + helpBox(ocfH); })(fy2(function(C){ return lnChart(C, 'cfsy', CFS, '億'); }))},
+      {v: 'q', lab: '季', sub: '單季（' + fnU() + '）', body: (function(b){ return b && b + helpBox(ocfH); })(fq2(function(C){ return lnChart(C, 'cfs', CFS, '億'); }))}], 'q');
+    var ocnH = ['盈餘品質＝營業現金流 ÷ 本期淨利。長期在 100% 上下代表帳上的獲利有收到現金；明顯偏低要留意應收帳款、存貨。', '淨利是負的那一期不算。單季波動大，看年比較準。', fsrc];
+    var ocnHTML = fnCard('ocn', {nav: '盈餘品質', t: '盈餘品質'}, [
+      {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(ocnH); })(fy2(function(C){ return lnChart(C, 'ocny', [['盈餘品質', 'OCN', '#2a8c6e']]); }))},
+      {v: 'q', lab: '季', sub: '單季', body: (function(b){ return b && b + helpBox(ocnH); })(fq2(function(C){ return lnChart(C, 'ocn', [['盈餘品質', 'OCN', '#2a8c6e']]); }))}], 'y');
+    var xsrc = _US ? US_FSRC : '資料來源：公開資訊觀測站 財務報告 XBRL（每週更新一次）。';
+    // 2026-11-10 使用者：資本支出這段＝營業現金流、資本支出、自由現金流（金額一張圖）＋資本支出%（下面一張圖）
+    var CPS = [['營業現金流', 'OCF', '#e0b03a'], ['資本支出', 'CPA', '#7a5cc4'], ['自由現金流', 'FCF', '#3a9a4a']];
+    var cpxH = ['資本支出＝取得不動產、廠房及設備（蓋廠、買設備）；自由現金流＝營業現金流 − 資本支出，是本業賺的現金扣掉擴產之後還剩多少。金額看左軸（億）。',
+                '資本支出%（虛線，看右軸）＝資本支出 ÷ 營業現金流；超過 100% 表示要靠借錢或現金存量來擴產。營業現金流是負的那一期不算。',
+                '財報公布的是年初累計，單季＝這季累計減上季累計。', xsrc];
+    var cpx2 = function(C, a){ return lnChart(C, a, CPS.concat([['資本支出%', 'CPX', '#d0679d', 1]]), '億'); };   // 2026-11-10 使用者：兩張圖整合成一張
+    var cpxHTML = fnCard('cpx', {nav: '資本支出', t: '資本支出'}, [
+      {v: 'y', lab: '年', sub: '全年（' + fnU() + '）', body: (function(b){ return b && b + helpBox(cpxH); })(fy2(function(C){ return cpx2(C, 'cpxy'); }))},
+      {v: 'q', lab: '季', sub: '單季（' + fnU() + '）', body: (function(b){ return b && b + helpBox(cpxH); })(fq2(function(C){ return cpx2(C, 'cpx'); }))}], 'q');
+    // 2026-11-10 使用者：合約負債＝金額（上圖）＋合約負債佔營收 %（下圖）
+    var clbH = ['合約負債＝客戶先付、公司還沒交貨的錢（預收貨款、工程預收款），季底餘額，流動加非流動。增加通常代表訂單變多。',
+                '合約負債金額看左軸（億）；合約負債佔營收（虛線，看右軸）＝合約負債 ÷ 營收（季＝單季營收、年＝全年營收，今年還沒過完的是前幾季累計）。比例越高，代表手上已收錢、還沒認列的訂單相對越多。',
+                '財報裡沒有單獨列這個科目的公司不畫。', xsrc];
+    // 2026-11-10 使用者：合約負債金額（左軸）＋合約負債佔營收 %（右軸，虛線）一張圖一張表，同資本支出
+    var clb2 = function(C, a){
+      if (!(C.CLB && C.CLB.some(function(v){ return v; }))) return '';
+      return lnChart(C, a, [['合約負債', 'CLB', '#c97b2a'], ['佔營收', 'CLR', '#7a5cc4', 1]], '億');
+    };
+    var clbHTML = fnCard('clb', {nav: '合約負債', t: '合約負債'}, [
+      {v: 'y', lab: '年', sub: '年底（' + fnU() + '）', body: (function(b){ return b && b + helpBox(clbH); })(fy2(function(C){ return clb2(C, 'clby'); }))},
+      {v: 'q', lab: '季', sub: '季底（' + fnU() + '）', body: (function(b){ return b && b + helpBox(clbH); })(fq2(function(C){ return clb2(C, 'clb'); }))}], 'q');
+    var stH = ['左邊的柱子是資產（流動、非流動），右邊是資產的來源（流動負債、非流動負債、權益），兩根一樣高。滑鼠移上去看各項佔總資產幾 %。', '銀行、保險的資產負債表不分流動、非流動，這張圖不畫。', fsrc];
+    var stHTML = fnCard('bst', {nav: '資產負債結構', t: '資產負債結構'}, [
+      {v: 'y', lab: '年', sub: '年底（' + fnU() + '）', body: (function(b){ return b && b + helpBox(stH); })(fy2(stChart))},
+      {v: 'q', lab: '季', sub: '季底（' + fnU() + '）', body: (function(b){ return b && b + helpBox(stH); })(fq2(stChart))}], 'q');
+    var drH = ['負債比＝負債總計 ÷ 資產總計（季底餘額）。', '銀行、保險本來就是用負債（存款、保單）在經營，負債比九成以上是常態，不能跟一般公司比。', fsrc];
+    var drHTML = fnCard('dr', {nav: '負債比', t: '負債比'}, [
+      {v: 'y', lab: '年', sub: '年底', body: (function(b){ return b && b + helpBox(drH); })(fy2(function(C){ return lnChart(C, 'dry', [['負債比', 'DR', '#d9534f']]); }))},
+      {v: 'q', lab: '季', sub: '季底', body: (function(b){ return b && b + helpBox(drH); })(fq2(function(C){ return lnChart(C, 'dr', [['負債比', 'DR', '#d9534f']]); }))}], 'q');
+    return {revCard: revCard, mgHTML: mgHTML, oxHTML: oxHTML, finHTML: finHTML, roeHTML: roeHTML, ocfHTML: ocfHTML, ocnHTML: ocnHTML, cpxHTML: cpxHTML, clbHTML: clbHTML, stHTML: stHTML, drHTML: drHTML};
+  }
+
   function open(id, jump){
     _US = false;
     if (jump !== false){
@@ -2371,452 +2829,8 @@ var PANEL = (function(){
     }
 
     // 季 EPS／季營收／利潤率（2026-10-29 使用者：個股頁「價值面」要 EPS、季度 EPS 與營收，毛利率、營益率一併處理）。
-    // BUNDLE.fin（selfbuilt._fin／eps.py，觀測站綜合損益表彙總表）：s[id]＝[EPS, 營收億, 營收年增, 毛利率, 營業費用率, 營益率, 淨利率, 月營收補的, 近四季 EPS]
-    // 2026-11-04 使用者：營收 年／季／月、利潤率 年／季、費用率 年／季、EPS 年／季／近四季 可以切換。
-    // 四種圖收成吃「一組期別」C 的函式：C.N 幾期、C.lab 橫軸字、C.tt 提示框標題、C.X 位置，加上各數列（年度＝FN.a 的年初累計）
-    var FN = (typeof BUNDLE !== 'undefined' && BUNDLE.fin) || {}, fr = FN.s && FN.s[id], finHTML = '', revCard = '', mgHTML = '', oxHTML = '';
-    var W2 = _pw || 760;
-    var XN = function(N){ return function(k, PL, PR){ return PL + (k + .5) * (W2 - PL - PR) / N; }; };
-    var pc1 = function(v){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; };
-    var eS = function(v){ return v == null ? '—' : v.toFixed(2); };
-    var fHas = function(a){ return !!a && a.some(function(v){ return v != null; }); };
-    // 2026-11-06 使用者：最後幾期還沒有財報（季別是跟著月營收排到最新一季）→ 利潤率、費用率的圖不要延伸到那幾期，橫軸只畫到最後一期有數字的
-    var fnTrim = function(C, arrs){
-      var last = -1;
-      arrs.forEach(function(a){ (a || []).forEach(function(v, k){ if (v != null && k > last) last = k; }); });
-      if (last < 0 || last >= C.N - 1) return C;
-      var o = {}; for (var k in C) o[k] = C[k];
-      o.N = last + 1; o.X = XN(last + 1);
-      ['EP', 'QR', 'QY', 'QF', 'GM', 'OX', 'OM', 'NM', 'ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(k){ if (Array.isArray(o[k])) o[k] = o[k].slice(0, o.N); });
-      if (o.cur >= o.N) o.cur = o.N - 1;
-      return o;
-    };
-    // ① EPS：單一數列的柱狀圖，從 0 起算（EPS 有正有負，0 是有意義的基準），紅＝獲利、綠＝虧損（台股慣例）
-    var epsChart = function(C){
-      C = fnTrim(C, [C.EP]);
-      // 2026-11-06 使用者：加年增率折線（右軸，%），跟月營收那張一樣；年增＝跟 lag 期前（季＝去年同季、年＝前一年）比，前期虧損或沒資料就不算
-      var EP = C.EP, N = C.N, H = 250, PL = FN_PL, PR = 56, PT = 28, PB = 30, ok = EP.filter(function(v){ return v != null; });
-      if (!ok.length) return '';
-      var YY = EP.map(function(v, k){ var b = k >= C.lag ? EP[k - C.lag] : null; return v != null && b != null && b > 0 ? (v / b - 1) * 100 : null; });
-      var okY = YY.filter(function(v){ return v != null; }), tr = okY.length ? niceTicks(Math.min.apply(null, okY.concat([0])), Math.max.apply(null, okY.concat([0])), 4) : null;
-      var YR = function(v){ return H - PB - (v - tr[0]) / (tr[1] - tr[0]) * (H - PT - PB); };
-      var t = niceTicks(Math.min.apply(null, ok.concat([0])), Math.max.apply(null, ok.concat([0])), 4);
-      var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
-      var bw = (W2 - PL - PR) / N, rbw = Math.min(bw * .6, 40), g = '', gE = '', gL = '', y, mx = Math.max.apply(null, ok), LOe = labGet('eps'), ELp = {};
-      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
-        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
-             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(2)) + '</text>';
-      g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="rv0"/>';
-      if (tr) for (y = tr[0]; y <= tr[1] + tr[2] / 2; y += tr[2])
-        g += '<text x="' + (W2 - PR + 8) + '" y="' + (YR(y) + 4).toFixed(1) + '" class="rya rvr">' + (+y.toFixed(1)) + '%</text>';
-      EP.forEach(function(v, k){
-        var x = C.X(k, PL, PR);
-        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
-        if (v == null) return;
-        var y0 = Y(0), y1 = Y(v), top = Math.min(y0, y1), h = Math.max(2, Math.abs(y1 - y0));
-        gE += '<rect class="fneb hcpt ' + (v >= 0 ? 'fnpos' : 'fnneg') + (k === C.cur ? ' cur' : '') + '" data-k="' + k + '" x="' + (x - rbw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
-             '" width="' + rbw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
-        var bl = v >= 0 ? labBarLine(top, labOn(LOe, 'EPS', k, N, bw), YY[k] != null && tr ? YR(YY[k]) : 0, YY[k] != null && !!tr && labOn(LOe, '年增率', k, N, bw)) : {bar: top + h + 14, up: true, inBar: false};
-        ELp[k] = bl.up;
-        if (labOn(LOe, 'EPS', k, N, bw))   // 2026-11-06：原本固定標最新、最高、虧損的 → 改成「數值」選單決定標哪一段
-          gE += '<text x="' + x.toFixed(1) + '" y="' + bl.bar.toFixed(1) + '" class="rvv' + (k === C.cur ? ' cur' : '') + (bl.inBar ? ' inb' : '') + '" text-anchor="middle">' + v.toFixed(2) + '</text>';
-      });
-      if (tr){
-        var P = [];
-        YY.forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), YR(v)]); });
-        if (P.length > 1) gL += '<path d="' + smoothD(P) + '" fill="none" stroke="#C9A048" stroke-width="2.4" stroke-linejoin="round"/>';
-        YY.forEach(function(v, k){ if (v != null) gL += '<circle class="rvd hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + YR(v).toFixed(1) + '" r="3.5"/>'; });
-        YY.forEach(function(v, k){ if (v != null && labOn(LOe, '年增率', k, N, bw)) gL += labTag(C.X(k, PL, PR), YR(v), (v > 0 ? '+' : '') + v.toFixed(1) + '%', '#C9A048', ELp[k] !== false, true, PL, W2 - PR); });
-      }
-      // 圖例開關（2026-11-06 使用者：同月營收，點 EPS／年增率開關那一組；年、季、近四季三張共用同一份選擇）
-      var eH = tgHidden('epsv');
-      if (eH['EPS'] && eH['年增率']) eH = {};
-      var eG = function(k, inner){ return '<g data-s="' + k + '"' + (eH[k] ? ' style="display:none"' : '') + '>' + inner + '</g>'; };
-      _tg.epsv = {hide: eH, keys: tr ? ['EPS', '年增率'] : ['EPS'], redraw: function(b){
-        [].forEach.call(b.parentNode.nextElementSibling.querySelectorAll('[data-s]'), function(e){ e.style.display = eH[e.getAttribute('data-s')] ? 'none' : ''; });
-      }};
-      return '<div class="rylg">' + tgBtn('epsv', 'EPS', eH, '<i class="rvlb fnepslb"></i>' + C.epsName + '（左軸，元）') + (tr ? tgBtn('epsv', '年增率', eH, '<i class="rvll"></i>年增率（右軸，%）') : '') +
-          labCtl('eps', tr ? ['EPS', '年增率'] : ['EPS'], '期') + '</div>' + hcChart(W2, H, PT, PB, EP.map(function(v, k){ return C.X(k, PL, PR); }), g + eG('EPS', gE) + eG('年增率', gL), function(k){
-        var e4 = k >= C.lag ? EP[k - C.lag] : null;
-        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div><span>' + C.epsName + '</span><b>' + eS(EP[k]) + ' 元</b></div>' +
-               '<div><span>' + C.lagName + '</span><b>' + (e4 == null ? '—' : eS(e4) + ' 元') + '</b></div>' +   // 2026-11-06 使用者：跟上面那行一樣（粗體＋元）
-               (C.lag === 4 ? '<div><span>季增率</span>' + (function(){ var a = EP[k], b = k ? EP[k - 1] : null, d = a != null && b > 0 ? (a / b - 1) * 100 : null;
-                 return '<em class="' + (d == null ? '' : d >= 0 ? 'up' : 'dn') + '">' + pc1(d) + '</em>'; })() + '</div>' : '') +
-               '<div><span>年增率</span><em class="' + (YY[k] == null ? '' : YY[k] >= 0 ? 'up' : 'dn') + '">' + pc1(YY[k]) + '</em></div>' +
-               (C.QF && C.QF[k] ? '<div class="fnnote">財報還沒公布</div>' : '');
-      }) + fnTbl(EP.map(function(v, k){ return C.lab(k); }), [{n: C.epsName === 'EPS' ? 'EPS（元）' : '近四季EPS(元)', v: EP, f: 'eps', dqk: 'rate1'}, {n: '年增率', v: YY, f: 'pctc', dqk: 'none'}], C.lag === 4 ? '季增率' : null, {W: W2, PL: PL, PR: PR});
-    };
-    // ② 營收：跟月營收同一種圖（2026-10-26 使用者選的：柱＝營收、折線＝年增）；用月營收補的柱子用斜線
-    var revChart = function(C){
-      var QR = C.QR, QY = C.QY, QF = C.QF || [], N = C.N;
-      var H = 274, PL = FN_PL, PR = 56, PT = 44, PB = 30, ok = QR.filter(function(v){ return v != null; });
-      if (!ok.length) return '';
-      var mx = Math.max.apply(null, ok), mn = Math.min.apply(null, ok), fl0 = mn - (mx - mn) * .15, RU = revUnit(mx);
-      if (!(mx > fl0)) fl0 = 0;
-      var tl = niceTicks(Math.max(0, fl0), mx, 4), okY = QY.filter(function(v){ return v != null; });
-      var tr = niceTicks(Math.min.apply(null, okY.concat([0])), Math.max.apply(null, okY.concat([0])), 4);
-      var YL = function(v){ return H - PB - (v - tl[0]) / (tl[1] - tl[0]) * (H - PT - PB); };
-      var YR = function(v){ return H - PB - (v - tr[0]) / (tr[1] - tr[0]) * (H - PT - PB); };
-      var bw = (W2 - PL - PR) / N, rbw = Math.min(bw * .6, 40), g = '', y, LOr = labGet('rev'), RLp = {};
-      for (y = tl[0]; y <= tl[1] + tl[2] / 2; y += tl[2])
-        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + YL(y).toFixed(1) + '" y2="' + YL(y).toFixed(1) + '" class="ryg"/>' +
-             '<text x="' + (PL - 8) + '" y="' + (YL(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + revAxLab(y, tl[1], tl[2], RU) + '</text>';
-      for (y = tr[0]; y <= tr[1] + tr[2] / 2; y += tr[2])
-        g += '<text x="' + (W2 - PR + 8) + '" y="' + (YR(y) + 4).toFixed(1) + '" class="rya rvr">' + (+y.toFixed(1)) + '%</text>';
-      g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + YR(0).toFixed(1) + '" y2="' + YR(0).toFixed(1) + '" class="rv0"/>';
-      QR.forEach(function(v, k){
-        var x = C.X(k, PL, PR);
-        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
-        if (v == null) return;
-        var top = YL(Math.max(v, tl[0])), cls = k === N - 1 ? ' cur' : '';
-        g += '<rect class="rvb hcpt' + cls + (QF[k] ? ' fnfill' : '') + '" data-k="' + k + '" x="' + (x - rbw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
-             '" width="' + rbw.toFixed(1) + '" height="' + Math.max(2, H - PB - top).toFixed(1) + '" rx="3"/>';
-        // 最新一期的對話框 2026-11-06 拿掉（同月營收：會被年增率的線擋住）；改由「數值」選單標
-        var bl = labBarLine(top, labOn(LOr, '營收', k, N, bw), QY[k] != null ? YR(QY[k]) : 0, QY[k] != null && labOn(LOr, '年增率', k, N, bw));
-        RLp[k] = bl.up;
-        if (labOn(LOr, '營收', k, N, bw)) g += '<text x="' + x.toFixed(1) + '" y="' + bl.bar.toFixed(1) + '" class="rvv' + (bl.inBar ? ' inb' : '') + '" text-anchor="middle">' + revVLab(v, RU) + '</text>';
-      });
-      var P = [];
-      QY.forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), YR(v)]); });
-      if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="#C9A048" stroke-width="2.4" stroke-linejoin="round"/>';
-      QY.forEach(function(v, k){ if (v != null) g += '<circle class="rvd hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + YR(v).toFixed(1) + '" r="3.5"/>'; });
-      QY.forEach(function(v, k){ if (v != null && labOn(LOr, '年增率', k, N, bw)) g += labTag(C.X(k, PL, PR), YR(v), (v > 0 ? '+' : '') + v.toFixed(1) + '%', '#C9A048', RLp[k] !== false, true, PL, W2 - PR); });
-      return '<div class="rylg"><span><i class="rvlb"></i>' + C.revName + '（左軸，' + RU.u + '元）</span><span><i class="rvll"></i>年增率（右軸，%）</span>' +
-             (QF.indexOf(1) >= 0 ? '<span><i class="fnfilllb"></i>' + C.fillLeg + '</span>' : '') + labCtl('rev', ['營收', '年增率'], '期') + '</div>' +
-        hcChart(W2, H, PT, PB, QR.map(function(v, k){ return C.X(k, PL, PR); }), g, function(k){
-          return '<div class="ryth">' + esc(C.tt(k)) + (QF[k] ? C.fillTT : '') + '</div>' +
-                 '<div><span>營收</span><b>' + (QR[k] == null ? '—' : revFmt(QR[k], RU) + ' ' + RU.u) + '</b></div>' +
-                 (C.lag === 4 ? '<div><span>季增率</span>' + (function(){ var a = QR[k], b = k ? QR[k - 1] : null, d = a != null && b > 0 ? (a / b - 1) * 100 : null;
-                   return '<em class="' + (d == null ? '' : d >= 0 ? 'up' : 'dn') + '">' + pc1(d) + '</em>'; })() + '</div>' : '') +
-                 '<div><span>年增率</span><em class="' + (QY[k] == null ? '' : QY[k] >= 0 ? 'up' : 'dn') + '">' + pc1(QY[k]) + '</em></div>';
-        }) + fnTbl(QR.map(function(v, k){ return C.lab(k); }), [{n: C.revName + '（' + RU.u + '）', v: QR, f: RU.f, dqk: 'rate1'}, {n: '年增率', v: QY, f: 'pctc', dqk: 'none'}], C.lag === 4 ? '季增率' : null, {W: W2, PL: PL, PR: PR});
-    };
-    // ③ 利潤率：毛利率／營益率／淨利率三條線，同一個 % 軸。線尾的名字＋數值 2026-11-06 使用者拿掉（上面有圖例、滑鼠移上去有數字）
-    // tg＝圖例開關記在哪個名字（季 mg、年 mgy，各記各的）
-    var mgChart = function(C, tg){
-      var S = [['毛利率', C.GM, '#2563a8'], ['營益率', C.OM, '#e8822d'], ['淨利率', C.NM, '#8e5bd0']].filter(function(s){ return fHas(s[1]); });
-      if (!S.length) return '';
-      C = fnTrim(C, S.map(function(s){ return s[1]; }));
-      S = [['毛利率', C.GM, '#2563a8'], ['營益率', C.OM, '#e8822d'], ['淨利率', C.NM, '#8e5bd0']].filter(function(s){ return fHas(s[1]); });
-      var N = C.N, H = 240, PL = FN_PL, PR = 20, PT = 16, PB = 30;
-      var mgH = tgHidden(tg);
-      if (S.every(function(s){ return mgH[s[0]]; })) mgH = {};
-      // 2026-10-31 使用者：跟歷年單月營收一樣，點名字開關那條線；畫圖收成函式，% 軸跟著留下來的線縮放
-      var mgDraw = function(hide){
-        var V = S.filter(function(s){ return !hide[s[0]]; }), all = [];
-        V.forEach(function(s){ s[1].forEach(function(v){ if (v != null) all.push(v); }); });
-        var t = niceTicks(Math.min.apply(null, all.concat([0])), Math.max.apply(null, all), 4);
-        var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
-        var bw = (W2 - PL - PR) / N, g = '', y;
-        for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
-          g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
-               '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(1)) + '%</text>';
-        if (t[0] < 0) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="rv0"/>';
-        for (var k = 0; k < N; k++)
-          if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + C.X(k, PL, PR).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
-        V.forEach(function(s){
-          var P = [];
-          s[1].forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), Y(v)]); });
-          if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round"/>';
-          s[1].forEach(function(v, k){ if (v != null) g += '<circle class="hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="' + s[2] + '" stroke="var(--surface)" stroke-width="2"/>'; });
-        });
-        // 點上數值（2026-11-06）：同一期最高那條標上方、其他標下方
-        var LOg = labGet('mg');
-        for (var kk = 0; kk < N; kk++){
-          g += labStack(C.X(kk, PL, PR), V.filter(function(s){ return s[1][kk] != null && labOn(LOg, s[0], kk, N, bw); })
-            .map(function(s){ return {y: Y(s[1][kk]), txt: s[1][kk].toFixed(1) + '%', col: s[2]}; }), PL, W2 - PR);
-        }
-        return g;
-      };
-      _tg[tg] = {hide: mgH, keys: S.map(function(s){ return s[0]; }), redraw: function(b){ b.parentNode.nextElementSibling.querySelector('.hcin').innerHTML = mgDraw(mgH); }};
-      var xs = []; for (var k = 0; k < N; k++) xs.push(C.X(k, PL, PR));
-      return '<div class="rylg">' + S.map(function(s){ return tgBtn(tg, s[0], mgH, '<i style="background:' + s[2] + '"></i>' + s[0]); }).join('') + labCtl('mg', S.map(function(s){ return s[0]; }), '期') + '</div>' +
-        hcChart(W2, H, PT, PB, xs, '<g class="hcin">' + mgDraw(mgH) + '</g>', function(k){
-          return '<div class="ryth">' + esc(C.tt(k)) + '</div>' +
-            // 營業費用率 2026-11-05 使用者拿掉（下面費用率那張圖就有）
-            S.filter(function(s){ return !mgH[s[0]]; }).map(function(s){ return '<div class="r4"><span><i class="fndot" style="background:' + s[2] + '"></i>' + s[0] + '</span><b>' + (s[1][k] == null ? '—' : s[1][k].toFixed(1) + '%') + '</b>' + tipCmp(C.lag === 1 ? '年增減' : '季增減', s[1][k], k ? s[1][k - 1] : null) + '</div>'; }).join('');
-        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return {n: s[0], v: s[1], f: 'pct'}; }), C.lag === 1 ? '年增減' : '季增減', {W: W2, PL: PL, PR: PR});
-    };
-    // 營業費用率（2026-11-02 使用者：基本面分頁要有費用率；推銷／管理／研發三項拆開要 XBRL，使用者決定先不拆）
-    var oxChart = function(C){
-      if (!fHas(C.OX)) return '';
-      C = fnTrim(C, [C.OX]);
-      var OX = C.OX, N = C.N;
-      var H = 200, PL = FN_PL, PR = 20, PT = 16, PB = 30, ok = OX.filter(function(v){ return v != null; }), col = '#5f6b7a';
-      var t = niceTicks(Math.min.apply(null, ok.concat([0])), Math.max.apply(null, ok), 4);
-      var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
-      var bw = (W2 - PL - PR) / N, g = '', y, P = [], xs = [];
-      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
-        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
-             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(1)) + '%</text>';
-      for (var k = 0; k < N; k++){
-        xs.push(C.X(k, PL, PR));
-        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + C.X(k, PL, PR).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
-      }
-      OX.forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), Y(v)]); });
-      if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>';
-      OX.forEach(function(v, k){ if (v != null) g += '<circle class="hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="' + col + '" stroke="var(--surface)" stroke-width="2"/>'; });
-      var LOx = labGet('ox');
-      OX.forEach(function(v, k){ if (v != null && labOn(LOx, '營業費用率', k, N, bw)) g += labTag(C.X(k, PL, PR), Y(v), v.toFixed(1) + '%', col, true, true, PL, W2 - PR); });
-      return '<div class="rylg">' + labCtl('ox', ['營業費用率'], '期') + '</div>' + hcChart(W2, H, PT, PB, xs, g, function(k){
-        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div class="r4"><span>營業費用率</span><b>' + (OX[k] == null ? '—' : OX[k].toFixed(1) + '%') + '</b>' + tipCmp(C.lag === 1 ? '年增減' : '季增減', OX[k], k ? OX[k - 1] : null) + '</div>';
-      }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), [{n: '營業費用率', v: OX, f: 'pct'}], C.lag === 1 ? '年增減' : '季增減', {W: W2, PL: PL, PR: PR});
-    };
-
-    // ── 資本報酬、現金流量、財務體質（2026-11-10 使用者）：三種圖，畫法、表格、浮動框都跟利潤率那幾張一樣 ──
-    // lnChart：幾條 % 線（defs＝[[名稱, C 的欄位, 顏色]]），tg＝圖例開關、數值標籤記在哪個名字
-    // defs＝[[名稱, C 的欄位, 顏色, r]]；r＝這條畫在右邊的 % 軸（2026-11-10 資本支出：金額三條在左軸、資本支出% 在右軸，一張圖一張表）
-    var lnChart = function(C, tg, defs, u){   // u＝'億' 時左軸畫金額（可正可負、軸不帶 %），沒給＝百分比
-      var isM = u === '億';
-      var S0 = defs.filter(function(d){ return fHas(C[d[1]]); });
-      if (!S0.length) return '';
-      C = fnTrim(C, S0.map(function(d){ return C[d[1]]; }));
-      var S = S0.map(function(d){ return [d[0], C[d[1]], d[2], !!d[3]]; });
-      var pc = function(s){ return !isM || s[3]; };
-      var fv = function(s, v){ return pc(s) ? nfx(v, 1) + '%' : nfx(v, 1); };
-      var hasR = S.some(function(s){ return s[3]; });
-      var N = C.N, H = 240, PL = FN_PL, PR = hasR ? 60 : 20, PT = 30, PB = 30, hid = tgHidden(tg);   // PT 30：最高點上方的數值標籤不會被切掉
-      if (S.every(function(s){ return hid[s[0]]; })) hid = {};
-      var ax = function(V){
-        var all = [];
-        V.forEach(function(s){ s[1].forEach(function(v){ if (v != null) all.push(v); }); });
-        if (!all.length) return null;
-        var lo0 = Math.min.apply(null, all.concat([0])), hi0 = Math.max.apply(null, all.concat([0]));
-        var t = niceTicks(lo0 < 0 ? lo0 - (hi0 - lo0) * 0.12 : lo0, hi0 + (hi0 - lo0) * 0.08, 4);   // 上下多留一點：最高點不貼頂線、負值的標籤不壓到下面的季別
-        return {t: t, Y: function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); }};
-      };
-      var draw = function(hide){
-        var V = S.filter(function(s){ return !hide[s[0]]; }), A = ax(V.filter(function(s){ return !s[3]; })), B = ax(V.filter(function(s){ return s[3]; }));
-        var YY = function(s){ return (s[3] ? B : A).Y; };
-        var bw = (W2 - PL - PR) / N, g = '', y;
-        if (A) for (y = A.t[0]; y <= A.t[1] + A.t[2] / 2; y += A.t[2])
-          g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + A.Y(y).toFixed(1) + '" y2="' + A.Y(y).toFixed(1) + '" class="ryg"/>' +
-               '<text x="' + (PL - 8) + '" y="' + (A.Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (isM ? (+y.toFixed(0)).toLocaleString('en-US') : (+y.toFixed(1)) + '%') + '</text>';
-        if (B) for (y = B.t[0]; y <= B.t[1] + B.t[2] / 2; y += B.t[2]){
-          if (!A) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + B.Y(y).toFixed(1) + '" y2="' + B.Y(y).toFixed(1) + '" class="ryg"/>';
-          g += '<text x="' + (W2 - PR + 8) + '" y="' + (B.Y(y) + 4).toFixed(1) + '" class="rya rvr">' + (+y.toFixed(0)) + '%</text>';
-        }
-        if (A && A.t[0] < 0) g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + A.Y(0).toFixed(1) + '" y2="' + A.Y(0).toFixed(1) + '" class="rv0"/>';
-        for (var k = 0; k < N; k++)
-          if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + C.X(k, PL, PR).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
-        V.forEach(function(s){
-          var P = [], Y = YY(s);
-          s[1].forEach(function(v, k){ if (v != null) P.push([C.X(k, PL, PR), Y(v)]); });
-          if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + s[2] + '" stroke-width="2" stroke-linejoin="round"' + (s[3] ? ' stroke-dasharray="6 4"' : '') + '/>';
-          s[1].forEach(function(v, k){ if (v != null) g += '<circle class="hcpt" data-k="' + k + '" cx="' + C.X(k, PL, PR).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4" fill="' + s[2] + '" stroke="var(--surface)" stroke-width="2"/>'; });
-        });
-        var LO = labGet(tg);
-        for (var kk = 0; kk < N; kk++)
-          g += labStack(C.X(kk, PL, PR), V.filter(function(s){ return s[1][kk] != null && labOn(LO, s[0], kk, N, bw); })
-            .map(function(s){ return {y: YY(s)(s[1][kk]), txt: fv(s, s[1][kk]), col: s[2]}; }), PL, W2 - PR);
-        return g;
-      };
-      _tg[tg] = {hide: hid, keys: S.map(function(s){ return s[0]; }), redraw: function(b){ b.parentNode.nextElementSibling.querySelector('.hcin').innerHTML = draw(hid); }};
-      var xs = []; for (var k = 0; k < N; k++) xs.push(C.X(k, PL, PR));
-      var dq = C.lag === 1 ? '年增減' : '季增減';
-      return '<div class="rylg">' + (S.length > 1 ? S.map(function(s){ return tgBtn(tg, s[0], hid, '<i style="background:' + s[2] + '"></i>' + s[0] + (s[3] ? '（右軸）' : '')); }).join('') : '') + labCtl(tg, S.map(function(s){ return s[0]; }), '期') + '</div>' +
-        hcChart(W2, H, PT, PB, xs, '<g class="hcin">' + draw(hid) + '</g>', function(k){
-          return '<div class="ryth">' + esc(C.tt(k)) + '</div>' + S.filter(function(s){ return !hid[s[0]]; }).map(function(s){
-            return '<div class="r4"><span><i class="fndot" style="background:' + s[2] + '"></i>' + s[0] + '</span><b>' + (s[1][k] == null ? '—' : fv(s, s[1][k]) + (pc(s) ? '' : ' 億')) + '</b>' +
-              (pc(s) && !isM ? tipCmp(dq, s[1][k], k ? s[1][k - 1] : null) : '') + '</div>'; }).join('');
-        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), S.map(function(s){ return pc(s) ? {n: s[0], v: s[1], f: 'pct', dqk: isM ? 'none' : undefined} : {n: s[0], v: s[1], f: s[0] === '資本支出' ? 'revred' : 'rev', dqk: 'none'}; }), isM ? null : dq, {W: W2, PL: PL, PR: PR});
-    };
-    // brChart：有正有負的柱狀圖（億），紅＝流入、綠＝流出（台股慣例），從 0 起算
-    var brChart = function(C, tg, name, key){
-      if (!fHas(C[key])) return '';
-      C = fnTrim(C, [C[key]]);
-      var V = C[key], N = C.N, H = 240, PL = FN_PL, PR = 20, PT = 32, PB = 30, ok = V.filter(function(v){ return v != null; });
-      var t = niceTicks(Math.min.apply(null, ok.concat([0])), Math.max.apply(null, ok.concat([0])), 4);
-      var Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
-      var bw = (W2 - PL - PR) / N, rbw = Math.min(bw * .6, 40), g = '', y, xs = [], LO = labGet(tg);
-      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
-        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
-             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(1)).toLocaleString('en-US') + '</text>';
-      g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="rv0"/>';
-      V.forEach(function(v, k){
-        var x = C.X(k, PL, PR); xs.push(x);
-        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
-        if (v == null) return;
-        var y0 = Y(0), y1 = Y(v), top = Math.min(y0, y1), h = Math.max(2, Math.abs(y1 - y0));
-        g += '<rect class="fneb hcpt ' + (v >= 0 ? 'fnpos' : 'fnneg') + '" data-k="' + k + '" x="' + (x - rbw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + rbw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3"/>';
-        if (labOn(LO, name, k, N, bw)) g += '<text x="' + x.toFixed(1) + '" y="' + (v >= 0 ? top - 6 : top + h + 14).toFixed(1) + '" class="rvv" text-anchor="middle">' + nfx(v, 1) + '</text>';
-      });
-      var dq = C.lag === 1 ? '年增率' : '季增率';
-      return '<div class="rylg">' + labCtl(tg, [name], '期') + '</div>' + hcChart(W2, H, PT, PB, xs, g, function(k){
-        return '<div class="ryth">' + esc(C.tt(k)) + '</div><div class="r4"><span>' + name + '</span><b>' + (V[k] == null ? '—' : nfx(V[k], 2) + ' 億') + '</b></div>';
-      }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), [{n: name, v: V, f: 'rev', dqk: 'none'}], null, {W: W2, PL: PL, PR: PR});   // 單位（億）寫在標題右邊，列名欄放不下
-    };
-    // stChart：資產負債結構——每一期兩根並排的堆疊柱：左＝資產（流動、非流動），右＝負債＋權益（流動負債、非流動負債、權益），單位億
-    var stChart = function(C){
-      var A = [['流動資產', 'CA', '#2563a8'], ['非流動資產', 'NCA', '#8fb3dc']], B = [['流動負債', 'CL', '#d9534f'], ['非流動負債', 'NCL', '#f0a39f'], ['權益', 'EQ', '#c9a048']];
-      if (!fHas(C.CA) || !fHas(C.CL)) return '';
-      C = fnTrim(C, [C.CA]);
-      var N = C.N, H = 250, PL = FN_PL, PR = 20, PT = 16, PB = 30, mx = 0, xs = [];
-      for (var k = 0; k < N; k++){
-        var sa = (C.CA[k] || 0) + (C.NCA[k] || 0), sb = (C.CL[k] || 0) + (C.NCL[k] || 0) + (C.EQ[k] || 0);
-        mx = Math.max(mx, sa, sb);
-      }
-      var t = niceTicks(0, mx || 1, 4), Y = function(v){ return H - PB - (v - t[0]) / (t[1] - t[0]) * (H - PT - PB); };
-      var bw = (W2 - PL - PR) / N, cw = Math.min(bw * .34, 22), g = '', y;
-      for (y = t[0]; y <= t[1] + t[2] / 2; y += t[2])
-        g += '<line x1="' + PL + '" x2="' + (W2 - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
-             '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + (+y.toFixed(0)).toLocaleString('en-US') + '</text>';
-      var stack = function(defs, k, x){
-        var acc = 0, o = '';
-        defs.forEach(function(d){
-          var v = C[d[1]][k];
-          if (v == null || v <= 0) return;
-          o += '<rect x="' + x.toFixed(1) + '" y="' + Y(acc + v).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + Math.max(1, Y(acc) - Y(acc + v)).toFixed(1) + '" fill="' + d[2] + '"/>';
-          acc += v;
-        });
-        return o;
-      };
-      for (k = 0; k < N; k++){
-        var x = C.X(k, PL, PR); xs.push(x);
-        if (window.innerWidth <= 700 ? (N - 1 - k) % 3 === 0 : (bw >= 26 || (N - 1 - k) % 2 === 0)) g += '<text x="' + x.toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + esc(C.lab(k)) + '</text>';
-        if (C.CA[k] == null && C.CL[k] == null) continue;
-        g += '<g class="hcpt" data-k="' + k + '">' + stack(A, k, x - cw - 1) + stack(B, k, x + 1) + '</g>';
-      }
-      var all = A.concat(B), f2 = function(v){ return v == null ? '—' : nfx(v, 1) + ' 億'; };
-      return '<div class="rylg">' + all.map(function(d){ return '<span class="rybtn"><i style="background:' + d[2] + '"></i>' + d[0] + '</span>'; }).join('') + '</div>' +
-        hcChart(W2, H, PT, PB, xs, g, function(k){
-          var sa = (C.CA[k] || 0) + (C.NCA[k] || 0);
-          // 2026-11-10 使用者：資產＝負債＋權益 → 非流動資產下面一條分隔線；名稱、數值、百分比三欄對齊
-          // 2026-11-11 使用者：資產、負債＋權益分成兩塊不同底色
-          return '<div class="ryth">' + esc(C.tt(k)) + '</div><table class="stt"><tbody class="sta">' + all.map(function(d, j){
-            var v = C[d[1]][k];
-            return (j === 2 ? '</tbody><tbody class="stsp"><tr><td colspan="3"></td></tr></tbody><tbody class="stl">' : '') + '<tr><td><span class="sttn"><i class="fndot" style="background:' + d[2] + '"></i>' + d[0] + '</span></td><td class="sv">' + f2(v) + '</td><td class="sp"><span>' + (v != null && sa > 0 ? nfx(v / sa * 100, 1) + '%' : '—') + '</span></td></tr>';
-          }).join('') + '</tbody></table>';
-        }) + fnTbl(xs.map(function(x, k){ return C.lab(k); }), (function(){
-          // 2026-11-10 使用者：表格分「資產」一欄、「負債權益」一欄，各加總計；百分比（佔總資產）預設隱藏，按左上角的鈕才出現
-          var TA = C.CA.map(function(v, k){ return v == null && C.NCA[k] == null ? null : (v || 0) + (C.NCA[k] || 0); });
-          var TL = C.CL.map(function(v, k){ return v == null && C.NCL[k] == null && C.EQ[k] == null ? null : (v || 0) + (C.NCL[k] || 0) + (C.EQ[k] || 0); });
-          var sh = function(V){ return V.map(function(v, k){ return v == null || !TA[k] ? null : v / TA[k] * 100; }); };
-          var row = function(n, V){ return {n: n, v: V, f: 'int', dqk: 'share', sh: sh(V), dqn: '　佔總資產'}; };
-          return [row('流動資產', C.CA), row('非流動資產', C.NCA), {n: '資產總計', v: TA, f: 'int', dqk: 'none', cls: 'fnsum'},
-                  row('流動負債', C.CL), row('非流動負債', C.NCL), row('權益', C.EQ), {n: '負債＋權益', v: TL, f: 'int', dqk: 'none', cls: 'fnsum'}];
-        })(), '佔比', {W: W2, PL: PL, PR: PR});
-    };
-
-    // 季：觀測站單季（本季累計 − 上季累計）
-    var CQ = null, CY = null, CT = null, CRY = null;
-    if (fr && FN.q){
-      var FQ = FN.q, ql = function(q){ return q.slice(2, 4) + 'Q' + q[5]; };
-      CQ = {N: FQ.length, X: XN(FQ.length), lab: function(k){ return ql(FQ[k]); }, tt: function(k){ return FQ[k]; },
-            EP: fr[0], QR: fr[1], QY: fr[2], GM: fr[3], OX: fr[4], OM: fr[5], NM: fr[6], QF: fr[7] || [],
-            lag: 4, lagName: '去年同季', epsName: 'EPS', revName: '季營收', fillLeg: '財報未出，用月營收加總', fillTT: '（月營收加總）'};
-      // 2026-11-10：資本報酬、現金流量、財務體質（selfbuilt 第 10～19 欄）
-      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(nm, j){ CQ[nm] = fr[9 + j] || []; });
-      CQ.cur = -1;
-      for (var k0 = CQ.N - 1; k0 >= 0; k0--) if (CQ.EP[k0] != null){ CQ.cur = k0; break; }
-      // 近四季：每一季往回加總四季的 EPS（selfbuilt 第 9 欄）
-      if (fHas(fr[8])){
-        CT = {N: CQ.N, X: CQ.X, lab: CQ.lab, tt: function(k){ return FQ[k] + ' 往回四季'; }, EP: fr[8], lag: 4, lagName: '一年前', epsName: '近四季 EPS', cur: -1};
-        for (k0 = CT.N - 1; k0 >= 0; k0--) if (CT.EP[k0] != null){ CT.cur = k0; break; }
-      }
-    }
-    // 年：該年最後一季的年初累計；當年還沒結束＝前 N 季
-    var FA = FN.a && FN.a[id], YA = FN.ya || [];
-    if (FA && YA.length){
-      var fcol = function(j){ return FA.map(function(r){ return r ? r[j] : null; }); };
-      var fyl = function(k){ var r = FA[k]; return YA[k] + (r && r[7] < 4 ? ' 前 ' + r[7] + ' 季' : ''); };
-      CY = {N: YA.length, X: XN(YA.length), lab: fyl, tt: fyl, EP: fcol(0), GM: fcol(3), OX: fcol(4), OM: fcol(5), NM: fcol(6), lag: 1, lagName: '前一年', epsName: 'EPS'};
-      ['ROE', 'ROA', 'OCF', 'OCN', 'DR', 'CA', 'NCA', 'CL', 'NCL', 'EQ', 'CPX', 'CLB', 'ICF', 'FNC', 'FCF', 'NCF', 'CPA', 'CLR'].forEach(function(nm, j){ CY[nm] = fcol(8 + j); });
-      CY.cur = -1;
-      for (k0 = CY.N - 1; k0 >= 0; k0--) if (CY.EP[k0] != null){ CY.cur = k0; break; }
-    }
-    // 年營收：用月營收加總（每月都有，比財報早），今年＝1～N 月累計、年增跟去年同樣幾個月比
-    var RYa = RV.y && RV.y[id];
-    if (RYa){
-      var rvYs = Object.keys(RYa).sort(), rvS = [], rvG = [], rvF = [], rvN = [];
-      rvYs.forEach(function(y, k){
-        var m = RYa[y], n = 0, s = 0, p = 0, pm = k ? RYa[rvYs[k - 1]] : null, pok = !!pm;
-        m.forEach(function(v, j){ if (v == null) return; n = j + 1; s += v; if (pm && pm[j] != null) p += pm[j]; else pok = false; });
-        rvS.push(n ? +s.toFixed(2) : null); rvN.push(n); rvF.push(n && n < 12 ? 1 : 0);
-        rvG.push(n && pok && p > 0 ? +((s / p - 1) * 100).toFixed(1) : null);
-      });
-      var rvL = function(k){ return rvYs[k] + (rvN[k] && rvN[k] < 12 ? ' 1～' + rvN[k] + ' 月' : ''); };
-      if (fHas(rvS)) CRY = {N: rvYs.length, X: XN(rvYs.length), lab: rvL, tt: rvL, QR: rvS, QY: rvG, QF: rvF, revName: '年營收', fillLeg: '今年還沒過完，累計到最新月份', fillTT: '（累計）'};
-    }
-
-    var qSub = CQ ? esc(CQ.lab(CQ.N - 1)) : '';
-    var revQ = CQ ? revChart(CQ) : '', revY = CRY ? revChart(CRY) : '';
-    revCard = fnCard('rev', {nav: '營收', y: '年度營收與年增率', q: '季度營收與年增率', m: '月營收與年增率', h: '歷年單月營收'}, [
-      {v: 'y', lab: '年', sub: '月營收加總', body: revY && revY + helpBox(['每年的營收＝那一年 12 個月的月營收加總；今年還沒過完的是累計到最新月份（柱子是斜線），年增率跟去年同樣幾個月比。'])},
-      {v: 'q', lab: '季', sub: qSub, body: revQ && revQ + helpBox(['季營收用財報的營業收入；最新一季財報還沒出來時，先用三個月的月營收加總（柱子是斜線）。', '資料來源：公開資訊觀測站 綜合損益表彙總表、每月營業收入。'])},
-      {v: 'm', lab: '月', sub: revMSub, body: revMBody},
-      {v: 'h', lab: '歷年', sub: '每一年一條線', body: revYrHTML}], 'm');
-    var mgHelp = ['毛利率＝營業毛利 ÷ 營收；營益率＝營業利益 ÷ 營收；淨利率＝歸屬母公司淨利 ÷ 營收。點上面的名字可以開關那條線。', '金融業沒有毛利、營益，只畫得出淨利率。'];
-    var mgY = CY ? mgChart(CY, 'mgy') : '', mgQ = CQ ? mgChart(CQ, 'mg') : '';
-    mgHTML = fnCard('mg', {nav: '利潤率', t: '利潤率走勢'}, [
-      {v: 'y', lab: '年', sub: '全年', body: mgY && mgY + helpBox(mgHelp.concat(['年＝全年累計數字算的；今年還沒過完的是前幾季累計。']))},
-      {v: 'q', lab: '季', sub: '單季', body: mgQ && mgQ + helpBox(mgHelp)}], 'q');
-    var oxY = CY ? oxChart(CY) : '', oxQ = CQ ? oxChart(CQ) : '';
-    oxHTML = fnCard('ox', {nav: '費用率', t: '費用率走勢'}, [
-      {v: 'y', lab: '年', sub: '全年', body: oxY && oxY + helpBox(['營業費用率＝營業費用 ÷ 營收（推銷、管理、研發三項合計）。年＝全年累計，今年還沒過完的是前幾季累計。'])},
-      {v: 'q', lab: '季', sub: '單季', body: oxQ && oxQ + helpBox(['營業費用率＝營業費用 ÷ 營收（推銷、管理、研發三項合計）。'])}], 'q');
-    if (CQ){
-      var li = CQ.cur, EP = CQ.EP;
-      // 2026-11-06 使用者：EPS 上面的「最新一季／近四季 EPS」、「年度 EPS」那排、每張圖上的「每季 EPS（元）」小標都拿掉，只留圖
-      var epsQ = epsChart(CQ) || '<div class="pempty">還沒有 EPS 資料。</div>', epsY = CY ? epsChart(CY) : '', epsT = CT ? epsChart(CT) : '';
-      var epsSrc = '資料來源：公開資訊觀測站 綜合損益表彙總表。';
-      finHTML = fnCard('eps', {nav: 'EPS', t: 'EPS 每股盈餘'}, [
-        {v: 'y', lab: '年', sub: '', body: epsY && epsY + helpBox(['年度 EPS＝全年累計的基本每股盈餘；今年還沒過完的是前幾季累計。', epsSrc])},
-        {v: 'q', lab: '季', sub: '', body: epsQ +
-          helpBox(['EPS＝基本每股盈餘，單季＝這一季累計減上一季累計（財報公布的是年初累計）；年度 EPS 是全年累計，當年還沒結束的寫「前 N 季」。', epsSrc])},
-        {v: 't', lab: '近四季', sub: '', body: epsT && epsT +
-          helpBox(['近四季 EPS＝這一季往回加總四季的 EPS（本季年初累計＋去年全年－去年同期累計），每一季都滾動算一次。', epsSrc])}], 'q',
-        esc(li >= 0 ? CQ.lab(li) : CQ.lab(CQ.N - 1)) + '　財報：Q1 5/15、Q2 8/14、Q3 11/14、Q4 隔年 3/31 前');
-    }
-
-    // ── 資本報酬、現金流量、財務體質的卡片（2026-11-10 使用者）──
-    var fsrc = '資料來源：公開資訊觀測站 綜合損益表、資產負債表、現金流量表彙總表。';
-    var fq2 = function(f){ return CQ ? f(CQ) : ''; }, fy2 = function(f){ return CY ? f(CY) : ''; };
-    var roeH = ['ROE（股東權益報酬率）＝歸屬母公司淨利 ÷ 平均歸屬母公司權益；ROA（資產報酬率）＝本期淨利 ÷ 平均總資產。', '都換算成一年：單季 × 4、前 N 季 × 4 ÷ N；平均＝期初、期末兩個餘額的平均。', fsrc];
-    var roeHTML = fnCard('roe', {nav: '資本報酬', t: 'ROE／ROA'}, [
-      {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(roeH); })(fy2(function(C){ return lnChart(C, 'roey', [['ROE', 'ROE', '#c9a048'], ['ROA', 'ROA', '#2563a8']]); }))},
-      {v: 'q', lab: '季', sub: '單季年化', body: (function(b){ return b && b + helpBox(roeH); })(fq2(function(C){ return lnChart(C, 'roe', [['ROE', 'ROE', '#c9a048'], ['ROA', 'ROA', '#2563a8']]); }))}], 'q');
-    // 2026-11-10 使用者（同事意見＋參考圖）：現金流量表一張圖五條線
-    var CFS = [['營業現金流', 'OCF', '#e0b03a'], ['投資現金流', 'ICF', '#3b82c4'], ['融資現金流', 'FNC', '#d9534f'], ['淨現金流', 'NCF', '#a08a3c']];   // 2026-11-10 使用者更正：不要自由現金流
-    var ocfH = ['營業、投資、融資現金流＝現金流量表的三大活動（營業活動、投資活動、籌資活動）淨現金流入（流出）；財報公布的是年初累計，單季＝這季累計減上季累計。',
-                '淨現金流＝營業＋投資＋融資現金流（不含匯率影響）。點上面的名字可以開關那條線。', fsrc];
-    var ocfHTML = fnCard('ocf', {nav: '現金流量表', t: '現金流量表'}, [
-      {v: 'y', lab: '年', sub: '全年（億）', body: (function(b){ return b && b + helpBox(ocfH); })(fy2(function(C){ return lnChart(C, 'cfsy', CFS, '億'); }))},
-      {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(ocfH); })(fq2(function(C){ return lnChart(C, 'cfs', CFS, '億'); }))}], 'q');
-    var ocnH = ['盈餘品質＝營業現金流 ÷ 本期淨利。長期在 100% 上下代表帳上的獲利有收到現金；明顯偏低要留意應收帳款、存貨。', '淨利是負的那一期不算。單季波動大，看年比較準。', fsrc];
-    var ocnHTML = fnCard('ocn', {nav: '盈餘品質', t: '盈餘品質'}, [
-      {v: 'y', lab: '年', sub: '全年', body: (function(b){ return b && b + helpBox(ocnH); })(fy2(function(C){ return lnChart(C, 'ocny', [['盈餘品質', 'OCN', '#2a8c6e']]); }))},
-      {v: 'q', lab: '季', sub: '單季', body: (function(b){ return b && b + helpBox(ocnH); })(fq2(function(C){ return lnChart(C, 'ocn', [['盈餘品質', 'OCN', '#2a8c6e']]); }))}], 'y');
-    var xsrc = '資料來源：公開資訊觀測站 財務報告 XBRL（每週更新一次）。';
-    // 2026-11-10 使用者：資本支出這段＝營業現金流、資本支出、自由現金流（金額一張圖）＋資本支出%（下面一張圖）
-    var CPS = [['營業現金流', 'OCF', '#e0b03a'], ['資本支出', 'CPA', '#7a5cc4'], ['自由現金流', 'FCF', '#3a9a4a']];
-    var cpxH = ['資本支出＝取得不動產、廠房及設備（蓋廠、買設備）；自由現金流＝營業現金流 − 資本支出，是本業賺的現金扣掉擴產之後還剩多少。金額看左軸（億）。',
-                '資本支出%（虛線，看右軸）＝資本支出 ÷ 營業現金流；超過 100% 表示要靠借錢或現金存量來擴產。營業現金流是負的那一期不算。',
-                '財報公布的是年初累計，單季＝這季累計減上季累計。', xsrc];
-    var cpx2 = function(C, a){ return lnChart(C, a, CPS.concat([['資本支出%', 'CPX', '#d0679d', 1]]), '億'); };   // 2026-11-10 使用者：兩張圖整合成一張
-    var cpxHTML = fnCard('cpx', {nav: '資本支出', t: '資本支出'}, [
-      {v: 'y', lab: '年', sub: '全年（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fy2(function(C){ return cpx2(C, 'cpxy'); }))},
-      {v: 'q', lab: '季', sub: '單季（億）', body: (function(b){ return b && b + helpBox(cpxH); })(fq2(function(C){ return cpx2(C, 'cpx'); }))}], 'q');
-    // 2026-11-10 使用者：合約負債＝金額（上圖）＋合約負債佔營收 %（下圖）
-    var clbH = ['合約負債＝客戶先付、公司還沒交貨的錢（預收貨款、工程預收款），季底餘額，流動加非流動。增加通常代表訂單變多。',
-                '合約負債金額看左軸（億）；合約負債佔營收（虛線，看右軸）＝合約負債 ÷ 營收（季＝單季營收、年＝全年營收，今年還沒過完的是前幾季累計）。比例越高，代表手上已收錢、還沒認列的訂單相對越多。',
-                '財報裡沒有單獨列這個科目的公司不畫。', xsrc];
-    // 2026-11-10 使用者：合約負債金額（左軸）＋合約負債佔營收 %（右軸，虛線）一張圖一張表，同資本支出
-    var clb2 = function(C, a){
-      if (!(C.CLB && C.CLB.some(function(v){ return v; }))) return '';
-      return lnChart(C, a, [['合約負債', 'CLB', '#c97b2a'], ['佔營收', 'CLR', '#7a5cc4', 1]], '億');
-    };
-    var clbHTML = fnCard('clb', {nav: '合約負債', t: '合約負債'}, [
-      {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fy2(function(C){ return clb2(C, 'clby'); }))},
-      {v: 'q', lab: '季', sub: '季底（億）', body: (function(b){ return b && b + helpBox(clbH); })(fq2(function(C){ return clb2(C, 'clb'); }))}], 'q');
-    var stH = ['左邊的柱子是資產（流動、非流動），右邊是資產的來源（流動負債、非流動負債、權益），兩根一樣高。滑鼠移上去看各項佔總資產幾 %。', '銀行、保險的資產負債表不分流動、非流動，這張圖不畫。', fsrc];
-    var stHTML = fnCard('bst', {nav: '資產負債結構', t: '資產負債結構'}, [
-      {v: 'y', lab: '年', sub: '年底（億）', body: (function(b){ return b && b + helpBox(stH); })(fy2(stChart))},
-      {v: 'q', lab: '季', sub: '季底（億）', body: (function(b){ return b && b + helpBox(stH); })(fq2(stChart))}], 'q');
-    var drH = ['負債比＝負債總計 ÷ 資產總計（季底餘額）。', '銀行、保險本來就是用負債（存款、保單）在經營，負債比九成以上是常態，不能跟一般公司比。', fsrc];
-    var drHTML = fnCard('dr', {nav: '負債比', t: '負債比'}, [
-      {v: 'y', lab: '年', sub: '年底', body: (function(b){ return b && b + helpBox(drH); })(fy2(function(C){ return lnChart(C, 'dry', [['負債比', 'DR', '#d9534f']]); }))},
-      {v: 'q', lab: '季', sub: '季底', body: (function(b){ return b && b + helpBox(drH); })(fq2(function(C){ return lnChart(C, 'dr', [['負債比', 'DR', '#d9534f']]); }))}], 'q');
+    // 基本資訊的財報各段（2026-12-07 抽成 finParts，美股個股頁共用）
+    var FP = finParts(id, RV, revMSub, revMBody, revYrHTML), revCard = FP.revCard, mgHTML = FP.mgHTML, oxHTML = FP.oxHTML, finHTML = FP.finHTML, roeHTML = FP.roeHTML, ocfHTML = FP.ocfHTML, ocnHTML = FP.ocnHTML, cpxHTML = FP.cpxHTML, clbHTML = FP.clbHTML, stHTML = FP.stHTML, drHTML = FP.drHTML;
 
     // 藏鋒報告：雲端硬碟「藏鋒重點企業 > 代號 > 1.資訊摘要」的檔案（drive_reports.py）。
     // 只放連結，點了在新分頁開雲端硬碟——看得到內容的還是只有原本有權限的人。
@@ -3147,7 +3161,8 @@ var PANEL = (function(){
 
   // ── 美股個股頁（2026-12-07 使用者：格式完全照台股個股頁，沒有的東西先拿掉）──
   // 標題列、所屬產業、分頁、跳轉列、量價型態（同一套 K 線）都跟台股一樣；
-  // 美股沒有法人、大戶、融資、財報、新聞，所以只有「資金心理」一頁：量價型態、同子產業公司（漲跌幅表現 2026-12-07 使用者拿掉，台股沒有）。
+  // 美股沒有法人、大戶、融資、新聞：「資金心理」只有量價型態、同子產業公司（漲跌幅表現 2026-12-07 使用者拿掉，台股沒有）；
+  // 「基本資訊」用 SEC 財報（usfin.py → BUNDLE.usobs.fin），跟台股共用 finParts。
   // 資料：BUNDLE.usobs（產業觀測同一份），成交量單位千股。
   function kU(){ return _US ? '千股' : '張'; }
   function kNm(id){
@@ -3167,7 +3182,7 @@ var PANEL = (function(){
     var U = typeof BUNDLE !== 'undefined' && BUNDLE.usobs;
     if (!U || !U.s[sym]) return;
     _US = true;
-    _pvOv = 'fund';
+    _pvOv = null;
     if (kMode === 'T') kMode = 'D';
     _pw = plotW();
     _hc = [];
@@ -3188,6 +3203,12 @@ var PANEL = (function(){
     var ixs = US_IXN.filter(function(x){ return (U.mb[sym] || '').indexOf(x[0]) >= 0; }).map(function(x){ return '<span class="uspix">' + x[1] + '</span>'; }).join('');
     var pinfo = '<div class="pinfo" id="pinfo"><span class="pilab">所屬產業</span>' + chips + (ixs ? '<i class="pisep"></i>' + ixs : '') + '</div>';
 
+    // 基本資訊（2026-12-07 使用者：SEC 財報，照台股分三組）；沒有財報的公司（例：用 IFRS 的外國公司）只有資金心理
+    var FP = finParts(sym, {}, '', '', '');
+    var hasFin = !!(FP.revCard + FP.mgHTML + FP.oxHTML + FP.finHTML);
+    var basic = hasFin ? fnGrpHTML([['獲利能力', FP.revCard + FP.mgHTML + FP.oxHTML + FP.finHTML + FP.roeHTML], ['現金流量', FP.ocfHTML + FP.ocnHTML + FP.cpxHTML], ['財務體質', FP.stHTML + FP.drHTML + FP.clbHTML]]) : '';
+    var pv = hasFin && pView() === 'basic' ? 'basic' : 'fund';
+    _pvOv = pv;
     var peers = usPeerIds(sym);
     var pc = function(v){ return '<td class="' + sgn(v) + '">' + (v == null ? '—' : n(v, 2) + '%') + '</td>'; };
     var pr = peers.map(function(x){ var cc = U.s[x][3]; return {id: x, nm: U.nm[x] || x, c: cc[i], r1: usRet(cc, i, 1), r5: usRet(cc, i, 5), r20: usRet(cc, i, 20), ry: usYtd(cc, i)}; })
@@ -3200,7 +3221,8 @@ var PANEL = (function(){
         '<div class="phead"><div class="phl"><i class="phbar"></i><span class="pcode">' + esc(sym) + '</span> <span class="pname">' + esc(U.nm[sym] || '') + '</span>' + headPx + '</div>' +
           '<button class="pclose" id="pclose" title="關閉">&#10005;</button></div>' +
         pinfo +
-        '<div class="pvpane" data-pane="fund">' +
+        (hasFin ? '<div class="pvpane' + (pv === 'basic' ? '' : ' off') + '" data-pane="basic">' + basic + '</div>' : '') +
+        '<div class="pvpane' + (pv === 'fund' ? '' : ' off') + '" data-pane="fund">' +
           '<div class="psec fnsec" data-fk="kline"><div class="psech" data-nav="量價型態"><b class="fnt"><i class="fnico"></i>量價型態<button class="pkset" onclick="this.closest(&quot;.psec&quot;).classList.toggle(&quot;kopen&quot;)">⚙ 圖表設定</button></b>' +
             '<div class="ulbar" id="ulbar"></div></div><div class="ulhint" id="ulhint"></div><div class="ullist" id="ullist"></div>' +
             '<div class="pkma" id="pkma"></div><div class="pklg" id="pklg"></div><div class="pkbox" id="pkchart"><div class="pempty">K 線載入中…</div></div>' +
@@ -3213,7 +3235,7 @@ var PANEL = (function(){
           '<div class="psec fnsec" data-fk="uspeer"><div class="psech" data-nav="同子產業公司"><b class="fnt"><i class="fnico"></i>同子產業公司</b><span>' + esc(ind || '未分類') + '・' + peers.length + ' 檔（依 20 日漲跌排序）</span></div>' +
             '<div class="dvtw">' + ptb + '</div></div>' +
         '</div>' +
-        '<div class="psrcall"><b>資料來源</b>美股日線資料庫（股價、成交量、產業分類）、State Street（道瓊 DIA 持股）、維基百科（標普 500 成分股）、Nasdaq（那斯達克 100、費半成分股）</div>' +
+        '<div class="psrcall"><b>資料來源</b>美國證管會 SEC EDGAR（10-Q 季報、10-K 年報）、美股日線資料庫（股價、成交量、產業分類）、State Street（道瓊 DIA 持股）、維基百科（標普 500 成分股）、Nasdaq（那斯達克 100、費半成分股）</div>' +
       '</div></div>';
     document.body.style.overflow = 'hidden';
     document.getElementById('pclose').onclick = close;
@@ -3223,6 +3245,8 @@ var PANEL = (function(){
       var t = e.target.closest && e.target.closest('[data-usp]');
       if (t){ openUS(t.getAttribute('data-usp')); bg.scrollTo({top: 0}); }
     };
+    bindHover();
+    bindHC();
     pNav();
     kShow(sym);
   }

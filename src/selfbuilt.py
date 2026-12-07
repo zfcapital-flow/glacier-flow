@@ -1656,6 +1656,15 @@ US_MERGE = {
 }
 
 
+def _usfin() -> dict:
+    """美股財報（2026-12-07 使用者，usfin.py）：跟 _fin() 同樣格式，個股頁「基本資訊」共用同一套圖；讀不到就空的"""
+    try:
+        import usfin
+        return usfin.bundle()
+    except Exception:                                         # noqa: BLE001
+        return {}
+
+
 def _usobs() -> dict:
     """美股產業觀測＋企業基本頁（2026-12-07 使用者：範圍＝道瓊＋標普 500＋那斯達克 100＋費半的成分股）。
 
@@ -1692,7 +1701,7 @@ def _usobs() -> dict:
             "nm": {c: info[c][0] for c in s}, "ind": {c: US_MERGE.get(info[c][1], info[c][1]) for c in s if info[c][1]},
             "ind0": {c: info[c][1] for c in s if info[c][1] and US_MERGE.get(info[c][1], info[c][1]) != info[c][1]},   # 合併前的細產業（個股頁顯示）
             "th": {c: info[c][2] for c in s if len(info[c]) > 2}, "sec": {c: sect[c] for c in s if c in sect},
-            "mb": {c: flag[c] for c in s}}
+            "mb": {c: flag[c] for c in s}, "fin": _usfin()}
 
 
 def _news() -> dict:
