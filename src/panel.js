@@ -3443,7 +3443,21 @@ var PANEL = (function(){
   (function(){
     var t = 0;
     window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(kRelayAll, 60); });
-    document.addEventListener('fullscreenchange', function(){ kFsIco(); kRelayAll(); requestAnimationFrame(kRelayAll); setTimeout(kRelayAll, 300); });
+    var was = null;
+    // 2026-12-07 使用者：離開全螢幕後畫面要停在量價型態（股價＋成交量），不要跳回別的地方
+    var back = function(sec){
+      if (!sec || document.fullscreenElement || !document.body.contains(sec)) return;
+      var bg = document.getElementById('pbg'), st = document.getElementById('pstick');
+      if (!bg) return;
+      bg.scrollTop += sec.getBoundingClientRect().top - (st ? st.getBoundingClientRect().bottom : bg.getBoundingClientRect().top);
+    };
+    document.addEventListener('fullscreenchange', function(){
+      var fe = document.fullscreenElement, sec = was;
+      was = fe && fe.querySelector && fe.querySelector('#pkchart') ? fe : null;
+      kFsIco(); kRelayAll();
+      requestAnimationFrame(function(){ kRelayAll(); back(sec); });
+      setTimeout(function(){ kRelayAll(); back(sec); }, 300);
+    });
   })();
   function kVolKill(){
     if (_kVol){ try { _kVol.remove(); } catch (e) {} _kVol = null; }
