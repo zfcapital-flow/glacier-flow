@@ -32,7 +32,7 @@ TAG, ASSET = "us-db-backup", "zf_trend_us.db.gz"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "_usx"
 KEEP = 330
-FMT = 2              # 整理方式改了就加 1：資料庫沒更新也會重做一次（2：整段歷史全留、4 位小數）
+FMT = 3              # 整理方式改了就加 1：資料庫沒更新也會重做一次（2：整段歷史全留、4 位小數；3：index.json 多 sector）
 
 # 不是普通股的：權證、單位、權利、優先股、債券（名稱判斷）
 SKIP = re.compile(r"\b(warrants?|units?,? each|rights?|preferred|preference|notes? due|debentures?|subordinated|depositary shares,? each representing a 1/)", re.I)
@@ -157,12 +157,14 @@ def build(c, upd: str) -> int:
     if ds[-1] < have:
         log(f"  [注意] 下載的美股資料庫只到 {ds[-1]}，比現有的 {have} 舊，沿用現有的")
         return 0
-    info, keep_ids = {}, set()
+    info, keep_ids, sect = {}, set(), {}
     for sid, nm, sec, ind, c2 in c.execute("SELECT stock_id, stock_name, sector, industry, custom_industry2 FROM us_stock_info"):
         if not sid or _skip(sid, nm, ind):
             continue
         th = (c2 or "").strip()
         info[sid] = [_name(nm, sid), _industry(sec, ind)] + ([th] if th and th != "-" else [])   # 第三個是藏鋒自訂主題（有的才有）
+        if sec:
+            sect[sid] = sec   # 2026-12-07 美股產業觀測：大產業（英文 11 類，前端翻成中文）
     di = {d: i for i, d in enumerate(ds)}
     rows: dict[str, list] = {}
     for sid, d, o, h, lo, cl, v in c.execute(
@@ -184,7 +186,8 @@ def build(c, upd: str) -> int:
         if f.stem not in out:          # 太舊的、休市日誤留的都刪掉
             f.unlink()
     spx = {d: gpx._n(round(v, 2)) for d, v in c.execute("SELECT date, sp500 FROM us_market_index WHERE date >= ? ORDER BY date", (days[0],)) if v}
-    gpx._write(OUT / "index.json", {"upd": upd, "fmt": FMT, "last": days[-1], "stocks": {s: info[s] for s in sorted(keep_ids)}, "spx": spx})
+    gpx._write(OUT / "index.json", {"upd": upd, "fmt": FMT, "last": days[-1], "stocks": {s: info[s] for s in sorted(keep_ids)}, "spx": spx,
+                                     "sector": {s: sect[s] for s in sorted(keep_ids) if s in sect}})
     log(f"  美股股價：{days[0]} ~ {days[-1]}（{len(days)} 天、{len(keep_ids)} 檔，更新 {n} 個檔）")
     return len(days)
 

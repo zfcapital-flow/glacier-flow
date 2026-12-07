@@ -1944,6 +1944,25 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 @media(max-width:900px){.dvgrid{grid-template-columns:1fr}}
 @media(max-width:640px){.dvkpi{grid-template-columns:1fr}.dvk b{font-size:22px}}
 .dpst{font-size:15px;font-weight:700;color:var(--text-mid);margin:2px 0 6px}
+/* 美股產業觀測＋企業基本頁（2026-12-07） */
+#rtdtools .rtmktsw{display:inline-flex;gap:4px;margin-right:6px}#rtdtools [data-rtmkt].on{background:var(--frame,#0C2443);color:#fff;border-color:var(--frame,#0C2443)}
+.rottb .rtpeer.rtpus{cursor:default;border-bottom:0}.rottb .rtpeer.rtpus:hover{color:inherit}
+#uspm{position:fixed;inset:0;z-index:3000;background:rgba(12,36,67,.45);display:flex;justify-content:center;align-items:flex-start;padding:28px 16px;overflow:auto}
+#uspm .uspbox{width:1100px;max-width:100%;background:var(--surface,#fff);border-radius:16px;box-shadow:0 18px 48px rgba(12,36,67,.3);padding:18px 22px 22px;box-sizing:border-box}
+#uspm .usphd{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px}
+#uspm .usptl{flex:1;min-width:240px}#uspm .uspid{font-size:28px;color:var(--navy);margin-right:10px}#uspm .uspnm{font-size:17px;color:var(--text-mid)}
+#uspm .usptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#uspm .usptags span{font-size:13.5px;border-radius:999px;padding:2px 10px;border:1px solid var(--border)}
+#uspm .uspind{background:var(--row-alt);color:var(--navy)}#uspm .uspth{background:#FBF4E6;border-color:#E8D3A6!important;color:#7a6642}#uspm .uspix{background:#155766;border-color:#155766!important;color:#fff}
+#uspm .usppx{display:flex;flex-direction:column;align-items:flex-end}#uspm .usppx span{font-size:13.5px;color:var(--text-dim)}#uspm .usppx b{font-size:28px;color:var(--navy)}#uspm .usppx em{font-style:normal;font-weight:700;font-size:16px}
+#uspm .usppx em.up,#uspm .dvk b.up{color:var(--rise)}#uspm .usppx em.down,#uspm .dvk b.down{color:var(--fall)}
+#uspm .cmpx{border:0;background:none;font-size:20px;cursor:pointer;color:var(--text-dim)}
+#uspm .uspkpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){#uspm .uspkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}#uspm .uspsec{margin-top:14px}#uspm .usprg{display:inline-flex;gap:4px}#uspm .usprg button{font:inherit;font-size:13.5px;border:1px solid var(--border-hover);background:#fff;color:var(--navy);border-radius:999px;padding:2px 10px;cursor:pointer}#uspm .usprg button.on{background:#155766;border-color:#155766;color:#fff}
+#uspm .uspcrd{min-height:22px;font-size:13.5px;color:var(--text-mid);margin:4px 0}#uspm .uspcrd b.up{color:var(--rise)}#uspm .uspcrd b.down{color:var(--fall)}
+#uspm .uspch{width:100%;height:auto;display:block}#uspm .uspch line{stroke-width:1.2}#uspm .uspgl{stroke:var(--border);stroke-dasharray:4 4}#uspm .uspyt,#uspm .uspxt{font-size:14px;fill:var(--text-dim)}
+#uspm .uspm20{fill:none;stroke:#C9A048;stroke-width:2}#uspm .uspm60{fill:none;stroke:#2B5C8A;stroke-width:2}#uspm .uspcur{stroke:var(--navy);stroke-dasharray:3 3}
+#uspm .usplg{display:flex;gap:14px;font-size:13px;color:var(--text-dim)}#uspm .usplg span:before{content:'';display:inline-block;width:16px;height:3px;margin-right:5px;vertical-align:middle;background:#C9A048}#uspm .usplg .m60:before{background:#2B5C8A}
+#uspm .usptb td.up{color:var(--rise);font-weight:700}#uspm .usptb td.down{color:var(--fall);font-weight:700}#uspm .uspeer tr[data-usp]{cursor:pointer}#uspm .uspeer tr[data-usp]:hover td{background:var(--row-alt)}#uspm .uspeer tr.on td{background:#FBF4E6;font-weight:700}
+@media(max-width:640px){#uspm{padding:0}#uspm .uspbox{border-radius:0;padding:14px}#uspm .uspid{font-size:24px}#uspm .usppx{align-items:flex-start}}
 /* 美股版今日訊號（2026-11-04） */
 .ussnav{display:flex;align-items:center;gap:10px;margin:0}.ussnav b{font-size:24px;color:var(--navy);font-weight:800}.ussnav .dnav[disabled]{opacity:.35;cursor:default}
 .ussdt{color:var(--text-dim);font-size:15px}
@@ -5089,6 +5108,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
     DIV_OK = (j.hide || []).indexOf('div') < 0;   // 個股頁配股配息（2026-12-07）：不在名單＝不顯示那一段
     US_OK = (j.hide || []).indexOf('us') < 0;     // 選股專區II 的美股（2026-12-07）：不在名單＝沒有台股／美股切換
     if (US_OK && (view === 'pick' || view === 'pick2') && typeof renderPick === 'function') renderPick();
+    if (US_OK && view === 'rot' && typeof renderRot === 'function') renderRot();   // 產業觀測的台股／美股切換（2026-12-07）
     if (VID_OK && typeof cmpPaint === 'function' && document.getElementById('cmpbox')) cmpPaint();
     KS.forEach(function(k){
       var b = document.querySelector('.tab[data-v="' + k + '"]');
@@ -16375,6 +16395,178 @@ document.addEventListener('click', function(e){
 //  上方「比較區間」可以勾要看哪幾個期間；底色只標強的：子產業優於大盤、公司同時優於所屬子產業和大盤（比較弱的不加底色）。
 //  箭頭展開成分股（點公司開量價型態）；點子產業名稱跳出同業損益基期比較；領先期數欄放在 20日之後（使用者設計稿寫「強勢期間」，對外版不能用「強勢」，改名）。
 // ════════════════════════════════════════════════════════════
+// ── 美股產業觀測＋企業基本頁（2026-12-07 使用者：美股先做產業觀測＋企業基本頁，範圍＝道瓊＋標普 500＋那斯達克 100＋費半；法人買賣不做）──
+// 資料 BUNDLE.usobs（selfbuilt._usobs，網頁版切到美股才下載 USOBS_SRC）：s[代號]＝[開, 高, 低, 收, 量(千股)] 各 252 天；大盤＝標普 500
+// 子產業＝美股資料庫的產業（中文），主產業＝英文 11 大類翻成中文；子產業漲跌＝成分公司漲跌幅的簡單平均
+var ROT_US = (function(){ try { return localStorage.getItem('glacier_rot_mkt') === 'us'; } catch (e) { return false; } })();
+var US_SECO = ['Technology', 'Communication Services', 'Consumer Cyclical', 'Consumer Defensive', 'Healthcare', 'Financial Services', 'Industrials', 'Energy', 'Basic Materials', 'Real Estate', 'Utilities'];
+var US_SECN = {'Technology': '科技', 'Communication Services': '通訊服務', 'Consumer Cyclical': '非必需消費', 'Consumer Defensive': '必需消費', 'Healthcare': '醫療保健',
+  'Financial Services': '金融', 'Industrials': '工業', 'Energy': '能源', 'Basic Materials': '原物料', 'Real Estate': '不動產', 'Utilities': '公用事業'};
+var US_IXN = [['d', '道瓊'], ['s', '標普 500'], ['n', '那斯達克 100'], ['x', '費半']];
+function usHas(){
+  if (window.parent !== window || /embed/.test(location.hostname)) return false;
+  return typeof US_OK !== 'undefined' && !!US_OK && (!!BUNDLE.usobs || !!window.USOBS_SRC);
+}
+function usOn(){ return ROT_US && usHas(); }
+function usLoad(cb){
+  if (BUNDLE.usobs) return true;
+  if (!window.USOBS_SRC) return false;
+  (window.__usobsQ = window.__usobsQ || []).push(cb);
+  if (!window.__usobsLoading){
+    window.__usobsLoading = true;
+    window.__usobsDone = function(){ var q = window.__usobsQ || []; window.__usobsQ = []; q.forEach(function(f){ try { f(); } catch (e) {} }); };
+    var s = document.createElement('script'); s.src = window.USOBS_SRC; document.head.appendChild(s);
+  }
+  return false;
+}
+// 美股資料日：頁首停在最新一天＝美股最新一天；看歷史日期＝那一天（含）以前最近的美股交易日
+function usIdx(){
+  var d = BUNDLE.usobs.d, i = d.length - 1, ds = BUNDLE.dates || [];
+  if (curDate && curDate !== ds[ds.length - 1]) while (i > 0 && d[i] > curDate) i--;
+  return i;
+}
+function usBack(c, j){ while (j >= 0 && c[j] == null) j--; return j >= 0 ? c[j] : null; }
+function usRet(c, i, n){
+  if (c[i] == null || i - n < 0) return null;
+  var p = usBack(c, i - n);
+  return p ? (c[i] / p - 1) * 100 : null;
+}
+function usYtd(c, i){
+  var d = BUNDLE.usobs.d, y = d[i].slice(0, 4), j = i;
+  while (j >= 0 && d[j].slice(0, 4) === y) j--;
+  if (j < 0 || c[i] == null) return null;
+  var p = usBack(c, j);
+  return p ? (c[i] / p - 1) * 100 : null;
+}
+function usStkRow(id, i){
+  var U = BUNDLE.usobs, c = U.s[id][3];
+  return {id: id, us: 1, name: U.nm[id] || id, c1: usRet(c, i, 1), c5: usRet(c, i, 5), c10: usRet(c, i, 10), c20: usRet(c, i, 20)};
+}
+function usAvg(st, k){ var v = st.map(function(s){ return s[k]; }).filter(function(x){ return x != null; }); return v.length ? v.reduce(function(a, b){ return a + b; }, 0) / v.length : null; }
+function rotRowsUS(){
+  var U = BUNDLE.usobs, i = usIdx(), M = rotM(), by = {};
+  Object.keys(U.s).forEach(function(id){ var g = U.ind[id] || '其他'; (by[g] = by[g] || []).push(usStkRow(id, i)); });
+  return Object.keys(by).map(function(g){
+    var st = by[g], cnt = {};
+    st.forEach(function(s){ var k = U.sec[s.id] || ''; cnt[k] = (cnt[k] || 0) + 1; });
+    var top = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; })[0], oi = US_SECO.indexOf(top);   // 主產業＝這個子產業裡最多檔的那一類
+    return rotWin({name: g, z: {stocks: st}, gi: oi < 0 ? 99 : oi + 1, gn: oi < 0 ? '其他' : ('0' + (oi + 1)).slice(-2) + ' ' + US_SECN[top],
+      c1: usAvg(st, 'c1'), c5: usAvg(st, 'c5'), c10: usAvg(st, 'c10'), c20: usAvg(st, 'c20'), n: st.length}, M);
+  });
+}
+function rotMUS(){ var x = BUNDLE.usobs.spx, i = usIdx(); return {c1: usRet(x, i, 1), c5: usRet(x, i, 5), c10: usRet(x, i, 10), c20: usRet(x, i, 20)}; }
+function usMD(d){ return d ? (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : ''; }
+
+// ── 美股企業基本頁 ──
+var USP = {id: null, n: 120};
+function uspOpen(id){ if (!BUNDLE.usobs || !BUNDLE.usobs.s[id]) return; USP.id = id; uspPaint(); var b = document.querySelector('#uspm .uspbox'); if (b) b.scrollTop = 0; }
+function uspClose(){ USP.id = null; var m = document.getElementById('uspm'); if (m) m.remove(); var pm = document.getElementById('pmodal'); document.body.style.overflow = pm && pm.innerHTML ? 'hidden' : ''; }
+function uspAmt(v){ return v == null ? '—' : v >= 1e8 ? (v / 1e8).toFixed(1) + ' 億美元' : (v / 1e6).toFixed(0) + ' 百萬美元'; }
+function uspPx(v){ return v == null ? '—' : (+v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function uspPaint(){
+  var U = BUNDLE.usobs, id = USP.id;
+  if (!U || !U.s[id]) return;
+  var m = document.getElementById('uspm');
+  if (!m){ m = document.createElement('div'); m.id = 'uspm'; document.body.appendChild(m); }
+  document.body.style.overflow = 'hidden';
+  var i = usIdx(), S = U.s[id], c = S[3], d = U.d, ind = U.ind[id] || '', sec = US_SECN[U.sec[id]] || '';
+  var r1 = usRet(c, i, 1), a = Math.max(0, i - 251), hi = null, lo = null, hd = '', ld = '';
+  for (var k = a; k <= i; k++){
+    if (S[1][k] != null && (hi == null || S[1][k] > hi)){ hi = S[1][k]; hd = d[k]; }
+    if (S[2][k] != null && (lo == null || S[2][k] < lo)){ lo = S[2][k]; ld = d[k]; }
+  }
+  var amt = [], peers = Object.keys(U.s).filter(function(x){ return (U.ind[x] || '其他') === (ind || '其他'); });
+  for (k = Math.max(0, i - 19); k <= i; k++) if (c[k] != null) amt.push(c[k] * (S[4][k] || 0) * 1000);
+  var amt20 = amt.length ? amt.reduce(function(x, y){ return x + y; }, 0) / amt.length : null;
+  var tags = US_IXN.filter(function(x){ return (U.mb[id] || '').indexOf(x[0]) >= 0; }).map(function(x){ return '<span class="uspix">' + x[1] + '</span>'; }).join('');
+  var kc = function(k1, v, sub, cl){ return '<div class="dvk"><div class="dvkl">' + k1 + '</div><b' + (cl ? ' class="' + cl + '"' : '') + '>' + v + '</b><div class="dvks">' + sub + '</div></div>'; };
+  var ytd = usYtd(c, i);
+  // 漲跌幅：本股、所屬子產業平均、標普 500
+  var P = [['當日', 1], ['5日', 5], ['20日', 20], ['60日', 60], ['120日', 120], ['年初至今', 'y'], ['一年', 251]];
+  var rv = function(arr, p){ return p === 'y' ? usYtd(arr, i) : usRet(arr, i, p); };
+  var pv = function(p){ return usAvg(peers.map(function(x){ var o = {}; o.v = rv(U.s[x][3], p); return o; }), 'v'); };
+  var row = function(lab, f){ return '<tr><td class="l">' + lab + '</td>' + P.map(function(p){ var v = f(p[1]); return '<td class="' + cls(v) + '">' + (v == null ? '—' : num(v, 2) + '%') + '</td>'; }).join('') + '</tr>'; };
+  var rtb = '<table class="pbr pctb usptb"><thead><tr><th class="l"></th>' + P.map(function(p){ return '<th>' + p[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    row('<b>' + esc(id) + '</b>', function(p){ return rv(c, p); }) + row('子產業平均（' + peers.length + ' 檔）', pv) + row('標普 500', function(p){ return rv(U.spx, p); }) + '</tbody></table>';
+  // 同子產業公司
+  var pr = peers.map(function(x){ var cc = U.s[x][3]; return {id: x, nm: U.nm[x] || x, c: cc[i], r1: usRet(cc, i, 1), r5: usRet(cc, i, 5), r20: usRet(cc, i, 20), ry: usYtd(cc, i)}; })
+    .sort(function(x, y){ return (y.r20 == null ? -1e9 : y.r20) - (x.r20 == null ? -1e9 : x.r20); });
+  var pc = function(v){ return '<td class="' + cls(v) + '">' + (v == null ? '—' : num(v, 2) + '%') + '</td>'; };
+  var ptb = '<table class="pbr pctb usptb uspeer"><thead><tr><th class="l">代號</th><th class="l">公司</th><th>收盤</th><th>當日</th><th>5日</th><th>20日</th><th>年初至今</th></tr></thead><tbody>' +
+    pr.map(function(x){ return '<tr' + (x.id === id ? ' class="on"' : ' data-usp="' + esc(x.id) + '"') + '><td class="l"><b>' + esc(x.id) + '</b></td><td class="l">' + esc(x.nm) + '</td><td>' + uspPx(x.c) + '</td>' + pc(x.r1) + pc(x.r5) + pc(x.r20) + pc(x.ry) + '</tr>'; }).join('') + '</tbody></table>';
+  var rg = [[60, '3 個月'], [120, '6 個月'], [250, '1 年']].map(function(o){ return '<button class="' + (USP.n === o[0] ? 'on' : '') + '" data-uspn="' + o[0] + '">' + o[1] + '</button>'; }).join('');
+  m.innerHTML = '<div class="uspbox"><div class="usphd"><div class="usptl"><b class="uspid">' + esc(id) + '</b><span class="uspnm">' + esc(U.nm[id] || '') + '</span>' +
+      '<div class="usptags"><span class="uspind">' + esc(ind || '未分類') + (sec ? '・' + esc(sec) : '') + '</span>' + (U.th[id] ? '<span class="uspth">藏鋒主題 ' + esc(U.th[id]) + '</span>' : '') + tags + '</div></div>' +
+      '<div class="usppx"><span>收盤（' + d[i].replace(/-/g, '/') + '）</span><b>' + uspPx(c[i]) + '</b><em class="' + cls(r1) + '">' + (r1 == null ? '' : num(r1, 2) + '%') + '</em></div>' +
+      '<button class="cmpx" data-uspx="1" title="關閉">✕</button></div>' +
+    '<div class="dvkpi uspkpi">' + kc('年初至今', ytd == null ? '—' : num(ytd, 2) + '%', '標普 500 ' + (usYtd(U.spx, i) == null ? '—' : num(usYtd(U.spx, i), 2) + '%'), ytd == null ? '' : ytd >= 0 ? 'up' : 'down') +
+      kc('一年最高', uspPx(hi), usMD(hd) + '・距最高 ' + (hi && c[i] ? num((c[i] / hi - 1) * 100, 1) + '%' : '—')) +
+      kc('一年最低', uspPx(lo), usMD(ld) + '・距最低 ' + (lo && c[i] ? num((c[i] / lo - 1) * 100, 1) + '%' : '—')) +
+      kc('20 日平均成交金額', uspAmt(amt20), '收盤 × 成交量') + '</div>' +
+    '<div class="psec uspsec"><div class="psech"><b class="fnt"><i class="fnico"></i>股價走勢</b><span class="usprg">' + rg + '</span></div><div class="uspcrd" id="uspcrd"></div>' + uspChart(S, i, USP.n) + '</div>' +
+    '<div class="psec uspsec"><div class="psech"><b class="fnt"><i class="fnico"></i>漲跌幅比較</b></div><div class="dvtw">' + rtb + '</div></div>' +
+    '<div class="psec uspsec"><div class="psech"><b class="fnt"><i class="fnico"></i>同子產業公司</b><span>' + esc(ind || '未分類') + '・' + peers.length + ' 檔（依 20 日漲跌排序）</span></div><div class="dvtw">' + ptb + '</div></div>' +
+    '</div>';
+}
+// K 線：最近 n 天，含 20／60 日均線、成交量；滑鼠移上去看那一天的開高低收
+function uspChart(S, i, n){
+  var a = Math.max(0, i - n + 1), N = i - a + 1, W = 1000, H = 300, VT = 318, VH = 70, o = S[0], h = S[1], l = S[2], c = S[3], v = S[4], d = BUNDLE.usobs.d;
+  var hi = -Infinity, lo = Infinity, vm = 0, k;
+  var ma = function(j, p){ if (j - p + 1 < 0) return null; var s = 0, q = 0; for (var t = j - p + 1; t <= j; t++) if (c[t] != null){ s += c[t]; q++; } return q >= p * 0.8 ? s / q : null; };
+  for (k = a; k <= i; k++){
+    if (c[k] == null) continue;
+    hi = Math.max(hi, h[k], ma(k, 20) || -Infinity, ma(k, 60) || -Infinity); lo = Math.min(lo, l[k], ma(k, 20) || Infinity, ma(k, 60) || Infinity); vm = Math.max(vm, v[k] || 0);
+  }
+  if (!isFinite(hi)) return '';
+  var pad = (hi - lo) * 0.06 || 1; hi += pad; lo -= pad;
+  var bw = W / N, X = function(j){ return (j - a + 0.5) * bw; }, Y = function(p){ return (hi - p) / (hi - lo) * H; };
+  var g = '', bwid = Math.max(1, bw * 0.62);
+  for (var t = 0; t <= 4; t++){ var pv = lo + (hi - lo) * t / 4, yy = Y(pv).toFixed(1); g += '<line class="uspgl" x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '"/><text class="uspyt" x="' + (W + 6) + '" y="' + (+yy + 4) + '">' + pv.toFixed(pv >= 100 ? 0 : 2) + '</text>'; }
+  var lastM = '';
+  for (k = a; k <= i; k++){
+    if (d[k].slice(0, 7) !== lastM){ if (lastM) g += '<text class="uspxt" x="' + X(k).toFixed(1) + '" y="' + (VT + VH + 18) + '">' + (d[k].slice(5, 7) === '01' ? d[k].slice(0, 4) : +d[k].slice(5, 7) + '月') + '</text>'; lastM = d[k].slice(0, 7); }
+    if (c[k] == null) continue;
+    var up = c[k] >= o[k], col = up ? 'var(--rise)' : 'var(--fall)', x = X(k).toFixed(1);
+    g += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(h[k]).toFixed(1) + '" y2="' + Y(l[k]).toFixed(1) + '" style="stroke:' + col + '"/>' +
+      '<rect x="' + (X(k) - bwid / 2).toFixed(1) + '" y="' + Y(Math.max(o[k], c[k])).toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="' + Math.max(1, Math.abs(Y(o[k]) - Y(c[k]))).toFixed(1) + '" style="fill:' + col + '"/>' +
+      '<rect x="' + (X(k) - bwid / 2).toFixed(1) + '" y="' + (VT + VH - (vm ? (v[k] || 0) / vm * VH : 0)).toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="' + (vm ? (v[k] || 0) / vm * VH : 0).toFixed(1) + '" style="fill:' + col + ';opacity:.45"/>';
+  }
+  var line = function(p, cl){ var pts = []; for (var j = a; j <= i; j++){ var q = ma(j, p); if (q != null) pts.push(X(j).toFixed(1) + ',' + Y(q).toFixed(1)); } return pts.length > 1 ? '<polyline class="' + cl + '" points="' + pts.join(' ') + '"/>' : ''; };
+  window._uspC = {a: a, i: i, N: N, W: W};
+  return '<div class="uspchw"><div class="usplg"><span class="m20">20 日均線</span><span class="m60">60 日均線</span></div>' +
+    '<svg class="uspch" viewBox="0 -14 ' + (W + 64) + ' ' + (VT + VH + 40) + '" onmousemove="window._uspHover && _uspHover(event, this)" onmouseleave="window._uspHover && _uspHover(null, this)">' +
+    g + line(20, 'uspm20') + line(60, 'uspm60') + '<line id="uspcur" class="uspcur" x1="-9" x2="-9" y1="0" y2="' + (VT + VH) + '"/></svg></div>';
+}
+window._uspHover = function(ev, el){
+  var C = window._uspC, rd = document.getElementById('uspcrd'), cur = document.getElementById('uspcur'), U = BUNDLE.usobs;
+  if (!C || !rd || !U || !USP.id) return;
+  if (!ev){ rd.innerHTML = ''; if (cur){ cur.setAttribute('x1', -9); cur.setAttribute('x2', -9); } return; }
+  var b = el.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * (C.W + 64), k = Math.max(C.a, Math.min(C.i, C.a + Math.floor(sx / (C.W / C.N))));
+  var S = U.s[USP.id];
+  if (S[3][k] == null) return;
+  var cx = ((k - C.a + 0.5) * C.W / C.N).toFixed(1);
+  if (cur){ cur.setAttribute('x1', cx); cur.setAttribute('x2', cx); }
+  var r = usRet(S[3], k, 1);
+  rd.innerHTML = '<b>' + U.d[k].replace(/-/g, '/') + '</b>　開 <b>' + uspPx(S[0][k]) + '</b>　高 <b>' + uspPx(S[1][k]) + '</b>　低 <b>' + uspPx(S[2][k]) + '</b>　收 <b>' + uspPx(S[3][k]) + '</b>' +
+    (r == null ? '' : '　<b class="' + cls(r) + '">' + num(r, 2) + '%</b>') + '　量 <b>' + Math.round(S[4][k] || 0).toLocaleString('en-US') + '</b> 千股';
+};
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var mk = t.closest('#rtdtools [data-rtmkt]');
+  if (mk && view === 'rot'){
+    ROT_US = mk.getAttribute('data-rtmkt') === 'us';
+    try { localStorage.setItem('glacier_rot_mkt', ROT_US ? 'us' : 'tw'); } catch (er) {}
+    ROT.open = {}; ROT.g = ''; ROT.f = -1; renderRot(); return;
+  }
+  if (!document.getElementById('uspm') || !t.closest('#uspm')) return;
+  if (t.id === 'uspm' || t.closest('[data-uspx]')){ uspClose(); return; }
+  var nb = t.closest('[data-uspn]');
+  if (nb){ USP.n = +nb.getAttribute('data-uspn'); uspPaint(); return; }
+  var pr = t.closest('[data-usp]');
+  if (pr){ uspOpen(pr.getAttribute('data-usp')); return; }
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('uspm')){ e.preventDefault(); e.stopPropagation(); uspClose(); } }, true);
 var ROT = {k: 'w', d: -1, open: {}, sel: {}, ss: {}, f: -1, g: ''};   // sel／ss：勾選要比較的子產業／公司；f：領先期數篩選（-1＝全部）；g：大產業（''＝全部）
 var ROT_COLS = [['c1', '當日'], ['c5', '5日'], ['c10', '10日'], ['c20', '20日']];
 var ROT_FOPEN = false;   // 領先期數的篩選選單開著
@@ -16459,7 +16651,7 @@ function rotMkt(n){
   var a = (BUNDLE.days[curDate] || {}).market_idx, b = (BUNDLE.days[ds[i - n]] || {}).market_idx;
   return a && b ? (a / b - 1) * 100 : null;
 }
-function rotM(){ return {c1: rotMkt(1), c5: rotMkt(5), c10: rotMkt(10), c20: rotMkt(20)}; }
+function rotM(){ if (usOn() && BUNDLE.usobs) return rotMUS(); return {c1: rotMkt(1), c5: rotMkt(5), c10: rotMkt(10), c20: rotMkt(20)}; }
 // 領先期數：勾選的比較區間裡，子產業比大盤強幾期；w＝強的期數、wn＝比得出來的期數
 function rotWin(r, B){
   r.w = 0; r.wn = 0;
@@ -16482,6 +16674,7 @@ function rotWinStk(s, sec, M){
 }
 function rotWTd(r, stk){ return r.wn ? '<td class="rtwc"><span class="rtw rtw' + r.w + (stk ? ' rtwk' : '') + '">' + r.w + '/' + r.wn + '</span></td>' : '<td class="zero rtwc">—</td>'; }
 function rotStk(x){
+  if (x.us) return {id: x.id, name: x.name, c1: x.c1, c5: x.c5, c10: x.c10, c20: x.c20};
   var c5 = x.c5 != null ? x.c5 : rkPx(x.id, 5);
   return {id: x.id, name: x.name || stockName(x.id), c1: x.chg, c5: c5, c10: rkPx(x.id, 10), c20: rkPx(x.id, 20)};
 }
@@ -16491,6 +16684,7 @@ function rotGrp(g){
   return i >= 0 ? [i + 1, ('0' + (i + 1)).slice(-2) + ' ' + g.slice(1).trim()] : [99, '其他'];   // 2026-11-30 使用者：沒歸到 01～13 的（電機機械、食品工業…）併成一個「其他」
 }
 function rotRows(){
+  if (usOn() && BUNDLE.usobs) return rotRowsUS();
   var M = rotM();
   return (D.sectors || []).filter(function(z){ return z.stocks && z.stocks.length; }).map(function(z){
     var G = rotGrp(z.group);
@@ -16523,6 +16717,8 @@ function rotPc(v, m, m2, tip){
 function renderRot(){
   var host = document.getElementById('view');
   if (ROT_OK !== true){ host.innerHTML = ''; return; }
+  var US = usOn();
+  if (US && !BUNDLE.usobs){ rotTools(); host.innerHTML = '<div class="empty">美股資料載入中…</div>'; usLoad(function(){ if (view === 'rot') renderRot(); }); return; }
   var cols = rotCols(), P = rotPerSel(), nP = cols.length;
   if (ROT_COLS.some(function(c){ return c[0] === ROT.k; }) && P.indexOf(ROT.k) < 0){ ROT.k = cols[0][0]; ROT.d = -1; }   // 排序中的區間被取消勾選 → 改用第一個勾的
   if (ROT.f > nP) ROT.f = -1;
@@ -16531,7 +16727,7 @@ function renderRot(){
   rows = rows.filter(function(r){ return ST.indexOf(r.name) >= 0; }).concat(rows.filter(function(r){ return ST.indexOf(r.name) < 0; }));   // 加星號的子產業置頂（星號之間照目前的排序）
   var nSel = Object.keys(ROT.sel).length + Object.keys(ROT.ss).length;
   // 大盤列（2026-11-30 使用者更正：鎖定在表格最上面，排序不把大盤列入）→ 放在表頭第二列，捲動時跟欄名一起固定
-  var mkRow = '<tr class="rtmkt"><td class="l"><b>大盤</b><span class="rtsid">加權指數</span></td><td></td>' +
+  var mkRow = '<tr class="rtmkt"><td class="l"><b>大盤</b><span class="rtsid">' + (US ? '標普 500・美股 ' + usMD(BUNDLE.usobs.d[usIdx()]) : '加權指數') + '</span></td><td></td>' +
     ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(M[c[0]], null) : '<td class="rtoffc"></td>'; }).join('') + '<td></td></tr>';
   var th = function(k, lab, l, tip){
     var on = ROT.k === k;
@@ -16566,16 +16762,16 @@ function renderRot(){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
       return on ? th(c[0], ck + c[1]) : '<th class="rtoff">' + ck + c[1] + '</th>';
     }).join('') +
-    '<th class="rtcmph">' + rotCmpHTML() + '</th></tr>' + mkRow + '</thead><tbody>';
+    '<th class="rtcmph">' + (US ? '' : rotCmpHTML()) + '</th></tr>' + mkRow + '</thead><tbody>';
   rows.forEach(function(r){
     var op = !!ROT.open[r.name];
     // 2026-12-01 使用者：展開的子產業列鎖在上方，但捲過那一組就要放開（不然一路蓋住下面、好幾組疊在一起）→ 展開的那一組自己一個 tbody，固定範圍只到這一組
     if (op) h += '</tbody><tbody class="rtgrp">';
     h += '<tr class="rtsec' + (op ? ' rtop' : '') + '"><td class="l rtnm"><button class="rtarr" data-rtx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
-      '<span class="rtpeer" data-rtp="' + esc(r.name) + '">' + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
+      (US ? '<span class="rtpeer rtpus">' : '<span class="rtpeer" data-rtp="' + esc(r.name) + '">') + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
       (ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + '</td>' + rotWTd(r) +
       ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(r[c[0]], M[c[0]], undefined, '優於同期間大盤') : '<td class="rtoffc"></td>'; }).join('') +
-      '<td class="rtck"><input type="checkbox" data-rtsel="' + esc(r.name) + '"' + (ROT.sel[r.name] ? ' checked' : '') + '></td></tr>';
+      (US ? '<td></td>' : '<td class="rtck"><input type="checkbox" data-rtsel="' + esc(r.name) + '"' + (ROT.sel[r.name] ? ' checked' : '') + '></td>') + '</tr>';
     if (op){
       var byN = ROT.k === 'name' || ROT.k === 'n';
       // 2026-11-30 使用者：展開後的公司預設領先期數 4/4 在最上面 → 先依領先期數由高到低，期數一樣再照目前選的欄位排
@@ -16586,10 +16782,10 @@ function renderRot(){
       rotSort(r.z.stocks.map(function(x){ return rotWinStk(rotStk(x), r, M); }), sk, sd).sort(function(a, b){ return (b.w || 0) - (a.w || 0); }).forEach(function(s, si){
         h += '<tr class="rtstk" data-rtsid="' + esc(s.id) + '"><td class="l"><span class="rtsnm">' + esc(s.name) + '</span><span class="rtsid">' + esc(s.id) + '</span>' + rotExTag(s.id) +
           // 2026-11-30 使用者：子產業是圖釘（置頂）、個股是星星（加入自選）
-          rotFavStar(s.id) + '</td>' + rotWTd(s, 1) +
+          (US ? '' : rotFavStar(s.id)) + '</td>' + rotWTd(s, 1) +
           ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(s[c[0]], r[c[0]], M[c[0]], '優於所屬子產業，也優於大盤') : '<td class="rtoffc"></td>'; }).join('') +
-          '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '>' +
-          (si === 0 ? '<button type="button" class="rtssall" data-rtssall="' + esc(r.name) + '" data-on="' + (allOn ? 1 : 0) + '" title="' + (allOn ? '取消勾選這個子產業的公司' : '這個子產業的公司全部勾進比較') + '">全選</button>' : '') + '</td></tr>';
+          (US ? '<td>' : '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '>') +
+          (si === 0 && !US ? '<button type="button" class="rtssall" data-rtssall="' + esc(r.name) + '" data-on="' + (allOn ? 1 : 0) + '" title="' + (allOn ? '取消勾選這個子產業的公司' : '這個子產業的公司全部勾進比較') + '">全選</button>' : '') + '</td></tr>';
       });
       h += '</tbody><tbody>';
     }
@@ -16646,7 +16842,8 @@ function rotTools(){
   if (!x && u){ x = document.createElement('span'); x.id = 'rtdtools'; u.parentNode.insertBefore(x, u.nextSibling); }
   if (!x) return;
   // 2026-12-01 使用者：「ⓘ 說明」從表頭搬到「全部收合」旁邊
-  x.innerHTML = '<button class="rtbtn" data-rtall="1">全部展開</button><button class="rtbtn" data-rtall="0">全部收合</button>' +
+  x.innerHTML = (usHas() ? '<span class="rtmktsw"><button class="rtbtn' + (ROT_US ? '' : ' on') + '" data-rtmkt="tw">台股</button><button class="rtbtn' + (ROT_US ? ' on' : '') + '" data-rtmkt="us">美股</button></span>' : '') +
+    '<button class="rtbtn" data-rtall="1">全部展開</button><button class="rtbtn" data-rtall="0">全部收合</button>' +
     '<button class="rtbtn rthelpb' + (ROT_HELP ? ' on' : '') + '" data-rthelp="1" title="領先期數怎麼算">ⓘ 說明</button>';
   x.style.display = '';
 }
@@ -16853,7 +17050,7 @@ document.addEventListener('click', function(e){
   var pr = t.closest('[data-rtpid]');
   if (pr){ var pid = pr.getAttribute('data-rtpid'); rotPeerClose(); PANEL.open(pid); return; }
   var al0 = t.closest('#rtdtools [data-rtall]');
-  if (al0 && view === 'rot'){ ROT.open = {}; if (al0.getAttribute('data-rtall') === '1') (D.sectors || []).forEach(function(z){ ROT.open[z.name] = 1; }); renderRot(); return; }
+  if (al0 && view === 'rot'){ ROT.open = {}; if (al0.getAttribute('data-rtall') === '1') rotRows().forEach(function(z){ ROT.open[z.name] = 1; }); renderRot(); return; }
   if (view === 'rot' && t.closest('#rtdtools [data-rthelp]')){
     ROT_HELP = !ROT_HELP;
     try { localStorage.setItem('glacier_rot_help', ROT_HELP ? '1' : '0'); } catch (er) {}
@@ -16886,11 +17083,11 @@ document.addEventListener('click', function(e){
   if (fvb){ rotFavOpen(fvb); return; }
   // 2026-11-30 使用者：個股列點哪裡（含空白處）都是開個股頁；收合改成點表格外面的空白處
   var sid = t.closest('[data-rtsid]');
-  if (sid){ PANEL.open(sid.getAttribute('data-rtsid'), '量價型態'); return; }   // 2026-11-30 使用者：點公司直接看量價（股價圖）
+  if (sid){ if (usOn()) uspOpen(sid.getAttribute('data-rtsid')); else PANEL.open(sid.getAttribute('data-rtsid'), '量價型態'); return; }   // 2026-11-30 使用者：點公司直接看量價（股價圖）
   var x = t.closest('[data-rtx]');
   if (x){ var nm = x.getAttribute('data-rtx'); if (ROT.open[nm]) delete ROT.open[nm]; else ROT.open[nm] = 1; renderRot(); return; }
   var al = t.closest('[data-rtall]');
-  if (al){ ROT.open = {}; if (al.getAttribute('data-rtall') === '1') (D.sectors || []).forEach(function(z){ ROT.open[z.name] = 1; }); renderRot(); return; }
+  if (al){ ROT.open = {}; if (al.getAttribute('data-rtall') === '1') rotRows().forEach(function(z){ ROT.open[z.name] = 1; }); renderRot(); return; }
   var p = t.closest('[data-rtp]');
   if (p){ rotPeerOpen(p.getAttribute('data-rtp')); return; }
   // 2026-11-30 使用者：點子產業列箭頭以外的地方也能展開／收合（名稱＝同業損益、圖釘、勾選框照舊）
@@ -17001,7 +17198,8 @@ document.addEventListener('mouseover', function(e){
 document.addEventListener('click', function(e){
   if (view !== 'rot' || !Object.keys(ROT.open).length) return;
   var t = e.target;
-  if (!t || !t.closest || t.closest('.rottb, .rthelpcards, a, button, input, select, label, textarea, [onclick], [data-rtall], #tabs, #pmodal, #rtpmodal, .kwsug, .sgbox, .kdd, .rtfm, [role=dialog]')) return;
+  if (t && !document.documentElement.contains(t)) return;   // 點完就被重畫掉的元素（例如美股個股頁裡的同業列）不算點空白處
+  if (!t || !t.closest || t.closest('.rottb, .rthelpcards, a, button, input, select, label, textarea, [onclick], [data-rtall], #tabs, #pmodal, #rtpmodal, #uspm, .kwsug, .sgbox, .kdd, .rtfm, [role=dialog]')) return;
   var pm = document.getElementById('pmodal');
   if (document.getElementById('rtpmodal') || (pm && pm.children.length)) return;   // 同業表或個股頁開著時不動
   if (String(getSelection ? getSelection() : '')) return;

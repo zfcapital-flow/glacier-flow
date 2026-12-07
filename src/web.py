@@ -172,6 +172,7 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     branch = core.pop("branch", None)
     tech = core.pop("tech", None)                # 選股專區技術面（2026-11-10）：幾 MB，打開技術面才下載，不放同步清單
     ustech = core.pop("ustech", None)            # 指標篩選「美股」（2026-12-03）：約 20 MB，切到美股才下載
+    usobs = core.pop("usobs", None)              # 美股產業觀測＋企業基本頁（2026-12-07）：幾 MB，切到美股才下載
     # core 先建立 BUNDLE，之後每支日檔往裡面塞一天。順序由 index.html 保證。
     for stem, expr in (("core", "var BUNDLE=" + dump(core) + ";BUNDLE.days={};BUNDLE.tdcc={};\n"),
                        ("tdcc", "BUNDLE.tdcc=" + dump(tdcc) + ";\n"),
@@ -202,6 +203,9 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
             nm, n = _hashed(d_dir, "ustech%d" % j, head + "Object.assign(BUNDLE.ustech.s," + dump({k: us_s[k] for k in ck}) + ")" + tail + "\n")
             us_names.append(nm)
             sizes["ustech"] += n
+    usobs_name = None
+    if usobs:
+        usobs_name, sizes["usobs"] = _hashed(d_dir, "usobs", "BUNDLE.usobs=" + dump(usobs) + ";if(window.__usobsDone)window.__usobsDone();\n")
     br_name = None
     if branch:
         br_name, sizes["branch"] = _hashed(d_dir, "branch", "BUNDLE.branch=" + dump(branch) + ";if(window.__brDone)window.__brDone();\n")
@@ -250,6 +254,8 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
                  '<script>window.FIN_SRC="%s/%s";</script>' % (data_url, fin_name)]
     if tech_name:
         tags.append('<script>window.TECH_SRC="%s/%s";</script>' % (data_url, tech_name))
+    if usobs_name:
+        tags.append('<script>window.USOBS_SRC="%s/%s";</script>' % (data_url, usobs_name))
     if us_names:
         tags.append('<script>window.USTECH_SRC=%s;</script>' % json.dumps(["%s/%s" % (data_url, x) for x in us_names]))
     if old_files:
