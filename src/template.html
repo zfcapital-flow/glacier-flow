@@ -5072,8 +5072,10 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   // 2026-11-30 使用者：產業輪動暫時只給指定帳號（me.js 回的 hide 有 'rot' 就藏）；問不到名單時產業輪動一律藏起來，選股專區II照舊顯示
   var KS = ['pick2', 'rot'];
   KS.forEach(function(k){ var b = document.querySelector('.tab[data-v="' + k + '"]'); if (b) b.style.display = 'none'; });
-  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['rot', 'vid']}; }).catch(function(){ return {hide: ['rot', 'vid']}; }).then(function(j){
+  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['rot', 'vid', 'us']}; }).catch(function(){ return {hide: ['rot', 'vid', 'us']}; }).then(function(j){
     VID_OK = (j.hide || []).indexOf('vid') < 0;   // 比較圖錄影（2026-12-07）：不在名單＝不顯示按鈕
+    US_OK = (j.hide || []).indexOf('us') < 0;     // 選股專區II 的美股（2026-12-07）：不在名單＝沒有台股／美股切換
+    if (US_OK && (view === 'pick' || view === 'pick2') && typeof renderPick === 'function') renderPick();
     if (VID_OK && typeof cmpPaint === 'function' && document.getElementById('cmpbox')) cmpPaint();
     KS.forEach(function(k){
       var b = document.querySelector('.tab[data-v="' + k + '"]');
@@ -15159,8 +15161,10 @@ var ZP_TI = null;
 var ZP_US = false;
 var ZP_MKT = (function(){ try { return localStorage.getItem('glacier_zp_mkt') === 'us' ? 'us' : 'tw'; } catch (e) { return 'tw'; } })();
 // 2026-12-03 使用者：美股先只開在會員版，官網內嵌的（被嵌在別的網頁裡、或嵌入用網址）暫時不顯示
+// 2026-12-07 使用者：美股先只給三個帳號（GitHub 變數 US_SHOW，見 functions/internal/api/me.js）；線上問過 /internal/api/me 才打開，本機預覽一律打開
+var US_OK = !(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 function zpHasUS(){
-  if (window.parent !== window || /embed/.test(location.hostname)) return false;
+  if (!US_OK || window.parent !== window || /embed/.test(location.hostname)) return false;
   return !!(BUNDLE.ustech && BUNDLE.ustech.d) || !!window.USTECH_SRC;
 }
 function zpTech(){
