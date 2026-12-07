@@ -3286,7 +3286,18 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 .pkhome:hover{background:var(--navy);color:#fff}
 .pkfull{bottom:32px}
 /* 量那張圖（2026-11-03：價、量各自一條右軸），緊接在 K 線下面，中間一條分隔線 */
-.pkvolbox{width:100%;position:relative;border-top:3px solid rgba(12,36,67,.55);padding-top:8px;box-sizing:content-box}   /* 2026-11-04 使用者：價量分隔線粗一點；11-06 量軸最上面的數字被線吃到 → 線下留 8px */
+.pkvolbox{width:100%;position:relative}
+/* 量價型態優化（2026-12-07 使用者）：分隔線可上下拖、K 線圖十字游標、價格軸上下箭頭、時間軸左右箭頭、成交量復原、標題後的全螢幕圖示 */
+.pkdrag{height:11px;position:relative;cursor:row-resize;touch-action:none}
+.pkdrag::before{content:"";position:absolute;left:0;right:0;top:3px;height:3px;border-radius:2px;background:rgba(12,36,67,.55)}
+.pkdrag:hover::before,.pkdrag.on::before{background:#B8862F;height:5px;top:2px}
+.pkbox canvas,.pkvolbox canvas{cursor:crosshair!important}
+.pkbox.pkax canvas,.pkvolbox.pkax canvas,.pkbox[data-hc="ns"] canvas{cursor:ns-resize!important}
+.pkvolbox.pktx canvas{cursor:ew-resize!important}
+.pkbox[data-hc="p"] canvas{cursor:pointer!important}
+.pkvrst{bottom:32px}
+.pkfsb{display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;margin-left:8px;padding:0;vertical-align:-5px;border:1px solid rgba(255,255,255,.55);border-radius:6px;background:transparent;color:#fff;cursor:pointer}
+.pkfsb:hover{background:rgba(255,255,255,.18);border-color:#fff}   /* 2026-11-04 使用者：價量分隔線粗一點；11-06 量軸最上面的數字被線吃到 → 線下留 8px */
 .pkvleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 4px 2px;font-size:15px;color:var(--text)}
 .pkvleg .hbox{margin:0 0 0 auto;text-align:right}.pkvleg .hbox[open]{flex-basis:100%}.pkvleg .hbox ul{text-align:left}   /* 說明靠右、跟色帶圖例同一排（2026-11-06） */
 .pkvleg .pkvpk:not([style*="none"]) + .pkvtri:not([style*="none"])::before{content:'|';color:var(--border-strong,#c9c2b6);margin-right:4px}   /* 2026-11-06：選股條件跟三盤的圖例中間隔開 */

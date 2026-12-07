@@ -3342,6 +3342,7 @@ var PANEL = (function(){
     if (_kChart){ try { _kChart.remove(); } catch (e) {} _kChart = null; }
     kVolKill();
     var box = document.getElementById('pkchart');
+    if (box) kFsBtn(box);
     var msg = function(t){ var b = document.getElementById('pkchart'); if (b) b.innerHTML = '<div class="pempty">' + t + '</div>'; };
     kData(id, function(rows){
       if (!rows || rows.length < 5) return msg('這一檔沒有日K資料。');
@@ -3387,9 +3388,67 @@ var PANEL = (function(){
   // lightweight-charts 4 一張圖只有一條右軸，所以量另外開一張圖放在 K 線正下方（#pkvol），兩張的左右捲動／縮放、十字線互相同步；
   // 右軸寬度固定（KAXW），上下兩張的時間才對得齊。上面那張不畫時間軸，時間看下面那張。
   var _kVol = null, KAXW = 76, KTOP = 0.62, KH0 = 560;   // KTOP：整體高度裡價格那張佔幾成（2026-11-04 0.72→0.66：下面的條件色帶要大一點）；KH0＝一般畫面的總高（2026-11-06 使用者：開選股條件會把量壓扁 → 440→560、KTOP 0.66→0.62）
+
+  // 量價型態優化（2026-12-07 使用者 8 項）：
+  // 價量分隔線可上下拖（比例記在這台瀏覽器）；畫面大小一變（視窗、瀏覽器縮放比例、全螢幕）就重排高度；
+  // 全螢幕鈕改成標題「量價型態」後面的圖示，K 線圖上點兩下也能切換。
+  function kTop(){ try { var v = +localStorage.getItem('glacier_ktop'); if (v >= 0.3 && v <= 0.85) return v; } catch (e) {} return KTOP; }
+  var _kRelay = null;
+  function kRelayAll(){ if (_kRelay && document.getElementById('pkchart')) _kRelay(); }
+  // 圖的總高：一般畫面＝整段量價型態（含下面的成交量、圖例）剛好放進視窗；全螢幕＝吃滿螢幕
+  function kFitH(box, kSec){
+    var lgE = document.getElementById('pkvleg'), lgH = lgE ? lgE.offsetHeight : 40;
+    var off = kSec ? box.getBoundingClientRect().top - kSec.getBoundingClientRect().top + kSec.scrollTop : 0;
+    if (kSec && document.fullscreenElement === kSec) return Math.max(240, Math.round(window.innerHeight - off - 28 - 11 - lgH));
+    var st = document.getElementById('pstick');
+    return Math.round(Math.min(900, Math.max(320, window.innerHeight - (st ? st.offsetHeight : 0) - off - 11 - lgH - 24)));
+  }
+  function kIsFull(sec){ return !!sec && document.fullscreenElement === sec; }
+  function kFsToggle(sec){
+    if (!sec || !sec.requestFullscreen) return;
+    if (kIsFull(sec)) document.exitFullscreen(); else sec.requestFullscreen().catch(function(){});
+  }
+  var KFS_IN = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var KFS_OUT = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function kFsIco(){
+    var b = document.querySelector('.pkfsb');
+    if (!b) return;
+    var on = kIsFull(b.closest('.psec'));
+    b.innerHTML = on ? KFS_OUT : KFS_IN;
+    b.title = on ? '離開全螢幕（Esc）' : '全螢幕（在 K 線圖上點兩下也可以）';
+    b.setAttribute('aria-label', b.title);
+  }
+  function kAxW(c){ try { return c ? c.priceScale('right').width() : KAXW; } catch (e) { return KAXW; } }
+  function kFsBtn(box){
+    var sec = box && box.closest('.psec'), fnt = sec && sec.querySelector('.psech .fnt');
+    if (!fnt) return;
+    if (sec.requestFullscreen && !fnt.querySelector('.pkfsb')){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pkfsb';
+      b.onclick = function(e){ e.stopPropagation(); kFsToggle(sec); };
+      fnt.insertBefore(b, fnt.querySelector('.pkset'));
+    }
+    kFsIco();
+    box.ondblclick = function(e){
+      if (_ulMode || _kMeasOn || !sec.requestFullscreen || (e.target.closest && e.target.closest('button,input,select,.uled'))) return;
+      var ed = box.querySelector('.uled');
+      if (ed && ed.style.display !== 'none') return;
+      if (e.clientX - box.getBoundingClientRect().left >= box.clientWidth - kAxW(_kChart)) return;
+      e.preventDefault();
+      kFsToggle(sec);
+    };
+    box.onmousemove = function(e){ box.classList.toggle('pkax', e.clientX - box.getBoundingClientRect().left >= box.clientWidth - kAxW(_kChart)); };
+    box.onmouseleave = function(){ box.classList.remove('pkax'); };
+  }
+  (function(){
+    var t = 0;
+    window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(kRelayAll, 60); });
+    document.addEventListener('fullscreenchange', function(){ kFsIco(); kRelayAll(); requestAnimationFrame(kRelayAll); setTimeout(kRelayAll, 300); });
+  })();
   function kVolKill(){
     if (_kVol){ try { _kVol.remove(); } catch (e) {} _kVol = null; }
     var o = document.getElementById('pkvol'); if (o) o.parentNode.removeChild(o);
+    o = document.getElementById('pkdrag'); if (o) o.parentNode.removeChild(o);
     o = document.getElementById('pkvleg');
     if (o){ var hb = o.querySelector('details.hbox'); if (hb) o.parentNode.insertBefore(hb, o); o.parentNode.removeChild(o); }   // 「說明」先放回原位再拆圖例
   }
@@ -3397,7 +3456,29 @@ var PANEL = (function(){
     kVolKill();
     var el = document.createElement('div');
     el.id = 'pkvol'; el.className = 'pkvolbox'; el.style.height = h + 'px';
-    box.parentNode.insertBefore(el, box.nextSibling);
+    var sp = document.createElement('div');
+    sp.id = 'pkdrag'; sp.className = 'pkdrag'; sp.title = '上下拖曳：調整股價、成交量的高度比例（點兩下回到預設）';
+    box.parentNode.insertBefore(sp, box.nextSibling);
+    box.parentNode.insertBefore(el, sp.nextSibling);
+    sp.onpointerdown = function(e){
+      if (e.button !== 0) return;
+      e.preventDefault();
+      var y0 = e.clientY, a0 = box.clientHeight, tot = box.clientHeight + el.clientHeight, raf = 0;
+      sp.classList.add('on');
+      try { sp.setPointerCapture(e.pointerId); } catch (er) {}
+      sp.onpointermove = function(ev){
+        var r = Math.min(0.85, Math.max(0.3, (a0 + ev.clientY - y0) / tot));
+        try { localStorage.setItem('glacier_ktop', r.toFixed(3)); } catch (er) {}
+        if (!raf) raf = requestAnimationFrame(function(){ raf = 0; kRelayAll(); });
+      };
+      sp.onpointerup = sp.onpointercancel = function(){ sp.classList.remove('on'); sp.onpointermove = null; };
+    };
+    sp.ondblclick = function(){ try { localStorage.removeItem('glacier_ktop'); } catch (er) {} kRelayAll(); };
+    el.addEventListener('mousemove', function(e){
+      var rc = el.getBoundingClientRect(), tx = e.clientY - rc.top >= el.clientHeight - 30, ax = e.clientX - rc.left >= el.clientWidth - kAxW(_kVol);
+      el.classList.toggle('pkax', ax && !tx); el.classList.toggle('pktx', tx);
+    });
+    el.addEventListener('mouseleave', function(){ el.classList.remove('pkax', 'pktx'); });
     _kVol = LC.createChart(el, {
       width: box.clientWidth, height: h,
       layout: {background: {type: 'solid', color: 'transparent'}, textColor: txt, fontSize: 12},
@@ -3495,8 +3576,8 @@ var PANEL = (function(){
       if (!ch){
         box.innerHTML = '';
         var kSec = box.closest('.psec');
-        var kH = function(){ return kSec && document.fullscreenElement === kSec ? Math.max(KH0, window.innerHeight - (box.getBoundingClientRect().top - kSec.getBoundingClientRect().top) - 28) : KH0; };
-        var kHs = function(){ var t = kH(), a = Math.round(t * KTOP); return [a, t - a]; };   // 價格、量各一張圖（右軸各自獨立）
+        var kH = function(){ return kFitH(box, kSec); };
+        var kHs = function(){ var t = kH(), a = Math.round(t * kTop()); return [a, t - a]; };   // 價格、量各一張圖（右軸各自獨立）
         var tsOpt = {borderVisible: false, timeVisible: true, secondsVisible: false, fixLeftEdge: true, fixRightEdge: true, tickMarkFormatter: function(t){ return hm(t); }};
         box.style.height = kHs()[0] + 'px';
         ch = LC.createChart(box, {
@@ -3521,21 +3602,13 @@ var PANEL = (function(){
           ps.createPriceLine({price: lim.u, color: '#d33f3f', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '漲停'});
           ps.createPriceLine({price: lim.w, color: '#159d54', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '跌停'});
         }
-        var fb = document.createElement('button');
-        var isFull = function(){ return !!kSec && document.fullscreenElement === kSec; };
-        fb.className = 'pkhome'; fb.innerHTML = '⛶ 全螢幕';
-        fb.onmousedown = function(e){ e.stopPropagation(); };
-        fb.onclick = function(e){ e.stopPropagation(); if (!kSec || !kSec.requestFullscreen) return; if (isFull()) document.exitFullscreen(); else kSec.requestFullscreen().catch(function(){}); };
-        box.appendChild(fb);
-        if (document._kFs) document.removeEventListener('fullscreenchange', document._kFs);
-        document._kFs = function(){
+        _kRelay = function(){
           if (_kChart !== ch) return;
           var hs = kHs();
           box.style.height = hs[0] + 'px'; VB.el.style.height = hs[1] + 'px';
           ch.applyOptions({width: box.clientWidth, height: hs[0]}); vch.applyOptions({width: box.clientWidth, height: hs[1]});
-          fb.innerHTML = isFull() ? '✕ 離開' : '⛶ 全螢幕';
         };
-        document.addEventListener('fullscreenchange', document._kFs);
+        requestAnimationFrame(kRelayAll);
         var legMove = function(pm){
           var t = pm && pm.time, k = -1;
           if (t != null) for (var i = 0; i < pts.length; i++) if (pts[i].t === t){ k = i; break; }
@@ -3579,13 +3652,8 @@ var PANEL = (function(){
     var txt = (css.getPropertyValue('--text-mid') || '#555').trim(), grd = (css.getPropertyValue('--border') || '#eee').trim();
     // 全螢幕（2026-11-03 使用者）：整段量價型態（工具列＋圖）放大到整個螢幕，圖的高度吃滿剩下的空間
     var kSec = box.closest('.psec');
-    var kH = function(){
-      if (!kSec || document.fullscreenElement !== kSec) return KH0;
-      // 2026-11-06：量那張下面還有色帶圖例、量區上緣的分隔線＋留白（11px），要扣掉，不然量區被擠出螢幕只看得到一小截
-      var lgE = document.getElementById('pkvleg');
-      return Math.max(KH0, window.innerHeight - (box.getBoundingClientRect().top - kSec.getBoundingClientRect().top + kSec.scrollTop) - 28 - 11 - (lgE ? lgE.offsetHeight : 40));
-    };
-    var kHs = function(){ var t = kH(), a = Math.round(t * KTOP); return [a, t - a]; };   // [價格那張, 量那張] 的高度
+    var kH = function(){ return kFitH(box, kSec); };
+    var kHs = function(){ var t = kH(), a = Math.round(t * kTop()); return [a, t - a]; };   // [價格那張, 量那張] 的高度
     box.style.height = kHs()[0] + 'px';
     var ch = LC.createChart(box, {
       width: box.clientWidth, height: kHs()[0],
@@ -3634,9 +3702,21 @@ var PANEL = (function(){
     // 整張都被當成價格軸 → 改用「圖寬 − 右軸寬」判斷
     var kPaneW = function(){ return box.clientWidth - ch.priceScale('right').width(); };
     if (box._kWheel) box.removeEventListener('wheel', box._kWheel, true);
+    // 2026-12-07 使用者：K 棒區滾輪縮放時最新一根不動（畫面右緣固定），只往左多看／少看歷史；左右滑（觸控板）照舊交給元件捲動
+    var kZoomT = function(dy){
+      var tsx = ch.timeScale(), r = tsx.getVisibleLogicalRange();
+      if (!r) return;
+      var span = r.to - r.from, ns = Math.min(rows.length + 40, Math.max(12, span * (dy < 0 ? 1 / 1.12 : 1.12)));
+      tsx.setVisibleLogicalRange({from: r.to - ns, to: r.to});
+    };
     box._kWheel = function(e){
       var x = e.clientX - box.getBoundingClientRect().left;
-      if (x < kPaneW()) return;
+      if (x < kPaneW()){
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault(); e.stopPropagation();
+        kZoomT(e.deltaY);
+        return;
+      }
       e.preventDefault(); e.stopPropagation();
       kSetZoom(kZoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
     };
@@ -3691,7 +3771,12 @@ var PANEL = (function(){
     };
     if (VB.el._kWheel) VB.el.removeEventListener('wheel', VB.el._kWheel, true);
     VB.el._kWheel = function(e){
-      if (e.clientX - VB.el.getBoundingClientRect().left < VB.el.clientWidth - vch.priceScale('right').width()) return;
+      if (e.clientX - VB.el.getBoundingClientRect().left < VB.el.clientWidth - vch.priceScale('right').width()){
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault(); e.stopPropagation();
+        kZoomT(e.deltaY);
+        return;
+      }
       e.preventDefault(); e.stopPropagation();
       vSetZoom(vZoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
     };
@@ -3853,29 +3938,23 @@ var PANEL = (function(){
         try { vch.priceScale('right').applyOptions({autoScale: true}); } catch (er) {}
       };
       box.appendChild(cf);
-      // 全螢幕鈕（2026-11-03 使用者：放在「復原」旁邊）：復原正上方那一格（價格軸在量區那段是空的）；Esc 或再按一次離開
-      var fbo = box.querySelector('.pkfull');
-      if (fbo) fbo.parentNode.removeChild(fbo);
-      var fb = document.createElement('button');
-      var isFull = function(){ return !!kSec && document.fullscreenElement === kSec; };
-      fb.className = 'pkhome pkfull'; fb.innerHTML = isFull() ? '✕ 離開' : '⛶ 全螢幕'; fb.title = isFull() ? '離開全螢幕（Esc）' : 'K 線放大到整個螢幕';
-      fb.onmousedown = function(e){ e.stopPropagation(); };
-      fb.onclick = function(e){
+      // 成交量復原（2026-12-07 使用者）：量區右下角，量柱高度回到自動
+      var vr = document.createElement('button');
+      vr.className = 'pkhome pkvrst'; vr.innerHTML = '⟲ 量復原'; vr.title = '成交量復原：量柱高度回到自動'; vr.setAttribute('aria-label', vr.title);
+      vr.onmousedown = function(e){ e.stopPropagation(); };
+      vr.onclick = function(e){
         e.stopPropagation();
-        if (!kSec || !kSec.requestFullscreen) return;
-        if (isFull()) document.exitFullscreen(); else kSec.requestFullscreen().catch(function(){});
+        vSetZoom(1);
+        try { vch.priceScale('right').applyOptions({autoScale: true}); } catch (er) {}
       };
-      box.appendChild(fb);
-      if (document._kFs) document.removeEventListener('fullscreenchange', document._kFs);
-      document._kFs = function(){
-        if (!document.getElementById('pkchart')) return;
+      VB.el.appendChild(vr);
+      _kRelay = function(){
+        if (_kChart !== ch) return;
         var hs = kHs();
         box.style.height = hs[0] + 'px'; VB.el.style.height = hs[1] + 'px';
         ch.applyOptions({width: box.clientWidth, height: hs[0]});
         vch.applyOptions({width: box.clientWidth, height: hs[1]});
-        fb.innerHTML = isFull() ? '✕ 離開' : '⛶ 全螢幕'; fb.title = isFull() ? '離開全螢幕（Esc）' : 'K 線放大到整個螢幕';
       };
-      document.addEventListener('fullscreenchange', document._kFs);
       if (window.pkWrapFix) pkWrapFix();
       var maAll = document.getElementById('pkmaall');
       [].forEach.call(mb.querySelectorAll('input[data-k]'), function(cb){
@@ -4382,6 +4461,8 @@ var PANEL = (function(){
         um.appendChild(pw);
       }
     })();
+    kRelayAll();
+    requestAnimationFrame(kRelayAll);
     if (window.ResizeObserver){
       _kRO = new ResizeObserver(function(){ if (_kChart && box.clientWidth){ _kChart.applyOptions({width: box.clientWidth}); if (_kVol) _kVol.applyOptions({width: box.clientWidth}); } });
       _kRO.observe(box);
@@ -4396,6 +4477,7 @@ var PANEL = (function(){
   // 一個點存成 [日期, 價格, 偏移]：日期＝最接近的那根日K，偏移＝往右多幾根（點在未來時 >0）。
   // 判斷突破用的「今天的線值」：線段沒畫到今天就順著同一個斜率延伸（圖上用虛線表示延伸的部分）。
   var _ulMode = null, _ulFirst = null, _ulSnap = true, _ulTimer = null;
+  var _ulClip = null;   // 2026-12-07 使用者：Ctrl+C 複製的線（換別檔也能貼，日期要在那檔的 K 線範圍內）
   document.addEventListener('click', function(e){
     var pp = e.target.closest && e.target.closest('[data-pkpeer]');
     if (pp){
@@ -4462,6 +4544,7 @@ var PANEL = (function(){
     };
     var el = function(tag, at){ var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
     var _ed = null;                                              // 編輯中：{i: 第幾條, L: 預覽中的線}
+    var selI = -1;                                               // 選取中的線（剛畫好、剛貼上、點過的）：Ctrl+C／Delete 的對象
     var hlPL = [], hlSig = '';
     var hlAxis = function(){
       // 2026-11-06 使用者：鎖頭也搬到右邊價格軸（價格標籤旁邊的小字）
@@ -4499,8 +4582,8 @@ var PANEL = (function(){
         // 線尾不寫字（2026-11-06 使用者：畫線就好）
       };
       ulRW(id).forEach(function(L0, li){
-        var sel = !!(_ed && _ed.i === li);
-        drawOne(sel ? _ed.L : L0, sel, RO.length ? '我的 ' : '', faint);
+        var sel = !!(_ed && _ed.i === li) || (!_ed && selI === li);
+        drawOne(_ed && _ed.i === li ? _ed.L : L0, sel, RO.length ? '我的 ' : '', faint);
       });
       RO.forEach(function(L){ drawOne(L, false, '共用 ', 1); });
       // 2026-11-05 使用者：吸附看不出來 → 畫線模式下，滑鼠附近能吸的價位先畫金色圓圈＋「最高 2,320」，預覽線也吸過去（點下去就是那裡）
@@ -4587,6 +4670,7 @@ var PANEL = (function(){
       var L = mkLine(t, a, b);
       if (!L) return false;
       var arr = ulRW(id); arr.push(L); ulSet(id, arr);
+      selI = arr.length - 1;
       hint('');   // 2026-11-06 使用者：畫完不要再跳「已畫 趨勢線（…）」那行
       list(); redraw();
       return true;
@@ -4612,11 +4696,12 @@ var PANEL = (function(){
     var edBox = document.createElement('div');
     edBox.className = 'uled'; edBox.style.display = 'none';
     box.appendChild(edBox);
-    var closeEd = function(){ _ed = null; edBox.style.display = 'none'; redraw(); };
+    var closeEd = function(){ _ed = null; selI = -1; edBox.style.display = 'none'; redraw(); };
     var openEd = function(i){
       var L = ulRW(id)[i];
       if (!L) return;
       _ed = {i: i, L: JSON.parse(JSON.stringify(L))};
+      selI = i;
       var isH = L.t === 'hl';
       edBox.innerHTML = isH ? '<div class="uledh">編輯水平線<button class="uledx" data-a="x" title="關閉">✕</button></div>' +
         '<div class="uledr"><b>價格</b><input type="number" step="0.01" data-f="hp" value="' + L.a[1] + '"></div>' +
@@ -4652,7 +4737,7 @@ var PANEL = (function(){
           ev.stopPropagation();
           var a = b.getAttribute('data-a'), arr = ulRW(id);
           if (a === 'ok'){ var N = preview(); if (!N) return; arr[_ed.i] = N; _ed = null; edBox.style.display = 'none'; ulSet(id, arr); list(); redraw(); hint('已更新'); }
-          else if (a === 'del'){ arr.splice(_ed.i, 1); _ed = null; edBox.style.display = 'none'; ulSet(id, arr); list(); redraw(); hint('已刪除'); }
+          else if (a === 'del'){ arr.splice(_ed.i, 1); _ed = null; selI = -1; edBox.style.display = 'none'; ulSet(id, arr); list(); redraw(); hint('已刪除'); }
           else closeEd();
         };
       });
@@ -4703,7 +4788,7 @@ var PANEL = (function(){
     ch.subscribeCrosshairMove(function(pm){
       hover = (pm && pm.point) ? [pm.point.x, pm.point.y] : null;
       if (_ulMode) redraw();
-      else { var hh = hover && !_kMeasOn ? hlAt(hover[1]) : -1; box.style.cursor = hh < 0 ? '' : ulRW(id)[hh].lk ? 'pointer' : 'ns-resize'; }   // 滑到水平線上：游標變上下箭頭（可以拖）
+      else { var hh = hover && !_kMeasOn ? hlAt(hover[1]) : -1; box.setAttribute('data-hc', hh < 0 ? '' : ulRW(id)[hh].lk ? 'p' : 'ns'); }   // 滑到水平線上：游標變上下箭頭（可以拖）
     });
     // 水平線拖曳（2026-11-06 使用者：畫好之後要能再動）：在線上按住上下拖＝移動，放開就存（有開磁鐵就吸到開高低收）；沒拖＝點一下開編輯框。
     // 掛在外層的捕獲階段先接走，K 線的左右捲動、上下位移和圖表元件自己的點擊都收不到這一下
@@ -4744,6 +4829,7 @@ var PANEL = (function(){
       if (!_ulMode && pm && pm.point){                          // 不在畫線模式：點到線就開編輯框
         var hi = hitLine(pm.point.x, pm.point.y);
         if (hi >= 0) openEd(hi);
+        else if (selI >= 0 && !_ed){ selI = -1; redraw(); }
         return;
       }
       if (!_ulMode || !pm || !pm.point) return;
@@ -4758,6 +4844,7 @@ var PANEL = (function(){
       var P = [rowsD[ki][0], +p.toFixed(2), +(kd - ki).toFixed(3)];
       if (_ulMode === 'hl'){                                   // 水平線：點一下就畫好（2026-11-06 使用者：不要馬上跳編輯框），畫完結束水平線模式；之後拖曳移動、點一下改數字
         var arrH = ulRW(id); arrH.push(mkH(P[1])); ulSet(id, arrH);
+        selI = arrH.length - 1;
         _ulMode = null; box.classList.remove('drawing');
         var bb = document.getElementById('ulbar'); if (bb) [].forEach.call(bb.querySelectorAll('[data-ult]'), function(o){ o.classList.remove('on'); });
         hint('已畫水平線 ' + P[1] + '：按住線上下拖可以移動，點一下可以改數字');
@@ -4775,6 +4862,43 @@ var PANEL = (function(){
     ts.subscribeVisibleLogicalRangeChange(function(){ redraw(); });
     // 拖曳價格軸、K棒拉高沒有事件可聽 → 每 0.25 秒對一次（面板關掉就停）
     _ulTimer = setInterval(function(){ if (!document.body.contains(svg)){ clearInterval(_ulTimer); _ulTimer = null; return; } redraw(); }, 250);
+    // 鍵盤快速編輯（2026-12-07 使用者）：選取中的線 Ctrl+C 複製、Ctrl+V 貼上（往上錯開一點）、Delete／Backspace 刪除；在輸入框裡打字時不攔
+    if (document._ulKey) document.removeEventListener('keydown', document._ulKey);
+    document._ulKey = function(e){
+      if (!document.body.contains(svg)){ document.removeEventListener('keydown', document._ulKey); return; }
+      var tg = e.target, tn = tg && tg.tagName;
+      if (tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT' || (tg && tg.isContentEditable)) return;
+      var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey, arr = ulRW(id), i = _ed ? _ed.i : selI;
+      if (mod && k === 'v' && _ulClip){
+        var src = JSON.parse(JSON.stringify(_ulClip)), p0 = cs.coordinateToPrice(0), p1 = cs.coordinateToPrice(24), d = (p0 != null && p1 != null) ? p0 - p1 : 0, N = null;
+        if (!(d > 0)) d = 0;
+        if (src.t === 'hl') N = mkH(+src.a[1] + d);
+        else if (kOf(src.a) != null && kOf(src.b) != null){
+          src.a[1] = +(+src.a[1] + d).toFixed(2); src.b[1] = +(+src.b[1] + d).toFixed(2);
+          N = mkLine(src.t, src.a, src.b);
+        }
+        e.preventDefault();
+        if (!N){ hint('這條線的日期不在這檔的 K 線範圍內，貼不上'); return; }
+        _ed = null; edBox.style.display = 'none';
+        arr.push(N); ulSet(id, arr); selI = arr.length - 1;
+        list(); redraw(); hint('已貼上');
+        return;
+      }
+      if (i < 0 || !arr[i]) return;
+      if (mod && k === 'c'){
+        if (window.getSelection && String(window.getSelection())) return;
+        e.preventDefault();
+        _ulClip = JSON.parse(JSON.stringify(arr[i]));
+        hint('已複製這條線，按 Ctrl+V 貼上');
+        return;
+      }
+      if (!mod && (e.key === 'Delete' || e.key === 'Backspace')){
+        e.preventDefault();
+        arr.splice(i, 1); _ed = null; selI = -1; edBox.style.display = 'none';
+        ulSet(id, arr); list(); redraw(); hint('已刪除');
+      }
+    };
+    document.addEventListener('keydown', document._ulKey);
     list(); redraw();
   }
 
