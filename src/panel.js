@@ -3912,14 +3912,15 @@ var PANEL = (function(){
         b.onclick = function(){ var f = +b.getAttribute('data-kz'); kSetZoom(f ? kZoom * f : 1); };
       });
       // 回到最新（2026-10-27 使用者）：放在圖的右下角、價格軸正下方那一格；價格縮放、上下位移、時間軸捲動一起還原成剛打開的樣子
+      // 2026-12-07 使用者：復原只管價格與時間軸，成交量改由量區的「量復原」單獨還原
       var hbo = box.querySelector('.pkhome');
       if (hbo) hbo.parentNode.removeChild(hbo);
       var hb = document.createElement('button');
-      hb.className = 'pkhome'; hb.innerHTML = '⟲ 復原'; hb.title = 'K 棒高度、上下拖曳、左右捲動全部還原，回到最近的 K 棒';
+      hb.className = 'pkhome'; hb.innerHTML = '⟲ 復原'; hb.title = 'K 棒高度、上下拖曳、左右捲動還原，回到最近的 K 棒（成交量用量區的「量復原」）';
       hb.onmousedown = function(e){ e.stopPropagation(); };
       hb.onclick = function(e){
         e.stopPropagation();
-        kSetZoom(1); vSetZoom(1);
+        kSetZoom(1);
         try { ch.priceScale('right').applyOptions({autoScale: true}); } catch (er) {}
         ch.timeScale().setVisibleLogicalRange({from: rows.length - (MO ? 36 : W ? 60 : 130), to: rows.length + 3});
       };
