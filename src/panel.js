@@ -1166,7 +1166,7 @@ var PANEL = (function(){
     nav.className = 'pnavbar' + (panes ? ' two' : ''); nav.id = 'pnav';   // 2026-11-10 使用者：分頁（基本資訊…）一行、下面一條線、組別選單＋段落鈕另一行
     // 2026-11-02 使用者：基本面改名「基本資訊」放最前面；同日再改順序 基本資訊、選股時機、企業價值、資金心理
     // 2026-11-03 使用者：資金心理後面加「個股筆記」
-    nav.innerHTML = (panes ? '<span class="pvsw">' + [['basic', '基本資訊'], ['time', '選股時機'], ['val', '企業價值'], ['fund', '資金心理'], ['note', '個股筆記']].filter(function(v){ return !(typeof HANDOVER !== 'undefined' && HANDOVER) || /^(basic|val|fund)$/.test(v[0]); }).map(function(v){
+    nav.innerHTML = (panes ? '<span class="pvsw">' + [['basic', '基本資訊'], ['time', '選股時機'], ['val', '企業價值'], ['fund', '資金心理'], ['note', '個股筆記']].filter(function(v){ return !_US || card.querySelector('[data-pane="' + v[0] + '"]'); }).filter(function(v){ return !(typeof HANDOVER !== 'undefined' && HANDOVER) || /^(basic|val|fund)$/.test(v[0]); }).map(function(v){
         return '<button class="pvbtn' + (pView() === v[0] ? ' on' : '') + '" data-pv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</span>' : '') +
       (panes ? '<div class="pnr2" id="pnr2">' : '') +
       (function(){
@@ -1616,6 +1616,8 @@ var PANEL = (function(){
     '資本報酬': 'basic', '現金流量表': 'basic', '盈餘品質': 'basic', '資本支出': 'basic', '資產負債結構': 'basic', '負債比': 'basic', '合約負債': 'basic',   // 2026-11-10
     '藏鋒 AI 報告': 'val', '券商報告': 'val', '獲利預期': 'val', '財報法說': 'val', '企業重訊': 'val', '個股筆記': 'note'};
   var _pvOv = null;
+  // 現在開著的是美股個股頁（2026-12-07 使用者：美股個股頁照台股版型）
+  var _US = false;
   function pView(){ if (_pvOv) return _pvOv; var v = null; try { v = localStorage.getItem('glacier_pview'); } catch (e) {} if (typeof HANDOVER !== 'undefined' && HANDOVER && (v === 'time' || v === 'note')) v = 'fund'; return v === 'val' || v === 'time' || v === 'basic' || v === 'note' ? v : 'fund'; }
   // ── 個股筆記（2026-11-03 使用者：資金心理後面加一頁，跟著帳號存）──
   // 線上版 /internal/api/notes（cf_pages/functions/internal/api/notes.js，用 Access 登入的 Email 分人）；
@@ -1739,6 +1741,7 @@ var PANEL = (function(){
     bg.scrollTo({top: Math.max(0, y)});
   }
   function open(id, jump){
+    _US = false;
     if (jump !== false){
       _pvOv = null;
       if (jump === undefined && typeof pJumpDefault === 'function') jump = pJumpDefault();
@@ -3142,6 +3145,88 @@ var PANEL = (function(){
   }
 
 
+  // ── 美股個股頁（2026-12-07 使用者：格式完全照台股個股頁，沒有的東西先拿掉）──
+  // 標題列、所屬產業、分頁、跳轉列、量價型態（同一套 K 線）都跟台股一樣；
+  // 美股沒有法人、大戶、融資、財報、新聞，所以只有「資金心理」一頁：量價型態、同子產業公司（漲跌幅表現 2026-12-07 使用者拿掉，台股沒有）。
+  // 資料：BUNDLE.usobs（產業觀測同一份），成交量單位千股。
+  function kU(){ return _US ? '千股' : '張'; }
+  function kNm(id){
+    if (_US) return ((typeof BUNDLE !== 'undefined' && BUNDLE.usobs && BUNDLE.usobs.nm) || {})[id] || '';
+    return stockName(id);
+  }
+  function usPeerIds(id){
+    var U = BUNDLE.usobs, g = U.ind[id] || '其他';
+    return Object.keys(U.s).filter(function(x){ return (U.ind[x] || '其他') === g; });
+  }
+  function usPeerSec(id){ return BUNDLE.usobs.ind[id] || '其他'; }
+  function usPeerZ(id){
+    var U = BUNDLE.usobs, i = usIdx();
+    return {stocks: usPeerIds(id).map(function(x){ return {id: x, name: U.nm[x] || x, chg: usRet(U.s[x][3], i, 1)}; })};
+  }
+  function openUS(sym){
+    var U = typeof BUNDLE !== 'undefined' && BUNDLE.usobs;
+    if (!U || !U.s[sym]) return;
+    _US = true;
+    _pvOv = 'fund';
+    if (kMode === 'T') kMode = 'D';
+    _pw = plotW();
+    _hc = [];
+    window._phId = null;
+    var S = U.s[sym], i = usIdx(), c = S[3], d = U.d, ind = U.ind[sym] || '', sec = US_SECN[U.sec[sym]] || '';
+    // K 線資料：照 kline.py 的格式 [日期, 開, 高, 低, 收, 量] 放進 KD，量價型態直接共用
+    var rows = [];
+    for (var k = 0; k <= i; k++) if (c[k] != null && S[0][k] != null) rows.push([d[k], S[0][k], S[1][k], S[2][k], c[k], S[4][k] || 0]);
+    window.KD = window.KD || {};
+    KD[sym] = rows;
+    var r1 = usRet(c, i, 1);
+    var headPx = '<span class="phpx"><i>收盤價</i>' + uspPx(c[i]) + '</span>' +
+      (r1 == null ? '' : '<span class="phchg ' + sgn(r1) + '"><i>今日漲跌</i>' + n(r1, 2) + '%</span>');
+    var IC_SUP = '<svg viewBox="0 0 16 16" class="pico"><path d="M8 2 14 5 8 8 2 5Z M2 8 8 11 14 8 M2 11 8 14 14 11"/></svg>';
+    var IC_SUB = '<svg viewBox="0 0 16 16" class="pico"><rect x="2" y="3" width="12" height="8" rx="1.2"/><path d="M6 14h4M8 11v3"/></svg>';
+    var chips = (sec ? '<span class="pchip psecx">' + IC_SUP + esc(sec) + '</span>' : '') +
+      '<span class="pchip psecx" title="' + esc((U.ind0 || {})[sym] || '') + '">' + IC_SUB + esc(ind || '未分類') + '</span>';
+    var ixs = US_IXN.filter(function(x){ return (U.mb[sym] || '').indexOf(x[0]) >= 0; }).map(function(x){ return '<span class="uspix">' + x[1] + '</span>'; }).join('');
+    var pinfo = '<div class="pinfo" id="pinfo"><span class="pilab">所屬產業</span>' + chips + (ixs ? '<i class="pisep"></i>' + ixs : '') + '</div>';
+
+    var peers = usPeerIds(sym);
+    var pc = function(v){ return '<td class="' + sgn(v) + '">' + (v == null ? '—' : n(v, 2) + '%') + '</td>'; };
+    var pr = peers.map(function(x){ var cc = U.s[x][3]; return {id: x, nm: U.nm[x] || x, c: cc[i], r1: usRet(cc, i, 1), r5: usRet(cc, i, 5), r20: usRet(cc, i, 20), ry: usYtd(cc, i)}; })
+      .sort(function(x, y){ return (y.r20 == null ? -1e9 : y.r20) - (x.r20 == null ? -1e9 : x.r20); });
+    var ptb = '<table class="pbr pctb usptb uspeer"><thead><tr><th class="l">代號</th><th class="l">公司</th><th>收盤</th><th>當日</th><th>5日</th><th>20日</th><th>年初至今</th></tr></thead><tbody>' +
+      pr.map(function(x){ return '<tr' + (x.id === sym ? ' class="on"' : ' data-usp="' + esc(x.id) + '"') + '><td class="l"><b>' + esc(x.id) + '</b></td><td class="l">' + esc(x.nm) + '</td><td>' + uspPx(x.c) + '</td>' + pc(x.r1) + pc(x.r5) + pc(x.r20) + pc(x.ry) + '</tr>'; }).join('') + '</tbody></table>';
+
+    document.getElementById('pmodal').innerHTML =
+      '<div class="pbg" id="pbg"><div class="pcard pus" id="pcard">' +
+        '<div class="phead"><div class="phl"><i class="phbar"></i><span class="pcode">' + esc(sym) + '</span> <span class="pname">' + esc(U.nm[sym] || '') + '</span>' + headPx + '</div>' +
+          '<button class="pclose" id="pclose" title="關閉">&#10005;</button></div>' +
+        pinfo +
+        '<div class="pvpane" data-pane="fund">' +
+          '<div class="psec fnsec" data-fk="kline"><div class="psech" data-nav="量價型態"><b class="fnt"><i class="fnico"></i>量價型態<button class="pkset" onclick="this.closest(&quot;.psec&quot;).classList.toggle(&quot;kopen&quot;)">⚙ 圖表設定</button></b>' +
+            '<div class="ulbar" id="ulbar"></div></div><div class="ulhint" id="ulhint"></div><div class="ullist" id="ullist"></div>' +
+            '<div class="pkma" id="pkma"></div><div class="pklg" id="pklg"></div><div class="pkbox" id="pkchart"><div class="pempty">K 線載入中…</div></div>' +
+            helpBox([
+              '<b>畫線</b>：按「畫線」，點第一點後線會跟著滑鼠，再點第二點定下來；「水平線」點一下就畫好。<b>畫好的線點一下</b>可以改端點或刪除。',
+              '勾「磁鐵」時，點的位置靠近 K 棒的開高低收會自動吸過去。',
+              '<b>工具</b>：「測量」在圖上點兩點，看漲跌幅、幾根 K 棒、幾天；「基準100」把畫面最左邊那一根當 100，看漲了幾 %。',
+              '<b>K 棒高度</b>：滑鼠放在右邊價格軸上滾輪；按右下角「⟲ 復原」回到剛打開的樣子。',
+              '成交量單位是千股；日期是美國交易日。']) + '</div>' +
+          '<div class="psec fnsec" data-fk="uspeer"><div class="psech" data-nav="同子產業公司"><b class="fnt"><i class="fnico"></i>同子產業公司</b><span>' + esc(ind || '未分類') + '・' + peers.length + ' 檔（依 20 日漲跌排序）</span></div>' +
+            '<div class="dvtw">' + ptb + '</div></div>' +
+        '</div>' +
+        '<div class="psrcall"><b>資料來源</b>美股日線資料庫（股價、成交量、產業分類）、State Street（道瓊 DIA 持股）、維基百科（標普 500 成分股）、Nasdaq（那斯達克 100、費半成分股）</div>' +
+      '</div></div>';
+    document.body.style.overflow = 'hidden';
+    document.getElementById('pclose').onclick = close;
+    var bg = document.getElementById('pbg');
+    bg.onclick = function(e){
+      if (e.target.id === 'pbg'){ close(); return; }
+      var t = e.target.closest && e.target.closest('[data-usp]');
+      if (t){ openUS(t.getAttribute('data-usp')); bg.scrollTo({top: 0}); }
+    };
+    pNav();
+    kShow(sym);
+  }
+
   // ── K 線（2026-10-25 本機試做）──
   // 使用者：「我想要看你的頸線，這樣就不用特別跑出去其他頁面」。
   // 資料：output/k/<代號>.js（kline.py），用 <script> 載（file:// 也能用）；圖：lightweight-charts 4.1.3（第一次用才從 CDN 載）。
@@ -3679,7 +3764,7 @@ var PANEL = (function(){
       var um0 = document.getElementById('ulmid'); if (um0) um0.innerHTML = '';
       mb.innerHTML =
         // 2026-11-05 使用者設計稿：日K、週K、月K、分時；2026-11-06 全螢幕時最前面多「代號 股名」（.pkfsnm，平常藏著）
-        '<span class="pkfsnm"><i></i>' + esc(id) + ' ' + esc(stockName(id)) + '</span>' +
+        '<span class="pkfsnm"><i></i>' + esc(id) + ' ' + esc(kNm(id)) + '</span>' +
         '<span class="pkseg pkmodes">' + [['T', '分時'], ['D', '日K'], ['W', '週K'], ['M', '月K']].map(function(o){
           return '<button class="pkmb' + (kMode === o[0] ? ' on' : '') + '" data-km="' + o[0] + '"' + (o[0] === 'T' ? ' title="今天的分時走勢：成交價、昨收、每分鐘量"' : '') + '>' + o[1] + '</button>'; }).join('') + '</span>' +
         // K棒高度按鈕拿掉（2026-10-27 使用者：直接在圖上調就好）：右邊價格軸滾輪調高度、K 棒區上下拖曳、右下角「復原」還原
@@ -3939,7 +4024,7 @@ var PANEL = (function(){
       var cc = lv ? (kLive.w ? C.slice(0, L) : C).concat([r[4]]) : C.slice(0, i + 1);
       var vv = (lv ? (kLive.w ? rows.slice(0, L) : rows).concat([r]) : rows.slice(0, i + 1)).map(function(x){ return x[5] || 0; });
       var va = null; if (vv.length >= kVma.n){ va = 0; for (var q = vv.length - kVma.n; q < vv.length; q++) va += vv[q]; va /= kVma.n; }
-      var vf = function(v){ return v == null ? '—' : Math.round(v).toLocaleString('en-US') + ' 張'; };
+      var vf = function(v){ return v == null ? '—' : Math.round(v).toLocaleString('en-US') + ' ' + kU(); };
       var volCmp = function(cur, base, cls){
         if (!base || cur == null) return '';
         var dv = cur - base, pc = dv / base * 100;
@@ -3956,7 +4041,7 @@ var PANEL = (function(){
             (chg == null ? '' : '<span class="pklgch ' + cl + '">' + (chg >= 0 ? '▲ +' : '▼ -') + dd(dif) + '（' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%）</span>') + '</div>' +
           '<div class="pkcs">' + [lgi('開', fp(r[1])), lgi('高', fp(r[2])), lgi('低', fp(r[3]))].join('<i class="pklgs2"></i>') + '</div></div>' +
         '<div class="pkc"><div class="pkch"><span class="pkck">成交量</span></div>' +
-          '<div class="pkcv"><b class="pklgpx">' + Math.round(r[5]).toLocaleString('en-US') + '</b><span class="pkcu">張</span>' +
+          '<div class="pkcv"><b class="pklgpx">' + Math.round(r[5]).toLocaleString('en-US') + '</b><span class="pkcu">' + kU() + '</span>' +
             // 2026-11-06 使用者：兩個比較——大字後面跟前一根（昨日）比，下面那排跟「近 N 日均量」比
             volCmp(vv[vv.length - 1], vv.length >= 2 ? vv[vv.length - 2] : null, '') + '</div>' +
           '<div class="pkcs"><span class="pklgi"><i>近 ' + kVma.n + ' ' + biasU + '均量</i><b>' + vf(va) + '</b></span>' + volCmp(vv[vv.length - 1], va, ' sm') + '</div></div>' +
@@ -4020,6 +4105,7 @@ var PANEL = (function(){
     // 只更新圖，不改 rows（畫線、測量照舊只看已收盤的 K 棒）；收盤資料進來後重新整理就是正式那根。
     // 2026-11-05 使用者：收盤了、11/05 的 K 棒還沒畫上去 → 收盤後到晚上收盤資料進來前，也用今天的收盤報價畫一根（畫好就不再重抓）
     var kLiveTick = function(){
+      if (_US) return;
       if (typeof rtMarket !== 'function' || typeof rtView !== 'function' || !rtView() || !document.getElementById('pkchart')) return;
       if (!rtMarket() && (kLive || typeof rtHasToday !== 'function' || !rtHasToday())) return;
       var q = (typeof RT !== 'undefined' && RT.q && RT.q[id]) || null;
@@ -4171,7 +4257,7 @@ var PANEL = (function(){
       var dp = b.p - a.p, pct = dp / a.p * 100, nb = i2 - i1;
       var nd = Math.round((new Date(rows[i2][0] + 'T00:00:00') - new Date(rows[i1][0] + 'T00:00:00')) / 864e5);
       var vol = 0; for (var k = i1 + 1; k <= i2; k++) vol += rows[k][5] || 0;   // 起點那根不算（跟 TradingView 一樣算「之後」的量）
-      var vs = vol >= 1e4 ? (vol / 1e4).toFixed(vol >= 1e5 ? 0 : 1) + ' 萬張' : Math.round(vol).toLocaleString('en-US') + ' 張';
+      var vs = vol >= 1e4 ? (vol / 1e4).toFixed(vol >= 1e5 ? 0 : 1) + ' 萬' + kU() : Math.round(vol).toLocaleString('en-US') + ' ' + kU();
       // 百分比／基準100 時價格軸不是股價 → 只顯示 %
       var idxMode = kScale !== 'price';
       var l1 = (idxMode ? '' : (dp >= 0 ? '+' : '') + dp.toFixed(2) + '（') + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%' + (idxMode ? '' : '）');
@@ -4256,8 +4342,8 @@ var PANEL = (function(){
         um.appendChild(w);
       }
       // 2026-11-30 使用者：比較旁邊加一顆書籤膠囊，點開列出同一個子產業的公司，點一下直接換成那一檔
-      var psec = typeof secOfStock === 'function' ? secOfStock(id) : null;
-      var pz = psec && (D.sectors || []).filter(function(z){ return z.name === psec; })[0];
+      var psec = _US ? usPeerSec(id) : typeof secOfStock === 'function' ? secOfStock(id) : null;
+      var pz = _US ? usPeerZ(id) : psec && (D.sectors || []).filter(function(z){ return z.name === psec; })[0];
       if (pz && pz.stocks && pz.stocks.length > 1){
         var pw = document.createElement('span');
         pw.className = 'kdd pkpeerdd';
@@ -4290,7 +4376,7 @@ var PANEL = (function(){
     var pp = e.target.closest && e.target.closest('[data-pkpeer]');
     if (pp){
       [].forEach.call(document.querySelectorAll('.kdd.open'), function(x){ x.classList.remove('open'); });
-      if (!pp.classList.contains('on')) open(pp.getAttribute('data-pkpeer'), false);
+      if (!pp.classList.contains('on')){ if (_US) openUS(pp.getAttribute('data-pkpeer')); else open(pp.getAttribute('data-pkpeer'), false); }
       return;
     }
     var b = e.target.closest && e.target.closest('.kddb'), opened = document.querySelectorAll('.kdd.open');
@@ -5008,6 +5094,7 @@ var PANEL = (function(){
       close(); return;
     }
     if (!document.querySelector('.pcard')) return;          // 面板沒開就不攔
+    if (_US) return;
     if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     var di = (ctx.dates || []).indexOf(ctx.date);
     if (di < 0 || !ctx.goDate) return;
@@ -5027,7 +5114,7 @@ var PANEL = (function(){
   var peerApi = {find: peerFind,
     get: function(name){ var g = cgAll().filter(function(x){ return x.name === name; })[0]; return g ? g.members.map(function(m){ return m[0]; }) : null; },
     set: function(name, ids){ cgSetMembers(name, ids); if (window._phId) peerRefresh(window._phId); }};
-  return {bind: bind, open: open, close: close, openViewer: openViewer, openText: openText, kData: kData, peer: peerApi,   // kData：族群比較圖（template）借用
+  return {bind: bind, open: open, openUS: openUS, close: close, openViewer: openViewer, openText: openText, kData: kData, peer: peerApi,   // kData：族群比較圖（template）借用
           flowBox: flowBox, bindHover: bindHover, dualLine: dualLine, mini: mini,
           stackChart: stackChart};
 })();
