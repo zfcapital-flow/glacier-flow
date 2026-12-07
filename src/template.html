@@ -8671,15 +8671,6 @@ function cmpPill(t, c){
   if (t === 'idx') return {bg: '#F3E6C8', fg: '#6B5420'};
   var h = String(c || '').replace('#', ''), r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
   return {bg: h.length === 6 ? 'rgba(' + r + ',' + g + ',' + b + ',.16)' : '#EEF2F7', fg: 'var(--navy)'};
-}           // 主角＋最多 11 家同業（同業多的時候取 20日漲幅最前面的）
-// ── 產業比較（2026-11-03 使用者：產業對大盤、產業對產業都要；族群線＝成員漲跌幅直接平均，使用者選「平均」）──
-// 族群比較圖多一條粗的「族群平均」（算全部成員，不只畫出來的那幾家）；2026-12-02 起族群是 CMP.items 裡的一項（t:'g'），一條線＝一個族群。
-// 某一天／某一分鐘沒有成交的成員沿用它前一個值，這樣平均不會因為有人沒成交就跳動。
-// 產業輪動的比較勾選（2026-11-04）：key＝'s:大產業' 或 'g:子產業'，只記在這次開著的頁面
-var CMP_SEL = {};
-function cmpSelN(){ return Object.keys(CMP_SEL).length; }
-function cmpSelBox(key){
-  return '<label class="etsel" title="勾起來，按欄名列的「比較圖」一起比"><input type="checkbox" data-cmpsel="' + esc(key) + '"' + (CMP_SEL[key] ? ' checked' : '') + '></label>';   // 2026-11-04 使用者：勾選框旁的「比較」兩字不要
 }
 function cmpAutoTitle(G, S, nmf, n){
   if (n == null) n = 3;
@@ -8734,181 +8725,125 @@ function cmpVidLockup(c, F, u, mh, f1, f2, cyMid, xRight, xCenter){
   c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.font = '800 ' + f1 + 'px ' + F; c.fillText('藏鋒資本', tx, cyMid + f1 * .12);
   c.fillStyle = '#D6BA80'; c.font = '700 ' + f2 + 'px ' + F; c.fillText('Glacier Capital', tx + Math.max(0, (w1 - w2) / 2), cyMid + f1 * .12 + f2 * 1.5);
 }
-function cmpVidLockup(c, F, u, mh, f1, f2, cyMid, xRight, xCenter){
-  var mw = mh * CMP_LOGO.naturalWidth / CMP_LOGO.naturalHeight, gap = 16 * u;
-  c.font = '800 ' + f1 + 'px ' + F; var w1 = c.measureText('藏鋒資本').width;
-  c.font = '700 ' + f2 + 'px ' + F; var w2 = c.measureText('Glacier Capital').width;
-  var gw = mw + gap + Math.max(w1, w2), x0 = xCenter != null ? xCenter - gw / 2 : xRight - gw, tx = x0 + mw + gap;
-  c.drawImage(CMP_LOGO, x0, cyMid - mh / 2, mw, mh);
-  c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.font = '800 ' + f1 + 'px ' + F; c.fillText('藏鋒資本', tx, cyMid + f1 * .12);
-  c.fillStyle = '#D6BA80'; c.font = '700 ' + f2 + 'px ' + F; c.fillText('Glacier Capital', tx + Math.max(0, (w1 - w2) / 2), cyMid + f1 * .12 + f2 * 1.5);
-}
 function cmpVidRR(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 // 畫一格：L＝版面、S＝線、x0..x1＝橫軸範圍（第幾天）、tCut＝畫到第幾天（B 用，可以有小數）、yr＝{lo, hi}
-function cmpVidDraw(c, L, G, S, lab, x1, tCut, yr, ttl, sub){
-  var F = L.font, W = L.W, H = L.H, u = L.u;
-  c.fillStyle = '#FBF8F2'; c.fillRect(0, 0, W, H);
-  var gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#0c2443'); gr.addColorStop(1, '#155766');
+// 2026-12-07 使用者：「設計太陽春」→ 對外版改版（只有橫式）：標題列下面一條時間軸（整段期間、目前這 20 天反白）、
+// 圖放在白色圓角卡片上、右下角淡淡的大日期浮水印、右邊改成排名榜（名次圓章、第一名金框，名次變動時平滑移動）、
+// 第一名的線加一點光暈。P＝{t: 目前第幾天（可以有小數）, n: 全部天數, len: 每段天數, ds: 日期}
+function cmpVidDraw(c, L, G, S, lab, x1, tCut, yr, ttl, sub, P){
+  var F = L.font, W = L.W, H = L.H, u = L.u, NAVY = '#0c2443', GOLD = '#D6BA80';
+  c.fillStyle = '#F1ECE2'; c.fillRect(0, 0, W, H);
+  // 標題列
+  var gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, NAVY); gr.addColorStop(1, '#155766');
   c.fillStyle = gr; c.fillRect(0, 0, W, L.hh);
   c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-  // 標題（ttl 可以是幾個由長到短的候選）：先用最長、字縮到 78% 還放不下就換下一個較短的；最後一個再不行才繼續縮字。不壓到右上角 LOGO
-  var tmax = L.v ? W - L.pad * 2 : W - L.pad - 470, cand = [].concat(ttl), tfz = L.tf, ti = 0;
+  var tmax = W - L.pad - 470, cand = [].concat(ttl), tfz = L.tf, ti = 0;
   for (ti = 0; ti < cand.length; ti++){
     tfz = L.tf; c.font = '800 ' + tfz + 'px ' + F;
     while (tfz > L.tf * .78 && c.measureText(cand[ti]).width > tmax){ tfz -= 2; c.font = '800 ' + tfz + 'px ' + F; }
     if (c.measureText(cand[ti]).width <= tmax) break;
   }
   if (ti >= cand.length){ ti = cand.length - 1; while (tfz > 24 && c.measureText(cand[ti]).width > tmax){ tfz -= 2; c.font = '800 ' + tfz + 'px ' + F; } }
-  ttl = cand[ti];
-  c.fillStyle = '#fff'; c.fillText(ttl, L.pad, L.hh * (L.v ? .44 : .48));
-  c.fillStyle = '#F3D9A4'; c.font = '700 ' + (L.sf) + 'px ' + F; c.fillText(sub, L.pad, L.hh * (L.v ? .72 : .8));
-  if (CMP_LOGO.complete && CMP_LOGO.naturalWidth){          // 右上角 LOGO：白山金倒影直接放在深藍標題列上；a＝圖形＋「藏鋒資本 Glacier Capital」字，b＝只有圖形
-    var mh = L.v ? 140 : 92, mw = mh * CMP_LOGO.naturalWidth / CMP_LOGO.naturalHeight;
-    if (CMP_LOGO_V === 'b') c.drawImage(CMP_LOGO, W - L.pad - mw, (L.hh - mh) / 2, mw, mh);
-    else if (!L.v) cmpVidLockup(c, F, u, mh, 34, 16, L.hh / 2, W - L.pad, null);   // 直式標題長、右上角放不下整組 → 放最下面那條（見下面）
-  } else if (!L.v){ c.textAlign = 'right'; c.fillStyle = '#cfe0ea'; c.font = '700 ' + Math.round(L.sf * .8) + 'px ' + F; c.fillText('藏鋒 投資系統', W - L.pad, L.hh * .48); c.textAlign = 'left'; }
+  c.fillStyle = '#fff'; c.fillText(cand[ti], L.pad, 66);
+  c.fillStyle = '#F3D9A4'; c.font = '700 ' + L.sf + 'px ' + F; c.fillText(sub, L.pad, 112);
+  if (CMP_LOGO.complete && CMP_LOGO.naturalWidth) cmpVidLockup(c, F, u, 84, 32, 15, L.hh / 2, W - L.pad, null);
+  // 時間軸：整段期間一條軌道，目前這一段反白成金色
+  var ty = L.hh + L.th / 2, tx0 = L.pad + 170, tx1 = W - L.pad - 170, n = Math.max(1, P.n);
+  c.fillStyle = '#0f2f4f'; c.fillRect(0, L.hh, W, L.th);
+  c.font = '600 ' + Math.round(L.af * .9) + 'px ' + F; c.fillStyle = '#9fb6c8';
+  c.textAlign = 'right'; c.fillText(P.ds[0].replace(/-/g, '/'), tx0 - 18, ty + L.af * .32);
+  c.textAlign = 'left'; c.fillText(P.ds[P.n].replace(/-/g, '/'), tx1 + 18, ty + L.af * .32);
+  c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 6; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(tx0, ty); c.lineTo(tx1, ty); c.stroke();
+  var wa = tx0 + (tx1 - tx0) * P.t / n, wb = tx0 + (tx1 - tx0) * Math.min(n, P.t + P.len) / n;
+  c.strokeStyle = GOLD; c.lineWidth = 10; c.beginPath(); c.moveTo(wa, ty); c.lineTo(wb, ty); c.stroke();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(wb, ty, 9, 0, 7); c.fill();
+  c.lineCap = 'butt';
+  // 白色卡片
+  c.save(); c.shadowColor = 'rgba(12,36,67,.10)'; c.shadowBlur = 28; c.shadowOffsetY = 6;
+  c.fillStyle = '#FFFFFF'; cmpVidRR(c, L.card[0], L.card[1], L.card[2], L.card[3], 22); c.fill(); c.restore();
   var cx = L.cx, cy = L.cy, cw = L.cw, ch = L.ch, lo = yr.lo, hi = yr.hi;
   var X = function(x){ return cx + x / Math.max(1e-6, x1) * cw; }, Y = function(v){ return cy + (hi - v) / (hi - lo) * ch; };
+  // 浮水印：這一段最後一天的日期
+  var wd = P.ds[Math.min(P.n, Math.round(P.t) + P.len)] || '';
+  if (wd){
+    c.font = '800 ' + Math.round(150 * u / 1.4) + 'px ' + F; c.textAlign = 'right'; c.fillStyle = 'rgba(12,36,67,.06)';
+    c.fillText((+wd.slice(5, 7)) + '/' + (+wd.slice(8, 10)), cx + cw - 16, cy + ch - 24);
+  }
+  // 格線（虛線）、0% 實線
   var st = (hi - lo) > 80 ? 20 : (hi - lo) > 40 ? 10 : (hi - lo) > 16 ? 5 : (hi - lo) > 6 ? 2 : 1;
   c.font = '500 ' + L.af + 'px ' + F; c.textAlign = 'right';
   for (var v = Math.ceil(lo / st) * st; v <= hi; v += st){
-    c.strokeStyle = v === 0 ? '#7b8794' : '#E6E0D4'; c.lineWidth = v === 0 ? 1.6 * u : 1 * u;
+    c.strokeStyle = v === 0 ? '#8a96a3' : '#E9E3D8'; c.lineWidth = v === 0 ? 1.8 * u : 1 * u;
+    c.setLineDash(v === 0 ? [] : [6 * u, 6 * u]);
     c.beginPath(); c.moveTo(cx, Y(v)); c.lineTo(cx + cw, Y(v)); c.stroke();
-    c.fillStyle = '#7b8794'; c.fillText((v > 0 ? '+' : '') + v + '%', cx - 10 * u, Y(v) + L.af * .35);
+    c.fillStyle = v === 0 ? '#4a5866' : '#8a96a3'; c.fillText((v > 0 ? '+' : '') + v + '%', cx - 12 * u, Y(v) + L.af * .35);
   }
-  c.textAlign = 'center';
-  lab.forEach(function(q){ if (q[0] >= -1e-6 && q[0] <= x1 + 1e-6) c.fillText(q[1], X(q[0]), cy + ch + L.af * 1.4); });
+  c.setLineDash([]);
+  c.textAlign = 'center'; c.fillStyle = '#8a96a3';
+  lab.forEach(function(q){ if (q[0] >= -1e-6 && q[0] <= x1 + 1e-6) c.fillText(q[1], X(q[0]), cy + ch + L.af * 1.6); });
+  // 線：先算每條線的尾巴，決定第一名（不含加權／櫃買指數）
   var ends = [];
-  c.save(); c.beginPath(); c.rect(cx - 12 * u, cy - 12 * u, cw + 24 * u, ch + 24 * u); c.clip();
-  S.slice().sort(function(a, b){ return (a.avg || a.main ? 1 : 0) - (b.avg || b.main ? 1 : 0); }).forEach(function(s){
+  S.forEach(function(s){
     var pts = s.pts.filter(function(p){ return p[0] <= tCut; }), nx = s.pts.filter(function(p){ return p[0] > tCut; })[0];
     if (!pts.length) return;
     var lp = pts[pts.length - 1];
     if (nx && tCut > lp[0]){ var f = (tCut - lp[0]) / (nx[0] - lp[0]); lp = [tCut, lp[1] + (nx[1] - lp[1]) * f]; pts = pts.concat([lp]); }
-    c.strokeStyle = s.col; c.lineJoin = 'round'; c.lineCap = 'round';
-    c.lineWidth = (s.key === 'tx' ? 3.8 : s.avg ? 4.2 : s.main ? 3.4 : s.gl ? 2.8 : 2.2) * u;
-    c.setLineDash(s.idx ? [9 * u, 6 * u] : []);
-    c.beginPath(); pts.forEach(function(p, j){ if (j) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.stroke();
-    c.setLineDash([]);
-    c.fillStyle = s.col; c.strokeStyle = '#fff'; c.lineWidth = 2 * u; c.beginPath(); c.arc(X(lp[0]), Y(lp[1]), 5.5 * u, 0, 7); c.fill(); c.stroke();
-    ends.push({y: Y(lp[1]), v: lp[1], s: s, n: cmpVidNm(G, s)});
+    ends.push({s: s, pts: pts, lp: lp, v: lp[1], n: cmpVidNm(G, s)});
   });
-  c.restore();
-  var pill = function(e, x, y, nw, fs, ph){
-    var pl = cmpPill(e.s.avg ? 'avg' : e.s.idx ? 'idx' : '', e.s.col), vs = (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%';
-    c.fillStyle = pl.bg; cmpVidRR(c, x, y - ph / 2, nw, ph, ph / 2); c.fill();
-    c.fillStyle = e.s.col; c.beginPath(); c.arc(x + ph * .55, y, ph * .17, 0, 7); c.fill();
-    if (e.s.avg){ c.strokeStyle = '#fff'; c.lineWidth = 1.6 * u; c.stroke(); }
-    c.fillStyle = /^var/.test(pl.fg) ? '#0c2443' : pl.fg; c.font = '700 ' + fs + 'px ' + F; c.textAlign = 'left'; c.fillText(e.n, x + ph * .95, y + fs * .36);
-    var vx = x + nw + 8 * u, vw = fs * 4.3;
-    c.fillStyle = e.v > 0 ? '#FDE4E6' : e.v < 0 ? '#DFF3E4' : '#F1EEE8'; cmpVidRR(c, vx, y - ph / 2, vw, ph, ph / 2); c.fill();
-    c.fillStyle = e.v > 0 ? '#d64545' : e.v < 0 ? '#1f8a4c' : '#7b8794'; c.textAlign = 'center'; c.fillText(vs, vx + vw / 2, y + fs * .36);
-  };
-  if (!L.v){                                             // 橫式：線尾右邊一排膠囊（同網頁）
-    ends.sort(function(a, b){ return a.y - b.y; });
-    var LH = L.pf * 1.9, k2;
-    ends.forEach(function(e, j){ e.ly = e.y; if (j && e.ly - ends[j - 1].ly < LH) e.ly = ends[j - 1].ly + LH; });
-    for (k2 = ends.length - 1; k2 >= 0; k2--){ var lim = k2 === ends.length - 1 ? cy + ch - LH / 2 : ends[k2 + 1].ly - LH; if (ends[k2].ly > lim) ends[k2].ly = lim; }
-    c.font = '700 ' + L.pf + 'px ' + F;
-    var nw = Math.max.apply(null, ends.map(function(e){ return c.measureText(e.n).width; }).concat([60])) + L.pf * 2.3;
-    ends.forEach(function(e){ pill(e, cx + cw + 22 * u, Math.max(cy + LH / 2, e.ly), nw, L.pf, L.pf * 1.55); });
-  } else {                                               // 直式：圖下面照漲幅高到低列出來
-    ends.sort(function(a, b){ return b.v - a.v; });
-    c.font = '700 ' + L.pf + 'px ' + F;
-    var nw2 = Math.max.apply(null, ends.map(function(e){ return c.measureText(e.n).width; }).concat([80])) + L.pf * 2.3, rowH = L.pf * 2.1;
-    var maxRows = Math.floor((H - L.ly - L.fh) / rowH);
-    ends.slice(0, maxRows).forEach(function(e, j){ pill(e, L.pad, L.ly + rowH * (j + .5), nw2, L.pf, L.pf * 1.6); });
-  }
-  if (L.v && CMP_LOGO_V !== 'b' && CMP_LOGO.complete && CMP_LOGO.naturalWidth){ c.fillStyle = '#0c2443'; c.fillRect(0, H - L.fh, W, L.fh); cmpVidLockup(c, F, u, 76, 38, 17, H - L.fh / 2, null, W / 2); }
-  else if (L.v){ c.fillStyle = '#0c2443'; c.fillRect(0, H - L.fh, W, L.fh); c.fillStyle = '#F3D9A4'; c.font = '700 ' + Math.round(L.sf * .8) + 'px ' + F; c.textAlign = 'center'; c.fillText('藏鋒 投資系統', W / 2, H - L.fh / 2 + L.sf * .28); }
-}
-function cmpVidDraw(c, L, G, S, lab, x1, tCut, yr, ttl, sub){
-  var F = L.font, W = L.W, H = L.H, u = L.u;
-  c.fillStyle = '#FBF8F2'; c.fillRect(0, 0, W, H);
-  var gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#0c2443'); gr.addColorStop(1, '#155766');
-  c.fillStyle = gr; c.fillRect(0, 0, W, L.hh);
-  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-  // 標題（ttl 可以是幾個由長到短的候選）：先用最長、字縮到 78% 還放不下就換下一個較短的；最後一個再不行才繼續縮字。不壓到右上角 LOGO
-  var tmax = L.v ? W - L.pad * 2 : W - L.pad - 470, cand = [].concat(ttl), tfz = L.tf, ti = 0;
-  for (ti = 0; ti < cand.length; ti++){
-    tfz = L.tf; c.font = '800 ' + tfz + 'px ' + F;
-    while (tfz > L.tf * .78 && c.measureText(cand[ti]).width > tmax){ tfz -= 2; c.font = '800 ' + tfz + 'px ' + F; }
-    if (c.measureText(cand[ti]).width <= tmax) break;
-  }
-  if (ti >= cand.length){ ti = cand.length - 1; while (tfz > 24 && c.measureText(cand[ti]).width > tmax){ tfz -= 2; c.font = '800 ' + tfz + 'px ' + F; } }
-  ttl = cand[ti];
-  c.fillStyle = '#fff'; c.fillText(ttl, L.pad, L.hh * (L.v ? .44 : .48));
-  c.fillStyle = '#F3D9A4'; c.font = '700 ' + (L.sf) + 'px ' + F; c.fillText(sub, L.pad, L.hh * (L.v ? .72 : .8));
-  if (CMP_LOGO.complete && CMP_LOGO.naturalWidth){          // 右上角 LOGO：白山金倒影直接放在深藍標題列上；a＝圖形＋「藏鋒資本 Glacier Capital」字，b＝只有圖形
-    var mh = L.v ? 140 : 92, mw = mh * CMP_LOGO.naturalWidth / CMP_LOGO.naturalHeight;
-    if (CMP_LOGO_V === 'b') c.drawImage(CMP_LOGO, W - L.pad - mw, (L.hh - mh) / 2, mw, mh);
-    else if (!L.v) cmpVidLockup(c, F, u, mh, 34, 16, L.hh / 2, W - L.pad, null);   // 直式標題長、右上角放不下整組 → 放最下面那條（見下面）
-  } else if (!L.v){ c.textAlign = 'right'; c.fillStyle = '#cfe0ea'; c.font = '700 ' + Math.round(L.sf * .8) + 'px ' + F; c.fillText('藏鋒 投資系統', W - L.pad, L.hh * .48); c.textAlign = 'left'; }
-  var cx = L.cx, cy = L.cy, cw = L.cw, ch = L.ch, lo = yr.lo, hi = yr.hi;
-  var X = function(x){ return cx + x / Math.max(1e-6, x1) * cw; }, Y = function(v){ return cy + (hi - v) / (hi - lo) * ch; };
-  var st = (hi - lo) > 80 ? 20 : (hi - lo) > 40 ? 10 : (hi - lo) > 16 ? 5 : (hi - lo) > 6 ? 2 : 1;
-  c.font = '500 ' + L.af + 'px ' + F; c.textAlign = 'right';
-  for (var v = Math.ceil(lo / st) * st; v <= hi; v += st){
-    c.strokeStyle = v === 0 ? '#7b8794' : '#E6E0D4'; c.lineWidth = v === 0 ? 1.6 * u : 1 * u;
-    c.beginPath(); c.moveTo(cx, Y(v)); c.lineTo(cx + cw, Y(v)); c.stroke();
-    c.fillStyle = '#7b8794'; c.fillText((v > 0 ? '+' : '') + v + '%', cx - 10 * u, Y(v) + L.af * .35);
-  }
-  c.textAlign = 'center';
-  lab.forEach(function(q){ if (q[0] >= -1e-6 && q[0] <= x1 + 1e-6) c.fillText(q[1], X(q[0]), cy + ch + L.af * 1.4); });
-  var ends = [];
+  var lead = ends.filter(function(e){ return !e.s.idx; }).sort(function(a, b){ return b.v - a.v; })[0];
   c.save(); c.beginPath(); c.rect(cx - 12 * u, cy - 12 * u, cw + 24 * u, ch + 24 * u); c.clip();
-  S.slice().sort(function(a, b){ return (a.avg || a.main ? 1 : 0) - (b.avg || b.main ? 1 : 0); }).forEach(function(s){
-    var pts = s.pts.filter(function(p){ return p[0] <= tCut; }), nx = s.pts.filter(function(p){ return p[0] > tCut; })[0];
-    if (!pts.length) return;
-    var lp = pts[pts.length - 1];
-    if (nx && tCut > lp[0]){ var f = (tCut - lp[0]) / (nx[0] - lp[0]); lp = [tCut, lp[1] + (nx[1] - lp[1]) * f]; pts = pts.concat([lp]); }
+  ends.slice().sort(function(a, b){ return (a === lead ? 2 : a.s.avg || a.s.main ? 1 : 0) - (b === lead ? 2 : b.s.avg || b.s.main ? 1 : 0); }).forEach(function(e){
+    var s = e.s, top = e === lead;
+    c.save();
+    if (top){ c.shadowColor = s.col; c.shadowBlur = 14; }
+    c.globalAlpha = top || s.idx || s.avg ? 1 : .82;
     c.strokeStyle = s.col; c.lineJoin = 'round'; c.lineCap = 'round';
-    c.lineWidth = (s.key === 'tx' ? 3.8 : s.avg ? 4.2 : s.main ? 3.4 : s.gl ? 2.8 : 2.2) * u;
+    c.lineWidth = (top ? 4.4 : s.key === 'tx' ? 3.6 : s.avg ? 4 : s.main ? 3.2 : 2.4) * u;
     c.setLineDash(s.idx ? [9 * u, 6 * u] : []);
-    c.beginPath(); pts.forEach(function(p, j){ if (j) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.stroke();
-    c.setLineDash([]);
-    c.fillStyle = s.col; c.strokeStyle = '#fff'; c.lineWidth = 2 * u; c.beginPath(); c.arc(X(lp[0]), Y(lp[1]), 5.5 * u, 0, 7); c.fill(); c.stroke();
-    ends.push({y: Y(lp[1]), v: lp[1], s: s, n: cmpVidNm(G, s)});
+    c.beginPath(); e.pts.forEach(function(p, j){ if (j) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.stroke();
+    c.restore();
+    c.fillStyle = s.col; c.strokeStyle = '#fff'; c.lineWidth = 2.4 * u; c.beginPath(); c.arc(X(e.lp[0]), Y(e.lp[1]), (top ? 7 : 5.5) * u, 0, 7); c.fill(); c.stroke();
   });
   c.restore();
-  var pill = function(e, x, y, nw, fs, ph){
-    var pl = cmpPill(e.s.avg ? 'avg' : e.s.idx ? 'idx' : '', e.s.col), vs = (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%';
-    c.fillStyle = pl.bg; cmpVidRR(c, x, y - ph / 2, nw, ph, ph / 2); c.fill();
-    c.fillStyle = e.s.col; c.beginPath(); c.arc(x + ph * .55, y, ph * .17, 0, 7); c.fill();
-    if (e.s.avg){ c.strokeStyle = '#fff'; c.lineWidth = 1.6 * u; c.stroke(); }
-    c.fillStyle = /^var/.test(pl.fg) ? '#0c2443' : pl.fg; c.font = '700 ' + fs + 'px ' + F; c.textAlign = 'left'; c.fillText(e.n, x + ph * .95, y + fs * .36);
-    var vx = x + nw + 8 * u, vw = fs * 4.3;
-    c.fillStyle = e.v > 0 ? '#FDE4E6' : e.v < 0 ? '#DFF3E4' : '#F1EEE8'; cmpVidRR(c, vx, y - ph / 2, vw, ph, ph / 2); c.fill();
-    c.fillStyle = e.v > 0 ? '#d64545' : e.v < 0 ? '#1f8a4c' : '#7b8794'; c.textAlign = 'center'; c.fillText(vs, vx + vw / 2, y + fs * .36);
-  };
-  if (!L.v){                                             // 橫式：線尾右邊一排膠囊（同網頁）
-    ends.sort(function(a, b){ return a.y - b.y; });
-    var LH = L.pf * 1.9, k2;
-    ends.forEach(function(e, j){ e.ly = e.y; if (j && e.ly - ends[j - 1].ly < LH) e.ly = ends[j - 1].ly + LH; });
-    for (k2 = ends.length - 1; k2 >= 0; k2--){ var lim = k2 === ends.length - 1 ? cy + ch - LH / 2 : ends[k2 + 1].ly - LH; if (ends[k2].ly > lim) ends[k2].ly = lim; }
-    c.font = '700 ' + L.pf + 'px ' + F;
-    var nw = Math.max.apply(null, ends.map(function(e){ return c.measureText(e.n).width; }).concat([60])) + L.pf * 2.3;
-    ends.forEach(function(e){ pill(e, cx + cw + 22 * u, Math.max(cy + LH / 2, e.ly), nw, L.pf, L.pf * 1.55); });
-  } else {                                               // 直式：圖下面照漲幅高到低列出來
-    ends.sort(function(a, b){ return b.v - a.v; });
-    c.font = '700 ' + L.pf + 'px ' + F;
-    var nw2 = Math.max.apply(null, ends.map(function(e){ return c.measureText(e.n).width; }).concat([80])) + L.pf * 2.3, rowH = L.pf * 2.1;
-    var maxRows = Math.floor((H - L.ly - L.fh) / rowH);
-    ends.slice(0, maxRows).forEach(function(e, j){ pill(e, L.pad, L.ly + rowH * (j + .5), nw2, L.pf, L.pf * 1.6); });
-  }
-  if (L.v && CMP_LOGO_V !== 'b' && CMP_LOGO.complete && CMP_LOGO.naturalWidth){ c.fillStyle = '#0c2443'; c.fillRect(0, H - L.fh, W, L.fh); cmpVidLockup(c, F, u, 76, 38, 17, H - L.fh / 2, null, W / 2); }
-  else if (L.v){ c.fillStyle = '#0c2443'; c.fillRect(0, H - L.fh, W, L.fh); c.fillStyle = '#F3D9A4'; c.font = '700 ' + Math.round(L.sf * .8) + 'px ' + F; c.textAlign = 'center'; c.fillText('藏鋒 投資系統', W / 2, H - L.fh / 2 + L.sf * .28); }
+  // 右邊排名榜：漲幅高到低，名次變了就平滑移過去（L._ly 記上一格的位置）
+  ends.sort(function(a, b){ return b.v - a.v; });
+  var rx = cx + cw + 46 * u / 1.4, rtop = cy - 6, rowH = Math.min(L.pf * 2.15, (ch + 30) / Math.max(1, ends.length));
+  var fs = Math.min(L.pf, Math.round(rowH / 2.15)), ph = Math.round(fs * 1.6), vw = fs * 4.3, bw = ph;
+  c.font = '700 ' + fs + 'px ' + F;
+  var nw = Math.max.apply(null, ends.map(function(e){ return c.measureText(e.n).width; }).concat([60])) + fs * 2.2;
+  var avail = W - L.pad - vw - 10 - (rx + bw + 10);
+  if (nw > avail){ fs = Math.max(14, Math.floor(fs * avail / nw)); c.font = '700 ' + fs + 'px ' + F; nw = avail; }
+  L._ly = L._ly || {};
+  c.font = '700 ' + Math.round(L.af * .85) + 'px ' + F; c.textAlign = 'left'; c.fillStyle = '#8a96a3';
+  c.fillText('區間漲跌排名', rx, rtop - 14);
+  ends.forEach(function(e, k){
+    var tgt = rtop + rowH * (k + .5), key = e.s.key, py = L._ly[key];
+    py = py == null || P.t === 0 ? tgt : py + (tgt - py) * .3;
+    L._ly[key] = py;
+    var pl = cmpPill(e.s.avg ? 'avg' : e.s.idx ? 'idx' : '', e.s.col), top = e === lead;
+    // 名次圓章：第一名金色、二三名深藍、其他淺灰
+    c.fillStyle = top ? GOLD : k < 3 ? NAVY : '#E3E7EC';
+    c.beginPath(); c.arc(rx + bw / 2, py, bw / 2, 0, 7); c.fill();
+    c.fillStyle = top || k < 3 ? '#fff' : '#4a5866'; c.font = '800 ' + Math.round(fs * .8) + 'px ' + F; c.textAlign = 'center';
+    c.fillText(String(k + 1), rx + bw / 2, py + fs * .29);
+    var x = rx + bw + 10;
+    c.fillStyle = '#fff'; cmpVidRR(c, x - 2, py - ph / 2 - 2, nw + vw + 12, ph + 4, ph / 2 + 2); c.fill();   // 不透明底：名次交換、兩列錯身時字不會疊在一起
+    c.fillStyle = pl.bg; cmpVidRR(c, x, py - ph / 2, nw, ph, ph / 2); c.fill();
+    if (top){ c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke(); }
+    c.fillStyle = e.s.col; c.beginPath(); c.arc(x + ph * .55, py, ph * .18, 0, 7); c.fill();
+    c.fillStyle = /^var/.test(pl.fg) ? NAVY : pl.fg; c.font = '700 ' + fs + 'px ' + F; c.textAlign = 'left'; c.fillText(e.n, x + ph * .95, py + fs * .36);
+    var vx = x + nw + 8, vs = (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%';
+    c.fillStyle = e.v > 0 ? '#FDE4E6' : e.v < 0 ? '#DFF3E4' : '#F1EEE8'; cmpVidRR(c, vx, py - ph / 2, vw, ph, ph / 2); c.fill();
+    c.fillStyle = e.v > 0 ? '#d64545' : e.v < 0 ? '#1f8a4c' : '#7b8794'; c.textAlign = 'center'; c.fillText(vs, vx + vw / 2, py + fs * .36);
+  });
 }
 function cmpVidLayout(){
-  var F = getComputedStyle(document.body).fontFamily || 'sans-serif';
-  if (CMP_VID.size === 'v'){
-    var W = 1080, H = 1920, u = 1.25;
-    return {v: true, W: W, H: H, u: u, font: F, pad: 60, hh: 300, tf: 60, sf: 44, af: 26, pf: 34,
-            cx: 130, cy: 360, cw: W - 130 - 70, ch: 860, ly: 1300, fh: 110};
-  }
-  var W2 = 1920, H2 = 1080, u2 = 1.4;
-  return {v: false, W: W2, H: H2, u: u2, font: F, pad: 56, hh: 150, tf: 50, sf: 34, af: 22, pf: 24,
-          cx: 120, cy: 200, cw: W2 - 120 - 520, ch: H2 - 200 - 90};
+  // 對外版只有橫式（2026-12-07 改版）：標題列 140、時間軸 44、白卡片（使用者：最下面的資料來源說明拿掉）
+  var F = getComputedStyle(document.body).fontFamily || 'sans-serif', W = 1920, H = 1080, u = 1.4;
+  var hh = 140, th = 44, fh = 0, top = hh + th + 22, bot = H - 30;
+  return {v: false, W: W, H: H, u: u, font: F, pad: 56, hh: hh, th: th, fh: fh, tf: 46, sf: 30, af: 22, pf: 24,
+          card: [36, top, W - 72, bot - top], cx: 136, cy: top + 46, cw: W - 136 - 620, ch: bot - top - 46 - 70};
 }
 function cmpVidStart(panel){
   var mime = cmpVidMime(), FAST = typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
@@ -8965,7 +8900,7 @@ function cmpVidStart(panel){
     }
     var tg = rangeOf(S, cut);
     yr = yr ? {lo: ease(yr.lo, tg.lo), hi: ease(yr.hi, tg.hi)} : tg;
-    cmpVidDraw(c, L, G, S, lab, x1, cut, yr, ttl, sub);
+    cmpVidDraw(c, L, G, S, lab, x1, cut, yr, ttl, sub, {t: t, n: ds.length - 1, len: dat.len, ds: ds});
   };
   frame(0);
   var save = function(blob, ext){
@@ -9071,11 +9006,6 @@ function cmpVidLib(ok, bad){
   document.head.appendChild(sc);
 }
 function cmpVidMsg(panel, m){ var x = panel.querySelector('.cmpvidpg'); if (x) x.textContent = m; }
-function cmpVidUI(panel){
-  var busy = !!CMP_VREC, b = panel.querySelector('[data-vgo]');
-  if (b){ b.textContent = busy ? '取消錄製' : '開始錄製'; b.classList.toggle('stop', busy); }
-  [].forEach.call(panel.querySelectorAll('[data-vk],[data-vi]'), function(x){ x.disabled = busy; });
-}
 function cmpVidUI(panel){
   var busy = !!CMP_VREC, b = panel.querySelector('[data-vgo]');
   if (b){ b.textContent = busy ? '取消錄製' : '開始錄製'; b.classList.toggle('stop', busy); }
