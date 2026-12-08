@@ -32,6 +32,8 @@ export async function onRequestGet(ctx) {
   if (!(email && (vid.indexOf('*') >= 0 || vid.indexOf(email) >= 0))) hide.push('vid');
   const us = US_SHOW.startsWith('YOUR_') ? [] : US_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('us');
+  // 2026-12-08 使用者：4/4 產業週報分頁跟美股同一份名單（US_SHOW 那三個帳號）
+  if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('w44');
   const dv = DIV_SHOW.startsWith('YOUR_') ? [] : DIV_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('div');
   return J({hide});

@@ -1302,6 +1302,7 @@ tr.flwatch td{color:var(--text-dim)}
 .gsi b{flex:1}
 .gsi .gsp{font-style:normal;font-size:12px;color:var(--navy);border:1px solid var(--border);border-radius:5px;padding:0 6px;align-self:center}
 .gsi .gsp:hover{background:var(--navy);color:#fff}
+#view .w44f{display:block;width:100%;min-height:600px;border:0;border-radius:12px;background:#F6F1E7}
 #view tr.gshit td{background:rgba(176,151,101,.35)!important;transition:background .4s}
 .gsi{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;cursor:pointer}.gsi span{color:var(--text-dim)}.gsi.on,.gsi:hover{background:var(--surface-hover)}
 @media (max-width:700px){.gsrch{margin-left:0;margin-top:6px}.gsrch input{width:100%}}
@@ -5079,7 +5080,7 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
-TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rot', '產業觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊']];   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容），放在大盤觀測後面   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
+TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rot', '產業觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊'], ['w44', '4/4 產業週報']];   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容），放在大盤觀測後面   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
 // 個股動態＝同一個排行頁（view 仍是 rank），只是 rkMode 固定個股別；分頁按鈕用 rankstk 分辨
 function tabKey(){ return view === 'rank' && rkMode !== 'sector' ? 'rankstk' : (isFlowView(view) ? 'flow' : view); }   // 2026-11-11 使用者：原本的指標篩選（I）移除，II 改名指標篩選
 view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
@@ -5120,9 +5121,9 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
 (function(){
   if (!(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
   // 2026-11-30 使用者：產業輪動暫時只給指定帳號（me.js 回的 hide 有 'rot' 就藏）；問不到名單時產業輪動一律藏起來，選股專區II照舊顯示
-  var KS = ['pick2', 'rot'];
+  var KS = ['pick2', 'rot', 'w44'];   // 2026-12-08 使用者：4/4 產業週報只給三個帳號（me.js 用 US_SHOW 同一份名單）
   KS.forEach(function(k){ var b = document.querySelector('.tab[data-v="' + k + '"]'); if (b) b.style.display = 'none'; });
-  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['rot', 'vid', 'us', 'div']}; }).catch(function(){ return {hide: ['rot', 'vid', 'us', 'div']}; }).then(function(j){
+  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['rot', 'vid', 'us', 'div', 'w44']}; }).catch(function(){ return {hide: ['rot', 'vid', 'us', 'div', 'w44']}; }).then(function(j){
     VID_OK = (j.hide || []).indexOf('vid') < 0;   // 比較圖錄影（2026-12-07）：不在名單＝不顯示按鈕
     DIV_OK = (j.hide || []).indexOf('div') < 0;   // 個股頁配股配息（2026-12-07）：不在名單＝不顯示那一段
     US_OK = (j.hide || []).indexOf('us') < 0;     // 選股專區II 的美股（2026-12-07）：不在名單＝沒有台股／美股切換
@@ -5221,7 +5222,7 @@ function buildControls(){
   // **不能在這裡 return 字串就算了。** h 要到函式最後一行才寫進 #controls，
   // 提前 return 等於什麼都沒做，畫面上留著的是前一頁的控制列——
   // 「直接點進去是乾淨的，先去排行榜再回來就冒出三個下拉」就是這樣來的。
-  var bare = (view === 'rot' || view === 'signal' || view === 'entry' || view === 'etf' || view === 'flip' || view === 'watch' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick' || view === 'pick2' || view === 'log');
+  var bare = (view === 'rot' || view === 'signal' || view === 'entry' || view === 'etf' || view === 'flip' || view === 'watch' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'w44' || view === 'picksys' || view === 'pick' || view === 'pick2' || view === 'log');
   if (bare) h = h.replace('<span class="sep"></span>', '');
   if (bare){
     // 先寫 DOM、綁好條件籤，再 return——下面那些綁定都是針對不存在的元素。
@@ -5306,7 +5307,7 @@ function buildControls(){
        '<span class="ctl-label ctl-gap">搜尋</span><span class="kwwrap"><input type="search" id="kw" autocomplete="off" '+
        'placeholder="搜尋子產業 / 股號 / 股名" value="'+esc(kw)+'">'+
        '<div class="kwsug" id="kwsug" style="display:none"></div></span>';
-  if (view === 'rot' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'picksys' || view === 'pick' || view === 'pick2' || view === 'log') h = '';   // 這幾頁不要選股條件那排
+  if (view === 'rot' || view === 'replay' || view === 'fav' || view === 'market' || view === 'info' || view === 'w44' || view === 'picksys' || view === 'pick' || view === 'pick2' || view === 'log') h = '';   // 這幾頁不要選股條件那排
   document.getElementById('controls').innerHTML = h;
   rkBarLayout();
   // 排行榜、資金流向的工具欄位放大（2026-10-29 使用者）
@@ -14620,6 +14621,32 @@ var IF_ICO = (function(){
 })();
 // 英文標題下面一行中文（2026-11-07 使用者）：BUNDLE.tr＝{英文原標題: 中文}，沒有譯文就不加
 function trLine(s){ var t = (BUNDLE.tr || {})[String(s || '').trim()]; return t ? '<div class="iftr">' + esc(t) + '</div>' : ''; }
+// 4/4 產業週報（2026-12-08 使用者：最新資訊後面加一個分頁，只開放給三個帳號）
+// 報告是獨立的一頁（data/_w44/report.html → 網站 w44.html），用框架載入、高度跟著內容；點清單名稱跳到下面的卡片
+function renderW44(){
+  var host = document.getElementById('view');
+  host.innerHTML = '<iframe id="w44f" class="w44f" src="w44.html" title="4/4 產業週報"></iframe>';
+  var f = document.getElementById('w44f');
+  var fit = function(){ try { var e = f.contentDocument && f.contentDocument.documentElement; if (e && e.scrollHeight) f.style.height = e.scrollHeight + 'px'; } catch (x) {} };
+  f.onload = function(){
+    var doc; try { doc = f.contentDocument; } catch (x) { return; }
+    if (!doc || !doc.body) return;
+    if (!doc.querySelector('.card') && !doc.querySelector('table')){ host.innerHTML = '<div class="empty">這週的週報還沒有上架</div>'; return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('a[href^="http"]'), function(a){ a.target = '_blank'; a.rel = 'noopener'; });
+    doc.addEventListener('click', function(ev){
+      var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+      if (!a) return;
+      var t = doc.getElementById(a.getAttribute('href').slice(1));
+      if (!t) return;
+      ev.preventDefault();
+      var st = document.getElementById('stick') || document.querySelector('.tabs');
+      var off = st ? Math.max(0, st.getBoundingClientRect().bottom) : 0;
+      window.scrollTo({top: window.scrollY + f.getBoundingClientRect().top + t.getBoundingClientRect().top - off - 12, behavior: 'smooth'});
+    });
+    fit(); setTimeout(fit, 500); setTimeout(fit, 2000);
+    try { new ResizeObserver(fit).observe(doc.body); } catch (x) {}
+  };
+}
 function renderInfo(){
   var host = document.getElementById('view'), ds = BUNDLE.dates.filter(function(d){ return d <= curDate; }), lo = ds[Math.max(0, ds.length - INFO_DAYS)];
   if (!BUNDLE.infonews){
@@ -17268,10 +17295,10 @@ function refresh(){
   var gq = document.getElementById('gsq');
   // 選股系統分頁（美股版今日訊號）有自己的美股日期：上面台股的日期列、融資提示藏起來
   var dpk = document.querySelector('.dpick'), sub0 = document.getElementById('sub');
-  if (dpk) dpk.style.display = view === 'picksys' ? 'none' : '';
+  if (dpk) dpk.style.display = (view === 'picksys' || view === 'w44') ? 'none' : '';
   var usn = document.getElementById('ussnavh'); if (usn) usn.style.display = view === 'picksys' ? '' : 'none';
   // 今日訊號也不顯示（2026-11-04 使用者）：這頁的表格沒有融資、法人欄，「尚未公布」的提示用不到
-  if (sub0) sub0.style.display = (view === 'picksys' || view === 'signal') ? 'none' : '';
+  if (sub0) sub0.style.display = (view === 'picksys' || view === 'signal' || view === 'w44') ? 'none' : '';
   if (gq) gq.placeholder = view === 'picksys' ? '僅提供美股搜尋（例如：AAPL、NVDA）' : '搜尋股票或族群（例如：2330、散熱）';
   _hitCache = {}; _secOf = null; _secGrp = null; _parMem = null;   // 換日期時 D 換了，快取要跟著丟
   if (view === 'signal') renderSignal();
@@ -17280,6 +17307,7 @@ function refresh(){
   else if (view === 'watch') renderWatch();
   else if (view === 'replay') renderReplay();
   else if (view === 'info') renderInfo();
+  else if (view === 'w44') renderW44();
   else if (view === 'fav') renderFav();
   else if (view === 'pick' || view === 'pick2') renderPick();
   else if (view === 'log') renderLog();
