@@ -14635,7 +14635,7 @@ function renderW44(){
     Array.prototype.forEach.call(doc.querySelectorAll('a[href^="http"]'), function(a){ a.target = '_blank'; a.rel = 'noopener'; });
     doc.addEventListener('click', function(ev){
       var sd = ev.target.closest && ev.target.closest('[data-sid]');   // 帶頭個股：點一下開個股頁
-      if (sd){ PANEL.open(sd.getAttribute('data-sid'), null); return; }
+      if (sd){ PANEL.open(sd.getAttribute('data-sid'), sd.getAttribute('data-jump') || null); return; }
       var a = ev.target.closest && ev.target.closest('a[href^="#"]');
       if (!a) return;
       var t = doc.getElementById(a.getAttribute('href').slice(1));
