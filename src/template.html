@@ -17299,7 +17299,7 @@ function refresh(){
   var usn = document.getElementById('ussnavh'); if (usn) usn.style.display = view === 'picksys' ? '' : 'none';
   // 今日訊號也不顯示（2026-11-04 使用者）：這頁的表格沒有融資、法人欄，「尚未公布」的提示用不到
   if (sub0) sub0.style.display = (view === 'picksys' || view === 'signal' || view === 'w44') ? 'none' : '';
-  if (gq) gq.placeholder = view === 'picksys' ? '僅提供美股搜尋（例如：AAPL、NVDA）' : '搜尋股票或族群（例如：2330、散熱）';
+  if (gq) gq.placeholder = view === 'picksys' ? '僅提供美股搜尋（例如：AAPL、NVDA）' : ('搜尋股票或族群（例如：2330、散熱' + (typeof usHas === 'function' && usHas() ? '、AAPL' : '') + '）');
   _hitCache = {}; _secOf = null; _secGrp = null; _parMem = null;   // 換日期時 D 換了，快取要跟著丟
   if (view === 'signal') renderSignal();
   else if (view === 'etf') renderEtf();
@@ -17547,8 +17547,8 @@ function pJumpDefault(){
   var inPage = function(){ return view === 'signal' || view === 'entry' || view === 'rot'; };   // 2026-11-30 使用者：產業觀測頁也在頁內找
   var paint = function(){
     box.innerHTML = hits.map(function(h, k){
-      return '<div class="gsi' + (k === sel ? ' on' : '') + '" data-gsi="' + k + '">' + (h.g ? '<i class="gsg">族群</i>' : '') + '<b>' + esc(h[1]) + '</b><span>' + esc(h[0]) + '</span>' +
-        (!h.g && inPage() ? '<em class="gsp" data-gsp="' + k + '" title="直接開個股頁">個股頁</em>' : '') + '</div>'; }).join('');
+      return '<div class="gsi' + (k === sel ? ' on' : '') + '" data-gsi="' + k + '">' + (h.g ? '<i class="gsg">族群</i>' : '') + (h.usp ? '<i class="gsg">美股</i>' : '') + '<b>' + esc(h[1]) + '</b><span>' + esc(h[0]) + '</span>' +
+        (!h.g && !h.usp && inPage() ? '<em class="gsp" data-gsp="' + k + '" title="直接開個股頁">個股頁</em>' : '') + '</div>'; }).join('');
     box.style.display = hits.length ? 'block' : 'none';
   };
   var toEntry = function(sec, sup, sid){
@@ -17571,7 +17571,8 @@ function pJumpDefault(){
     var h = hits[k], q = inp.value.trim();
     if (!h) return;
     inp.value = ''; hits = []; paint(); inp.blur();
-    if (h.us){ ussFind(h[0]); return; }                       // 選股系統分頁（美股版今日訊號）：在這一頁找到那一檔
+    if (h.us){ ussFind(h[0]); return; }
+    if (h.usp){ window.usLoad(function(){ uspOpen(h[0]); }) && uspOpen(h[0]); return; }   // 美股（2026-12-08）：開美股的個股頁；這個區塊裡的 usLoad 是選股系統名單那個，所以用 window.usLoad                       // 選股系統分頁（美股版今日訊號）：在這一頁找到那一檔
     if (view === 'rot' && !panel){   // 產業觀測：選子產業＝展開那一組；選股票＝展開它所屬的子產業、標出那一家（找不到才開個股頁）
       if (h.g){ if (!rotFind(h[1])) toEntry(h[1], h.sup); return; }
       var rs = secOfStock(h[0]);
@@ -17623,7 +17624,18 @@ function pJumpDefault(){
     // 打數字（股號）只列股票；打中文同時列族群（最多 5 組，放股票前面）
     var gs = (!q || /^\d/.test(q)) ? [] : groupMatches(inp.value.trim()).sec.slice(0, 5).map(function(z){
       var h = [z.ids.length + ' 檔', z.name]; h.g = true; h.sup = z.sup; return h; });
-    hits = gs.concat(st).slice(0, 10);
+    // 2026-12-08 使用者：上方搜尋也找美股（只給看得到美股的三個帳號，usHas 判斷；嵌入官網沒有）。打英文字母才找，美股排前面
+    var us = [];
+    if (/^[A-Z]/.test(q) && typeof usHas === 'function' && usHas()){
+      if (!BUNDLE.usobs){ window.usLoad(function(){ inp.dispatchEvent(new Event('input')); }); }
+      else {
+        var NM = BUNDLE.usobs.nm || {};
+        us = Object.keys(BUNDLE.usobs.s || {}).filter(function(i){ return i.indexOf(q) === 0 || String(NM[i] || '').toUpperCase().indexOf(q) >= 0; })
+          .sort(function(a, b){ return (a === q ? -1 : 0) - (b === q ? -1 : 0) || (a.indexOf(q) === 0 ? -1 : 1) - (b.indexOf(q) === 0 ? -1 : 1) || a.length - b.length || (a < b ? -1 : 1); })
+          .slice(0, 8).map(function(i){ var h = [i, String(NM[i] || i)]; h.usp = true; return h; });
+      }
+    }
+    hits = us.concat(gs, st).slice(0, 10);
     sel = 0; paint();
   });
   inp.addEventListener('keydown', function(e){
