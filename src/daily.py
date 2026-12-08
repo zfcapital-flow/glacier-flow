@@ -120,8 +120,13 @@ def deploy_embed(exe: str, web: Path, fn_dir: Path, proj: str, emb: str) -> None
     每個請求都要經過 functions/_middleware.js 檢查來源（只准官網嵌入），所以 _routes.json 改成全部進 functions；
     wrangler.jsonc 的 name 暫時換成這個專案。推完兩個檔都還原。"""
     import subprocess
+    import shutil
     routes, wj = web / "_routes.json", fn_dir / "wrangler.jsonc"
     r0, w0 = routes.read_text(encoding="utf-8"), wj.read_text(encoding="utf-8")
+    # 2026-12-08 使用者：4/4 產業週報只給三個帳號；嵌入版沒有登入，知道網址就打得開 → 嵌入版不放這一頁（推完再放回來）
+    w44, w44h = web / "w44.html", fn_dir.parent / "w44.html.hold"
+    if w44.exists():
+        shutil.move(str(w44), str(w44h))
     try:
         routes.write_text('{"version":1,"include":["/*"],"exclude":["/icon-*","/manifest.webmanifest"]}', encoding="utf-8")
         wj.write_text(w0.replace(f'"name": "{proj}"', f'"name": "{emb}"'), encoding="utf-8")
@@ -141,6 +146,8 @@ def deploy_embed(exe: str, web: Path, fn_dir: Path, proj: str, emb: str) -> None
     finally:
         routes.write_text(r0, encoding="utf-8")
         wj.write_text(w0, encoding="utf-8")
+        if w44h.exists():
+            shutil.move(str(w44h), str(w44))
 
 
 def rule(title: str) -> None:

@@ -103,6 +103,9 @@ HEADERS = """/d/*
 /w44.html
   Cache-Control: no-cache
   X-Robots-Tag: noindex
+/w44
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
 """
 
 
