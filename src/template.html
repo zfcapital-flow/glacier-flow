@@ -14627,7 +14627,7 @@ function renderW44(){
   var host = document.getElementById('view');
   host.innerHTML = '<iframe id="w44f" class="w44f" src="w44.html" title="產業週報" allow="clipboard-write"></iframe>';
   var f = document.getElementById('w44f');
-  var fit = function(){ try { var e = f.contentDocument && f.contentDocument.documentElement; if (e && e.scrollHeight) f.style.height = e.scrollHeight + 'px'; } catch (x) {} };
+  var fit = function(){ try { var b = f.contentDocument && f.contentDocument.body; if (b){ var h = Math.ceil(b.getBoundingClientRect().height); if (h) f.style.height = h + 'px'; } } catch (x) {} };   // 用內容高度（不是 scrollHeight），收合後框架才會跟著變矮
   f.onload = function(){
     var doc; try { doc = f.contentDocument; } catch (x) { return; }
     if (!doc || !doc.body) return;
