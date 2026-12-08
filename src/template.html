@@ -5080,7 +5080,7 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
-TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rot', '產業觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊'], ['w44', '4/4 產業週報']];   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容），放在大盤觀測後面   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
+TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rot', '產業觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊'], ['w44', '產業週報']];   // 2026-12-08 使用者：分頁名稱拿掉 4/4   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容），放在大盤觀測後面   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
 // 個股動態＝同一個排行頁（view 仍是 rank），只是 rkMode 固定個股別；分頁按鈕用 rankstk 分辨
 function tabKey(){ return view === 'rank' && rkMode !== 'sector' ? 'rankstk' : (isFlowView(view) ? 'flow' : view); }   // 2026-11-11 使用者：原本的指標篩選（I）移除，II 改名指標篩選
 view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
@@ -14625,7 +14625,7 @@ function trLine(s){ var t = (BUNDLE.tr || {})[String(s || '').trim()]; return t 
 // 報告是獨立的一頁（data/_w44/report.html → 網站 w44.html），用框架載入、高度跟著內容；點清單名稱跳到下面的卡片
 function renderW44(){
   var host = document.getElementById('view');
-  host.innerHTML = '<iframe id="w44f" class="w44f" src="w44.html" title="4/4 產業週報"></iframe>';
+  host.innerHTML = '<iframe id="w44f" class="w44f" src="w44.html" title="產業週報" allow="clipboard-write"></iframe>';
   var f = document.getElementById('w44f');
   var fit = function(){ try { var e = f.contentDocument && f.contentDocument.documentElement; if (e && e.scrollHeight) f.style.height = e.scrollHeight + 'px'; } catch (x) {} };
   f.onload = function(){
@@ -14634,6 +14634,8 @@ function renderW44(){
     if (!doc.querySelector('.card') && !doc.querySelector('table')){ host.innerHTML = '<div class="empty">這週的週報還沒有上架</div>'; return; }
     Array.prototype.forEach.call(doc.querySelectorAll('a[href^="http"]'), function(a){ a.target = '_blank'; a.rel = 'noopener'; });
     doc.addEventListener('click', function(ev){
+      var sd = ev.target.closest && ev.target.closest('[data-sid]');   // 帶頭個股：點一下開個股頁
+      if (sd){ PANEL.open(sd.getAttribute('data-sid'), null); return; }
       var a = ev.target.closest && ev.target.closest('a[href^="#"]');
       if (!a) return;
       var t = doc.getElementById(a.getAttribute('href').slice(1));
@@ -17299,7 +17301,7 @@ function refresh(){
   var usn = document.getElementById('ussnavh'); if (usn) usn.style.display = view === 'picksys' ? '' : 'none';
   // 今日訊號也不顯示（2026-11-04 使用者）：這頁的表格沒有融資、法人欄，「尚未公布」的提示用不到
   if (sub0) sub0.style.display = (view === 'picksys' || view === 'signal' || view === 'w44') ? 'none' : '';
-  if (gq) gq.placeholder = view === 'picksys' ? '僅提供美股搜尋（例如：AAPL、NVDA）' : ('搜尋股票或族群（例如：2330、散熱' + (typeof usHas === 'function' && usHas() ? '、AAPL' : '') + '）');
+  if (gq) gq.placeholder = view === 'picksys' ? '僅提供美股搜尋（例如：AAPL、NVDA）' : (typeof usHas === 'function' && usHas() ? '搜尋股票或族群（例如：2330、AAPL）' : '搜尋股票或族群（例如：2330、散熱）');
   _hitCache = {}; _secOf = null; _secGrp = null; _parMem = null;   // 換日期時 D 換了，快取要跟著丟
   if (view === 'signal') renderSignal();
   else if (view === 'etf') renderEtf();
