@@ -29,7 +29,7 @@ export async function onRequestGet(ctx) {
   const rot = ROT_SHOW.startsWith('YOUR_') ? [] : ROT_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (rot.length && !(email && rot.indexOf(email) >= 0)) hide.push('rot');
   const vid = VID_SHOW.startsWith('YOUR_') ? [] : VID_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  if (!(email && (vid.indexOf('*') >= 0 || vid.indexOf(email) >= 0))) hide.push('vid');
+  // 2026-12-09 使用者：錄影全面開放（含官網嵌入版）→ 不再藏 'vid'；VID_SHOW 變數留著不用
   const us = US_SHOW.startsWith('YOUR_') ? [] : US_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('us');
 
