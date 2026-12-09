@@ -1761,7 +1761,13 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rfst.s{background:#E1F2E6;color:var(--fall)}
 /* 2026-12-09 使用者：買賣天數放到當日左邊自己一欄；格子用原本的小底圖（連買淡紅、連賣淡綠），欄名照領先期數（漏斗＋排序），欄名和格子置中對齊 */
 .rftb th.rfsth{white-space:nowrap!important;text-align:center;box-sizing:border-box}
-.rottb.rftb tr > th.rfsth,.rottb.rftb tr > td.rfstd{width:158px;min-width:158px;max-width:none}
+/* 2026-12-09 使用者：相對強弱／資金流向切換時表頭會跑 → 欄寬跟產業觀測一樣（第二欄＝領先期數那欄、最後一欄＝比較圖那欄） */
+.rottb.rftb tr > th.rfunit,.rottb.rftb tr > td.rfend{width:128px;min-width:128px;max-width:128px;box-sizing:border-box;padding-right:12px}
+@media(min-width:1560px){.rottb.rftb tr > th.rfunit,.rottb.rftb tr > td.rfend{width:176px;min-width:176px;max-width:176px;padding-right:30px}}
+@media(max-width:600px){.rottb.rftb tr > th.rfsth,.rottb.rftb tr > td.rfstd{width:158px;min-width:158px;max-width:none}}
+/* 產業觀測II 兩種模式欄寬一樣：中等寬度時第一欄給固定最小寬、手機第二欄都放寬到買賣天數放得下 */
+@media(min-width:1101px) and (max-width:1299px){.rottb.r2tb thead tr:first-child th:first-child{min-width:560px}}
+@media(max-width:600px){.rottb.r2tb tr > :nth-child(2){width:158px;min-width:158px;max-width:158px}}
 .rftb td.rfstd{text-align:center;white-space:nowrap}
 .rftb td.rfstd .rfst{margin-left:0;min-width:64px;text-align:center}
 .rftb th.rfsth .rtfw{margin:0 6px 0 0}
@@ -1814,8 +1820,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 2026-12-09 使用者：滑到買超／賣超卡，下面企業表標出是哪幾家（其他變淡） */
 .rfcard.kb,.rfcard.ks{cursor:default;transition:box-shadow .15s}.rfcard.kb:hover{box-shadow:0 0 0 2px #E3B4B4}.rfcard.ks:hover{box-shadow:0 0 0 2px #A9D3BC}
 .rottb.rftb table.rfco.hlb tbody tr:not(.rb) td,.rottb.rftb table.rfco.hls tbody tr:not(.rs) td{opacity:.32}
-.rottb.rftb table.rfco.hlb tbody tr.rb td{background:#FBE9E9}.rottb.rftb table.rfco.hls tbody tr.rs td{background:#E4F2EA}
-.rottb.rftb table.rfco.hlb tbody tr.rb td:first-child{box-shadow:inset 4px 0 0 #C95F5F}.rottb.rftb table.rfco.hls tbody tr.rs td:first-child{box-shadow:inset 4px 0 0 #3F8F6B}
+.rottb.rftb table.rfco.hlb tbody tr.rb td{background:#FDF3F3}.rottb.rftb table.rfco.hls tbody tr.rs td{background:#EEF7F2}
+.rottb.rftb table.rfco.hlb tbody tr.rb td:first-child{box-shadow:inset 4px 0 0 #E2A3A3}.rottb.rftb table.rfco.hls tbody tr.rs td:first-child{box-shadow:inset 4px 0 0 #8CC4A6}
 .rottb.rftb table.rfco td.up{color:#C0504D;font-weight:600} .rottb.rftb table.rfco td.down{color:#2F8A5F;font-weight:600}
 .rottb.rftb table.rfco .rfst.b{background:#FBE6E6;color:#C0504D} .rottb.rftb table.rfco .rfst.s{background:#E3F2EA;color:#2F8A5F}
 .rfsp{vertical-align:middle}
@@ -16959,7 +16965,7 @@ function renderRot(){
   rotTools();
   var h = '' +
     // 欄位順序＝子產業（企業數併在裡面）> 領先期數 > 當日 > 5日 > 10日 > 20日 > 比較圖
-    rotHelpHTML() + '<div class="rtwrap"><table class="rottb tsno"><thead><tr>' + '<th class="l rtnmh"><i class="mkico trend"></i>' + (view === 'rot2' ? r2Title() : '產業觀測') + '<span class="rthx">' + gsel + '</span></th>' +
+    rotHelpHTML() + '<div class="rtwrap"><table class="rottb tsno' + (view === 'rot2' ? ' r2tb' : '') + '"><thead><tr>' + '<th class="l rtnmh"><i class="mkico trend"></i>' + (view === 'rot2' ? r2Title() : '產業觀測') + '<span class="rthx">' + gsel + '</span></th>' +
     th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace(/^(<th[^>]*>)/, function(m0){ return m0 + wsel; }) +   // 2026-11-30 使用者：漏斗放在「領先期數」文字前面
     ROT_COLS.map(function(c){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
@@ -17258,20 +17264,20 @@ function renderRotF(){
     if (PS.indexOf(k) < 0) return '<td class="rtoffc"></td>';
     return '<td class="' + rfCls(v) + (k === p ? ' rfon' : '') + '"><span class="rfv" data-rfp="' + k + '"' + (nm ? ' data-rfo="' + esc(nm) + '"' : '') + '>' + rfYi(v) + '</span></td>';
   };
-  var h = rfHelpHTML() + '<div class="rtwrap"><table class="rottb rftb tsno"><thead><tr><th class="l rtnmh"><i class="mkico trend"></i>' + (view === 'rot2' ? r2Title() : '產業資金觀測') + '<span class="rthx">' + gsel + '</span></th>' + rfStTh(all) +
+  var h = rfHelpHTML() + '<div class="rtwrap"><table class="rottb rftb tsno' + (view === 'rot2' ? ' r2tb' : '') + '"><thead><tr><th class="l rtnmh"><i class="mkico trend"></i>' + (view === 'rot2' ? r2Title() : '產業資金觀測') + '<span class="rthx">' + gsel + '</span></th>' + rfStTh(all) +
     RF_COLS.map(function(c){
       var on = PS.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rfper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
       return on ? '<th class="tssort' + (c[0] === RF.sk ? ' tson' : '') + '" data-rfk="' + c[0] + '" title="點了照這一段排序">' + ck + c[1] + '<i class="tsi"> ' + (c[0] === RF.sk ? (RF.d < 0 ? '▼' : '▲') : '') + '</i></th>' : '<th class="rtoff">' + ck + c[1] + '</th>';
     }).join('') +
     '<th class="rfunit">單位：億元</th></tr>' +
     '<tr class="rtmkt"><td class="l"><b>大盤</b><span class="rtsid">法人淨買賣超（全部 ' + M.n.toLocaleString('en-US') + ' 檔合計）</span></td>' +
-    '<td class="rfstd"></td>' + RF_COLS.map(function(c){ return cell(M[c[0]], c[0]); }).join('') + '<td></td></tr></thead><tbody>';
+    '<td class="rfstd"></td>' + RF_COLS.map(function(c){ return cell(M[c[0]], c[0]); }).join('') + '<td class="rfend"></td></tr></thead><tbody>';
   rows.forEach(function(r){
     var op = !!RF.open[r.name];
     if (op) h += '</tbody><tbody class="rtgrp">';
     h += '<tr class="rtsec' + (op ? ' rtop' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm"><button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
       '<span class="rfnm" data-rfx="' + esc(r.name) + '">' + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span></td><td class="rfstd">' + (rfStTag(r.st) || '<span class="zero">—</span>') + '</td>' +
-      RF_COLS.map(function(c){ return cell(r.v[c[0]], c[0], r.name); }).join('') + '<td></td></tr>';
+      RF_COLS.map(function(c){ return cell(r.v[c[0]], c[0], r.name); }).join('') + '<td class="rfend"></td></tr>';
     if (op) h += '<tr class="rfdet"><td colspan="' + (RF_COLS.length + 3) + '">' + rfDetail(r) + '</td></tr></tbody><tbody>';
   });
   h += '</tbody></table></div>';
