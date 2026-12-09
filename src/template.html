@@ -1780,6 +1780,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rfsum{display:grid;grid-template-columns:minmax(190px,1.1fr) repeat(3,1fr);gap:12px;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
 /* 2026-12-09 使用者：往下滑時買賣超摘要卡固定在展開那列下面（手機版太高、不固定） */
 @media(min-width:701px){.rottb.rftb tbody.rtgrp .rfsum{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--roh,48px));z-index:1;box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}}
+.rottb.thjs tbody tr.rtsec.rtop td{position:relative;top:auto;z-index:2}.rottb.thjs tbody.rtgrp .rfsum{position:relative;top:auto;z-index:1}.rottb.thjs tbody.rtgrp .rfsum.rfsfl{box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}
 .rfsumh{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--navy)}
 .rfcoin{display:inline-block;width:28px;height:28px;flex:none;background:no-repeat center/28px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97C2B' stroke-width='1.7' stroke-linecap='round'%3E%3Cellipse cx='12' cy='6' rx='7' ry='2.8'/%3E%3Cpath d='M5 6v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6'/%3E%3Cpath d='M5 10v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3Cpath d='M5 14v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3C/svg%3E")}
 .rfppl{display:inline-block;width:22px;height:22px;flex:none;background:no-repeat center/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E4E63' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5'/%3E%3Ccircle cx='17' cy='9' r='2.6'/%3E%3Cpath d='M16.5 14.2c2.7.2 4.5 1.9 5 5'/%3E%3C/svg%3E")}
@@ -17729,6 +17730,33 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && ROT_
 
 window.addEventListener('resize', function(){ var tb = document.querySelector('#view .rottb'), hr = tb && tb.tHead && tb.tHead.rows[0]; if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px'); });
 // 2026-11-30 使用者：日期旁邊的搜尋欄（全站搜尋，有建議清單）在產業觀測頁也要能用 → 選子產業＝展開那一組；選股票＝展開它所屬的子產業、標出那一家
+// 2026-12-09 使用者：產業觀測頁搜尋美股 → 切到美股、只展開它所屬的子產業、標出那一家
+function rotFindUS(sid){
+  var U = BUNDLE.usobs, sec = U && U.s[sid] && (U.ind[sid] || '其他');
+  if (!sec || !usHas()) return false;
+  if (!ROT_US){ ROT_US = true; try { localStorage.setItem('glacier_rot_mkt', 'us'); } catch (er) {} }
+  ROT.g = ''; ROT.f = -1; ROT.open = {}; ROT.open[sec] = 1;
+  renderRot();
+  setTimeout(function(){
+    var el = document.querySelector('#view .rottb tr.rtstk[data-rtsid="' + sid + '"]');
+    if (el){ el.classList.add('gshit'); el.scrollIntoView({block: 'center'}); setTimeout(function(){ el.classList.remove('gshit'); }, 2500); }
+  }, 60);
+  return true;
+}
+// 資金觀測（產業資金觀測、產業觀測II 資金流向）：只展開那一組、清掉篩選，標出那一家
+function rfFind(sec, sid){
+  if (!(D.sectors || []).some(function(q){ return q.name === sec; })) return false;
+  RF.g = ''; RF.sf = ''; RF.open = {}; RF.open[sec] = 1;
+  renderRotF();
+  setTimeout(function(){
+    var el = sid ? document.querySelector('#view .rfdet tr[data-rtsid="' + sid + '"]') : null;
+    var row = [].filter.call(document.querySelectorAll('#view .rftb tr.rtsec'), function(t){ return t.getAttribute('data-rfrow') === sec; })[0];
+    var tbl = row && row.closest('table');
+    if (row) window.scrollTo(0, row.getBoundingClientRect().top + window.scrollY - (parseFloat(tbl.style.getPropertyValue('--sth')) || 0) - tbl.tHead.offsetHeight - 6);   // 子產業那列停在表頭下面
+    if (el){ el.classList.add('gshit'); if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({block: 'center'}); setTimeout(function(){ el.classList.remove('gshit'); }, 2500); }
+  }, 60);
+  return true;
+}
 function rotFind(sec, sid){
   if (!(D.sectors || []).some(function(q){ return q.name === sec; })) return false;
   ROT.g = ''; ROT.f = -1; ROT.open = {}; ROT.open[sec] = 1;   // 2026-12-01 使用者：從自選清單、搜尋跳過來只展開這一組，之前展開的收起來
@@ -17803,6 +17831,7 @@ function rotStickPush(){
   [].forEach.call(document.querySelectorAll('#view .rottb tbody.rtgrp'), function(g){
     var tr = g.rows[0];
     if (!tr || !tr.classList.contains('rtop')) return;
+    if (g.closest('table').classList.contains('thjs')){ rotStickJs(g, tr); return; }
     var td = tr.cells[0], cs = getComputedStyle(td);
     var tds = [].slice.call(tr.cells);
     if (cs.position !== 'sticky' || cs.top === 'auto'){ tds.forEach(function(c){ c.style.transform = ''; c.style.visibility = ''; }); return; }
@@ -17813,6 +17842,23 @@ function rotStickPush(){
       c.style.visibility = over >= tr.offsetHeight ? 'hidden' : '';
     });
   });
+}
+// 2026-12-09 使用者：手機版摘要卡也要固定。手機的表格要左右滑（thjs），瀏覽器的 sticky 沒作用，表頭是程式推的；
+// 展開那列和資金觀測的摘要卡也一樣用程式推：表頭底下接展開列，再接摘要卡，捲過那一組就一起離開
+function rotStickJs(g, tr){
+  var tbl = g.closest('table'), tds = [].slice.call(tr.cells), sm = g.querySelector('.rfsum');
+  tds.forEach(function(c){ c.style.transform = ''; c.style.visibility = ''; });
+  if (sm) sm.style.transform = '';
+  var bar = document.getElementById('topbar'), T0 = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  var hb = Math.max(tbl.getBoundingClientRect().top, T0) + (tbl.tHead ? tbl.tHead.offsetHeight : 0);
+  var rr = tr.getBoundingClientRect(), gb = g.getBoundingClientRect().bottom;
+  var ro = Math.max(0, Math.min(hb - rr.top, gb - rr.bottom));
+  tds.forEach(function(c){ c.style.transform = ro ? 'translateY(' + Math.round(ro) + 'px)' : ''; });
+  if (!sm) return;
+  var sr = sm.getBoundingClientRect(), cb = sm.parentNode.getBoundingClientRect().bottom;
+  var so = Math.max(0, Math.min(rr.bottom + ro - sr.top, cb - sr.bottom));
+  sm.style.transform = so ? 'translateY(' + Math.round(so) + 'px)' : '';
+  sm.classList.toggle('rfsfl', so > 0);
 }
 window.addEventListener('scroll', rotStickPush, {passive: true});
 window.addEventListener('resize', rotStickPush);
@@ -18120,11 +18166,14 @@ function pJumpDefault(){
     if (!h) return;
     inp.value = ''; hits = []; paint(); inp.blur();
     if (h.us){ ussFind(h[0]); return; }
+    if (h.usp && isRotV() && !panel){ var fu = function(){ if (!rotFindUS(h[0])) uspOpen(h[0]); }; if (window.usLoad(fu)) fu(); return; }   // 2026-12-09 使用者：產業觀測頁搜尋美股＝切到美股、展開它所屬的子產業
     if (h.usp){ window.usLoad(function(){ uspOpen(h[0]); }) && uspOpen(h[0]); return; }   // 美股（2026-12-08）：開美股的個股頁；這個區塊裡的 usLoad 是選股系統名單那個，所以用 window.usLoad                       // 選股系統分頁（美股版今日訊號）：在這一頁找到那一檔
-    if (view === 'rot' && !panel){   // 產業觀測：選子產業＝展開那一組；選股票＝展開它所屬的子產業、標出那一家（找不到才開個股頁）
-      if (h.g){ if (!rotFind(h[1])) toEntry(h[1], h.sup); return; }
+    if ((isRotV() || isRfV()) && !panel){   // 產業觀測：選子產業＝展開那一組；選股票＝展開它所屬的子產業、標出那一家（找不到才開個股頁）。2026-12-09 使用者：產業觀測II、產業資金觀測也一樣
+      var F = isRfV() ? rfFind : rotFind;
+      if (ROT_US && isRotV()){ ROT_US = false; try { localStorage.setItem('glacier_rot_mkt', 'tw'); } catch (er) {} }   // 美股模式下找台股：切回台股
+      if (h.g){ if (!F(h[1])) toEntry(h[1], h.sup); return; }
       var rs = secOfStock(h[0]);
-      if (!(rs && rotFind(rs, h[0]))) PANEL.open(h[0], null);
+      if (!(rs && F(rs, h[0]))) PANEL.open(h[0], null);
       return;
     }
     if (h.g){
