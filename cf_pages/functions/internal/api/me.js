@@ -34,10 +34,7 @@ export async function onRequestGet(ctx) {
   if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('us');
   // 2026-12-08 使用者：4/4 產業週報分頁跟美股同一份名單（US_SHOW 那三個帳號）
   if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('w44');
-  // 2026-12-09 使用者：產業資金觀測分頁也先只給這三個帳號
-  if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('rotf');
-  // 2026-12-09 使用者：產業觀測II（產業觀測＋資金觀測二合一）也先只給這三個帳號
-  if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('rot2');
+  // 2026-12-09 使用者：產業觀測（原產業觀測II）開放給所有人，不再列名單
   const dv = DIV_SHOW.startsWith('YOUR_') ? [] : DIV_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('div');
   return J({hide});

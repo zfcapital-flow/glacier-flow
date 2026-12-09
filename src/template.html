@@ -5173,13 +5173,15 @@ TABS.splice(TABS.map(function(t){ return t[0]; }).indexOf('market'), 0, ['picksy
 // 其他分頁、區塊在這裡關掉（HANDOVER＝true）；畫面 CSS 也有對應的隱藏規則（搜尋 HANDOVER）。
 if (!TABS.some(function(t){ return t[0] === 'info'; })) TABS.unshift(['info', '最新資訊']);
 // 2026-11-11 使用者：功能列由左到右＝自選清單、選股專區、市場動態（原盤後觀測）、市場觀測（原大盤觀測）、市場資訊（原最新資訊）
-TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rot', '產業觀測'], ['rotf', '產業資金觀測'], ['rot2', '產業觀測II'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊'], ['w44', '產業週報']];   // 2026-12-08 使用者：分頁名稱拿掉 4/4   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容），放在大盤觀測後面   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列
+var R2_INIT = null;
+TABS = [['fav', '自選清單'], ['pick2', '指標篩選'], ['market', '大盤觀測'], ['rot2', '產業觀測'], ['rank', '產業動態'], ['rankstk', '個股動態'], ['info', '最新資訊'], ['w44', '產業週報']];   // 2026-12-08 使用者：分頁名稱拿掉 4/4   // 2026-11-30 使用者：新增產業觀測（原名產業輪動；漲跌幅輪動，不含選股站內容），放在大盤觀測後面   // 2026-11-17 使用者：自選 > 條件 > 大盤 > 產業 > 個股 > 最新   // 2026-11-16 使用者：市場動態拆成產業動態、個股動態放功能列   // 2026-12-09 使用者：產業觀測II 改名產業觀測，取代原本的產業觀測、產業資金觀測，開放給所有人（含官網嵌入版）
 // 個股動態＝同一個排行頁（view 仍是 rank），只是 rkMode 固定個股別；分頁按鈕用 rankstk 分辨
 function tabKey(){ return view === 'rank' && rkMode !== 'sector' ? 'rankstk' : (isFlowView(view) ? 'flow' : view); }   // 2026-11-11 使用者：原本的指標篩選（I）移除，II 改名指標篩選
 view = 'fav';   // 2026-11-11 使用者：打開網站預設先看自選清單
 // 重新整理後留在原本那一頁（2026-11-07 使用者）：網址後面記 #分頁（例 #market），開網頁時照它切過去；沒有或不認得就照舊台股訊號
 (function(){
   var h = (location.hash || '').replace(/^#/, '');
+  if (h === 'rot' || h === 'rotf'){ R2_INIT = h === 'rotf' ? 'fund' : 'px'; h = 'rot2'; }   // 2026-12-09：舊的產業觀測、產業資金觀測網址轉到新的產業觀測（分別是相對強弱、資金流向）
   if (!h || !TABS.some(function(t){ return t[0] === h; })) return;
   view = h === 'flow' ? FLOW_SUB : h;
   if (h === 'rankstk'){ view = 'rank'; rkMode = 'stock'; }
@@ -5214,9 +5216,9 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
 (function(){
   if (!(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return;
   // 2026-11-30 使用者：產業輪動暫時只給指定帳號（me.js 回的 hide 有 'rot' 就藏）；問不到名單時產業輪動一律藏起來，選股專區II照舊顯示
-  var KS = ['pick2', 'rot', 'rotf', 'rot2', 'w44'];   // 2026-12-09 使用者：產業資金觀測也只給三個帳號   // 2026-12-08 使用者：4/4 產業週報只給三個帳號（me.js 用 US_SHOW 同一份名單）
+  var KS = ['pick2', 'w44'];   // 2026-12-09 使用者：產業觀測開放給所有人（含官網嵌入版），不再列在這裡   // 2026-12-09 使用者：產業資金觀測也只給三個帳號   // 2026-12-08 使用者：4/4 產業週報只給三個帳號（me.js 用 US_SHOW 同一份名單）
   KS.forEach(function(k){ var b = document.querySelector('.tab[data-v="' + k + '"]'); if (b) b.style.display = 'none'; });
-  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['rot', 'vid', 'us', 'div', 'w44', 'rotf', 'rot2']}; }).catch(function(){ return {hide: ['rot', 'vid', 'us', 'div', 'w44', 'rotf', 'rot2']}; }).then(function(j){
+  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['vid', 'us', 'div', 'w44']}; }).catch(function(){ return {hide: ['vid', 'us', 'div', 'w44']}; }).then(function(j){
     VID_OK = (j.hide || []).indexOf('vid') < 0;   // 比較圖錄影（2026-12-07）：不在名單＝不顯示按鈕
     DIV_OK = (j.hide || []).indexOf('div') < 0;   // 個股頁配股配息（2026-12-07）：不在名單＝不顯示那一段
     US_OK = (j.hide || []).indexOf('us') < 0;     // 選股專區II 的美股（2026-12-07）：不在名單＝沒有台股／美股切換
@@ -15933,6 +15935,10 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-09', [
+    '產業觀測改版：相對強弱、資金流向合併成一頁，可一鍵切換',
+    '資金流向看子產業法人買賣超與連買連賣天數，點開看各企業動向與大戶持股',
+    '搜尋股票直接展開所屬子產業並標出那一家']],
   // 2026-12-09 補上 12/2～12/7（只寫大家都看得到的功能；只開給名單帳號的不寫）
   ['2026-12-07', [
     '量價型態優化：畫面比例、縮放、價量分隔線可拖拉、全螢幕隨視窗調整']],
@@ -16854,7 +16860,7 @@ window.addEventListener('resize', rotFavClose);
 function rotStarToggle(n){ var a = rotStars(), i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); try { localStorage.setItem('glacier_rot_star', JSON.stringify(a)); } catch (e) {} }
 function rotCols(){ var P = rotPerSel(); return ROT_COLS.filter(function(c){ return P.indexOf(c[0]) >= 0; }); }
 // 2026-11-30 使用者：這一頁暫時只開放給指定帳號（名單在 GitHub 變數 ROT_SHOW，見 functions/internal/api/me.js）；問過 /internal/api/me 之前不畫內容（本機、單檔版直接顯示）
-var ROT_OK = (!(typeof HANDOVER !== 'undefined' && HANDOVER) || !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) ? true : null;
+var ROT_OK = true;   // 2026-12-09 使用者：產業觀測開放給所有人（原本要問過名單才顯示）
 function rotMkt(n){
   if (n === 1) return D.market_chg == null ? null : D.market_chg;
   var ds = BUNDLE.dates, i = ds.indexOf(curDate);
@@ -17359,12 +17365,12 @@ document.addEventListener('click', function(e){
 //  漲跌幅＝renderRot、資金＝renderRotF，兩邊共用同一套事件（isRotV／isRfV）。切換時：展開的組、主產業篩選帶過去，
 //  子產業沿用切換前的順序（R2_ORD，點表頭排序才清掉），正在看的那一組留在畫面同一個位置。主產業下拉兩種模式都加法人金額。
 // ════════════════════════════════════════════════════════════
-var R2 = {m: (function(){ try { return localStorage.getItem('glacier_rot2_mode') === 'fund' ? 'fund' : 'px'; } catch (e) { return 'px'; } })()};
+var R2 = {m: R2_INIT || (function(){ try { return localStorage.getItem('glacier_rot2_mode') === 'fund' ? 'fund' : 'px'; } catch (e) { return 'px'; } })()};
 var R2_ORD = null;
 function isRotV(){ return view === 'rot' || (view === 'rot2' && R2.m !== 'fund'); }
 function isRfV(){ return view === 'rotf' || (view === 'rot2' && R2.m === 'fund'); }
 function r2Title(){
-  return '產業觀測II<span class="r2sw" role="group" aria-label="切換相對強弱、資金流向"><button type="button" data-r2m="px"' + (R2.m !== 'fund' ? ' class="on"' : '') + '>相對強弱</button><button type="button" data-r2m="fund"' + (R2.m === 'fund' ? ' class="on"' : '') + '>資金流向</button></span>';
+  return '產業觀測<span class="r2sw" role="group" aria-label="切換相對強弱、資金流向"><button type="button" data-r2m="px"' + (R2.m !== 'fund' ? ' class="on"' : '') + '>相對強弱</button><button type="button" data-r2m="fund"' + (R2.m === 'fund' ? ' class="on"' : '') + '>資金流向</button></span>';
 }
 // 資金模式的「看」：只換期間（摘要、比重、下拉金額），不重排
 function r2Seg(){   // 2026-12-09 使用者：「看：當日／5日／10日／20日」拿掉（點數字或表頭換期間）
@@ -17757,6 +17763,8 @@ function rfFind(sec, sid){
   }, 60);
   return true;
 }
+// 新的產業觀測：相對強弱模式用 rotFind、資金流向模式用 rfFind
+function rtFind(sec, sid){ return isRfV() ? rfFind(sec, sid) : rotFind(sec, sid); }
 function rotFind(sec, sid){
   if (!(D.sectors || []).some(function(q){ return q.name === sec; })) return false;
   ROT.g = ''; ROT.f = -1; ROT.open = {}; ROT.open[sec] = 1;   // 2026-12-01 使用者：從自選清單、搜尋跳過來只展開這一組，之前展開的收起來
@@ -17805,10 +17813,10 @@ document.addEventListener('click', function(e){
   var r = rotFavSec(e.target);
   if (!r) return;
   e.preventDefault(); e.stopPropagation();
-  var tb = document.querySelector('#tabs .tab[data-v="rot"]');
+  var tb = document.querySelector('#tabs .tab[data-v="rot2"]');
   if (!tb) return;
   tb.click();
-  setTimeout(function(){ rotFind(r[1]); }, 30);
+  setTimeout(function(){ rtFind(r[1]); }, 30);
 }, true);
 document.addEventListener('mouseover', function(e){
   var r = rotFavSec(e.target);
@@ -17866,10 +17874,10 @@ var _rotRender0 = renderRot;   // 重畫後也算一次（停在中間時重畫�
 renderRot = function(){ _rotRender0.apply(this, arguments); rotStickPush(); };
 function refresh(){
   if (view === 'entry' && typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版不出現舊的族群頁（選股站內容），從任何地方跳過來都改到產業觀測
-    var efx = entryFocus; view = 'rot';
-    [].forEach.call(document.querySelectorAll('.tab'), function(o){ o.classList.toggle('on', o.getAttribute('data-v') === 'rot'); });
+    var efx = entryFocus; view = 'rot2';
+    [].forEach.call(document.querySelectorAll('.tab'), function(o){ o.classList.toggle('on', o.getAttribute('data-v') === 'rot2'); });
     if (typeof buildControls === 'function') buildControls();
-    if (efx) setTimeout(function(){ rotFind(efx); }, 30);
+    if (efx) setTimeout(function(){ rtFind(efx); }, 30);
   }
   viewHash();
   recompute();
@@ -18138,7 +18146,7 @@ function pJumpDefault(){
   // 2026-11-03 使用者：只剩一個搜尋框後「在這一頁找股票」不見了 → 選股票時看人在哪一頁：
   //   今日訊號＝原本頁內搜尋的結果（sigLookup：這檔在哪些族群、今天狀態）；產業輪動＝跳到它所屬的那一組並把那一列標出來；
   //   其他頁＝開個股頁。每一列右邊另有「個股頁」，在哪一頁都能直接開個股頁
-  var inPage = function(){ return view === 'signal' || view === 'entry' || view === 'rot'; };   // 2026-11-30 使用者：產業觀測頁也在頁內找
+  var inPage = function(){ return view === 'signal' || view === 'entry' || view === 'rot' || view === 'rot2' || view === 'rotf'; };   // 2026-11-30 使用者：產業觀測頁也在頁內找
   var paint = function(){
     box.innerHTML = hits.map(function(h, k){
       return '<div class="gsi' + (k === sel ? ' on' : '') + '" data-gsi="' + k + '">' + (h.g ? '<i class="gsg">族群</i>' : '') + (h.usp ? '<i class="gsg">美股</i>' : '') + '<b>' + esc(h[1]) + '</b><span>' + esc(h[0]) + '</span>' +
@@ -18147,9 +18155,9 @@ function pJumpDefault(){
   };
   var toEntry = function(sec, sup, sid){
     if (typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版沒有舊的族群頁（內容是選股站的）→ 一律到產業觀測、展開那一組
-      var rtb = document.querySelector('#tabs .tab[data-v="rot"]');
-      if (rtb && view !== 'rot') rtb.click();
-      setTimeout(function(){ if (!rotFind(sec, sid) && sid) PANEL.open(sid, null); }, 30);
+      var rtb = document.querySelector('#tabs .tab[data-v="rot2"]');
+      if (rtb && view !== 'rot2') rtb.click();
+      setTimeout(function(){ if (!rtFind(sec, sid) && sid) PANEL.open(sid, null); }, 30);
       return;
     }
     entrySrc = 'sector'; entryFocus = sec; entrySup = ''; entryPar = ''; entryFromSup = sup || '';
