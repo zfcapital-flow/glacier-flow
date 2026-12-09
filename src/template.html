@@ -1750,9 +1750,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 @media(max-width:600px){.rottb th .r2seg{display:inline-grid;grid-template-columns:auto auto;border-radius:10px}.rottb th .r2seg em{display:none}.rottb th .r2seg button{padding:3px 12px;border-left:0}.rottb th .r2seg button:nth-of-type(even){border-left:1px solid rgba(255,255,255,.25)}.rottb th .r2seg button:nth-of-type(n+3){border-top:1px solid rgba(255,255,255,.25)}.rottb th .r2sw{margin:4px 0 0}}
 /* 產業資金觀測（2026-12-09 使用者）：表格沿用產業觀測的樣式（rottb），下面只補這一頁自己的 */
 .rftb > tbody > tr > td:not(.l),.rftb > thead > tr > td:not(.l){padding-left:5px;padding-right:5px}
-.rftb .rfv{display:inline-block;min-width:96px;text-align:center;padding:3px 10px;border-radius:8px;border:1.5px solid transparent;cursor:pointer;box-sizing:border-box}
-.rftb .rfv:hover{border-color:#C9D6DD}
-.rftb td.rfon .rfv{background:#E6EFF3;border-color:#1E4E63}
+.rftb .rfv{display:inline-block;min-width:96px;text-align:center;padding:3px 10px;border-radius:8px;border:0;cursor:pointer;box-sizing:border-box}   /* 2026-12-09 使用者：不要外框線，比照相對強弱的色塊 */
+.rftb .rfv:hover{background:#EEF3F5}
+.rftb td.rfon .rfv{background:#DCE9EE}
 .rftb thead tr:first-child th.rfunit{font-size:13px;font-weight:400;cursor:default}
 .rftb .rfnm{cursor:pointer}
 .rftb .rfnm:hover{color:var(--gold-deep)}
@@ -1811,6 +1811,11 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb.rftb table.rfco thead tr th.g10{background:#E2EEE8}
 .rottb.rftb table.rfco tbody tr:nth-child(even) td{background:#F6F9FB}
 .rottb.rftb table.rfco tbody tr:hover td{background:#EEF3F7}
+/* 2026-12-09 使用者：滑到買超／賣超卡，下面企業表標出是哪幾家（其他變淡） */
+.rfcard.kb,.rfcard.ks{cursor:default;transition:box-shadow .15s}.rfcard.kb:hover{box-shadow:0 0 0 2px #E3B4B4}.rfcard.ks:hover{box-shadow:0 0 0 2px #A9D3BC}
+.rottb.rftb table.rfco.hlb tbody tr:not(.rb) td,.rottb.rftb table.rfco.hls tbody tr:not(.rs) td{opacity:.32}
+.rottb.rftb table.rfco.hlb tbody tr.rb td{background:#FBE9E9}.rottb.rftb table.rfco.hls tbody tr.rs td{background:#E4F2EA}
+.rottb.rftb table.rfco.hlb tbody tr.rb td:first-child{box-shadow:inset 4px 0 0 #C95F5F}.rottb.rftb table.rfco.hls tbody tr.rs td:first-child{box-shadow:inset 4px 0 0 #3F8F6B}
 .rottb.rftb table.rfco td.up{color:#C0504D;font-weight:600} .rottb.rftb table.rfco td.down{color:#2F8A5F;font-weight:600}
 .rottb.rftb table.rfco .rfst.b{background:#FBE6E6;color:#C0504D} .rottb.rftb table.rfco .rfst.s{background:#E3F2EA;color:#2F8A5F}
 .rfsp{vertical-align:middle}
@@ -17160,7 +17165,7 @@ function rfDetail(r){
     '<th colspan="2" class="rfgh g4">400 張大戶</th><th colspan="2" class="rfgh g10">1,000 張大戶</th></tr>' +
     '<tr><th class="rfgs g4">持股比</th><th class="rfgs g4">近 4 週趨勢</th><th class="rfgs g10">持股比</th><th class="rfgs g10">近 4 週趨勢</th></tr></thead><tbody>';
   L.forEach(function(x){
-    h += '<tr data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span></td>' +
+    h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span></td>' +
       '<td class="' + rfCls(x.v) + ' rfamt" data-rfjump="法人買賣">' + rfAmt(x.v) + '</td>' +
       '<td>' + ((x.v || 0) > 0 && bs ? (x.v / bs * 100).toFixed(1) + '%' : '<span class="zero">—</span>') + '</td>' +
       '<td>' + ((x.v || 0) < 0 && ss ? (x.v / ss * 100).toFixed(1) + '%' : '<span class="zero">—</span>') + '</td>' +
@@ -17217,6 +17222,17 @@ function rfStTh(all){
   var menu = RF_FOPEN ? '<span class="rtfmenu">' + RF_SF.map(function(o){ return '<button class="' + ((RF.sf || '') === o[0] ? 'on' : '') + '" data-rfsf="' + o[0] + '">' + o[1] + '<em>' + cnt(o[0]) + '</em></button>'; }).join('') + '</span>' : '';
   return '<th class="tssort rfsth' + (RF.sk === 'st' ? ' tson' : '') + '" data-rfk="st" title="子產業每天法人買賣超合計，連續同一方向的天數；點了照天數排序"><span class="rtfw"><button class="rtfun' + (RF.sf ? ' on' : '') + '" data-rffun="1" title="篩選買賣天數">' + FUN + '</button>' + menu + '</span>買賣天數<i class="tsi"> ' + (RF.sk === 'st' ? (RF.d < 0 ? '▼' : '▲') : '') + '</i></th>';
 }
+// 滑到買超／賣超企業合計卡 → 同一組的企業表標出買超（或賣超）的公司
+function rfHl(e, on){
+  var c = e.target && e.target.closest && e.target.closest('.rfdet .rfcard.kb, .rfdet .rfcard.ks');
+  if (!c) return;
+  if (!on && e.relatedTarget && c.contains(e.relatedTarget)) return;
+  var tb = c.closest('.rfdet').querySelector('table.rfco');
+  if (!tb) return;
+  tb.classList.toggle(c.classList.contains('kb') ? 'hlb' : 'hls', on);
+}
+document.addEventListener('mouseover', function(e){ rfHl(e, true); });
+document.addEventListener('mouseout', function(e){ rfHl(e, false); });
 function renderRotF(){
   var host = document.getElementById('view');
   var PS = rfPerSel();
