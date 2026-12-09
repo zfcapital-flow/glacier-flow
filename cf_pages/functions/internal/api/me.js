@@ -32,10 +32,11 @@ export async function onRequestGet(ctx) {
   if (!(email && (vid.indexOf('*') >= 0 || vid.indexOf(email) >= 0))) hide.push('vid');
   const us = US_SHOW.startsWith('YOUR_') ? [] : US_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('us');
-  // 2026-12-08 使用者：4/4 產業週報分頁跟美股同一份名單（US_SHOW 那三個帳號）
-  if (!(email && (us.indexOf('*') >= 0 || us.indexOf(email) >= 0))) hide.push('w44');
+
   // 2026-12-09 使用者：產業觀測（原產業觀測II）開放給所有人，不再列名單
   const dv = DIV_SHOW.startsWith('YOUR_') ? [] : DIV_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('div');
+  // 2026-12-09 使用者：產業週報先隱藏、只開放給自己 → 改用配股配息那份名單（DIV_SHOW，只有自己）
+  if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('w44');
   return J({hide});
 }
