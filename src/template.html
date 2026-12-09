@@ -1778,6 +1778,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rftb > thead > tr > th:not(.l),.rftb > thead > tr > td:not(.l),.rftb > tbody > tr > td:not(.l){text-align:center}
 .rottb.rftb tr.rfdet > td{position:static;padding:14px 16px 18px;background:#FBF8F3;white-space:normal;text-align:left;box-shadow:inset 4px 0 0 #C9A048}
 .rfsum{display:grid;grid-template-columns:minmax(190px,1.1fr) repeat(3,1fr);gap:12px;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
+/* 2026-12-09 使用者：往下滑時買賣超摘要卡固定在展開那列下面（手機版太高、不固定） */
+@media(min-width:701px){.rottb.rftb tbody.rtgrp .rfsum{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--roh,48px));z-index:1;box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}}
 .rfsumh{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--navy)}
 .rfcoin{display:inline-block;width:28px;height:28px;flex:none;background:no-repeat center/28px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97C2B' stroke-width='1.7' stroke-linecap='round'%3E%3Cellipse cx='12' cy='6' rx='7' ry='2.8'/%3E%3Cpath d='M5 6v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6'/%3E%3Cpath d='M5 10v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3Cpath d='M5 14v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3C/svg%3E")}
 .rfppl{display:inline-block;width:22px;height:22px;flex:none;background:no-repeat center/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E4E63' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5'/%3E%3Ccircle cx='17' cy='9' r='2.6'/%3E%3Cpath d='M16.5 14.2c2.7.2 4.5 1.9 5 5'/%3E%3C/svg%3E")}
@@ -16901,6 +16903,7 @@ function rotRows(){
 }
 function rotFltW(r){ return ROT.f < 0 || (r.wn === rotCols().length && r.w === ROT.f); }
 function rotFlt(r){ return rotFltW(r) && (!ROT.g || r.gn === ROT.g); }
+function rotAllPos(r){ return ROT_COLS.every(function(c){ return r[c[0]] != null && r[c[0]] > 0; }) ? 1 : 0; }
 function rotSort(a, k, d){
   return a.sort(function(x, y){
     var u = x[k], v = y[k];
@@ -16908,7 +16911,11 @@ function rotSort(a, k, d){
     if (u == null && v == null) return 0;
     if (u == null) return 1;
     if (v == null) return -1;
-    if (k === 'w' && u === v) return (y.c1 == null ? -999 : y.c1) - (x.c1 == null ? -999 : x.c1);   // 2026-11-30 使用者：預設依領先期數 4/4 → 0/4，期數一樣再依當日由高到低
+    if (k === 'w' && u === v){   // 2026-11-30 使用者：預設依領先期數 4/4 → 0/4；2026-12-09 使用者：期數一樣時，當日、5日、10日、20日都是正的排上面，再依當日由高到低
+      var px = rotAllPos(x), py = rotAllPos(y);
+      if (px !== py) return py - px;
+      return (y.c1 == null ? -999 : y.c1) - (x.c1 == null ? -999 : x.c1);
+    }
     return d * (u - v);
   });
 }
@@ -17164,7 +17171,7 @@ function rfDetail(r){
     card('買超企業合計', buy.length ? bs : 0, buy.length + ' 家企業', buy.length ? 'up' : 'zero', 'kb') +
     card('賣超企業合計', sel.length ? ss : 0, sel.length + ' 家企業', sel.length ? 'down' : 'zero', 'ks') +
     card(net < 0 ? '產業淨賣超' : '產業淨買超', net, '', rfCls(net), 'kn') + '</div>';
-  h += '<div class="rfcoh"><i class="rfppl"></i><b>企業法人動向</b><span>（' + esc(r.name) + '）</span></div>' +
+  h += '<div class="rfcoh"><i class="rfppl"></i><b>企業法人動向</b></div>' +
     '<div class="rfcow"><table class="rfco"><thead><tr><th rowspan="2" class="l">企業（代號）</th><th rowspan="2">' + lab + '法人買賣超</th>' +
     '<th rowspan="2" title="買超的錢，有幾 % 落在這檔">買超比重</th><th rowspan="2" title="賣超的錢，有幾 % 落在這檔">賣超比重</th>' +
     '<th rowspan="2" title="到所看那天為止，法人連續買超或賣超的天數">連續天數</th>' +
@@ -17287,8 +17294,14 @@ function renderRotF(){
   if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px');
   var mr = tb && tb.querySelector('thead tr.rtmkt');
   if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
+  rfRoh();
   if (typeof rotStickPush === 'function') rotStickPush();
 }
+// 展開那列的高度（摘要卡固定在它下面）
+function rfRoh(){
+  [].forEach.call(document.querySelectorAll('#view .rftb tbody.rtgrp'), function(g){ if (g.rows[0]) g.style.setProperty('--roh', g.rows[0].offsetHeight + 'px'); });
+}
+window.addEventListener('resize', function(){ if (isRfV()) rfRoh(); });
 document.addEventListener('change', function(e){
   var s = e.target && e.target.closest && e.target.closest('[data-rfgs]');
   if (!s || !isRfV()) return;
