@@ -17229,6 +17229,15 @@ function rfAnchorRow(){
   var a = op || first;
   return a ? a.getAttribute('data-rfrow') : null;
 }
+// 2026-12-09 使用者：按買賣天數排序、篩選會跳到最下面（原本跟著畫面上那一列走，排序反過來那列就到最底）
+// → 排序、篩選後回到表格最上面（已經在表格上方就不動）
+function rtTopAfter(fn){
+  fn();
+  var w = document.querySelector('#view .rtwrap'), tb = w && w.querySelector('.rottb');
+  if (!w) return;
+  var sth = tb ? (parseFloat(tb.style.getPropertyValue('--sth')) || 0) : 0, y = w.getBoundingClientRect().top;
+  if (y < sth) window.scrollTo(0, y + window.scrollY - sth - 8);
+}
 function rfKeep(nm, fn){
   var e = nm && rfRowEl(nm), y = e ? e.getBoundingClientRect().top : null;
   fn();
@@ -17340,11 +17349,11 @@ document.addEventListener('click', function(e){
   if (fvb){ rotFavOpen(fvb); return; }
   if (t.closest('[data-rffun]')){ RF_FOPEN = !RF_FOPEN; renderRotF(); return; }
   var sfv = t.closest('[data-rfsf]');
-  if (sfv){ RF.sf = sfv.getAttribute('data-rfsf'); RF_FOPEN = false; renderRotF(); return; }
+  if (sfv){ RF.sf = sfv.getAttribute('data-rfsf'); RF_FOPEN = false; rtTopAfter(renderRotF); return; }
   if (RF_FOPEN){ RF_FOPEN = false; renderRotF(); if (t.closest('.rottb thead')) return; }
   if (t.closest('.rtpck')) return;   // 勾選框：只開關那一欄，不排序
   var k = t.closest('[data-rfk]');
-  if (k){ var kk = k.getAttribute('data-rfk'); R2_ORD = null; if (RF.sk === kk) RF.d = -RF.d; else { RF.sk = kk; RF.d = -1; } if (kk !== 'st') RF.p = kk; rfKeep(rfAnchorRow(), renderRotF); return; }
+  if (k){ var kk = k.getAttribute('data-rfk'); R2_ORD = null; if (RF.sk === kk) RF.d = -RF.d; else { RF.sk = kk; RF.d = -1; } if (kk !== 'st') RF.p = kk; rtTopAfter(renderRotF); return; }
   var pv = t.closest('[data-rfp]');
   if (pv){
     RF.p = pv.getAttribute('data-rfp');
@@ -17667,11 +17676,11 @@ document.addEventListener('click', function(e){
   }
   if (t.closest('[data-rtfun]')){ ROT_FOPEN = !ROT_FOPEN; renderRot(); return; }
   var fv = t.closest('[data-rtfv]');
-  if (fv){ ROT.f = +fv.getAttribute('data-rtfv'); ROT_FOPEN = false; renderRot(); return; }
+  if (fv){ ROT.f = +fv.getAttribute('data-rtfv'); ROT_FOPEN = false; rtTopAfter(renderRot); return; }
   if (ROT_FOPEN){ ROT_FOPEN = false; renderRot(); if (t.closest('.rottb thead')) return; }
   if (t.closest('select, .rthx, .rtper, .rtpck')) return;   // 欄名裡的下拉、比較區間勾選：點它們不要排序
   var k = t.closest('[data-rtk]');
-  if (k){ R2_ORD = null; var kk = k.getAttribute('data-rtk'); if (ROT.k === kk) ROT.d = -ROT.d; else { ROT.k = kk; ROT.d = kk === 'name' ? 1 : -1; } renderRot(); return; }
+  if (k){ R2_ORD = null; var kk = k.getAttribute('data-rtk'); if (ROT.k === kk) ROT.d = -ROT.d; else { ROT.k = kk; ROT.d = kk === 'name' ? 1 : -1; } rtTopAfter(renderRot); return; }
   // 2026-11-30 使用者：比較圖要點很準才勾得到、點偏會開個股頁 → 比較圖那一整格都算點勾選框
   var ckc = t.closest('#view .rottb td.rtck');
   if (ckc){ if (t.tagName !== 'INPUT'){ var cbx = ckc.querySelector('input[type=checkbox]'); if (cbx) cbx.click(); } return; }
@@ -17704,7 +17713,7 @@ document.addEventListener('click', function(e){
 });
 document.addEventListener('change', function(e){
   var c = e.target;
-  if (c && c.hasAttribute && c.hasAttribute('data-rtfs')){ ROT.f = +c.value; renderRot(); return; }
+  if (c && c.hasAttribute && c.hasAttribute('data-rtfs')){ ROT.f = +c.value; rtTopAfter(renderRot); return; }
   if (c && c.hasAttribute && c.hasAttribute('data-rtgs')){ ROT.g = c.value; renderRot(); return; }
   if (c && c.hasAttribute && c.hasAttribute('data-rtper')){
     var pk = c.getAttribute('data-rtper'), P = rotPerSel();
