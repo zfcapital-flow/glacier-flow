@@ -1766,7 +1766,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 @media(min-width:1560px){.rottb.rftb tr > th.rfunit,.rottb.rftb tr > td.rfend{width:176px;min-width:176px;max-width:176px;padding-right:30px}}
 @media(max-width:600px){.rottb.rftb tr > th.rfsth,.rottb.rftb tr > td.rfstd{width:158px;min-width:158px;max-width:none}}
 /* 產業觀測II 兩種模式欄寬一樣：中等寬度時第一欄給固定最小寬、手機第二欄都放寬到買賣天數放得下 */
-@media(min-width:1101px) and (max-width:1299px){.rottb.r2tb thead tr:first-child th:first-child{min-width:560px}}
+/* 2026-12-09 全面檢查：1101～1299 寬時標題格（產業觀測＋切換鈕＋主產業）擠在一行，表格超出要左右滑，表頭會被日期列蓋住 → 切換鈕、主產業下拉換到第二行 */
+@media(min-width:1101px) and (max-width:1299px){.rottb.r2tb th .rthx{display:flex;margin:6px 0 0}.rottb.r2tb > tbody > tr > td:first-child{white-space:normal}}
 @media(max-width:600px){.rottb.r2tb tr > :nth-child(2){width:158px;min-width:158px;max-width:158px}}
 .rftb td.rfstd{text-align:center;white-space:nowrap}
 .rftb td.rfstd .rfst{margin-left:0;min-width:64px;text-align:center}
@@ -1870,6 +1871,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb .rtcmpx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:12px;line-height:20px;cursor:pointer;padding:0}
 .rottb .rtcmpx:hover{background:#fff;color:var(--frame)}
 #rtdtools{margin-left:auto;display:inline-flex;gap:8px}
+#rtdtools .rtbtn{white-space:nowrap}   /* 2026-12-09 全面檢查：手機上按鈕被擠成一字一行 */
+@media(max-width:600px){#rtdtools{flex-wrap:wrap;justify-content:flex-end;gap:6px}#rtdtools .rtmktsw{margin-right:0}.rottb.r2tb .r2sw button{padding:3px 9px;font-size:13.5px}}
 .rottb th .rthx .rtper{margin-left:14px}   /* 2026-11-30 使用者：四個勾選稍微往右，跟產業下拉拉開一點 */
 .rottb tr.rtmkt td{font-size:18px} .rottb tr.rtmkt td.l > b:first-child{font-size:15.5px;padding:2px 10px} .rottb tr.rtmkt .rtsid{font-size:15px;margin-left:8px}   /* 2026-11-30 使用者：大盤列字體放大 */
 #rtpmodal th[data-rtpdk]{cursor:grab} #rtpmodal th.rtdragging{opacity:.45} #rtpmodal th.rtdragover{box-shadow:inset 3px 0 0 var(--zc,#155766)}
@@ -2105,7 +2108,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .cmpk.cmpall{border-style:solid}.cmpk.cmpall.on{background:#DCEAF3;border-color:#DCEAF3;color:var(--navy);font-weight:700}
 .cmpk.focus{border-color:#12A5B8;box-shadow:0 0 0 1px #12A5B8 inset;font-weight:700}
 .cmpsvg{width:100%;height:auto;display:block}.cmpsvg .cmpgl{stroke:var(--border);stroke-width:1}.cmpsvg .cmp0{stroke:var(--text-dim);stroke-width:1.2}
-.cmpsvg .cmpax{font-size:11.5px;fill:var(--text-dim)}.cmpsvg .cmpend{font-size:10.5px;font-weight:500}
+.cmpsvg .cmpax{font-size:11.5px;fill:var(--text-dim)}
+.cmpsvg .cmpeg{cursor:pointer}.cmpsvg .cmpeg:hover .cmpnp{stroke:#9DB3C0;stroke-width:1.2}.cmpsvg .cmpeg:hover .cmpn{text-decoration:line-through}.cmpsvg .cmpend{font-size:10.5px;font-weight:500}
 .cmpsvg .cmpv{font-weight:700;fill:var(--text-dim)}.cmpsvg .cmpv.up{fill:var(--rise)}.cmpsvg .cmpv.down{fill:var(--fall)}
 .cmpsvg .cmpnp{fill:#EEF2F7}.cmpsvg .cmpn{font-weight:700;fill:var(--navy)}
 .cmpsvg .cmpvp{fill:var(--surface-strong,#F1EEE8)}.cmpsvg .cmpvp.up{fill:#FDE4E6}.cmpsvg .cmpvp.down{fill:#DFF3E4}   /* 線尾報酬率：正紅負綠（2026-11-06） */
@@ -8700,7 +8704,7 @@ function cmpHTML(){
       g += '<polyline points="' + s.pts.map(function(p){ return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + s.col + '" stroke-width="' + (s.avg ? 3.4 : s.main || s.key === CMP.focus ? 2.8 : G.multi && !s.idx ? 2.2 : 1.6) + '"' + (s.idx ? ' stroke-dasharray="6 4"' : '') + ' stroke-linejoin="round"/>';
     }
     var lp = s.pts[s.pts.length - 1];
-    if (lp) ends.push({y: Y(lp[1]), y0: Y(lp[1]), x: X(lp[0]), n: nm(s), v: lp[1], c: s.col, b: s.main, idx: s.idx, avg: s.avg});
+    if (lp) ends.push({y: Y(lp[1]), y0: Y(lp[1]), x: X(lp[0]), n: nm(s), v: lp[1], c: s.col, b: s.main, idx: s.idx, avg: s.avg, k: s.key});
   });
   // 線尾標籤（2026-11-05 使用者設計稿）：一個膠囊「名稱　+2.3%」；最高、最低、族群平均是實心底白字，其他淡色底＋線的顏色字；線尾一個圓點
   var co = ends.filter(function(e){ return !e.idx && !e.avg; });
@@ -8718,11 +8722,12 @@ function cmpHTML(){
     var tw = e.n.length * CFS, cx0 = px + (nameW - (7 + 6 + tw)) / 2;   // 圓點＋名稱一起在膠囊裡置中（同浮動框）
     var vc = e.v > 0 ? 'up' : e.v < 0 ? 'down' : '';
     g += '<circle cx="' + e.x.toFixed(1) + '" cy="' + e.y0.toFixed(1) + '" r="4" fill="' + e.c + '" stroke="#fff" stroke-width="1.6"/>' +
+      '<g class="cmpeg" data-cmpoff="' + esc(e.k) + '"><title>點一下隱藏這條線（上方名稱可再打開）</title>' +   // 2026-12-09 使用者：直接點右邊的名稱就能關掉那條線，不用跑到上方
       '<rect x="' + px + '" y="' + py.toFixed(1) + '" width="' + nameW.toFixed(1) + '" height="' + ph + '" rx="' + (ph / 2) + '" class="cmpnp"/>' +
       '<circle cx="' + (cx0 + 3.5).toFixed(1) + '" cy="' + e.y.toFixed(1) + '" r="3.5" fill="' + e.c + '"/>' +
       '<text x="' + (cx0 + 13).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend cmpn" text-anchor="start">' + esc(e.n) + '</text>' +
       '<rect x="' + (px + nameW + 6).toFixed(1) + '" y="' + py.toFixed(1) + '" width="' + valW + '" height="' + ph + '" rx="' + (ph / 2) + '" class="cmpvp ' + vc + '"/>' +
-      '<text x="' + (px + nameW + 6 + valW / 2).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend cmpv ' + vc + '" text-anchor="middle">' + vs + '</text>';
+      '<text x="' + (px + nameW + 6 + valW / 2).toFixed(1) + '" y="' + (e.y + 3.8).toFixed(1) + '" class="cmpend cmpv ' + vc + '" text-anchor="middle">' + vs + '</text></g>';
   });
   // 2026-11-11 使用者：滑鼠移到圖上，顯示那一天（盤中＝那個時間）每條線的數值
   g += '<line class="cmphv" x1="0" x2="0" y1="' + PT + '" y2="' + (H - PB) + '" style="display:none"/>';
@@ -14117,6 +14122,13 @@ function scrollUpper(el){
 //      只是 overflow:hidden 的卡片 → 改成 clip，繼續往上找；
 //      左右捲的框（.inner）但其實沒有超出寬度 → 拿掉左右捲（thnox），繼續往上找；
 //      真的要左右滑（手機上的寬表格）→ sticky 沒辦法，才退回用程式推 thead（thjs）
+// 畫面頂端被固定住的高度：功能列；日期列也固定的頁面（stkhd）再加日期列（2026-12-09 全面檢查：中等寬度表頭被日期列蓋住）
+function stickTop0(){
+  var tb = document.getElementById('topbar'), t = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+  var hd = document.querySelector('.wrap > header');
+  if (hd && getComputedStyle(hd).position === 'sticky') t = Math.max(t, hd.getBoundingClientRect().bottom + 6);
+  return t;
+}
 (function(){
   var busy = false, T = [];
   var scan = function(){
@@ -14163,7 +14175,7 @@ function scrollUpper(el){
   };
   // 只有 thjs 的表格（要左右滑的）捲動時才要動
   var push = function(){
-    var tb = document.getElementById('topbar'), T0 = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    var T0 = stickTop0();
     T.forEach(function(x){
       var h = x[0], tbl = h.parentNode, top = x[1] ? x[1].getBoundingClientRect().top : T0, off = 0;
       if (x[1] && x[1].closest('#view')) top = Math.max(top, T0);
@@ -17235,7 +17247,7 @@ function rtTopAfter(fn){
   fn();
   var w = document.querySelector('#view .rtwrap'), tb = w && w.querySelector('.rottb');
   if (!w) return;
-  var sth = tb ? (parseFloat(tb.style.getPropertyValue('--sth')) || 0) : 0, y = w.getBoundingClientRect().top;
+  var sth = Math.max(tb ? (parseFloat(tb.style.getPropertyValue('--sth')) || 0) : 0, stickTop0()), y = w.getBoundingClientRect().top;
   if (y < sth) window.scrollTo(0, y + window.scrollY - sth - 8);
 }
 function rfKeep(nm, fn){
@@ -17321,7 +17333,7 @@ window.addEventListener('resize', function(){ if (isRfV()) rfRoh(); });
 document.addEventListener('change', function(e){
   var s = e.target && e.target.closest && e.target.closest('[data-rfgs]');
   if (!s || !isRfV()) return;
-  RF.g = s.value; renderRotF();
+  RF.g = s.value; rtTopAfter(renderRotF);
 });
 document.addEventListener('change', function(e){
   var c = e.target;
@@ -17714,7 +17726,7 @@ document.addEventListener('click', function(e){
 document.addEventListener('change', function(e){
   var c = e.target;
   if (c && c.hasAttribute && c.hasAttribute('data-rtfs')){ ROT.f = +c.value; rtTopAfter(renderRot); return; }
-  if (c && c.hasAttribute && c.hasAttribute('data-rtgs')){ ROT.g = c.value; renderRot(); return; }
+  if (c && c.hasAttribute && c.hasAttribute('data-rtgs')){ ROT.g = c.value; rtTopAfter(renderRot); return; }
   if (c && c.hasAttribute && c.hasAttribute('data-rtper')){
     var pk = c.getAttribute('data-rtper'), P = rotPerSel();
     if (c.checked){ if (P.indexOf(pk) < 0) P.push(pk); } else P = P.filter(function(x){ return x !== pk; });
@@ -17866,7 +17878,7 @@ function rotStickJs(g, tr){
   var tbl = g.closest('table'), tds = [].slice.call(tr.cells), sm = g.querySelector('.rfsum');
   tds.forEach(function(c){ c.style.transform = ''; c.style.visibility = ''; });
   if (sm) sm.style.transform = '';
-  var bar = document.getElementById('topbar'), T0 = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  var T0 = stickTop0();
   var hb = Math.max(tbl.getBoundingClientRect().top, T0) + (tbl.tHead ? tbl.tHead.offsetHeight : 0);
   var rr = tr.getBoundingClientRect(), gb = g.getBoundingClientRect().bottom;
   var ro = Math.max(0, Math.min(hb - rr.top, gb - rr.bottom));
