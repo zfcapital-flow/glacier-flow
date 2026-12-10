@@ -8727,7 +8727,7 @@ function cmpHTML(){
   var px = W - PR + 12;
   ends.forEach(function(e){
     var vs = (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%', ph = LH - 4, py = e.y - ph / 2;
-    var tw = e.n.length * CFS, cx0 = px + (nameW - (7 + 6 + tw)) / 2;   // 圓點＋名稱一起在膠囊裡置中（同浮動框）
+    var cx0 = px + 12;   // 2026-12-10 使用者：名稱長短不一，置中看起來沒對齊 → 圓點＋名稱一律靠左（跟影片裡的標籤一樣）
     var vc = e.v > 0 ? 'up' : e.v < 0 ? 'down' : '';
     g += '<circle cx="' + e.x.toFixed(1) + '" cy="' + e.y0.toFixed(1) + '" r="4" fill="' + e.c + '" stroke="#fff" stroke-width="1.6"/>' +
       '<g class="cmpeg" data-cmpoff="' + esc(e.k) + '"><title>點一下隱藏這條線（上方名稱可再打開）</title>' +   // 2026-12-09 使用者：直接點右邊的名稱就能關掉那條線，不用跑到上方
