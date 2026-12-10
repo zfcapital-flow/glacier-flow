@@ -1793,6 +1793,13 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rfcoh{margin:16px 0 8px;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:8px}
 .rfcoh span{font-size:15px;font-weight:600}
 .rfcoh{flex-wrap:wrap}.rfcoh b{white-space:nowrap}
+.rottb.rftb table.rfco td span.up{color:var(--rise);font-weight:700} .rottb.rftb table.rfco td span.down{color:var(--fall);font-weight:700}
+.rottb.rftb table.rfco td.rfsp{min-width:150px}
+.rfspv{display:inline-block;min-width:62px}
+.rfspb{display:inline-block;position:relative;width:70px;height:8px;margin-left:8px;vertical-align:middle;background:#EEF1F4;border-radius:4px}
+.rfspb::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#B5BAC0}
+.rfspb i{position:absolute;top:0;bottom:0;border-radius:3px}
+.rfspb i.up{background:#D98A8A} .rfspb i.down{background:#79B99B}
 .rfcow{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
 .rottb.rftb table.rfco{width:100%;border-collapse:collapse;font-size:15px;min-width:860px}
 .rottb.rftb table.rfco thead tr th,.rottb.rftb table.rfco thead tr:first-child th:first-child{position:static;background:#F4EFE7;color:#4B3D27;font-weight:700;padding:7px 10px;text-align:right;white-space:nowrap;font-size:14px;border-bottom:1px solid var(--border);min-width:0;cursor:default}
@@ -15985,6 +15992,9 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-10', [
+    '產業觀測「資金流向」企業法人動向：買超、賣超比重合併成「買賣比例」，新增「股份買賣超比」（法人淨買賣超股數佔已發行股數）'
+  ]],
   ['2026-12-09', [
     '產業觀測改版：相對強弱、資金流向合併成一頁，可一鍵切換',
     '資金流向看子產業法人買賣超與連買連賣天數，點開看各企業動向與大戶持股',
@@ -17140,6 +17150,15 @@ function rfStk(id){
   }
   return (_rfC[key] = o);
 }
+// 股份買賣超比（2026-12-10 使用者）：期間法人累計淨買賣超股數 ÷ 已發行股數 × 100%。
+// 股數＝每天的法人買賣超張數（a[24]）加總；已發行股數＝證交所／櫃買中心公司基本資料（listing.py 抓），沒有就留空。
+function rfShPct(id, p){
+  var os = (((BUNDLE.fin || {}).scr || {}).os || {})[id], n = {n1: 1, n5: 5, n10: 10, n20: 20}[p];
+  if (!os || !n) return null;
+  var z = rkNd(function(d){ var b = ((BUNDLE.days[d] || {}).stocks || {})[id]; return b && b[24] != null ? b[24] : null; }, n);
+  return z == null ? null : z * 1000 / os * 100;
+}
+function rfPctTxt(v){ var a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + a.toFixed(a >= 0.1 || a === 0 ? 2 : 3) + '%'; }
 function rfSum(ids){
   var o = {n1: null, n5: null, n10: null, n20: null};
   ids.forEach(function(id){
@@ -17218,10 +17237,11 @@ function rfRows(){
 function rfDetail(r){
   var p = RF.p, lab = rfLab(p), L = r.z.stocks.map(function(x){
     var s = rfStk(x.id) || {};
-    return {id: x.id, name: x.name || stockName(x.id), v: s[p], st: s.st || 0};
+    return {id: x.id, name: x.name || stockName(x.id), v: s[p], st: s.st || 0, sp: rfShPct(x.id, p)};
   });
   var buy = L.filter(function(x){ return (x.v || 0) > 0; }), sel = L.filter(function(x){ return (x.v || 0) < 0; });
   var bs = buy.reduce(function(a, x){ return a + x.v; }, 0), ss = sel.reduce(function(a, x){ return a + x.v; }, 0), net = bs + ss;
+  var spMax = L.reduce(function(m, x){ return x.sp == null ? m : Math.max(m, Math.abs(x.sp)); }, 0);
   L.sort(function(a, b){ return (b.v == null ? -1e9 : b.v) - (a.v == null ? -1e9 : a.v); });
   var card = function(t, v, sub, c, k){ return '<div class="rfcard' + (k ? ' ' + k : '') + '"><span>' + t + '</span><b class="' + c + '">' + rfAmt(v) + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; };
   var h = '<div class="rfsum"><div class="rfsumh"><i class="rfcoin"></i><b>' + lab + '法人買賣超摘要</b></div>' +
@@ -17230,19 +17250,26 @@ function rfDetail(r){
     card(net < 0 ? '產業淨賣超' : '產業淨買超', net, '', rfCls(net), 'kn') + '</div>';
   h += '<div class="rfcoh"><i class="rfppl"></i><b>企業法人動向</b></div>' +
     '<div class="rfcow"><table class="rfco"><thead><tr><th rowspan="2" class="l">企業（代號）</th><th rowspan="2">' + lab + '法人買賣超</th>' +
-    '<th rowspan="2" title="買超的錢，有幾 % 落在這檔">買超比重</th><th rowspan="2" title="賣超的錢，有幾 % 落在這檔">賣超比重</th>' +
+    '<th rowspan="2" title="買超的錢有幾 % 落在這檔（紅）；賣超的錢有幾 % 落在這檔（綠）">買賣比例</th>' +
+    '<th rowspan="2" title="' + lab + '法人累計淨買賣超股數 ÷ 公司已發行股數">股份買賣超比</th>' +
     '<th rowspan="2" title="到所看那天為止，法人連續買超或賣超的天數">連續天數</th>' +
     '<th colspan="2" class="rfgh g4">400 張大戶</th><th colspan="2" class="rfgh g10">1,000 張大戶</th></tr>' +
     '<tr><th class="rfgs g4">持股比</th><th class="rfgs g4">近 4 週趨勢</th><th class="rfgs g10">持股比</th><th class="rfgs g10">近 4 週趨勢</th></tr></thead><tbody>';
   L.forEach(function(x){
     h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span></td>' +
       '<td class="' + rfCls(x.v) + ' rfamt" data-rfjump="法人買賣">' + rfAmt(x.v) + '</td>' +
-      '<td>' + ((x.v || 0) > 0 && bs ? (x.v / bs * 100).toFixed(1) + '%' : '<span class="zero">—</span>') + '</td>' +
-      '<td>' + ((x.v || 0) < 0 && ss ? (x.v / ss * 100).toFixed(1) + '%' : '<span class="zero">—</span>') + '</td>' +
+      '<td>' + ((x.v || 0) > 0 && bs ? '<span class="up">' + (x.v / bs * 100).toFixed(1) + '%</span>' : (x.v || 0) < 0 && ss ? '<span class="down">' + (x.v / ss * 100).toFixed(1) + '%</span>' : '<span class="zero">—</span>') + '</td>' +
+      rfSpTd(x.sp, spMax) +
       '<td>' + (rfStTag(x.st) || '<span class="zero">—</span>') + '</td>' +
       rfHold(x.id, 'p400') + rfHold(x.id, 'p1000') + '</tr>';
   });
   return h + '</tbody></table></div>';
+}
+// 比例條：中間一條線，買超往右紅、賣超往左綠；長度＝這組裡絕對值最大的那檔為滿格
+function rfSpTd(v, mx){
+  if (v == null) return '<td class="rfsp"><span class="zero">—</span></td>';
+  var w = mx > 0 ? Math.max(Math.abs(v) / mx * 50, v ? 2 : 0) : 0, c = v > 0 ? 'up' : v < 0 ? 'down' : 'zero';
+  return '<td class="rfsp"><span class="rfspv ' + c + '">' + rfPctTxt(v) + '</span><span class="rfspb"><i class="' + c + '" style="' + (v < 0 ? 'right:50%' : 'left:50%') + ';width:' + w.toFixed(1) + '%"></i></span></td>';
 }
 function rfHelpHTML(){
   return '<div class="rthelpcards rfhelp"' + (RF_HELP ? '' : ' hidden') + '>' +
@@ -17250,8 +17277,8 @@ function rfHelpHTML(){
       '<p>子產業的當日、5日、10日、20日＝所有成分股<b>三大法人買賣超加總</b>，單位億元。大盤列＝本站全部個股加總。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>切換期間</b></div>' +
       '<p>點表頭的期間，或子產業列上的數字，就換成看那一段：排序、展開後的摘要、企業表一起換。</p></div>' +
-    '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>比重與連續天數</b></div>' +
-      '<p>買超比重＝這檔買超佔這組買超企業合計的比例；賣超比重同理。連續天數＝到所看那天為止，法人連續買超或賣超幾天。</p></div>' +
+    '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>比例與連續天數</b></div>' +
+      '<p>買賣比例＝這檔買超佔這組買超企業合計的比例（紅），賣超同理（綠）。股份買賣超比＝期間法人累計淨買賣超股數 ÷ 公司已發行股數，正數越高＝法人淨買進的股份比例越高。連續天數＝到所看那天為止，法人連續買超或賣超幾天。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.palette + '</span><b>大戶持股</b></div>' +
       '<p>集保持股 400 張、1,000 張以上股東的合計持股比例。近 4 週趨勢是 5 個週資料點，紅色＝4 週下來增加、綠色＝減少。</p></div>' +
   '</div>';

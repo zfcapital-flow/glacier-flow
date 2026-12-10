@@ -900,10 +900,11 @@ def _fin() -> dict:
     try:
         import listing
         lsd = listing.load()
+        osh = listing.load_shares()
     except Exception:                                         # noqa: BLE001
-        lsd = {}
+        lsd, osh = {}, {}
     return {"q": show, "s": out, "y": yr, "py": yrs + ["近四季"], "pv": pv, "pt": f"{t0}～{lq}", "mgc": mgc, "mgh": mgh, "ya": ya, "a": ann,
-            "scr": {"k": SK, "s": scr, "ls": lsd}}
+            "scr": {"k": SK, "s": scr, "ls": lsd, "os": osh}}
 
 
 # 歷年單月營收折線圖開給哪些股票（空 list＝全部）。2026-10-25 使用者：先 3017 試，同天改成全部股票。
