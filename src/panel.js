@@ -3506,9 +3506,23 @@ var PANEL = (function(){
   function kTk(t){ return t && typeof t === 'object' ? t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2) : t; }
   // a、b 兩張圖同步：左右範圍互相跟、十字線互相跟（va／vb＝某個時間點要把十字線放在哪個值）
   function kSync(a, b, sa, sb, va, vb){
-    var lock = false, cl = false;
-    a.timeScale().subscribeVisibleLogicalRangeChange(function(r){ if (lock || !r) return; lock = true; try { b.timeScale().setVisibleLogicalRange(r); } catch (e) {} lock = false; });
-    b.timeScale().subscribeVisibleLogicalRangeChange(function(r){ if (lock || !r) return; lock = true; try { a.timeScale().setVisibleLogicalRange(r); } catch (e) {} lock = false; });
+    var lock = false, cl = false, last = a;
+    a.timeScale().subscribeVisibleLogicalRangeChange(function(r){ if (lock || !r) return; last = a; lock = true; try { b.timeScale().setVisibleLogicalRange(r); } catch (e) {} lock = false; });
+    b.timeScale().subscribeVisibleLogicalRangeChange(function(r){ if (lock || !r) return; last = b; lock = true; try { a.timeScale().setVisibleLogicalRange(r); } catch (e) {} lock = false; });
+    // 2026-12-10 同事回報（2233 等多檔，對內版先修）：K 棒和量左右對不上——兩張圖的左右捲動位置分開了（資料沒缺日）。
+    // 觸發的操作還沒重現出來；保險：每 0.3 秒比一次兩張圖看到的範圍，連續兩次不一樣，就照最後被操作的那張把另一張拉回來
+    var ea = a.chartElement && a.chartElement(), eb = b.chartElement && b.chartElement(), miss = 0;
+    var heal = setInterval(function(){
+      if (!ea || !eb || !document.body.contains(ea) || !document.body.contains(eb)){ clearInterval(heal); return; }
+      try {
+        var ra = a.timeScale().getVisibleLogicalRange(), rb = b.timeScale().getVisibleLogicalRange();
+        if (!ra || !rb || (Math.abs(ra.from - rb.from) < 0.01 && Math.abs(ra.to - rb.to) < 0.01)){ miss = 0; return; }
+        if (++miss < 2) return;
+        miss = 0;
+        var src = last === b ? b : a, dst = src === a ? b : a;
+        lock = true; dst.timeScale().setVisibleLogicalRange(src === a ? ra : rb); lock = false;
+      } catch (e) { lock = false; clearInterval(heal); }
+    }, 300);
     var follow = function(src, dst, sd, vd){
       src.subscribeCrosshairMove(function(p){
         if (cl) return;
