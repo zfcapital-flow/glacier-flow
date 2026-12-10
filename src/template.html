@@ -1794,12 +1794,6 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rfcoh span{font-size:15px;font-weight:600}
 .rfcoh{flex-wrap:wrap}.rfcoh b{white-space:nowrap}
 .rottb.rftb table.rfco td span.up{color:var(--rise);font-weight:700} .rottb.rftb table.rfco td span.down{color:var(--fall);font-weight:700}
-.rottb.rftb table.rfco td.rfsp{min-width:150px}
-.rfspv{display:inline-block;min-width:62px}
-.rfspb{display:inline-block;position:relative;width:70px;height:8px;margin-left:8px;vertical-align:middle;background:#EEF1F4;border-radius:4px}
-.rfspb::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#B5BAC0}
-.rfspb i{position:absolute;top:0;bottom:0;border-radius:3px}
-.rfspb i.up{background:#D98A8A} .rfspb i.down{background:#79B99B}
 .rfcow{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
 .rottb.rftb table.rfco{width:100%;border-collapse:collapse;font-size:15px;min-width:860px}
 .rottb.rftb table.rfco thead tr th,.rottb.rftb table.rfco thead tr:first-child th:first-child{position:static;background:#F4EFE7;color:#4B3D27;font-weight:700;padding:7px 10px;text-align:right;white-space:nowrap;font-size:14px;border-bottom:1px solid var(--border);min-width:0;cursor:default}
@@ -15993,7 +15987,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-10', [
-    '產業觀測「資金流向」企業法人動向：買超、賣超比重合併成「買賣比例」，新增「股份買賣超比」（法人淨買賣超股數佔已發行股數）'
+    '產業觀測「資金流向」企業法人動向：買超、賣超比重合併成「買賣比例」，新增「股份買賣超比」（法人淨買賣超股數佔已發行股數）','企業法人動向的股份買賣超比拿掉比例條，只留百分比'
   ]],
   ['2026-12-09', [
     '產業觀測改版：相對強弱、資金流向合併成一頁，可一鍵切換',
@@ -17241,7 +17235,6 @@ function rfDetail(r){
   });
   var buy = L.filter(function(x){ return (x.v || 0) > 0; }), sel = L.filter(function(x){ return (x.v || 0) < 0; });
   var bs = buy.reduce(function(a, x){ return a + x.v; }, 0), ss = sel.reduce(function(a, x){ return a + x.v; }, 0), net = bs + ss;
-  var spMax = L.reduce(function(m, x){ return x.sp == null ? m : Math.max(m, Math.abs(x.sp)); }, 0);
   L.sort(function(a, b){ return (b.v == null ? -1e9 : b.v) - (a.v == null ? -1e9 : a.v); });
   var card = function(t, v, sub, c, k){ return '<div class="rfcard' + (k ? ' ' + k : '') + '"><span>' + t + '</span><b class="' + c + '">' + rfAmt(v) + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; };
   var h = '<div class="rfsum"><div class="rfsumh"><i class="rfcoin"></i><b>' + lab + '法人買賣超摘要</b></div>' +
@@ -17259,17 +17252,16 @@ function rfDetail(r){
     h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span></td>' +
       '<td class="' + rfCls(x.v) + ' rfamt" data-rfjump="法人買賣">' + rfAmt(x.v) + '</td>' +
       '<td>' + ((x.v || 0) > 0 && bs ? '<span class="up">' + (x.v / bs * 100).toFixed(1) + '%</span>' : (x.v || 0) < 0 && ss ? '<span class="down">' + (x.v / ss * 100).toFixed(1) + '%</span>' : '<span class="zero">—</span>') + '</td>' +
-      rfSpTd(x.sp, spMax) +
+      rfSpTd(x.sp) +
       '<td>' + (rfStTag(x.st) || '<span class="zero">—</span>') + '</td>' +
       rfHold(x.id, 'p400') + rfHold(x.id, 'p1000') + '</tr>';
   });
   return h + '</tbody></table></div>';
 }
-// 比例條：中間一條線，買超往右紅、賣超往左綠；長度＝這組裡絕對值最大的那檔為滿格
-function rfSpTd(v, mx){
+// 2026-12-10 使用者：比例條拿掉，只留百分比（買超紅、賣超綠）
+function rfSpTd(v){
   if (v == null) return '<td class="rfsp"><span class="zero">—</span></td>';
-  var w = mx > 0 ? Math.max(Math.abs(v) / mx * 50, v ? 2 : 0) : 0, c = v > 0 ? 'up' : v < 0 ? 'down' : 'zero';
-  return '<td class="rfsp"><span class="rfspv ' + c + '">' + rfPctTxt(v) + '</span><span class="rfspb"><i class="' + c + '" style="' + (v < 0 ? 'right:50%' : 'left:50%') + ';width:' + w.toFixed(1) + '%"></i></span></td>';
+  return '<td class="rfsp"><span class="rfspv ' + (v > 0 ? 'up' : v < 0 ? 'down' : 'zero') + '">' + rfPctTxt(v) + '</span></td>';
 }
 function rfHelpHTML(){
   return '<div class="rthelpcards rfhelp"' + (RF_HELP ? '' : ' hidden') + '>' +
