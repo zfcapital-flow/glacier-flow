@@ -17768,12 +17768,12 @@ function trRs(o){
 }
 function trBd(r){ return '<span class="trbd' + (r <= 3 ? ' r' + r : '') + '">' + r + '</span>'; }
 function trRkTb(L, isG, up, sel, full){
-  var ref = isG ? '大盤' : '產業', LL = full ? L : L.slice(0, 10);
+  var LL = full ? L : L.slice(0, 10);
   var h = '<div class="trrkw"><table class="trrk"><thead><tr><th>總名次</th><th class="l">' + (isG ? '子產業' : '股票') + '</th><th title="近 20 → 10 → 5 日的名次；比上一段前進紅底、退步藍底">20→10→5 日名次</th>' +
-    TR_KS.map(function(k){ return '<th>近 ' + k + ' 日</th><th>' + (up ? '贏' : '輸') + ref + '</th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
+    TR_KS.map(function(k){ return '<th>近 ' + k + ' 日</th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
   LL.forEach(function(o){
     h += '<tr' + (isG ? ' data-trsel="' + esc(o.key) + '"' + (o.key === sel ? ' class="on"' : '') : ' data-rtsid="' + esc(o.key) + '"') + '><td>' + trBd(o.cr) + '</td><td class="l">' + (isG ? esc(o.name) : esc(o.name) + '<span class="trid">' + esc(o.key) + '</span>') + '</td><td>' + trRs(o) + '</td>' +
-      TR_KS.map(function(k){ var d = o.v[k] - o.ref[k]; return '<td class="' + cls(o.v[k]) + '">' + num(o.v[k], 2) + '%</td><td class="' + cls(d) + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2) + '</td>'; }).join('') +
+      TR_KS.map(function(k){ return '<td class="' + cls(o.v[k]) + '">' + num(o.v[k], 2) + '%</td>'; }).join('') +
       (isG ? '<td>' + o.n + '</td>' : '') + '</tr>';
   });
   h += '</tbody></table></div>';
