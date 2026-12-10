@@ -4315,10 +4315,15 @@ var PANEL = (function(){
       kCmp.forEach(function(c, k){
         kData(c, function(rws){
           if (!rws || _kChart !== ch) return;
-          var rr = W ? kWeekly(rws, MO) : rws, lo = rows[0][0];
+          var rr = W ? kWeekly(rws, MO) : rws, own = {};
+          // 2026-12-10 同事回報（對內版 Radar 查出）：比較股有、這檔沒有的交易日會被加進 K 線那張的時間軸，成交量那張沒有，上下就錯開好幾天
+          // （價格模式下比較線藏起來看不到，日期還在）→ 比較線只畫這檔自己有的日期
+          // 週K／月K：兩檔同一週（月）的第一個交易日可能不同 → 用「哪一週（月）」對，畫在這檔那一根的日期上
+          var pk = function(d){ if (!W) return d; if (MO) return d.slice(0, 7); var t = new Date(d + 'T00:00:00Z'); return new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
+          rows.forEach(function(r){ own[pk(r[0])] = r[0]; });
           var sr = ch.addLineSeries({color: KCMP_COL[k % KCMP_COL.length], lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
                                      title: c, crosshairMarkerVisible: false});
-          sr.setData(rr.filter(function(r){ return r[0] >= lo; }).map(function(r){ return {time: r[0], value: r[4]}; }));
+          sr.setData(rr.filter(function(r){ return own[pk(r[0])]; }).map(function(r){ return {time: own[pk(r[0])], value: r[4]}; }));
           cmpSer.push({c: c, sr: sr});
           applyIdx();
         });
