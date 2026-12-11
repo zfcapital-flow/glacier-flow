@@ -1867,7 +1867,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 @media(max-width:600px){.rottb th .r2sw.r2sw3{display:flex;flex-wrap:wrap;width:auto;max-width:100%;margin:6px 0 0;border-radius:12px}.rottb th .r2sw.r2sw3 button{padding:3px 6px;font-size:13px}}
 .trchk td,.trchk th{white-space:normal!important}
 .trchk th{background:#EEF2F5!important;color:#2F3E4A!important}
-.trchk td.trq{text-align:left!important}.trchk td.tra{text-align:left!important}
+.trhelp .rthk{font-size:14px;line-height:1.6}.trhelp .rthk p{margin-top:6px;margin-bottom:6px}.trhelp p.trhs,.trhelp .trhsub{font-size:12.5px;color:var(--text-mid);line-height:1.55}.trhelp .trhsub{display:block;margin-top:2px}.trhlg{display:flex;gap:16px;margin:4px 0 8px}.trhlg span{display:inline-flex;align-items:center;gap:6px;font-weight:700}.trhbox{background:#fff;border:1px solid #D5E3EA;border-radius:9px;padding:8px 10px;margin:8px 0;font-size:13px}.trhbox .rthtb{margin-top:4px}.trhl{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}.trhl li{display:flex;gap:8px;align-items:flex-start;line-height:1.55}.trhn{flex:none;width:20px;height:20px;border-radius:50%;background:#155766;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.trhb{display:flex;gap:6px;align-items:flex-start;margin-top:3px}.trhb i{flex:none;font-style:normal;width:18px;height:18px;border-radius:50%;background:#C9A048;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}.trhd{margin:0}.trhd>div{padding:9px 0;border-bottom:1px dashed #C9DAE2}.trhd>div:first-child{padding-top:2px}.trhd>div:last-child{border-bottom:0;padding-bottom:0}.trhd dt{font-weight:800;color:var(--frame,#0C2443);margin-bottom:2px}.trhd dd{margin:0}.trhtb{table-layout:fixed}.trhtb td,.trhtb th{white-space:normal!important;word-break:keep-all}.trhtb td:first-child,.trhtb th:first-child{width:27%}.trhtb td:nth-child(2),.trhtb th:nth-child(2){width:27%}.trhtb td:last-child{white-space:nowrap!important;font-size:12.5px}.trhtb td{text-align:left!important;color:var(--text)!important;font-weight:400!important}.trhelp p .trpat{white-space:nowrap}.trhtb th{text-align:left}.trhelp .trpat{transform:scale(.92);transform-origin:left center}.trchk td.trq{text-align:left!important}.trchk td.tra{text-align:left!important}.trchk .trinv{line-height:1.75}.trchk .trinv em{font-style:normal;color:var(--text-mid);display:inline-block;min-width:4.6em;margin-right:6px}
 .rottb.trtb{min-width:0!important;width:100%!important;table-layout:auto}
 .trrksec{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px 14px;min-width:0}
 .trrkh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}.trrkh b{font-size:16px;color:#1F3B4D}.trrkh span{font-size:13px;color:#7A848E}.trrkh.trrks{margin-top:16px;align-items:center}
@@ -17686,6 +17686,26 @@ function trRank(nm, n){
   return _trC[key][nm] == null ? null : {r: _trC[key][nm], n: _trC[key]._n};
 }
 // 大戶 4 週變化（成分股平均，百分點）
+// 三大法人分開算（2026-12-11 使用者：Excel 的「皆為淨買超」＝外資、投信、自營商各自都要淨買超）。
+// 每天的外資（a[26]）、投信（a[27]）張數，自營＝三大法人合計（a[24]）－外資－投信；金額＝張數 × 1000 × 當天收盤 ÷ 1 億。
+// 期間內任何一天缺分項資料就整段留空，不當 0。
+function trInst(z, i, n){
+  var ds = BUNDLE.dates, o = {f: 0, t: 0, d: 0};
+  if (i - n + 1 < 0) return null;
+  for (var j = i - n + 1; j <= i; j++){
+    var S = (BUNDLE.days[ds[j]] || {}).stocks || {}, any = false;
+    for (var q = 0; q < z.stocks.length; q++){
+      var a = S[z.stocks[q].id];
+      if (!a || a[1] == null || a[24] == null) continue;
+      if (a[26] == null || a[27] == null) return null;
+      var px = a[1] * 1000 / 1e8;
+      o.f += a[26] * px; o.t += a[27] * px; o.d += (a[24] - a[26] - a[27]) * px; any = true;
+    }
+    if (!any) return null;
+  }
+  return o;
+}
+var TR_INV = [['f', '外資'], ['t', '投信'], ['d', '自營商']];
 function trHold(z, key){
   var v = [];
   z.stocks.forEach(function(x){
@@ -17697,6 +17717,13 @@ function trHold(z, key){
   return v.length ? v.reduce(function(p, q){ return p + q; }, 0) / v.length : null;
 }
 // 領先（落後）企業：所有檢查期間都贏（輸）大盤的公司比重，和平均領先（落後）幾個百分點；i＝哪一天
+function trSGap(z, i, K){
+  if (i < 0) return null;
+  var t = 0;
+  for (var j = 0; j < K.length; j++){ var v = trSec(z, i, K[j]), m = trMkt(i, K[j]); if (v == null || m == null) return null; t += v - m; }
+  return t / K.length;
+}
+function trPpS(v){ return v == null ? '—' : '<b class="' + cls(v) + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '</b> 個百分點'; }
 function trCo(z, i, K, up){
   var n = 0, hit = 0, gap = 0, odd = 0;
   z.stocks.forEach(function(x){
@@ -17715,12 +17742,13 @@ function trCo(z, i, K, up){
   });
   return {n: n, hit: hit, pct: n ? hit / n * 100 : null, gap: hit ? gap / hit : null, odd: odd};
 }
-// 相關新聞：最新資訊裡提到成分股的新聞＋成分股的重大訊息，近 nd 天（日曆天）
+// 相關新聞：最新資訊裡提到成分股的新聞＋成分股的重大訊息，近 nd 個交易日（2026-12-11 使用者：Excel 的「正常日」＝交易日）
 function trNews(z, nd){
   var ids = {}, out = [], seen = {};
   z.stocks.forEach(function(x){ ids[x.id] = x.name || stockName(x.id); });
-  var t0 = new Date(curDate + 'T00:00:00Z'); t0.setUTCDate(t0.getUTCDate() - nd + 1);
-  var lo = t0.toISOString().slice(0, 10);
+  var ds = BUNDLE.dates, ci = ds.indexOf(curDate), lo;
+  if (ci - nd + 1 >= 0) lo = ds[ci - nd + 1];
+  else { var t0 = new Date(curDate + 'T00:00:00Z'); t0.setUTCDate(t0.getUTCDate() - Math.ceil(nd * 1.5)); lo = t0.toISOString().slice(0, 10); }   // 資料不夠長時用日曆天估
   (BUNDLE.infonews || []).forEach(function(r){
     if (!r[0] || r[0] < lo || r[0] > curDate) return;
     var hit = (r[9] || []).filter(function(id){ return id in ids; });
@@ -17752,23 +17780,25 @@ function trCard(g, r, GR){
       go ? '第 ' + go.cr + ' 名（共 ' + GR.length + ' 個）' : '—', go ? go.cr <= TR_TOP : null]);
   }
   if (g.up || g.fund){
-    var F = rfSum(z.stocks.map(function(x){ return x.id; })), fk = g.K.map(function(k){ return F['n' + k]; });
-    var fOk = fk.every(function(v){ return v != null && (g.up ? v > 0 : v < 0); });
+    var IV = g.K.map(function(k){ return trInst(z, i, k); });
+    var fOk = IV.some(function(o){ return !o; }) ? null : IV.every(function(o){ return TR_INV.every(function(c){ return g.up ? o[c[0]] > 0 : o[c[0]] < 0; }); });
     var h4 = trHold(z, 'p400'), h10 = trHold(z, 'p1000');
-    rows.push(['三大法人', g.K.map(function(k){ return TR_LB[k]; }).join('／') + ' 都是淨' + (g.up ? '買超' : '賣超'),
-      g.K.map(function(k, j){ return TR_LB[k] + ' <b class="' + rfCls(fk[j]) + '">' + rfAmt(fk[j]) + '</b>'; }).join('　'), fOk]);
+    rows.push(['三大法人', '外資、投信、自營商在' + g.K.map(function(k){ return TR_LB[k]; }).join('／') + ' 各自都是淨' + (g.up ? '買超' : '賣超'),
+      TR_INV.map(function(c){ return '<div class="trinv"><em>' + c[1] + '</em>' + g.K.map(function(k, j){ var v = IV[j] ? IV[j][c[0]] : null; return TR_LB[k] + ' <b class="' + rfCls(v) + '">' + (v == null ? '—' : rfAmt(v)) + '</b>'; }).join('　') + '</div>'; }).join(''), fOk]);
     rows.push(['400 張大戶', '近 4 週持股比' + (g.up ? '增加' : '減少'), '<b class="' + rfCls(h4) + '">' + trPp(h4) + '</b> 個百分點（成分股平均）', h4 == null ? null : g.up ? h4 > 0 : h4 < 0]);
     rows.push(['1,000 張大戶', '近 4 週持股比' + (g.up ? '增加' : '減少'), '<b class="' + rfCls(h10) + '">' + trPp(h10) + '</b> 個百分點（成分股平均）', h10 == null ? null : g.up ? h10 > 0 : h10 < 0]);
   }
   var c0 = trCo(z, i, g.K, g.up), c1 = trCo(z, i - 1, g.K, g.up);
-  var more = c0.pct != null && c1.pct != null ? c0.pct > c1.pct : null, wider = c0.gap != null && c1.gap != null ? Math.abs(c0.gap) > Math.abs(c1.gap) : null;
+  // 2026-12-11 使用者：「比前一日增加」看家數；「領先幅度」看整個子產業跟大盤的差距有沒有變好（勾的期間平均：子產業 − 大盤）
+  var sg0 = trSGap(z, i, g.K), sg1 = trSGap(z, i - 1, g.K);
+  var more = c0.n && c1.n ? (c0.hit > c1.hit) : null, better = sg0 != null && sg1 != null ? (g.up ? sg0 > sg1 : sg0 < sg1) : null;
   var cw = g.up ? '領先' : '落後';
-  rows.push([cw + '企業', g.K.map(function(k){ return TR_LB[k]; }).join('／') + ' 都' + (g.up ? '贏' : '輸') + '大盤的公司比重，比前一日增加',
-    (c0.pct == null ? '—' : c0.hit + '／' + c0.n + ' 家（' + c0.pct.toFixed(0) + '%）') + '　前一日 ' + (c1.pct == null ? '—' : c1.pct.toFixed(0) + '%') +
-    '　平均' + cw + ' ' + (c0.gap == null ? '—' : Math.abs(c0.gap).toFixed(2) + ' 個百分點') + (wider == null ? '' : wider ? '（擴大）' : '（縮小）') +
-    (!g.up && c0.odd ? '　<b class="down">大盤漲、個股跌 ' + c0.odd + ' 家</b>' : ''), more]);
+  rows.push([cw + '企業', g.K.map(function(k){ return TR_LB[k]; }).join('／') + ' 都' + (g.up ? '贏' : '輸') + '大盤的公司家數比前一日增加，而且子產業跟大盤的差距' + (g.up ? '變大' : '更落後'),
+    '<div class="trinv"><em>家數</em>' + (c0.pct == null ? '—' : c0.hit + '／' + c0.n + ' 家（' + c0.pct.toFixed(0) + '%）') + '　前一日 ' + (c1.pct == null ? '—' : c1.hit + '／' + c1.n + ' 家（' + c1.pct.toFixed(0) + '%）') + (more == null ? '' : more ? '（增加）' : '（沒有增加）') + '</div>' +
+    '<div class="trinv"><em>子產業 − 大盤</em>' + trPpS(sg0) + '　前一日 ' + trPpS(sg1) + (better == null ? '' : g.up ? (better ? '（變好）' : '（變差）') : (better ? '（更落後）' : '（沒有更落後）')) + '</div>' +
+    (!g.up && c0.odd ? '<div class="trinv"><b class="down">大盤漲、個股跌 ' + c0.odd + ' 家</b></div>' : ''), more == null || better == null ? null : more && better]);
   var N = trNews(z, g.nd), op = !!TR_OPEN[r.name], NS = op ? N : N.slice(0, 5);
-  var news = '<div class="trnews"><div class="trnh"><b>相關新聞</b><span>近 ' + g.nd + ' 天，成分股的新聞與重大訊息，' + (g.up ? '看有沒有讓產業或公司獲利預期上修' : '看有沒有讓產業或公司獲利預期下修') + '的消息（政策／技術／事件／財測）</span></div>' +
+  var news = '<div class="trnews"><div class="trnh"><b>相關新聞</b><span>近 ' + g.nd + ' 個交易日，成分股的新聞與重大訊息，' + (g.up ? '看有沒有讓產業或公司獲利預期上修' : '看有沒有讓產業或公司獲利預期下修') + '的消息（政策／技術／事件／財測）</span></div>' +
     (N.length ? NS.map(function(x){
       var t = '<i>' + mdN(x.d) + ' ' + esc(x.t) + '　' + esc(x.src) + '</i><b>' + esc(x.title) + '</b>';
       return x.url ? '<a class="trn" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + t + '</a>' : '<button class="trn" data-rtsid="' + esc(x.id) + '" data-rfjump="企業重訊">' + t + '</button>';
@@ -17784,7 +17814,7 @@ function trCard(g, r, GR){
 // 總名次＝三個名次平均（越小越前面；平手先看 20 日、再看 10 日）。轉弱的兩組反過來，跌最多的排前面。
 // 子產業在這一組裡面排，跟大盤比；點一個子產業，下面列它的成分股照同樣方法排，跟子產業平均比（預設只列三段都贏／都輸產業的）。
 var TR_KR = [5, 10, 20], TR_KS = [20, 10, 5];   // 2026-12-11 使用者：名次改成照 Excel，每一組用自己的期間（renderRotT 依 g.K 設定；例：剛剛轉強＝當日、5日）
-function trKSet(g){ TR_KR = g.K.slice(); TR_KS = g.K.slice().reverse(); }
+function trKSet(g){ TR_KR = g.K.slice(); TR_KS = g.K.slice().reverse(); TR_TOP = g.top || 5; }
 function trKTxt(sep){ return TR_KS.map(function(k){ return TR_LB[k]; }).join(sep); }
 var TR_SEL = {}, TR_SALL = false;
 var TR_SS = (function(){ try { return localStorage.getItem('glacier_tr_ss') === 'every' ? 'every' : 'all3'; } catch (e) { return 'all3'; } })();
@@ -17837,9 +17867,56 @@ function trRkHTML(g, rows, G){
     (S.length ? trRkTb(S, false, up, null, TR_SALL) : '<div class="trn0">沒有符合的股票。</div>');
   return h + '</div>';
 }
+// 轉強轉弱的說明欄（2026-12-11 使用者：這個頁面的說明也要做出來）。按鈕放日期那一行右邊，跟其他分頁一樣
+var TR_HELP = (function(){ try { return localStorage.getItem('glacier_tr_help') === '1'; } catch (e) { return false; } })();
+function trTools(){
+  var u = document.getElementById('lastupd'), x = document.getElementById('rtdtools');
+  if (!x && u){ x = document.createElement('span'); x.id = 'rtdtools'; u.parentNode.insertBefore(x, u.nextSibling); }
+  if (!x) return;
+  x.innerHTML = '<button class="rtbtn rthelpb' + (TR_HELP ? ' on' : '') + '" data-trhelp="1" title="五種族群怎麼分、名次和檢查項目怎麼算">ⓘ 說明</button>';
+  x.style.display = '';
+}
+function trHelpHTML(){
+  // 2026-12-11 使用者：說明排版要好讀 → 條列、一項一行，轉弱的差別放小字
+  function dl(L){ return '<dl class="trhd">' + L.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + (x[2] ? '<span class="trhsub">' + x[2] + '</span>' : '') + '</dd></div>'; }).join('') + '</dl>'; }
+  function ol(L){ return '<ol class="trhl">' + L.map(function(x, k){ return '<li><span class="trhn">' + (k + 1) + '</span><span>' + x + '</span></li>'; }).join('') + '</ol>'; }
+  var grp = '<div class="trhbox"><table class="rthtb trhtb"><thead><tr><th>族群</th><th>今天</th><th>看的期間</th></tr></thead><tbody>' + TR_G.map(function(o){
+    return '<tr><td>' + o.n + '</td><td>' + trPat(o.p) + '</td><td>' + o.K.map(function(k){ return k === 1 ? '當日' : k; }).join('、') + (o.K.length > 1 ? '日' : '') + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+  return '<div class="rthelpcards trhelp"' + (TR_HELP ? '' : ' hidden') + '>' +
+    '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>五種族群怎麼分</b></div>' +
+      '<p>子產業的四段漲跌（當日、5日、10日、20日）各跟大盤比：</p>' +
+      '<div class="trhlg"><span>' + trPat('O') + ' 贏大盤</span><span>' + trPat('X') + ' 輸大盤</span></div>' +
+      '<p>前一交易日和今天的組合，決定分到哪一組：</p>' + grp +
+      '<p class="trhs">每組的完整條件寫在按鈕下方；按鈕上的數字＝今天有幾個子產業。</p></div>' +
+    '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>名次排行</b></div>' +
+      ol(['只跟<b>同一組</b>的子產業比', '用這一組看的期間，<b>每段各排一次</b>名次', '名次平均＝<b>總名次</b>（平手先比最長的期間）', '轉強：漲最多第 1；轉弱：<b>跌最多第 1</b>', '列前 5 名，全面轉強列前 10 名']) +
+      '<div class="trhbox"><span class="rthexl">例</span>　剛剛轉強看當日、5日<table class="rthtb"><thead><tr><th></th><th>當日</th><th>5日</th><th>平均</th></tr></thead><tbody>' +
+        '<tr><td>子產業 A</td><td>1</td><td>3</td><td>2</td></tr><tr><td>子產業 B</td><td>2</td><td>1</td><td>1.5</td></tr></tbody></table>' +
+        '<p class="trhs">B 平均較小 → B 第 1、A 第 2</p></div>' +
+      '<p class="trhs">點子產業，下面列它的成分股，用同樣方法排、跟子產業平均比。</p></div>' +
+    '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.funnel + '</span><b>檢查項目</b></div>' +
+      dl([['族群名次', '總名次在前 5 名（全面轉強前 10 名）', '只有轉強三組有'],
+          ['三大法人', '外資、投信、自營商<b>各自</b>在每段都淨買超', '轉弱：都淨賣超；單日轉弱沒有這項'],
+          ['400／1,000 張大戶', '近 4 週持股比增加（成分股平均）', '轉弱：減少'],
+          ['領先企業', '兩個都成立才符合：<span class="trhb"><i>1</i><span>每段都贏大盤的公司，<b>家數</b>比前一日多</span></span><span class="trhb"><i>2</i><span><b>子產業 − 大盤</b>（各段平均）比前一日大</span></span>', '轉弱看落後企業，方向相反，另列「大盤漲、個股跌」家數']]) + '</div>' +
+    '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.bars + '</span><b>新聞與卡片</b></div>' +
+      dl([['相關新聞', '成分股的新聞與重大訊息，有沒有獲利上修（下修）由你判斷', '近 10 個交易日：剛剛轉強、單日轉弱<br>近 20 個交易日：明顯轉強、剛剛轉弱<br>近 30 個交易日：全面轉強'],
+          ['符合／不符合', '每一項各自判斷', '「—」＝資料不夠，無法判斷'],
+          ['卡片順序', '依 20 日贏大盤多少排', '釘選的放最前面']]) + '</div>' +
+  '</div>';
+}
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest || !isTrV() || !t.closest('#rtdtools [data-trhelp]')) return;
+  TR_HELP = !TR_HELP;
+  try { localStorage.setItem('glacier_tr_help', TR_HELP ? '1' : '0'); } catch (er) {}
+  var hc = document.querySelector('#view .trhelp'); if (hc) hc.hidden = !TR_HELP;
+  var hb = document.querySelector('#rtdtools [data-trhelp]'); if (hb) hb.classList.toggle('on', TR_HELP);
+});
 function renderRotT(){
   var host = document.getElementById('view');
-  var x = document.getElementById('rtdtools'); if (x) x.style.display = 'none';
+  trTools();
   if (!trOk()){ R2.m = 'px'; renderRot(); return; }
   var L = trList(), g = TR_G.filter(function(o){ return o.k === TR.g; })[0] || TR_G[0], ST = rotStars();
   var rows = (L[g.k] || []).slice().sort(function(a, b){ return (b.v[20] == null ? -999 : b.v[20] - trDay(BUNDLE.dates.indexOf(curDate)).M[20]) - (a.v[20] == null ? -999 : a.v[20] - trDay(BUNDLE.dates.indexOf(curDate)).M[20]); });
@@ -17851,7 +17928,7 @@ function renderRotT(){
   var GR = trGRk(g, rows);
   var def = '<div class="trdef"><b>' + g.n + '</b>：前一交易日是 ' + g.q.map(trPat).join(' 或 ') + '，今天變成 ' + trPat(g.p) + '（依序是當日、5日、10日、20日，O＝子產業漲跌贏大盤）</div>';
   var h = '<div class="rtwrap"><table class="rottb trtb r2tb"><thead><tr><th class="l rtnmh"><i class="mkico trend"></i>' + r2Title() + '</th></tr></thead></table></div>' +
-    '<div class="trwrap">' + chips + def +
+    trHelpHTML() + '<div class="trwrap">' + chips + def +
     trRkHTML(g, rows, GR) +
     (rows.length ? rows.map(function(r){ return trCard(g, r, GR); }).join('') : '<div class="trn0 trempty">' + mdN(curDate) + ' 沒有子產業是「' + g.n + '」。</div>') + '</div>';
   host.innerHTML = h;
