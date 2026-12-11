@@ -16048,6 +16048,9 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-12', [
+    '產業觀測：子產業只有一家公司時，公司的領先期數改成只跟大盤比，不會再一直顯示 0/4'
+  ]],
   ['2026-12-10', [
     '產業觀測「資金流向」企業法人動向：買超、賣超比重合併成「買賣比例」，新增「股份買賣超比」（法人淨買賣超股數佔已發行股數）','企業法人動向的股份買賣超比拿掉比例條，只留百分比','修正個股量價圖偶爾 K 棒和成交量左右對不上','修正量價圖加了「比較」股以後，K 棒和成交量日期錯開','產業觀測「資金流向」的子產業也可以釘選置頂（跟相對強弱共用）'
   ]],
@@ -17001,9 +17004,10 @@ function rotExTag(id){
   return m ? '<span class="rtex ' + m + '">' + (m === 'o' ? '上櫃' : '上市') + '</span>' : '';
 }
 // 公司的領先期數：勾選的區間裡，同時優於所屬子產業和大盤的期數（跟底色同一個規則）
-function rotWinStk(s, sec, M){
+// 2026-12-11 使用者轉會員意見：子產業只有一家公司時，公司＝子產業、永遠不會「優於子產業」→ 只跟大盤比
+function rotWinStk(s, sec, M, solo){
   s.w = 0; s.wn = 0;
-  rotCols().forEach(function(c){ var v = s[c[0]], a = sec[c[0]], m = M[c[0]]; if (v != null && a != null && m != null){ s.wn++; if (v > a && v > m) s.w++; } });
+  rotCols().forEach(function(c){ var v = s[c[0]], a = sec[c[0]], m = M[c[0]]; if (v != null && m != null && (solo || a != null)){ s.wn++; if ((solo || v > a) && v > m) s.w++; } });
   return s;
 }
 function rotExOn(){ return view === 'rot2' && R2.m === 'ex' && trOk(); }   // 2026-12-11 使用者：「平均領先幅度」先另外做一個分頁，只開給美股名單（跟轉強轉弱同一份名單）；相對強弱維持原樣
@@ -17100,7 +17104,7 @@ function renderRot(){
   var h = '' +
     // 欄位順序＝子產業（企業數併在裡面）> 領先期數 > 當日 > 5日 > 10日 > 20日 > 比較圖
     rotHelpHTML() + '<div class="rtwrap"><table class="rottb' + (EXO ? ' rtexon' : '') + ' tsno' + (view === 'rot2' ? ' r2tb' : '') + '"><thead><tr>' + '<th class="l rtnmh"><i class="mkico trend"></i>' + (view === 'rot2' ? r2Title() : '產業觀測') + '<span class="rthx">' + gsel + '</span></th>' +
-    th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數）').replace(/^(<th[^>]*>)/, function(m0){ return m0 + wsel; }) +   // 2026-11-30 使用者：漏斗放在「領先期數」文字前面
+    th('w', '領先期數', 0, '勾選的比較區間中，子產業優於同期間大盤的期數（展開的公司＝同時優於所屬子產業和大盤的期數；子產業只有一家公司時只跟大盤比）').replace(/^(<th[^>]*>)/, function(m0){ return m0 + wsel; }) +   // 2026-11-30 使用者：漏斗放在「領先期數」文字前面
     (EXO ? th('ex', '平均領先幅度', 0, '跟大盤的差距，不是子產業自己的漲幅：每一期子產業減去同期間大盤，再取平均（百分點）') : '') +
     ROT_COLS.map(function(c){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
@@ -17123,11 +17127,12 @@ function renderRot(){
       // 2026-11-30 使用者：點個股書籤後位置不要跳動 → 書籤不影響順序（先依領先期數，再照目前選的欄位）
       // 2026-12-02 使用者：第一檔個股的比較勾選旁加「全選」＝這個子產業的公司全部勾進比較（都勾了按鈕變實心，再按一次取消）
       var allIds = r.z.stocks.map(function(x){ return x.id; }), allOn = allIds.every(function(i){ return ROT.ss[i]; });
-      rotSort(r.z.stocks.map(function(x){ return rotWinStk(rotStk(x), r, M); }), sk, sd).sort(function(a, b){ return (b.w || 0) - (a.w || 0); }).forEach(function(s, si){
+      var solo = r.z.stocks.length === 1;
+      rotSort(r.z.stocks.map(function(x){ return rotWinStk(rotStk(x), r, M, solo); }), sk, sd).sort(function(a, b){ return (b.w || 0) - (a.w || 0); }).forEach(function(s, si){
         h += '<tr class="rtstk" data-rtsid="' + esc(s.id) + '"><td class="l"><span class="rtsnm">' + esc(s.name) + '</span><span class="rtsid">' + esc(s.id) + '</span>' + rotExTag(s.id) +
           // 2026-11-30 使用者：子產業是圖釘（置頂）、個股是星星（加入自選）
           (US ? '' : rotFavStar(s.id)) + '</td>' + rotWTd(s, 1) + (EXO ? '<td></td>' : '') +
-          ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(s[c[0]], r[c[0]], M[c[0]], '優於所屬子產業，也優於大盤') : '<td class="rtoffc"></td>'; }).join('') +
+          ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? (solo ? rotPc(s[c[0]], M[c[0]]) : rotPc(s[c[0]], r[c[0]], M[c[0]], '優於所屬子產業，也優於大盤')) : '<td class="rtoffc"></td>'; }).join('') +
           (US ? '<td>' : '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '>') +
           (si === 0 && !US ? '<button type="button" class="rtssall" data-rtssall="' + esc(r.name) + '" data-on="' + (allOn ? 1 : 0) + '" title="' + (allOn ? '取消勾選這個子產業的公司' : '這個子產業的公司全部勾進比較') + '">全選</button>' : '') + '</td></tr>';
       });
@@ -17535,7 +17540,7 @@ function isTrV(){ return view === 'rot2' && R2.m === 'tr'; }
 function isRfV(){ return view === 'rotf' || (view === 'rot2' && R2.m === 'fund'); }
 function r2Title(){
   return '產業觀測<span class="r2sw' + (trOk() ? ' r2sw3' : '') + '" role="group" aria-label="切換相對強弱、資金流向"><button type="button" data-r2m="px"' + (R2.m !== 'fund' && R2.m !== 'tr' && R2.m !== 'ex' ? ' class="on"' : '') + '>相對強弱</button><button type="button" data-r2m="fund"' + (R2.m === 'fund' ? ' class="on"' : '') + '>資金流向</button>' +
-    (trOk() ? '<button type="button" data-r2m="tr"' + (R2.m === 'tr' ? ' class="on"' : '') + '>轉強轉弱</button>' : '') +
+    (trOk() ? '<button type="button" data-r2m="tr"' + (R2.m === 'tr' ? ' class="on"' : '') + '>強弱翻轉</button>' : '') +
     (trOk() ? '<button type="button" data-r2m="ex"' + (R2.m === 'ex' ? ' class="on"' : '') + '>平均領先幅度</button>' : '') + '</span>';
 }
 // 資金模式的「看」：只換期間（摘要、比重、下拉金額），不重排
