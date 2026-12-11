@@ -17744,12 +17744,12 @@ function trPat(p){ return '<span class="trpat">' + p.split('').map(function(c){ 
 function trOkTag(b){ return b == null ? '<span class="trck na">—</span>' : b ? '<span class="trck ok">符合</span>' : '<span class="trck no">不符合</span>'; }
 function trPp(v){ return v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
 var TR_OPEN = {};
-function trCard(g, r){
+function trCard(g, r, GR){
   var ds = BUNDLE.dates, i = ds.indexOf(curDate), z = r.z, ST = rotStars(), rows = [];
   if (g.up){
-    var rk = g.K.map(function(k){ return [k, trRank(r.name, k)]; }), rkOk = rk.every(function(x){ return x[1] && x[1].r <= g.top; });
-    rows.push(['漲幅排行', g.K.map(function(k){ return TR_LB[k]; }).join('／') + ' 都在全部子產業前 ' + g.top + ' 名',
-      rk.map(function(x){ return TR_LB[x[0]] + ' ' + (x[1] ? '第 ' + x[1].r + ' 名' : '—'); }).join('　'), rkOk]);
+    var go = (GR || []).filter(function(o){ return o.key === r.name; })[0];
+    rows.push(['族群名次', '在這一組的總名次前 ' + TR_TOP + ' 名',
+      go ? '第 ' + go.cr + ' 名（共 ' + GR.length + ' 個）' : '—', go ? go.cr <= TR_TOP : null]);
   }
   if (g.up || g.fund){
     var F = rfSum(z.stocks.map(function(x){ return x.id; })), fk = g.K.map(function(k){ return F['n' + k]; });
@@ -17783,13 +17783,15 @@ function trCard(g, r){
 // 名次排行（2026-12-10 使用者：五種族群也要有排行榜，參考對內版）：做法同對內版——近 5／10／20 日各自照漲幅排名次，
 // 總名次＝三個名次平均（越小越前面；平手先看 20 日、再看 10 日）。轉弱的兩組反過來，跌最多的排前面。
 // 子產業在這一組裡面排，跟大盤比；點一個子產業，下面列它的成分股照同樣方法排，跟子產業平均比（預設只列三段都贏／都輸產業的）。
-var TR_KR = [5, 10, 20], TR_KS = [20, 10, 5];
+var TR_KR = [5, 10, 20], TR_KS = [20, 10, 5];   // 2026-12-11 使用者：名次改成照 Excel，每一組用自己的期間（renderRotT 依 g.K 設定；例：剛剛轉強＝當日、5日）
+function trKSet(g){ TR_KR = g.K.slice(); TR_KS = g.K.slice().reverse(); }
+function trKTxt(sep){ return TR_KS.map(function(k){ return TR_LB[k]; }).join(sep); }
 var TR_SEL = {}, TR_SALL = false;
 var TR_SS = (function(){ try { return localStorage.getItem('glacier_tr_ss') === 'every' ? 'every' : 'all3'; } catch (e) { return 'all3'; } })();
 function trRk(items, up){
   TR_KR.forEach(function(k){ items.slice().sort(function(a, b){ return up ? b.v[k] - a.v[k] : a.v[k] - b.v[k]; }).forEach(function(o, i){ o.r[k] = i + 1; }); });
-  items.forEach(function(o){ o.avg = (o.r[5] + o.r[10] + o.r[20]) / 3; });
-  items.sort(function(a, b){ return a.avg - b.avg || a.r[20] - b.r[20] || a.r[10] - b.r[10]; });
+  items.forEach(function(o){ o.avg = TR_KR.reduce(function(t, k){ return t + o.r[k]; }, 0) / TR_KR.length; });
+  items.sort(function(a, b){ if (a.avg !== b.avg) return a.avg - b.avg; for (var j = 0; j < TR_KS.length; j++){ var d = a.r[TR_KS[j]] - b.r[TR_KS[j]]; if (d) return d; } return 0; });   // 平均一樣時，先比最長的期間
   items.forEach(function(o, i){ o.cr = i + 1; });
   return items;
 }
@@ -17799,10 +17801,10 @@ function trRs(o){
 function trBd(r){ return '<span class="trbd' + (r <= 3 ? ' r' + r : '') + '">' + r + '</span>'; }
 function trRkTb(L, isG, up, sel, full){
   var LL = full ? L : L.slice(0, 10);
-  var h = '<div class="trrkw"><table class="trrk"><thead><tr><th>總名次</th><th class="l">' + (isG ? '子產業' : '股票') + '</th><th title="近 20 → 10 → 5 日的名次；比上一段前進紅底、退步藍底">20→10→5 日名次</th>' +
-    TR_KS.map(function(k){ return '<th>近 ' + k + ' 日</th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
+  var h = '<div class="trrkw"><table class="trrk"><thead><tr><th>總名次</th><th class="l">' + (isG ? '子產業' : '股票') + '</th>' + (TR_KS.length > 1 ? '<th title="' + trKTxt(' → ') + '的名次；比上一段前進紅底、退步藍底">' + trKTxt('→') + ' 名次</th>' : '') +
+    TR_KS.map(function(k){ return '<th>' + TR_LB[k] + '</th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
   LL.forEach(function(o){
-    h += '<tr' + (isG ? ' data-trsel="' + esc(o.key) + '"' + (o.key === sel ? ' class="on"' : '') : ' data-rtsid="' + esc(o.key) + '"') + '><td>' + trBd(o.cr) + '</td><td class="l">' + (isG ? esc(o.name) : esc(o.name) + '<span class="trid">' + esc(o.key) + '</span>') + '</td><td>' + trRs(o) + '</td>' +
+    h += '<tr' + (isG ? ' data-trsel="' + esc(o.key) + '"' + (o.key === sel ? ' class="on"' : '') : ' data-rtsid="' + esc(o.key) + '"') + '><td>' + trBd(o.cr) + '</td><td class="l">' + (isG ? esc(o.name) : esc(o.name) + '<span class="trid">' + esc(o.key) + '</span>') + '</td>' + (TR_KS.length > 1 ? '<td>' + trRs(o) + '</td>' : '') +
       TR_KS.map(function(k){ return '<td class="' + cls(o.v[k]) + '">' + num(o.v[k], 2) + '%</td>'; }).join('') +
       (isG ? '<td>' + o.n + '</td>' : '') + '</tr>';
   });
@@ -17810,22 +17812,28 @@ function trRkTb(L, isG, up, sel, full){
   if (L.length > 10) h += '<button class="trmore" data-trsall="1">' + (full ? '收起' : '列出全部 ' + L.length + ' 檔') + '</button>';
   return h;
 }
-function trRkHTML(g, rows){
+// 2026-12-11 使用者：排行榜＝族群內比較，只呈現前 5 名子產業；卡片的「族群名次」也看這個總名次
+var TR_TOP = 5;
+function trGRk(g, rows){
+  var i = BUNDLE.dates.indexOf(curDate), M = trDay(i).M;
+  return trRk(rows.map(function(r){ var v = {}, ref = {}; TR_KR.forEach(function(k){ v[k] = r.v[k]; ref[k] = M[k]; }); return {key: r.name, name: r.name, v: v, ref: ref, r: {}, n: r.z.total}; })
+    .filter(function(o){ return TR_KR.every(function(k){ return o.v[k] != null && o.ref[k] != null; }); }), g.up);
+}
+function trRkHTML(g, rows, G){
   if (!rows.length) return '';
-  var ds = BUNDLE.dates, i = ds.indexOf(curDate), M = trDay(i).M, up = g.up;
-  var G = trRk(rows.map(function(r){ var v = {}, ref = {}; TR_KR.forEach(function(k){ v[k] = r.v[k]; ref[k] = M[k]; }); return {key: r.name, name: r.name, v: v, ref: ref, r: {}, n: r.z.total}; })
-    .filter(function(o){ return TR_KR.every(function(k){ return o.v[k] != null && o.ref[k] != null; }); }), up);
+  var ds = BUNDLE.dates, i = ds.indexOf(curDate), up = g.up;
   if (!G.length) return '';
   var sel = TR_SEL[g.k];
-  if (!sel || !G.some(function(o){ return o.key === sel; })) sel = TR_SEL[g.k] = G[0].key;
-  var h = '<div class="trrksec"><div class="trrkh"><b>名次排行</b><span>近 5／10／20 日各排名次，三個名次平均＝總名次' + (up ? '' : '（跌最多的排前面）') + '；點子產業看它的成分股</span></div>' + trRkTb(G, true, up, sel, true);
+  var GT = G.slice(0, TR_TOP);
+  if (!sel || !GT.some(function(o){ return o.key === sel; })) sel = TR_SEL[g.k] = GT[0].key;
+  var h = '<div class="trrksec"><div class="trrkh"><b>名次排行</b><span>這一組的子產業互相比：' + (TR_KR.length > 1 ? trKTxt('／') + '各排名次，' + ['', '', '兩', '三', '四'][TR_KR.length] + '個名次平均＝總名次' : TR_LB[TR_KR[0]] + '漲跌排名次') + (up ? '' : '（跌最多的排前面）') + '，列前 ' + TR_TOP + ' 名（共 ' + G.length + ' 個）；點子產業看它的成分股</span></div>' + trRkTb(GT, true, up, sel, true);
   var z = rows.filter(function(r){ return r.name === sel; })[0].z, sv = {};
   TR_KR.forEach(function(k){ sv[k] = trSec(z, i, k); });
   var S = z.stocks.map(function(x){ var v = {}, ref = {}; TR_KR.forEach(function(k){ v[k] = trPx(x.id, i, k); ref[k] = sv[k]; }); return {key: x.id, name: x.name || stockName(x.id), v: v, ref: ref, r: {}}; })
     .filter(function(o){ return TR_KR.every(function(k){ return o.v[k] != null && o.ref[k] != null; }); });
   if (TR_SS === 'all3') S = S.filter(function(o){ return TR_KR.every(function(k){ return up ? o.v[k] > o.ref[k] : o.v[k] < o.ref[k]; }); });
   S = trRk(S, up);
-  h += '<div class="trrkh trrks"><b>' + esc(sel) + '｜成分股名次</b><span class="trseg"><button data-trss="all3"' + (TR_SS === 'all3' ? ' class="on"' : '') + '>三段都' + (up ? '贏' : '輸') + '產業</button><button data-trss="every"' + (TR_SS === 'every' ? ' class="on"' : '') + '>全部</button></span></div>' +
+  h += '<div class="trrkh trrks"><b>' + esc(sel) + '｜成分股名次</b><span class="trseg"><button data-trss="all3"' + (TR_SS === 'all3' ? ' class="on"' : '') + '>' + (TR_KR.length > 1 ? trKTxt('、') + '都' : TR_LB[TR_KR[0]]) + (up ? '贏' : '輸') + '產業</button><button data-trss="every"' + (TR_SS === 'every' ? ' class="on"' : '') + '>全部</button></span></div>' +
     (S.length ? trRkTb(S, false, up, null, TR_SALL) : '<div class="trn0">沒有符合的股票。</div>');
   return h + '</div>';
 }
@@ -17839,11 +17847,13 @@ function renderRotT(){
   var chips = '<div class="trgs">' + TR_G.map(function(o){
     return '<button class="trg ' + (o.up ? 'u' : 'd') + (o.k === g.k ? ' on' : '') + '" data-trg="' + o.k + '"><b>' + o.n + '</b>' + trPat(o.p) + '<em>' + (L[o.k] || []).length + '</em></button>';
   }).join('') + '</div>';
+  trKSet(g);
+  var GR = trGRk(g, rows);
   var def = '<div class="trdef"><b>' + g.n + '</b>：前一交易日是 ' + g.q.map(trPat).join(' 或 ') + '，今天變成 ' + trPat(g.p) + '（依序是當日、5日、10日、20日，O＝子產業漲跌贏大盤）</div>';
   var h = '<div class="rtwrap"><table class="rottb trtb r2tb"><thead><tr><th class="l rtnmh"><i class="mkico trend"></i>' + r2Title() + '</th></tr></thead></table></div>' +
     '<div class="trwrap">' + chips + def +
-    trRkHTML(g, rows) +
-    (rows.length ? rows.map(function(r){ return trCard(g, r); }).join('') : '<div class="trn0 trempty">' + mdN(curDate) + ' 沒有子產業是「' + g.n + '」。</div>') + '</div>';
+    trRkHTML(g, rows, GR) +
+    (rows.length ? rows.map(function(r){ return trCard(g, r, GR); }).join('') : '<div class="trn0 trempty">' + mdN(curDate) + ' 沒有子產業是「' + g.n + '」。</div>') + '</div>';
   host.innerHTML = h;
 }
 document.addEventListener('click', function(e){
