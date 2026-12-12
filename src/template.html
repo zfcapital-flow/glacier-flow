@@ -16048,6 +16048,9 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-13', [
+    '產業觀測：領先期數一樣時，四段都贏大盤的子產業排在前面，大盤下跌時跌得比大盤少的不會再被排到後面'
+  ]],
   ['2026-12-12', [
     '產業觀測：子產業只有一家公司時，公司的領先期數改成只跟大盤比，不會再一直顯示 0/4'
   ]],
@@ -17033,8 +17036,9 @@ function rotRows(){
 }
 function rotFltW(r){ return ROT.f < 0 || (r.wn === rotCols().length && r.w === ROT.f); }
 function rotFlt(r){ return rotFltW(r) && (!ROT.g || r.gn === ROT.g); }
-function rotAllPos(r){ return ROT_COLS.every(function(c){ return r[c[0]] != null && r[c[0]] > 0; }) ? 1 : 0; }
+function rotAllPos(r, M){ return ROT_COLS.every(function(c){ var m = M ? M[c[0]] : 0; return r[c[0]] != null && m != null && r[c[0]] > m; }) ? 1 : 0; }
 function rotSort(a, k, d){
+  var M = k === 'w' ? rotM() : null;
   return a.sort(function(x, y){
     var u = x[k], v = y[k];
     if (k === 'name') return d * String(u).localeCompare(String(v), 'zh-Hant');
@@ -17043,7 +17047,7 @@ function rotSort(a, k, d){
     if (v == null) return -1;
     if (k === 'w' && u === v){   // 2026-11-30 使用者：預設依領先期數 4/4 → 0/4；期數一樣時依勾選區間平均贏大盤的幅度由高到低，再依當日（2026-12-11 使用者：平均領先幅度先只開給美股名單，其他人維持 12/09 的規則：四段都正的排上面）
       if (rotExOn()){ var ex = (y.ex == null ? -999 : y.ex) - (x.ex == null ? -999 : x.ex); if (ex) return ex; }
-      else { var px = rotAllPos(x), py = rotAllPos(y); if (px !== py) return py - px; }
+      else { var px = rotAllPos(x, M), py = rotAllPos(y, M); if (px !== py) return py - px; }   // 2026-12-13 使用者：改成四段都贏大盤的排上面（比大盤多幾個百分點都算），不看子產業自己有沒有漲
       return (y.c1 == null ? -999 : y.c1) - (x.c1 == null ? -999 : x.c1);
     }
     return d * (u - v);
@@ -17193,7 +17197,7 @@ function rotHelpHTML(){
       '<p class="rthsm">領先期數膠囊：子產業用藍色、公司用金色，顏色越深、領先越多期。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.funnel + '</span><b>篩選與排序</b></div>' +
       '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。</span></div>' +
-      '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><span><em>1</em>預設依「領先期數」由多到少排。<br>' + (EXO ? '<em>2</em>期數相同時，依「平均領先幅度」由高到低排。<br><em>3</em>還是相同時，依「當日」漲跌幅由高到低排。<br><em>4</em>點欄名可改依那一欄排序；釘選的子產業固定在最上面。' : '<em>2</em>期數相同時，依「當日漲跌幅」由高到低排。') + '</span></div></div>' +
+      '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><span><em>1</em>預設依「領先期數」由多到少排。<br>' + (EXO ? '<em>2</em>期數相同時，依「平均領先幅度」由高到低排。<br><em>3</em>還是相同時，依「當日」漲跌幅由高到低排。<br><em>4</em>點欄名可改依那一欄排序；釘選的子產業固定在最上面。' : '<em>2</em>期數相同時，依「當日漲跌幅」由高到低排（只看有沒有贏大盤，不看子產業自己是漲是跌）。') + '</span></div></div>' +
   '</div>';
 }
 // ════════════════════════════════════════════════════════════
