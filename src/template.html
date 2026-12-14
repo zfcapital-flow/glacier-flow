@@ -18085,7 +18085,6 @@ function wvList(L, isG, full, sel, up, I){
   LL.forEach(function(o){
     h += '<tr class="wvm' + (isG && o.key === sel ? ' on' : '') + '"' + wvAt(o) + '><td class="l">' + (isG ? esc(o.name) + (o.pat && o.pat !== 'OOOO' ? ' ' + trPat(o.pat) : '') : esc(o.name) + '<span class="trid">' + esc(o.sid) + '</span>') + '</td><td>' + trBd(o.cr) + '</td>' +
       KS.map(function(k){ var d = o.v[k] - o.ref[k]; return '<td class="wvpc"><b class="' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</b><small class="' + cls(d) + '">' + (d > 0 ? '贏 +' : d < 0 ? '輸 ' : '') + d.toFixed(1) + '</small></td>'; }).join('') + (isG ? '<td>' + o.n + '</td>' : '') + '</tr>';
-    if (isG) h += '<tr class="wvs"><td class="l wvl">' + (up ? '最強企業' : '最弱企業') + '</td><td></td><td class="wvcs" colspan="4">' + wvCoRow(o.z, I, up) + '</td><td></td></tr>';
   });
   h += '</tbody></table></div>';
   if (L.length > WV_TOP) h += '<div class="wvmore"><button data-wvall="' + (isG ? 'g' : 's') + '">' + (full ? '收起' : '列出全部 ' + L.length + (isG ? ' 組' : ' 檔')) + '</button></div>';
