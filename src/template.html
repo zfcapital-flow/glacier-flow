@@ -1894,6 +1894,7 @@ tr.wvm.on td{background:#FBF4E3}tr.wvm[data-wvsel],tr.wvm[data-rtsid]{cursor:poi
 .wvtb td:nth-child(2){text-align:center}
 .wvkw{display:inline-block;background:#EEF2F5;border-radius:999px;padding:1px 9px;margin:1px 5px 1px 0;font-size:13px;font-weight:600;color:#1F2D3A}.wvkw i{font-style:normal;color:#8A6D1F;margin-left:4px}
 .wvk{flex:none;font-size:12px;font-weight:700;background:#E4F0EC;color:#1D6B55;border-radius:6px;padding:0 6px}.wvk.ind{background:#F3E8D2;color:#8A6D1F}.wvkws{flex:none;color:#8A6D1F;font-size:12.5px}
+.trrk.wvtb{table-layout:fixed;min-width:900px}.trrk.wvtb td.wvpc{text-align:center}.wvtb .wvs td.wvcs{padding:0}.wvcgrid{display:grid;grid-template-columns:repeat(4,1fr)}.wvcc{text-align:center;padding:6px 4px;font-size:13.5px;line-height:1.3}.wvcc .wvcn{margin-right:4px;font-weight:600}
 .wvhd{margin-bottom:10px}.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
 .wvrn{display:block;font-size:11.5px;color:#8A98A3}
@@ -18045,7 +18046,7 @@ function wvTable(L, n, sel, base, up){
     var v = k ? '<span class="wvp ' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</span>' : trRs(o);
     return '<td class="' + (k ? '' : 'wvsum') + (o.key === sel ? ' sel' : '') + '"' + wvAt(o) + ' title="' + esc(o.name) + '"><span class="wvc"><span class="wvn1">' + esc(o.name) + '</span>' + v + '</span></td>';
   };
-  var h = '<div class="trrkw"><table class="wva"><colgroup><col style="width:' + WV_C0 + '%">' + '<col style="width:' + WV_CW + '%">'.repeat(5) + '</colgroup><thead><tr><th>名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</th>'; }).join('') + '<th class="wvsum" title="名稱右邊＝' + KS.map(function(k){ return TR_LB[k]; }).join(' → ') + '的名次；比上一段前進紅底、退步藍底">總名次</th></tr></thead><tbody>';
+  var h = '<div class="trrkw"><table class="wva"><colgroup><col style="width:' + WV_C0 + '%">' + [1, 2, 3, 4, 5].map(function(){ return '<col style="width:' + WV_CW + '%">'; }).join('') + '</colgroup><thead><tr><th>名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</th>'; }).join('') + '<th class="wvsum" title="名稱右邊＝' + KS.map(function(k){ return TR_LB[k]; }).join(' → ') + '的名次；比上一段前進紅底、退步藍底">總名次</th></tr></thead><tbody>';
   for (var i = 0; i < n; i++) h += '<tr><td>第 ' + (i + 1) + ' 名</td>' + KS.map(function(k){ return S[k][i] ? cell(S[k][i], k) : '<td></td>'; }).join('') + (L[i] ? cell(L[i], 0) : '<td class="wvsum"></td>') + '</tr>';
   if (base) h += '<tr class="wvbase"><td>' + base.lab + '</td>' + KS.map(function(k){ return '<td><span class="' + cls(base.v[k]) + '">' + wvPc(base.v[k]) + '</span></td>'; }).join('') + '<td class="wvsum"></td></tr>';
   return h + '</tbody></table></div>';
@@ -18068,26 +18069,23 @@ function wvBump(L, n, sel, up){
   });
   return s + '</svg></div>';
 }
-function wvLabel(k){ return k === 1 ? '當日' : k + '日'; }
-function wvCoGroups(z, i, up){
-  var G = [], ix = {};
+function wvCoRow(z, i, up){
+  var prev = null, h = '';
   TR_KS.forEach(function(k){
-    var b = waveBest(z, i, k, up);
-    if (!b) return;
-    if (!(b.id in ix)){ ix[b.id] = G.length; G.push({b: b, ks: []}); }
-    G[ix[b.id]].ks.push([k, b.v]);
+    var b = waveBest(z, i, k, up), same = !!(b && prev && prev === b.id);
+    prev = b ? b.id : null;
+    h += '<span class="wvcc">' + (b ? (same ? '' : '<span class="wvcn" data-rtsid="' + esc(b.id) + '">' + esc(b.name) + '</span> ') + '<b class="' + cls(b.v) + '">' + num(b.v, 1) + '%</b>' : '—') + '</span>';
   });
-  return G.map(function(g){
-    return '<span class="wvcg"><span class="wvcn" data-rtsid="' + esc(g.b.id) + '">' + esc(g.b.name) + '</span>' + g.ks.map(function(a){ return '<em>' + wvLabel(a[0]) + '</em><b class="' + cls(a[1]) + '">' + num(a[1], 1) + '%</b>'; }).join('') + '</span>';
-  }).join('');
+  return '<div class="wvcgrid">' + h + '</div>';
 }
 function wvList(L, isG, full, sel, up, I){
   var ref = isG ? '大盤' : '產業', LL = full ? L : L.slice(0, WV_TOP), KS = TR_KS, nc = KS.length + 2 + (isG ? 1 : 0);
-  var h = '<div class="trrkw"><table class="trrk wvtb"><thead><tr><th class="l">' + (isG ? '子產業' : '股票') + '</th><th>總名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '<small>漲幅／贏' + ref + '</small></th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
+  var cw = isG ? [26, 8, 15, 15, 15, 15, 6] : [32, 8, 15, 15, 15, 15];
+  var h = '<div class="trrkw"><table class="trrk wvtb"><colgroup>' + cw.map(function(w){ return '<col style="width:' + w + '%">'; }).join('') + '</colgroup><thead><tr><th class="l">' + (isG ? '子產業' : '股票') + '</th><th>總名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '<small>漲幅／贏' + ref + '</small></th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
   LL.forEach(function(o){
     h += '<tr class="wvm' + (isG && o.key === sel ? ' on' : '') + '"' + wvAt(o) + '><td class="l">' + (isG ? esc(o.name) + (o.pat && o.pat !== 'OOOO' ? ' ' + trPat(o.pat) : '') : esc(o.name) + '<span class="trid">' + esc(o.sid) + '</span>') + '</td><td>' + trBd(o.cr) + '</td>' +
       KS.map(function(k){ var d = o.v[k] - o.ref[k]; return '<td class="wvpc"><b class="' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</b><small class="' + cls(d) + '">' + (d > 0 ? '贏 +' : d < 0 ? '輸 ' : '') + d.toFixed(1) + '</small></td>'; }).join('') + (isG ? '<td>' + o.n + '</td>' : '') + '</tr>';
-    if (isG) h += '<tr class="wvs"><td class="l wvl">' + (up ? '最強企業' : '最弱企業') + '</td><td class="wvcs" colspan="' + (nc - 1) + '">' + wvCoGroups(o.z, I, up) + '</td></tr>';
+    if (isG) h += '<tr class="wvs"><td class="l wvl">' + (up ? '最強企業' : '最弱企業') + '</td><td></td><td class="wvcs" colspan="4">' + wvCoRow(o.z, I, up) + '</td><td></td></tr>';
   });
   h += '</tbody></table></div>';
   if (L.length > WV_TOP) h += '<div class="wvmore"><button data-wvall="' + (isG ? 'g' : 's') + '">' + (full ? '收起' : '列出全部 ' + L.length + (isG ? ' 組' : ' 檔')) + '</button></div>';
