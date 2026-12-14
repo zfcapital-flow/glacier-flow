@@ -38,5 +38,9 @@ export async function onRequestGet(ctx) {
   if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('div');
   // 2026-12-09 使用者：產業週報先隱藏、只開放給自己 → 改用配股配息那份名單（DIV_SHOW，只有自己）
   if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('w44');
-  return J({hide});
+  // 2026-12-12 使用者：網站上加一個只有自己看得到的「功能開放狀態」→ 跟配股配息同一份名單（DIV_SHOW），但要明確列出 Email 才算（* 不算）；
+  // 只回各名單的帳號數，不回 Email
+  if (!(email && dv.indexOf(email) >= 0)) { hide.push('feat'); return J({hide}); }
+  const n = (a) => (a.indexOf('*') >= 0 ? '*' : a.length);
+  return J({hide, lists: {us: n(us), div: n(dv), pick2: list.length}});
 }

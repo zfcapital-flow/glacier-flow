@@ -2452,6 +2452,11 @@ textarea.pnote:disabled{background:#fff;color:var(--text-dim)}
 .zpsub{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .zpsub>button{font:inherit;font-size:16px;font-weight:700;padding:9px 24px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#1f2d3a;cursor:pointer}
 .zpsub>button.on{background:var(--pillon,#0A3446);border-color:var(--pillon,#0A3446);color:#fff}   /* 2026-11-17 使用者：指標篩選、最新資訊的膠囊也換成藍 BAR 的顏色 */   /* 2026-11-11 使用者：比照政策專區／重大新聞的深藍 */
+.topfeat{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:#B9C7D6;cursor:pointer;padding:9px 6px}.topfeat:hover{color:#fff}
+.ftlist{padding:4px 0}.ftrow{display:flex;gap:14px;padding:8px 16px;border-top:1px solid #E6E0D4;font-size:14.5px;line-height:1.5;text-align:left}.ftrow:first-child{border-top:0}
+.ftrow b{flex:0 0 40%;font-weight:600;color:var(--navy)}.ftrow span{flex:1;min-width:0;color:#5B6673}
+.ft-us .zpbar{color:#98713B}.ft-div .zpbar{color:#9A3B3B}.ftnote{font-size:13px;color:#5B6673;margin:8px 4px 0}
+@media(max-width:600px){.ftrow{flex-direction:column;gap:2px}.ftrow b{flex:none}}
 .toplog{margin-left:auto;font:inherit;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#E4C891;cursor:pointer;padding:9px 6px}.toplog:hover{color:#F7E3B8}
 .lgmodal .mkmcard{width:min(720px,100%);max-height:calc(100vh - 60px);overflow:auto}.lgmodal .lgbox:last-child{margin-bottom:0}
 th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;color:inherit;font-weight:inherit!important;opacity:1!important}
@@ -3559,7 +3564,7 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 @media (max-width:640px){
  #tabs.tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overflow-y:hidden;overscroll-behavior-x:contain}
  #tabs.tabs::-webkit-scrollbar{display:none}
- #tabs .tab,#tabs .toplog{flex:0 0 auto;white-space:nowrap}
+ #tabs .tab,#tabs .toplog,#tabs .topfeat{flex:0 0 auto;white-space:nowrap}
  #tabs .tab{margin-bottom:0}
  .mkinfb{font-size:0!important;gap:0!important;padding:2px!important}
  .mkinfb svg{width:14px;height:14px}
@@ -5219,6 +5224,7 @@ var groups = [];   // 換日期時重建
 // 產業別展開列。renderTable() 與 'table' 這個 view 的程式碼留著，
 // 要用的時候在這裡加回 ['table','表格'] 即可。
 // 2026-10-30 使用者：功能列左至右＝自選清單、今日訊號、產業輪動、大盤觀測、法人資金流向，其他接在後面
+var FEAT_OK = !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname), FEAT_N = null;   // 功能開放狀態（2026-12-12）：線上問過 /internal/api/me 才知道
 var TABS = [['fav','自選清單'],['signal','台股訊號'],   // 2026-11-04 使用者：今日訊號改名台股訊號
   ['entry','產業輪動'],['market','大盤觀測'],
             // 2026-10-24 使用者：分頁改名「資金流向」，不再用「泡泡圖」這個字
@@ -5269,7 +5275,9 @@ function viewHash(){
 document.getElementById('tabs').innerHTML = TABS.map(function(t){
   return '<button class="tab'+(t[0]===tabKey()?' on':'')+'" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('') +
   // 2026-11-11 使用者：更新日誌放功能列最右邊（小鈴鐺＋字）
-  ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="toplog" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>更新日誌</button>' : '');
+  ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="toplog" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>更新日誌</button>' : '') +
+  // 2026-12-12 使用者：只有自己看得到的「功能開放狀態」（問過 /internal/api/me 才顯示；本機預覽一律顯示）
+  ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="topfeat" type="button"' + (FEAT_OK ? '' : ' style="display:none"') + '><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>功能開放狀態</button>' : '');
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   b.onclick = function(){
     view = b.getAttribute('data-v');
@@ -5292,9 +5300,11 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
   // 2026-11-30 使用者：產業輪動暫時只給指定帳號（me.js 回的 hide 有 'rot' 就藏）；問不到名單時產業輪動一律藏起來，選股專區II照舊顯示
   var KS = ['pick2', 'w44'];   // 2026-12-09 使用者：產業觀測開放給所有人（含官網嵌入版），不再列在這裡   // 2026-12-09 使用者：產業資金觀測也只給三個帳號   // 2026-12-08 使用者：4/4 產業週報只給三個帳號（me.js 用 US_SHOW 同一份名單）
   KS.forEach(function(k){ var b = document.querySelector('.tab[data-v="' + k + '"]'); if (b) b.style.display = 'none'; });
-  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['us', 'div', 'w44']}; }).catch(function(){ return {hide: ['us', 'div', 'w44']}; }).then(function(j){
+  fetch('/internal/api/me', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {hide: ['us', 'div', 'w44', 'feat']}; }).catch(function(){ return {hide: ['us', 'div', 'w44', 'feat']}; }).then(function(j){
     // 2026-12-09 使用者：比較圖錄影全面開放（含官網嵌入版），不再看名單
     DIV_OK = (j.hide || []).indexOf('div') < 0;   // 個股頁配股配息（2026-12-07）：不在名單＝不顯示那一段
+    FEAT_OK = (j.hide || []).indexOf('feat') < 0; FEAT_N = j.lists || null;   // 功能開放狀態（2026-12-12）：只有自己
+    var fb = document.querySelector('.topfeat'); if (fb) fb.style.display = FEAT_OK ? '' : 'none';
     US_OK = (j.hide || []).indexOf('us') < 0;     // 選股專區II 的美股（2026-12-07）：不在名單＝沒有台股／美股切換
     if (US_OK && (view === 'pick' || view === 'pick2') && typeof renderPick === 'function') renderPick();
     if (US_OK && isRotV() && typeof renderRot === 'function') renderRot();   // 產業觀測的台股／美股切換（2026-12-07）
@@ -16113,6 +16123,50 @@ var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，�
     '大盤觀測新增美股行情']],
   ['2026-11-09', [
     '網站上線']]];
+// 功能開放狀態（2026-12-12 使用者：只有自己看得到，列出哪些全公開、哪些限名單、在哪裡）
+// 名單本身在 GitHub 變數（US_SHOW、DIV_SHOW、PICK2_HIDE），這裡只顯示帳號數；開放範圍改了要一起改 FEATS
+var FEATS = [
+  ['all', '全部公開', '登入版、官網嵌入版都看得到', [
+    ['自選清單', '功能列「自選清單」'],
+    ['指標篩選（台股）', '功能列「指標篩選」；名單 PICK2_HIDE 的帳號看不到這一頁'],
+    ['大盤觀測', '功能列「大盤觀測」'],
+    ['產業觀測：相對強弱、資金流向', '功能列「產業觀測」上方切換'],
+    ['產業動態、個股動態', '功能列「產業動態」「個股動態」'],
+    ['最新資訊：重大新聞、政策專區', '功能列「最新資訊」'],
+    ['個股頁（配股配息以外）', '點任何一檔股票'],
+    ['比較圖錄成影片', '比較圖視窗上方「▶ 產生影片」'],
+    ['個人畫線', '個股頁量價圖；每個人只看得到自己畫的']]],
+  ['us', '限名單：US_SHOW', '只有名單上的帳號；官網嵌入版看不到', [
+    ['指標篩選：台股／美股切換', '功能列「指標篩選」頁面上方'],
+    ['產業觀測：台股／美股切換', '功能列「產業觀測」日期那一行右邊'],
+    ['產業觀測：強弱翻轉', '功能列「產業觀測」上方切換第 3 顆'],
+    ['產業觀測：平均領先幅度', '功能列「產業觀測」上方切換第 4 顆']]],
+  ['div', '只有你：DIV_SHOW', '只有名單上的帳號；官網嵌入版看不到', [
+    ['產業週報', '功能列「產業週報」'],
+    ['個股頁：配股配息', '個股頁「基本資訊」→ 獲利能力最後面'],
+    ['功能開放狀態（這個視窗）', '功能列最右邊']]]];
+function featCnt(k){
+  var n = FEAT_N ? FEAT_N[k] : null;
+  return n == null ? '' : n === '*' ? '所有登入的帳號' : '目前 ' + n + ' 個帳號';
+}
+function openFeat(){
+  var old = document.getElementById('ftmodal');
+  if (old) old.remove();
+  var m = document.createElement('div');
+  m.className = 'mkmodal lgmodal ftmodal'; m.id = 'ftmodal';
+  m.innerHTML = '<div class="mkmcard"><div class="mkmhd"><b>功能開放狀態</b><button class="mkmx" type="button" title="關閉">×</button></div>' +
+    FEATS.map(function(g){
+      var c = featCnt(g[0]);
+      return '<div class="zpbox lgbox ftbox ft-' + g[0] + '"><div class="zpbar"><i class="zpico cond"></i>' + esc(g[1]) +
+        '<small>' + esc(g[2]) + (c ? '｜' + esc(c) : '') + '</small></div>' +
+        '<div class="ftlist">' + g[3].map(function(x){ return '<div class="ftrow"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div></div>';
+    }).join('') +
+    (FEAT_N && FEAT_N.pick2 ? '<p class="ftnote">PICK2_HIDE：' + FEAT_N.pick2 + ' 個帳號看不到「指標篩選」。</p>' : '') + '</div>';
+  m.addEventListener('click', function(e){ if (e.target === m || e.target.closest('.mkmx')) m.remove(); });
+  document.body.appendChild(m);
+}
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.topfeat')) openFeat(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ var m = document.getElementById('ftmodal'); if (m) m.remove(); } });
 function openLog(){   // 2026-11-11 使用者：更新日誌點下去跳出一個視窗就好，不換頁
   var old = document.getElementById('lgmodal');
   if (old) old.remove();
