@@ -17223,7 +17223,7 @@ function rotWinStk(s, sec, M, solo){
   rotCols().forEach(function(c){ var v = s[c[0]], a = sec[c[0]], m = M[c[0]]; if (v != null && m != null && (solo || a != null)){ s.wn++; if ((solo || v > a) && v > m) s.w++; } });
   return s;
 }
-function rotExOn(){ return isR2() && R2.m === 'ex' && trOk(); }   // 2026-12-11 使用者：「平均領先幅度」先另外做一個分頁，只開給美股名單（跟轉強轉弱同一份名單）；相對強弱維持原樣
+function rotExOn(){ return view === 'wave' && R2.m === 'ex' && trOk(); }   // 2026-12-11 使用者：「平均領先幅度」先另外做一個分頁，只開給美股名單（跟轉強轉弱同一份名單）；相對強弱維持原樣
 function rotExTd(r){ return r.ex == null ? '<td class="zero rtexc">—</td>' : '<td class="rtexc ' + cls(r.ex) + '" title="跟大盤的差距（子產業 − 大盤）：' + r.exd.join('、') + ' → 平均 ' + (r.ex > 0 ? '+' : '') + r.ex.toFixed(2) + ' 個百分點">' + (r.ex > 0 ? '+' : '') + r.ex.toFixed(2) + '</td>'; }
 function rotWTd(r, stk){ return r.wn ? '<td class="rtwc"><span class="rtw rtw' + r.w + (stk ? ' rtwk' : '') + '">' + r.w + '/' + r.wn + '</span></td>' : '<td class="zero rtwc">—</td>'; }
 function rotStk(x){
@@ -17770,9 +17770,8 @@ function isTrV(){ return isR2() && R2.m === 'tr'; }
 function isRfV(){ return view === 'rotf' || (isR2() && R2.m === 'fund'); }
 function r2Title(){
   if (view === 'wave') return waveTitle();
-  return '產業觀測<span class="r2sw' + (trOk() ? ' r2sw3' : '') + '" role="group" aria-label="切換相對強弱、資金流向"><button type="button" data-r2m="px"' + (R2.m !== 'fund' && R2.m !== 'tr' && R2.m !== 'ex' ? ' class="on"' : '') + '>相對強弱</button><button type="button" data-r2m="fund"' + (R2.m === 'fund' ? ' class="on"' : '') + '>資金流向</button>' +
-    (trOk() ? '<button type="button" data-r2m="tr"' + (R2.m === 'tr' ? ' class="on"' : '') + '>強弱翻轉</button>' : '') +
-    (trOk() ? '<button type="button" data-r2m="ex"' + (R2.m === 'ex' ? ' class="on"' : '') + '>平均領先幅度</button>' : '') + '</span>';
+  return '產業觀測<span class="r2sw" role="group" aria-label="切換相對強弱、資金流向"><button type="button" data-r2m="px"' + (R2.m !== 'fund' ? ' class="on"' : '') + '>相對強弱</button><button type="button" data-r2m="fund"' + (R2.m === 'fund' ? ' class="on"' : '') + '>資金流向</button>' +
+    '' + '</span>';
 }
 // 資金模式的「看」：只換期間（摘要、比重、下拉金額），不重排
 function r2Seg(){   // 2026-12-09 使用者：「看：當日／5日／10日／20日」拿掉（點數字或表頭換期間）
@@ -18108,9 +18107,9 @@ function trRkHTML(g, rows, G){
 //  四個分頁：相對強弱（＝平均領先幅度，沿用）、四之四排行榜、資金流向（沿用）、價值利多
 //  畫面沿用產業觀測的函式（view＝'wave' 當作 'rot2'），切換時暫時借用 R2.m，離開波段專用時還回去（WV.keep），不動使用者原本的產業觀測模式
 // ════════════════════════════════════════════════════════════
-var WV = {g: '', vs: null, v44: false, vn: false, o44: true, ff: 'in', m: (function(){ try { var v = localStorage.getItem('glacier_wave_mode'); return v === 'px' || v === 'fund' || v === 'val' || v === 'rk' ? v : 'px'; } catch (e) { return 'rk'; } })(), keep: null, dir: 'top', vf: 'all', open: {}};
-var WV_R2 = {px: 'ex', rk: 'rk', fund: 'fund', val: 'val'};
-var WV_TAB = [['px', '相對強弱'], ['rk', '強勢精選排行榜'], ['fund', '資金流向'], ['val', '價值利多']];
+var WV = {g: '', vs: null, v44: false, vn: false, o44: true, ff: 'in', m: (function(){ try { var v = localStorage.getItem('glacier_wave_mode'); return v === 'px' || v === 'tr' || v === 'fund' || v === 'val' || v === 'rk' ? v : 'px'; } catch (e) { return 'rk'; } })(), keep: null, dir: 'top', vf: 'all', open: {}};
+var WV_R2 = {px: 'ex', tr: 'tr', rk: 'rk', fund: 'fund', val: 'val'};
+var WV_TAB = [['px', '相對強弱'], ['rk', '強勢精選排行榜'], ['fund', '資金流向'], ['val', '價值利多'], ['tr', '強弱翻轉']];
 var WV_P = [1, 5, 10, 20];
 var WV_HELP = false;
 function waveTitle(){
@@ -18149,6 +18148,7 @@ function renderWave(){
   if (WV.m === 'rk') renderWaveRk();
   else if (WV.m === 'val') renderWaveVal();
   else if (WV.m === 'fund') renderRotF();
+  else if (WV.m === 'tr') renderRotT();
   else renderRot();
 }
 function waveLeave(){ if (WV.keep != null){ R2.m = WV.keep; WV.keep = null; } }
@@ -19143,7 +19143,7 @@ function refresh(){
   else if (view === 'rot') renderRot();
   else if (view === 'rotf') renderRotF();
   else if (view === 'wave') renderWave();
-  else if (isR2()){ if (R2.m === 'tr' && trOk()) renderRotT(); else if (R2.m === 'fund') renderRotF(); else { if (R2.m === 'tr' || (R2.m === 'ex' && !trOk())) R2.m = 'px'; renderRot(); } }
+  else if (isR2()){ if (view === 'rot2' && (R2.m === 'tr' || R2.m === 'ex')) R2.m = 'px'; if (R2.m === 'tr' && trOk()) renderRotT(); else if (R2.m === 'fund') renderRotF(); else { if (R2.m === 'tr') R2.m = 'px'; renderRot(); } }
   else renderRank();
   document.body.classList.toggle('wavepg', view === 'wave'); document.body.classList.toggle('rotpg', view === 'rot' || view === 'rotf' || isR2()); document.body.classList.toggle('stkhd', view === 'rot' || view === 'rotf' || isR2() || view === 'fav'); var rdt = document.getElementById('rtdtools'); if (rdt) rdt.style.display = (view === 'rot' || view === 'rotf' || isR2()) ? '' : 'none';   // 2026-11-30 使用者：產業觀測這一頁的底色用淡藍色
   renderOrphans();
