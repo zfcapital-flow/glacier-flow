@@ -1915,6 +1915,13 @@ tr.wvm.on td{background:#FBF4E3}tr.wvm[data-wvsel],tr.wvm[data-rtsid]{cursor:poi
 .cftb .cfday td{background:#EEF2F5;font-weight:700;color:#16263F;padding:7px 10px}.cftb .cfday small{font-weight:500;color:#6B6558;margin-left:8px}
 .cfmk{margin-left:6px;font-size:12px;background:#EEF2F5;border-radius:4px;padding:1px 6px;color:#4B5B66}.cfwait{color:#8A8478;font-size:13px}.cfsel,.cfq{padding:5px 10px;border:1px solid #cfd6dc;border-radius:16px;font-size:13.5px;background:#fff;margin-left:8px}.cfq{min-width:170px}.ifsep{display:inline-block;width:10px}
 .pcf .pcftag{display:inline-block;background:#E4EEF3;color:#1F6F8B;border-radius:4px;padding:0 6px;font-size:12px;font-style:normal}
+.rottb th.rtxah,.rottb td.rtxa{width:44px;min-width:44px;text-align:center;padding:0 4px}
+.rottb .rtxab{border:1px solid #D5DCE2;background:#fff;color:#4B5B66;border-radius:6px;width:30px;height:28px;cursor:pointer;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.rottb .rtxab:hover{background:#EEF2F5}.rottb .rtxab.rtxaon[data-on="1"]{background:var(--gold,#b09765);border-color:var(--gold,#b09765);color:#fff}
+body.wavepg .rottb td.rtnm,body.wavepg .rottb th.rtnmh{max-width:400px!important;white-space:normal!important;line-height:1.35}
+.rottb tr.rtpinsep td{height:10px;padding:0!important;background:#E7E0D2;border-top:2px solid #C9BFA8;border-bottom:2px solid #C9BFA8}
+@media(min-width:601px){body.wavepg .rottb.rtexon thead tr:first-child th:first-child{min-width:420px!important}}
+.rottb td.rtxa .rtarr.rtxar{padding:2px 6px;font-size:13px;color:#9AA0A6}
 .wvhd{margin-bottom:10px}.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
 .wvrn{display:block;font-size:11.5px;color:#8A98A3}
@@ -17075,6 +17082,7 @@ document.addEventListener('click', function(e){
   if (pr){ uspOpen(pr.getAttribute('data-usp')); return; }
 });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('uspm')){ e.preventDefault(); e.stopPropagation(); uspClose(); } }, true);
+var ROT_ALLCK = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 10.5l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var ROT = {k: 'w', d: -1, open: {}, sel: {}, ss: {}, f: -1, g: ''};   // sel／ss：勾選要比較的子產業／公司；f：領先期數篩選（-1＝全部）；g：大產業（''＝全部）
 var ROT_COLS = [['c1', '當日'], ['c5', '5日'], ['c10', '10日'], ['c20', '20日']];
 var ROT_FOPEN = false;   // 領先期數的篩選選單開著
@@ -17248,7 +17256,7 @@ function renderRot(){
   var nSel = Object.keys(ROT.sel).length + Object.keys(ROT.ss).length;
   // 大盤列（2026-11-30 使用者更正：鎖定在表格最上面，排序不把大盤列入）→ 放在表頭第二列，捲動時跟欄名一起固定
   var mkRow = '<tr class="rtmkt"><td class="l"><b>大盤</b><span class="rtsid">' + (US ? '標普 500・美股 ' + usMD(BUNDLE.usobs.d[usIdx()]) : '加權指數') + '</span></td><td></td>' +
-    (EXO ? '<td></td>' : '') + ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(M[c[0]], null) : '<td class="rtoffc"></td>'; }).join('') + '<td></td></tr>';
+    (EXO ? '<td></td>' : '') + ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(M[c[0]], null) : '<td class="rtoffc"></td>'; }).join('') + '<td></td>' + (view === 'wave' && !US ? '<td></td>' : '') + '</tr>';
   var th = function(k, lab, l, tip){
     var on = ROT.k === k;
     return '<th class="tssort' + (l ? ' l' : '') + (on ? ' tson' : '') + '" data-rtk="' + k + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + lab + '<i class="tsi"> ' + (on ? (ROT.d < 0 ? '▼' : '▲') : '') + '</i></th>';
@@ -17283,16 +17291,20 @@ function renderRot(){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
       return on ? th(c[0], ck + c[1]) : '<th class="rtoff">' + ck + c[1] + '</th>';
     }).join('') +
-    '<th class="rtcmph">' + (US ? '' : rotCmpHTML()) + '</th></tr>' + (view === 'wave' ? '' : mkRow) + '</thead><tbody>' + (view === 'wave' ? mkRow : '');   // 波段專用：大盤列不釘在表頭（2026-12-14 使用者：往下捲會蓋住下面的列）
+    '<th class="rtcmph">' + (US ? '' : rotCmpHTML()) + '</th>' + (view === 'wave' && !US ? '<th class="rtxah"></th>' : '') + '</tr>' + (view === 'wave' ? '' : mkRow) + '</thead><tbody>' + (view === 'wave' ? mkRow : '');   // 波段專用：大盤列不釘在表頭（2026-12-14 使用者：往下捲會蓋住下面的列）
+  var PSEEN = false;
+  var XA = view === 'wave' && !US;   // 波段專用：表格最右邊多一欄箭頭（2026-12-14 使用者）：點箭頭展開，展開後變成「全選」圖示
   rows.forEach(function(r){
     var op = !!ROT.open[r.name];
+    if (PSEEN && ST.indexOf(r.name) < 0){ PSEEN = false; h += '<tr class="rtpinsep"><td colspan="20"></td></tr>'; }   // 釘選的子產業和下面的表格之間加分隔列（2026-12-14 使用者）
+    if (ST.indexOf(r.name) >= 0) PSEEN = true;
     // 2026-12-01 使用者：展開的子產業列鎖在上方，但捲過那一組就要放開（不然一路蓋住下面、好幾組疊在一起）→ 展開的那一組自己一個 tbody，固定範圍只到這一組
     if (op) h += '</tbody><tbody class="rtgrp">';
     h += '<tr class="rtsec' + (op ? ' rtop' : '') + '"><td class="l rtnm"><button class="rtarr" data-rtx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
       (US ? '<span class="rtpeer rtpus">' : '<span class="rtpeer" data-rtp="' + esc(r.name) + '">') + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
       (ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + '</td>' + rotWTd(r) + (EXO ? rotExTd(r) : '') +
       ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(r[c[0]], M[c[0]], undefined, '優於同期間大盤') : '<td class="rtoffc"></td>'; }).join('') +
-      (US ? '<td></td>' : '<td class="rtck"><input type="checkbox" data-rtsel="' + esc(r.name) + '"' + (ROT.sel[r.name] ? ' checked' : '') + '></td>') + '</tr>';
+      (US ? '<td></td>' : '<td class="rtck"><input type="checkbox" data-rtsel="' + esc(r.name) + '"' + (ROT.sel[r.name] ? ' checked' : '') + '></td>') + (XA ? '<td class="rtxa">' + (op ? '<button type="button" class="rtxab rtxaon" data-rtssall="' + esc(r.name) + '" data-on="' + (r.z.stocks.every(function(x){ return ROT.ss[x.id]; }) ? 1 : 0) + '" title="這個子產業的公司全部勾進比較（再按一次取消）">' + ROT_ALLCK + '</button>' : '<button type="button" class="rtarr rtxar" data-rtxa="' + esc(r.name) + '" title="展開這個子產業的公司">▶</button>') + '</td>' : '') + '</tr>';
     if (op){
       var byN = ROT.k === 'name' || ROT.k === 'n';
       // 2026-11-30 使用者：展開後的公司預設領先期數 4/4 在最上面 → 先依領先期數由高到低，期數一樣再照目前選的欄位排
@@ -17307,7 +17319,7 @@ function renderRot(){
           (US ? '' : rotFavStar(s.id)) + '</td>' + rotWTd(s, 1) + (EXO ? '<td></td>' : '') +
           ROT_COLS.map(function(c){ return P.indexOf(c[0]) >= 0 ? (solo ? rotPc(s[c[0]], M[c[0]]) : rotPc(s[c[0]], r[c[0]], M[c[0]], '優於所屬子產業，也優於大盤')) : '<td class="rtoffc"></td>'; }).join('') +
           (US ? '<td>' : '<td class="rtck"><input type="checkbox" data-rtssel="' + esc(s.id) + '"' + (ROT.ss[s.id] ? ' checked' : '') + '>') +
-          (si === 0 && !US ? '<button type="button" class="rtssall" data-rtssall="' + esc(r.name) + '" data-on="' + (allOn ? 1 : 0) + '" title="' + (allOn ? '取消勾選這個子產業的公司' : '這個子產業的公司全部勾進比較') + '">全選</button>' : '') + '</td></tr>';
+          (si === 0 && !US && !XA ? '<button type="button" class="rtssall" data-rtssall="' + esc(r.name) + '" data-on="' + (allOn ? 1 : 0) + '" title="' + (allOn ? '取消勾選這個子產業的公司' : '這個子產業的公司全部勾進比較') + '">全選</button>' : '') + '</td>' + (XA ? '<td></td>' : '') + '</tr>';
       });
       h += '</tbody><tbody>';
     }
@@ -17637,8 +17649,11 @@ function renderRotF(){
     '<th class="rfunit">單位：億元</th></tr>' +
     '<tr class="rtmkt"><td class="l"><b>大盤</b><span class="rtsid">法人淨買賣超（全部 ' + M.n.toLocaleString('en-US') + ' 檔合計）</span></td>' +
     '<td class="rfstd"></td>' + RF_COLS.map(function(c){ return cell(M[c[0]], c[0]); }).join('') + '<td class="rfend"></td></tr></thead><tbody>';
+  var PSEEN = false;
   rows.forEach(function(r){
     var op = !!RF.open[r.name];
+    if (PSEEN && ST.indexOf(r.name) < 0){ PSEEN = false; h += '<tr class="rtpinsep"><td colspan="20"></td></tr>'; }   // 釘選的子產業和下面的表格之間加分隔列（2026-12-14 使用者）
+    if (ST.indexOf(r.name) >= 0) PSEEN = true;
     if (op) h += '</tbody><tbody class="rtgrp">';
     h += '<tr class="rtsec' + (op ? ' rtop' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm"><button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
       '<span class="rfnm" data-rfx="' + esc(r.name) + '">' + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
@@ -17738,7 +17753,7 @@ function r2Seg(){   // 2026-12-09 使用者：「看：當日／5日／10日／2
   return '<span class="r2seg"><em>看</em>' + RF_COLS.map(function(c){ return '<button type="button" data-rfp="' + c[0] + '"' + (RF.p === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</span>';
 }
 function r2GAmt(g){
-  if (!isR2() || usOn()) return '';
+  if (!isR2() || usOn() || view === 'wave') return '';   // 波段專用的主產業選單不顯示金額（2026-12-14 使用者）
   var key = curDate + '|G|' + RF.p;
   if (!(key in _rfC)){
     var o = {'': 0};
@@ -18065,9 +18080,9 @@ function trRkHTML(g, rows, G){
 //  四個分頁：相對強弱（＝平均領先幅度，沿用）、四之四排行榜、資金流向（沿用）、價值利多
 //  畫面沿用產業觀測的函式（view＝'wave' 當作 'rot2'），切換時暫時借用 R2.m，離開波段專用時還回去（WV.keep），不動使用者原本的產業觀測模式
 // ════════════════════════════════════════════════════════════
-var WV = {vs: null, v44: false, vn: false, o44: true, ff: 'in', m: (function(){ try { var v = localStorage.getItem('glacier_wave_mode'); return v === 'px' || v === 'fund' || v === 'val' ? v : 'rk'; } catch (e) { return 'rk'; } })(), keep: null, dir: 'top', vf: 'all', open: {}};
+var WV = {vs: null, v44: false, vn: false, o44: true, ff: 'in', m: (function(){ try { var v = localStorage.getItem('glacier_wave_mode'); return v === 'px' || v === 'fund' || v === 'val' || v === 'rk' ? v : 'px'; } catch (e) { return 'rk'; } })(), keep: null, dir: 'top', vf: 'all', open: {}};
 var WV_R2 = {px: 'ex', rk: 'rk', fund: 'fund', val: 'val'};
-var WV_TAB = [['rk', '強勢精選排行榜'], ['px', '相對強弱'], ['fund', '資金流向'], ['val', '價值利多']];
+var WV_TAB = [['px', '相對強弱'], ['rk', '強勢精選排行榜'], ['fund', '資金流向'], ['val', '價值利多']];
 var WV_P = [1, 5, 10, 20];
 var WV_HELP = false;
 function waveTitle(){
@@ -18136,10 +18151,10 @@ function wvTable(L, n, sel, base, up){
   var KS = TR_KS, S = {};
   KS.forEach(function(k){ S[k] = L.slice().sort(function(a, b){ return up ? b.v[k] - a.v[k] : a.v[k] - b.v[k]; }).slice(0, n); });
   var cell = function(o, k){
-    var v = k ? '<span class="wvp ' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</span>' : trRs(o);
+    var v = k ? '<span class="wvp ' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</span>' : '<span class="wvp">平均 ' + (Math.round(o.avg * 10) / 10).toFixed(1) + '</span>';   // 總名次格只留平均名次，不列名次走勢（2026-12-14 使用者）
     return '<td class="' + (k ? '' : 'wvsum') + (o.key === sel ? ' sel' : '') + '"' + wvAt(o) + ' title="' + esc(o.name) + '"><span class="wvc"><span class="wvn1">' + esc(o.name) + '</span>' + v + '</span></td>';
   };
-  var h = '<div class="trrkw"><table class="wva"><colgroup><col style="width:' + WV_C0 + '%">' + [1, 2, 3, 4, 5].map(function(){ return '<col style="width:' + WV_CW + '%">'; }).join('') + '</colgroup><thead><tr><th>名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</th>'; }).join('') + '<th class="wvsum" title="名稱右邊＝' + KS.map(function(k){ return TR_LB[k]; }).join(' → ') + '的名次；比上一段前進紅底、退步藍底">總名次</th></tr></thead><tbody>';
+  var h = '<div class="trrkw"><table class="wva"><colgroup><col style="width:' + WV_C0 + '%">' + [1, 2, 3, 4, 5].map(function(){ return '<col style="width:' + WV_CW + '%">'; }).join('') + '</colgroup><thead><tr><th>名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</th>'; }).join('') + '<th class="wvsum" title="名稱下面的數字＝' + KS.map(function(k){ return TR_LB[k]; }).join('、') + '各排一次名次後的平均名次，越小越前面">總名次</th></tr></thead><tbody>';
   for (var i = 0; i < n; i++) h += '<tr><td>第 ' + (i + 1) + ' 名</td>' + KS.map(function(k){ return S[k][i] ? cell(S[k][i], k) : '<td></td>'; }).join('') + (L[i] ? cell(L[i], 0) : '<td class="wvsum"></td>') + '</tr>';
   if (base) h += '<tr class="wvbase"><td>' + base.lab + '</td>' + KS.map(function(k){ return '<td><span class="' + cls(base.v[k]) + '">' + wvPc(base.v[k]) + '</span></td>'; }).join('') + '<td class="wvsum"></td></tr>';
   return h + '</tbody></table></div>';
@@ -18843,6 +18858,8 @@ document.addEventListener('click', function(e){
   // 2026-11-30 使用者：個股列點哪裡（含空白處）都是開個股頁；收合改成點表格外面的空白處
   var sid = t.closest('[data-rtsid]');
   if (sid){ if (usOn()) uspOpen(sid.getAttribute('data-rtsid')); else PANEL.open(sid.getAttribute('data-rtsid'), '量價型態'); return; }   // 2026-11-30 使用者：點公司直接看量價（股價圖）
+  var xa = t.closest('[data-rtxa]');
+  if (xa){ ROT.open[xa.getAttribute('data-rtxa')] = 1; renderRot(); return; }
   var x = t.closest('[data-rtx]');
   if (x){ var nm = x.getAttribute('data-rtx'); if (ROT.open[nm]) delete ROT.open[nm]; else ROT.open[nm] = 1; renderRot(); return; }
   var al = t.closest('[data-rtall]');
