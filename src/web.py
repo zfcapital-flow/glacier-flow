@@ -243,6 +243,7 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     policy = core.pop("policy", None) or []      # 最新資訊頁的政策專區（2026-11-05），跟重大新聞一起
     inst = core.pop("inst", None) or []          # 最新資訊頁的機構報告（2026-11-02），一天才變一次
     conf = core.pop("conf", None) or {}          # 個股頁的法說會簡報（2026-11-02），一天才變一次
+    confcal = core.pop("confcal", None) or []     # 法說會行事曆（2026-12-14），一天才變一次
     # 主力分點（2026-11-04 使用者：載入加速）：內部版 core 約 10 MB，其中 6.5 MB 是 branch，而且每天都變、每天都要重下載。
     # 拆成自己一支，不放在同步載入的清單裡：畫面先出來，branch 在背景下載完再補上（template 的 __brDone 會重畫一次）。
     # 只有網頁版這樣做；單檔版（自建.html）照舊內嵌。
@@ -253,7 +254,7 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     # core 先建立 BUNDLE，之後每支日檔往裡面塞一天。順序由 index.html 保證。
     for stem, expr in (("core", "var BUNDLE=" + dump(core) + ";BUNDLE.days={};BUNDLE.tdcc={};\n"),
                        ("tdcc", "BUNDLE.tdcc=" + dump(tdcc) + ";\n"),
-                       ("revy", "if(BUNDLE.rev)BUNDLE.rev.y=" + dump(revy or {}) + ";BUNDLE.news=" + dump(news) + ";BUNDLE.infonews=" + dump(infonews) + ";BUNDLE.policy=" + dump(policy) + ";BUNDLE.inst=" + dump(inst) + ";BUNDLE.conf=" + dump(conf) + ";\n")):
+                       ("revy", "if(BUNDLE.rev)BUNDLE.rev.y=" + dump(revy or {}) + ";BUNDLE.news=" + dump(news) + ";BUNDLE.infonews=" + dump(infonews) + ";BUNDLE.policy=" + dump(policy) + ";BUNDLE.inst=" + dump(inst) + ";BUNDLE.conf=" + dump(conf) + ";BUNDLE.confcal=" + dump(confcal) + ";\n")):
         name, sizes[stem] = _hashed(d_dir, stem, expr)
         files.append(name)
 

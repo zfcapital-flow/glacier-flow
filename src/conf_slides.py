@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import html as _html
 import json
 import re
 import ssl
@@ -26,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "data" / "_conf"
 OUT = DIR / "latest.json"
+CAL = DIR / "cal.json"
 URL = "https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1"
 MONTHS = 7
 GAP = 5.0
@@ -52,6 +54,22 @@ def _fetch(typek: str, y: int, m: int) -> str:
         return r.read().decode("utf-8", "replace")
 
 
+def parse_cal(t: str, typek: str) -> list:
+    """法說會行事曆（2026-12-14 使用者：很重要，接在對外系統）：同一張一覽表裡有「還沒開」的場次，
+    取 [代號, 名稱, YYYYMMDD, 時間, 地點, 簡報檔名或空, 市場]；簡報檔名只收中文版 M001。"""
+    out = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+        tds = [re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(tds) < 5 or not re.fullmatch(r"[0-9]{4}[0-9A-Z]{0,2}", tds[0]):
+            continue
+        m = re.fullmatch(r"(\d{2,3})/(\d{2})/(\d{2})", tds[2])
+        if not m:
+            continue
+        brief = PAT.search(tr)
+        out.append([tds[0], tds[1], f"{int(m.group(1)) + 1911}{m.group(2)}{m.group(3)}", tds[3], tds[4][:60], (brief.group(0) if brief else ""), typek])
+    return out
+
+
 def _months(n: int) -> list:
     t = date.today()
     y, m, out = t.year, t.month, []
@@ -66,7 +84,18 @@ def main(argv: list | None = None) -> int:
     ms = _months(MONTHS)
     fresh = set(ms[:2])                                   # 這個月、上個月每天重抓
     got, asked, fail = {}, 0, 0
+    cal = {}                                              # 行事曆：這個月、上個月、下個月
+    t0 = date.today()
+    nm = (t0.year, t0.month + 1) if t0.month < 12 else (t0.year + 1, 1)
     for typek in ("sii", "otc"):
+        try:                                              # 下個月的預定場次（先公告的）
+            time.sleep(GAP)
+            asked += 1
+            for r in parse_cal(_fetch(typek, nm[0], nm[1]), typek):
+                cal[(r[0], r[2])] = r
+        except Exception as e:                            # noqa: BLE001
+            fail += 1
+            log(f"  [注意] 法說會行事曆 {typek} 下個月抓不到（{type(e).__name__}）")
         for y, m in ms:
             f = DIR / f"list_{typek}_{y}{m:02d}.json"
             rows = None
@@ -81,6 +110,9 @@ def main(argv: list | None = None) -> int:
                     if "M001" not in t and "查無" not in t and "無資料" not in t:
                         raise RuntimeError("回應不像清單")
                     rows = sorted({(c, d, e.lower()) for c, d, e in PAT.findall(t)})
+                    if (y, m) in fresh:
+                        for r in parse_cal(t, typek):
+                            cal[(r[0], r[2])] = r
                     f.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
                 except Exception as e:                        # noqa: BLE001
                     fail += 1
@@ -95,8 +127,18 @@ def main(argv: list | None = None) -> int:
         log("  法說會簡報清單：一筆都沒有，沿用舊檔")
         return 1
     OUT.write_text(json.dumps(got, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if cal:
+        CAL.write_text(json.dumps(sorted(cal.values(), key=lambda r: (r[2], r[3], r[0])), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        log(f"  法說會行事曆：{len(cal)} 場（這個月、上個月、下個月）")
     log(f"  法說會簡報清單：{len(got)} 家（近 {MONTHS} 個月，查了 {asked} 次{f'、失敗 {fail} 次' if fail else ''}）")
     return 0
+
+
+def load_cal() -> list:
+    try:
+        return json.loads(CAL.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
 
 
 def load() -> dict:

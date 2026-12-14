@@ -1518,6 +1518,15 @@ def _inst() -> list:
     return []
 
 
+def _confcal() -> list:
+    """法說會行事曆（2026-12-14 使用者）：見 conf_slides.py，[代號, 名稱, YYYYMMDD, 時間, 地點, 簡報檔名, 市場]"""
+    try:
+        import conf_slides
+        return conf_slides.load_cal()
+    except Exception:                                         # noqa: BLE001
+        return []
+
+
 def _conf() -> dict:
     try:
         import conf_slides
@@ -1860,6 +1869,7 @@ def main(argv: list) -> int:
         "inst": _inst(),
         # 法說會原始簡報（2026-11-02）：{代號: [YYYYMMDD, 副檔名]}，個股頁「財報法說」用。見 conf_slides.py
         "conf": _conf(),
+        "confcal": _confcal(),
         # 主力分點＋短沖分點（2026-10-20 本機試做，上線版不帶）。見 _branches()。
         "branch": _branches(),
         # 隔日沖分點追蹤（2026-10-21 本機試做，仿 ToAlpha）。見 _flip()／flip_branch.py。
