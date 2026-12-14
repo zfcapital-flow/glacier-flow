@@ -1807,7 +1807,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb.rftb table.rfco td.up{color:var(--rise);font-weight:700} .rottb.rftb table.rfco td.down{color:var(--fall);font-weight:700}
 .rottb.rftb table.rfco tbody tr{cursor:pointer}
 .rottb.rftb table.rfco tbody tr:hover td{background:var(--surface-hover)}
-.rottb.rftb table.rfco td.rfhv{border-left:1px solid var(--border);text-align:center}
+.rottb.rftb table.rfco td.rfhv{text-align:center}.rottb.rftb table.rfco td:nth-child(6),.rottb.rftb table.rfco td:nth-child(8){border-left:1px solid var(--border)}.rottb.rftb table.rfco td.rfhv.up{color:var(--rise);font-weight:700}.rottb.rftb table.rfco td.rfhv.down{color:var(--fall);font-weight:700}
 .rottb.rftb table.rfco td.rfhs{text-align:center;line-height:0}
 .rottb.rftb table.rfco .rtstar{margin:0 6px 0 0}
 /* 2026-12-09 使用者給的配色（買超淡紅、賣超淡綠、淨額淡藍；企業表淡藍灰表頭、大戶兩組分藍綠底、斑馬紋、柔和紅綠字） */
@@ -1922,6 +1922,10 @@ body.wavepg .rottb td.rtnm,body.wavepg .rottb th.rtnmh{max-width:400px!important
 .rottb tr.rtpinsep td{height:10px;padding:0!important;background:#E7E0D2;border-top:2px solid #C9BFA8;border-bottom:2px solid #C9BFA8}
 @media(min-width:601px){body.wavepg .rottb.rtexon thead tr:first-child th:first-child{min-width:420px!important}}
 .rottb td.rtxa .rtarr.rtxar{padding:2px 6px;font-size:13px;color:#9AA0A6}
+.rottb.rftb table.rfco thead tr th[rowspan]:not(.l){text-align:right!important}
+.rottb.rftb table.rfco thead tr th[rowspan].l{text-align:left!important}
+.rottb.rftb table.rfco thead tr th[rowspan]:nth-child(5){text-align:center!important}
+@media(min-width:701px){body.wavepg .rottb.rftb tbody.rtgrp .rfsum{position:relative!important;top:auto!important;box-shadow:none!important}}   /* 波段專用：摘要卡不再釘住，免得蓋住下面企業表的表頭 */
 .wvhd{margin-bottom:10px}.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
 .wvrn{display:block;font-size:11.5px;color:#8A98A3}
@@ -17485,21 +17489,16 @@ function rfCls(v){ return v == null ? 'zero' : v > 0 ? 'up' : v < 0 ? 'down' : '
 // 大戶持股：所看日期當週（不晚於所看日期）的持股比，加近 4 週走勢（5 個週資料點，舊→新）
 function rfHold(id, key){
   var w = tdccAt(id);
-  if (!w || w.t[key] == null || w.t[key][w.i] == null) return '<td class="rfhv zero">—</td><td class="rfhs"></td>';
+  if (!w || w.t[key] == null || w.t[key][w.i] == null) return '<td class="rfhv zero">—</td><td class="rfhv zero">—</td>';
   var t = w.t, k = w.i, pts = [];
   for (var j = k + 4; j >= k; j--) if (t.dates[j] && t[key][j] != null) pts.push([t.dates[j], t[key][j]]);
-  var sv = '';
+  // 2026-12-14 使用者：大戶欄位改成「近四週增減比重」＋「目前持股比重」，不再畫小柱狀圖
+  var dc = '<td class="rfhv zero">—</td>';
   if (pts.length >= 2){
-    var vs = pts.map(function(p){ return p[1]; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), dv = vs[vs.length - 1] - vs[0];
-    var col = dv > 0 ? '#D98A8A' : dv < 0 ? '#79B99B' : '#B5BAC0', col2 = dv > 0 ? '#C95F5F' : dv < 0 ? '#3F8F6B' : '#8A9096';   // 2026-12-09 使用者給的配色：柔和紅綠，最後一根深一點
-    var bars = pts.map(function(p, q){
-      var h = hi > lo ? 6 + (p[1] - lo) / (hi - lo) * 14 : 12;
-      return '<rect x="' + (q * 11) + '" y="' + (22 - h).toFixed(1) + '" width="8" height="' + h.toFixed(1) + '" rx="1.5" fill="' + (q === pts.length - 1 ? col2 : col) + '"/>';
-    }).join('');
-    var tip = pts.map(function(p){ return mdN(p[0]) + ' ' + p[1].toFixed(2) + '%'; }).join(' → ') + '（4 週 ' + (dv > 0 ? '+' : dv < 0 ? '−' : '') + Math.abs(dv).toFixed(2) + ' 個百分點）';
-    sv = '<svg class="rfsp" viewBox="0 0 ' + (pts.length * 11 - 3) + ' 22" width="' + (pts.length * 11 - 3) + '" height="22"><title>' + esc(tip) + '</title>' + bars + '</svg>';
+    var dv = pts[pts.length - 1][1] - pts[0][1], tip = pts.map(function(q){ return mdN(q[0]) + ' ' + q[1].toFixed(2) + '%'; }).join(' → ');
+    dc = '<td data-sv="' + dv.toFixed(4) + '" class="rfhv ' + (dv > 0 ? 'up' : dv < 0 ? 'down' : 'zero') + '" title="' + esc(tip) + '" data-rfjump="大戶持股" data-rtsid="' + esc(id) + '">' + (dv > 0 ? '+' : dv < 0 ? '−' : '') + Math.abs(dv).toFixed(2) + '</td>';
   }
-  return '<td class="rfhv">' + t[key][k].toFixed(1) + '%</td><td class="rfhs" data-rfjump="大戶持股" data-rtsid="' + esc(id) + '">' + sv + '</td>';
+  return dc + '<td class="rfhv">' + t[key][k].toFixed(1) + '%</td>';
 }
 function rfRows(){
   var p = RF.p;
@@ -17528,13 +17527,13 @@ function rfDetail(r){
     '<th rowspan="2" title="' + lab + '法人累計淨買賣超股數 ÷ 公司已發行股數">股份買賣超比</th>' +
     '<th rowspan="2" title="到所看那天為止，法人連續買超或賣超的天數">連續天數</th>' +
     '<th colspan="2" class="rfgh g4">400 張大戶</th><th colspan="2" class="rfgh g10">1,000 張大戶</th></tr>' +
-    '<tr><th class="rfgs g4">持股比</th><th class="rfgs g4">近 4 週趨勢</th><th class="rfgs g10">持股比</th><th class="rfgs g10">近 4 週趨勢</th></tr></thead><tbody>';
+    '<tr><th class="rfgs g4" title="近 4 週持股比重增減，單位：個百分點">近四週增減</th><th class="rfgs g4">目前持股比重</th><th class="rfgs g10" title="近 4 週持股比重增減，單位：個百分點">近四週增減</th><th class="rfgs g10">目前持股比重</th></tr></thead><tbody>';
   L.forEach(function(x){
     h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span></td>' +
-      '<td class="' + rfCls(x.v) + ' rfamt" data-rfjump="法人買賣">' + rfAmt(x.v) + '</td>' +
+      '<td class="' + rfCls(x.v) + ' rfamt" data-rfjump="法人買賣" data-sv="' + (x.v == null ? '' : x.v) + '">' + rfAmt(x.v) + '</td>' +
       '<td>' + ((x.v || 0) > 0 && bs ? '<span class="up">' + (x.v / bs * 100).toFixed(1) + '%</span>' : (x.v || 0) < 0 && ss ? '<span class="down">' + (x.v / ss * 100).toFixed(1) + '%</span>' : '<span class="zero">—</span>') + '</td>' +
       rfSpTd(x.sp) +
-      '<td>' + (rfStTag(x.st) || '<span class="zero">—</span>') + '</td>' +
+      '<td data-sv="' + (x.st || '') + '">' + (rfStTag(x.st) || '<span class="zero">—</span>') + '</td>' +
       rfHold(x.id, 'p400') + rfHold(x.id, 'p1000') + '</tr>';
   });
   return h + '</tbody></table></div>';
@@ -17554,7 +17553,7 @@ function rfHelpHTML0(){
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>比例與連續天數</b></div>' +
       '<p>買賣比例＝這檔買超佔這組買超企業合計的比例（紅），賣超同理（綠）。股份買賣超比＝期間法人累計淨買賣超股數 ÷ 公司已發行股數，正數越高＝法人淨買進的股份比例越高。連續天數＝到所看那天為止，法人連續買超或賣超幾天。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.palette + '</span><b>大戶持股</b></div>' +
-      '<p>集保持股 400 張、1,000 張以上股東的合計持股比例。近 4 週趨勢是 5 個週資料點，紅色＝4 週下來增加、綠色＝減少。</p></div>' +
+      '<p>集保持股 400 張、1,000 張以上股東的合計持股比例。「近四週增減」＝目前持股比重比 4 週前增加或減少幾個百分點，紅色＝增加、綠色＝減少；滑鼠移上去看 5 個週資料點。</p></div>' +
   '</div>';
 }
 function rfTools(){
