@@ -18405,9 +18405,9 @@ function renderWaveVal(){
         }).join('') + '</tbody></table>' + (r.nw.length > 10 ? '<div class="wvmore">另有 ' + (r.nw.length - 10) + ' 則</div>' : '') : '<div class="trn0">近 20 個交易日沒有明確利多或利空的標題。</div>') +
         (function(){
           var fu = waveFuture(r.z), co = fu.filter(function(e){ return e.k === 0; }).length;
-          return '<div class="wvrt">未來一季事件追蹤<small>未來 100 天：成分股的法人說明會（公開資訊觀測站，已公告的）、月營收與財報的公布期限；共 ' + co + ' 場法說會</small></div>' +
-            '<table class="wvrtb wvft"><thead><tr><th>預計時間</th><th class="l">追蹤事件</th><th>頻率</th></tr></thead><tbody>' + fu.slice(0, 14).map(function(e){
-              return '<tr><td class="wvc1">' + esc(e.d.slice(5).replace('-', '/')) + (e.t ? '<small>' + esc(e.t) + '</small>' : '') + '</td><td class="l"><a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + esc(e.ev) + '</a><small>' + esc(e.place) + '</small></td><td>' + e.f + '</td></tr>';
+          return '<div class="wvrt">未來一季事件追蹤</div>' +
+            '<table class="wvrtb wvft"><thead><tr><th>預計時間</th><th class="l">追蹤事件</th></tr></thead><tbody>' + fu.slice(0, 14).map(function(e){
+              return '<tr><td class="wvc1">' + esc(e.d.slice(5).replace('-', '/')) + (e.t ? '<small>' + esc(e.t) + '</small>' : '') + '</td><td class="l"><a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + esc(e.ev) + '</a></td></tr>';
             }).join('') + '</tbody></table>' + (fu.length > 14 ? '<div class="wvmore">另有 ' + (fu.length - 14) + ' 項</div>' : '');
         })() +
                 (WV_B ? '<div class="wvrt">B. 原先資訊與最新變化<small>營收看前後 3 個月，毛利率與營業利益率比去年同季</small></div>' : '') +
