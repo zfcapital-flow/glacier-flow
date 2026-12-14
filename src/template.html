@@ -1898,6 +1898,8 @@ tr.wvm.on td{background:#FBF4E3}tr.wvm[data-wvsel],tr.wvm[data-rtsid]{cursor:poi
 .wvvt td.l{white-space:normal;word-break:break-word;line-height:1.4}.wvvt td.l .trpat{white-space:nowrap}
 .wvrp{padding:6px 4px 10px;white-space:normal}.wvrt{font-weight:700;font-size:14.5px;color:#16263F;margin:10px 0 6px}.wvrt small{font-weight:500;font-size:12.5px;color:#6B6558;margin-left:10px}.wvrtb{width:100%;border-collapse:collapse;table-layout:auto;background:#fff}.trrk.wvvt .wvrtb th{background:#16263F!important;color:#fff!important;font-size:13px;padding:6px 8px;text-align:center!important;font-weight:600}.trrk.wvvt .wvrtb th.l{text-align:left!important}.trrk.wvvt .wvrtb td{text-align:center!important}.trrk.wvvt .wvrtb td.l{text-align:left!important}.trrk.wvvt .wvrtb tr:nth-child(even) td{background:#fff}.trrk.wvvt .wvrtb tr:nth-child(even) td.wvc1{background:#F1EEE6}.wvrtb td{border:1px solid #DDD9CF;padding:6px 8px;font-size:13.5px;vertical-align:middle;line-height:1.45;text-align:center}.wvrtb td.l{text-align:left}.wvrtb td.wvc1{background:#F1EEE6;color:#16263F;font-weight:600;white-space:nowrap}.wvrtb td small{display:block;color:#8A6D1F;font-size:12px}.wvdr{font-weight:700}.wvdr.p{color:#C0392B}.wvdr.n{color:#1E8E5A}.wvdr.z{color:#8C8C8C}.wvng{color:#1E8E5A;font-weight:700}.wvmore{font-size:12.5px;color:#6B6558;margin:4px 0}
 .wvsp{color:#B5AFA0;margin:0 3px}.wvlt{line-height:1.4}.wvlh{display:flex;gap:6px;align-items:flex-start}.wvlh .wvdr{flex:none}.wvlt a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wvlt small,.wvvt td>small{display:block;color:#6B6558;font-size:12px;font-weight:500}.wvar{font-size:12.5px;font-weight:700}.wvar.p{color:#C0392B}.wvar.n{color:#1E8E5A}.wvar.z{color:#8C8C8C}
+.rottb th.rtcmph{padding-left:4px!important;padding-right:6px!important;text-align:right;direction:rtl}.rtcmpw{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;direction:ltr}.rtcmpw3{flex-wrap:wrap;justify-content:flex-end;max-width:104px;row-gap:5px}.rottb .rtcmpw .rtcmpb{padding:3px 8px;min-width:0;font-size:13px}.rottb .rtcmpw .rtcmpx,.rottb .rtcmpw .rtcmpr{position:static;transform:none;flex:none;width:22px;height:22px;line-height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:14px;cursor:pointer;padding:0;text-align:center}.rottb .rtcmpw .rtcmpx:hover,.rottb .rtcmpw .rtcmpr:hover{background:#fff;color:var(--frame)}body.wavepg .rottb thead tr.rtmkt td{position:static}body.wavepg .rottb{--rmh:0px!important}
+.trrk.wvvt > tbody > tr.wvm > td{background:#FCFAF8}.trrk.wvvt > tbody > tr.wvm:hover > td{background:#F6F1EA}.trrk.wvvt > tbody > tr.wvnw > td,.trrk.wvvt > tbody > tr.wvnw:hover > td{background:#FCFAF8}
 .wvhd{margin-bottom:10px}.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
 .wvrn{display:block;font-size:11.5px;color:#8A98A3}
@@ -17219,7 +17221,7 @@ function renderRot(){
       var on = P.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rtper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
       return on ? th(c[0], ck + c[1]) : '<th class="rtoff">' + ck + c[1] + '</th>';
     }).join('') +
-    '<th class="rtcmph">' + (US ? '' : rotCmpHTML()) + '</th></tr>' + mkRow + '</thead><tbody>';
+    '<th class="rtcmph">' + (US ? '' : rotCmpHTML()) + '</th></tr>' + (view === 'wave' ? '' : mkRow) + '</thead><tbody>' + (view === 'wave' ? mkRow : '');   // 波段專用：大盤列不釘在表頭（2026-12-14 使用者：往下捲會蓋住下面的列）
   rows.forEach(function(r){
     var op = !!ROT.open[r.name];
     // 2026-12-01 使用者：展開的子產業列鎖在上方，但捲過那一組就要放開（不然一路蓋住下面、好幾組疊在一起）→ 展開的那一組自己一個 tbody，固定範圍只到這一組
@@ -17258,9 +17260,20 @@ function renderRot(){
   if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
 }
 // 比較圖按鈕；有勾選時右邊多一個 ✕ 一次清掉（2026-11-30 使用者）
+// 復原：清掉（✕）、開比較圖、離開頁面時，把目前勾選的清單記在這台瀏覽器，之後一鍵還原（2026-12-14 使用者）
+window.addEventListener('pagehide', function(){ try { rotCmpSave(); } catch (e) {} });
+var ROT_LAST_KEY = 'glacier_rot_cmp_last';
+function rotCmpLast(){ try { var j = JSON.parse(localStorage.getItem(ROT_LAST_KEY) || 'null'); return j && ((j.sel || []).length + (j.ss || []).length) ? j : null; } catch (e) { return null; } }
+function rotCmpSave(){
+  var sel = Object.keys(ROT.sel), ss = Object.keys(ROT.ss);
+  if (sel.length || ss.length) { try { localStorage.setItem(ROT_LAST_KEY, JSON.stringify({sel: sel, ss: ss})); } catch (e) {} }
+}
 function rotCmpHTML(){
   var n = Object.keys(ROT.sel).length + Object.keys(ROT.ss).length;
-  return '<button class="rtcmpb" data-rtcmp="1">比較圖' + (n ? '（' + n + '）' : '') + '</button>' + (n ? '<button class="rtcmpx" data-rtcmpclr="1" title="清除比較圖的勾選">✕</button>' : '');
+  var last = rotCmpLast(), lk = last ? last.sel.concat(last.ss).sort().join('|') : '', ck = Object.keys(ROT.sel).concat(Object.keys(ROT.ss)).sort().join('|');
+  return '<span class="rtcmpw' + (last && lk !== ck && n ? ' rtcmpw3' : '') + '"><button class="rtcmpb" data-rtcmp="1">比較圖' + (n ? '（' + n + '）' : '') + '</button>' +
+    (last && lk !== ck ? '<button class="rtcmpr" data-rtcmprs="1" title="還原上一次勾選的清單（' + (last.sel.length + last.ss.length) + ' 項）">↺</button>' : '') +
+    (n ? '<button class="rtcmpx" data-rtcmpclr="1" title="清除比較圖的勾選">✕</button>' : '') + '</span>';
 }
 // 2026-11-30 使用者：「ⓘ 說明」展開的說明區（表頭下面、大盤列上面）；開關記在瀏覽器（登入時跟著帳號同步）
 var ROT_HELP = (function(){ try { return localStorage.getItem('glacier_rot_help') === '1'; } catch (e) { return false; } })();
@@ -18015,7 +18028,7 @@ function waveHelp(){
     '上面是名次表（每段前 10 名）和名次走勢圖，下面是完整清單；清單每格上面是漲幅、下面小字是贏（輸）大盤多少。要看族群裡最強的企業，點子產業，最下面是它的成分股名次表。',
     '「最強」漲最多排第 1，「最弱」漲最少排第 1。點子產業，最下面看它的成分股排名，跟產業平均比。'
   ] : [
-    '<b>利多消息</b>：近 20 個交易日，最新資訊裡這個子產業成分股的<b>個股新聞、重大訊息</b>，加上標題提到<b>子產業名稱</b>的<b>產業新聞</b>。標題含訂單、得標、簽約、擴產、量產、上修、創高、認證、補助等字算<b>正向</b>；含下修、衰退、虧損、減產、砍單等字算<b>負向</b>（表格「負 N」）；只是行政公告或沒有明確利多利空的標題不收。<b>營收類標題</b>不看標題字眼（月增、月減常是基期造成），改查那家公司最近一個月的實際年增：年增 20% 以上算正向、年減 10% 以上算負向，其餘不收；對不到台股公司的營收標題不收。',
+    '<b>利多消息</b>：近 20 個交易日，最新資訊裡標題提到<b>子產業名稱</b>的<b>產業新聞</b>（目前這一階段只看產業新聞，個股新聞、重大訊息下一階段再加）。標題含訂單、得標、簽約、擴產、量產、上修、創高、認證、補助等字算<b>正向</b>；含下修、衰退、虧損、減產、砍單等字算<b>負向</b>（表格「負 N」）；只是行政公告或沒有明確利多利空的標題不收；同一件事不同媒體各報一次，只算一則（標題旁註「另有 N 家報導」）。標題同時有利多字和負面語境（不足、外洩、遭駭、事件等）時，不算利多；個股的營收新聞這一階段不收。',
     '依正向則數由多到少排。點子產業展開兩張表：<b>A. 近期關鍵事件</b>（日期、類型、來源、標題、影響方向，最多 10 則，點標題開原文）；<b>B. 原先資訊與最新變化</b>（營收年增前後 3 個月、毛利率與營業利益率比去年同季，同一批成分股的中位數；差 2 個百分點以上或 0.5 個百分點以上才算正向／負向，其餘「-」）。',
     '<b>營收</b>：成分股近 3 個月平均年增的中位數，▲ 加速＝比前 3 個月高 2 個百分點以上，▼ 放緩＝低 2 個百分點以上。<b>獲利</b>：成分股毛利率（沒有就看營業利益率）中位數，比去年同季增加或減少幾個百分點。<b>最新重點</b>＝這個子產業最近一則利多或利空消息。最新資訊只保留約 40 天的新聞，只列有明確字眼的標題，不代表沒列出的就沒有消息。'
   ];
@@ -18164,12 +18177,16 @@ function waveProfOk(id, qi){
 }
 // 價值利多（2026-12-14 使用者：從最新資訊延伸——個股新聞、重大訊息、產業新聞抓利多關鍵字，要抓多一點）
 // 利多詞：標題含任一個就算（沒有下面的利空詞才算）；利空詞：標題只要有就整則不算
+var WV_STOCK_NEWS = false;
 var WV_STRONG = ['訂單', '接單', '獲單', '拿下', '搶下', '得標', '標案', '簽約', '長約', '大單', '追單', '急單', '量產', '擴產', '增產', '新廠', '上修', '調高', '優於預期', '超預期', '創高', '創新高', '轉盈',
   '認證', '打入', '切入', '導入', '策略聯盟', '入股', '併購', '加碼', '補助', '減稅', '免稅', '優惠', '關稅豁免', '國家隊', '供不應求', '缺貨', '漲價', '調漲', '滿載', '放量'];   // 重大訊息也認的明確利多詞
 var WV_WEAK = ['供貨', '合約', '產能', '出貨', '大增', '獲利', '營收創', '合作', '投資', '政策', '法案', '標竿', '首款', '推出', '發表', '看好'];   // 只用在最新資訊的新聞（重大訊息多半是行政公告，不認這些）
+// 負面語境：標題有這些字就不判正向；強負面直接標負向，語意不明的（遭、事件…）不收
+var WV_CTX_NEG = ['不足', '外洩', '駭客', '遭駭', '攻擊', '漏洞', '資安事件', '遭存取', '訴訟', '罰', '召回', '停工', '火災', '詐', '違規', '裁罰', '爆雷', '跳票', '倒閉', '破產', '疲弱', '無望', '不佳', '放緩', '趨緩', '承壓', '兩難', '困境'];
+var WV_CTX_AMB = ['遭', '事件', '疑慮', '風險', '傳出', '恐'];
 var WV_ADM = ['董事會', '股東會', '財務報告', '處分', '除權', '除息', '股利', '質押', '澄清', '異動', '庫藏股', '更名', '持股', '召開', '代理'];   // 行政公告用字：出現就不算
 var WV_NEG = ['下修', '調降', '衰退', '虧損', '裁員', '減產', '砍單', '下滑', '停產', '延後', '延遲', '年減', '減少', '罰款', '調查', '跌停', '退出', '終止', '取消', '示警', '慘跌', '重挫', '大跌', '暴跌', '急跌', '侵蝕', '低於預期', '不如預期', '財測弱', '財測保守', '疲軟', '惡化'];
-var WV_GEN = ['其他', '零組件', '待細分', '設備', '服務', '製造', '材料', '系統', '產業', '相關', '應用', '整合', '管理', '模組', '技術', '電子', '工業', '科技', '企業', '公司'];
+var WV_GEN = ['設計', '其他', '零組件', '待細分', '設備', '服務', '製造', '材料', '系統', '產業', '相關', '應用', '整合', '管理', '模組', '技術', '電子', '工業', '科技', '企業', '公司'];
 function wvKw(title, mops){
   var t = String(title || '');
   if (WV_NEG.some(function(k){ return t.indexOf(k) >= 0; }) || WV_ADM.some(function(k){ return t.indexOf(k) >= 0; })) return null;
@@ -18190,8 +18207,9 @@ function wvDir(title, mops, id){
   var t = String(title || '');
   if (t.indexOf('營收') >= 0) return wvRevDir(id);
   if (WV_ADM.some(function(k){ return t.indexOf(k) >= 0; })) return null;
-  var ng = WV_NEG.filter(function(k){ return t.indexOf(k) >= 0; });
+  var ng = WV_NEG.concat(WV_CTX_NEG).filter(function(k){ return t.indexOf(k) >= 0; });
   if (ng.length) return {dir: '負向', kw: ng};
+  if (WV_CTX_AMB.some(function(k){ return t.indexOf(k) >= 0; })) return null;
   var h = WV_STRONG.concat(mops ? [] : WV_WEAK).filter(function(k){ return t.indexOf(k) >= 0; });
   return h.length ? {dir: '正向', kw: h} : null;
 }
@@ -18204,6 +18222,27 @@ function wvTokens(name){
   return out;
 }
 // 這個子產業近 20 個交易日的利多消息：個股新聞（最新資訊）、重大訊息、產業新聞（標題或最新資訊關鍵字提到子產業名稱的字）
+// 同一件事不同媒體各報一次：標題去掉空白標點後的雙字重疊度高，或日期相近而且有相同的英文名稱，就只留最早那則，並記「另有 N 家報導」（2026-12-14 使用者）
+function wvNorm(t){ return String(t || '').toLowerCase().replace(/[\s\u3000，。、！？：；「」『』（）()\[\]【】《》〈〉"'“”‘’\-－—…·・,.!?:;\/\\|｜]/g, ''); }
+function wvBig(t){ var o = {}, n = 0; for (var i = 0; i + 1 < t.length; i++){ var g = t.substr(i, 2); if (!o[g]){ o[g] = 1; n++; } } return {m: o, n: n}; }
+function wvSim(a, b){ if (!a.n || !b.n) return 0; var c = 0; for (var g in a.m) if (b.m[g]) c++; return c / (a.n + b.n - c); }
+function wvAscii(t){ var o = {}; (String(t || '').toLowerCase().match(/[a-z][a-z0-9]{3,}/g) || []).forEach(function(w){ o[w] = 1; }); return Object.keys(o); }
+function wvDayGap(a, b){ return Math.abs((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000); }
+function wvDedup(list){
+  var arr = list.slice().sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), out = [];
+  arr.forEach(function(n){
+    var nm = wvNorm(n.title), bg = wvBig(nm), as = wvAscii(n.title), hit = null;
+    for (var i = 0; i < out.length && !hit; i++){
+      var o = out[i];
+      if (wvDayGap(o.d, n.d) > 3) continue;
+      var sim = wvSim(o._bg, bg), sh = as.filter(function(w){ return o._as.indexOf(w) >= 0; }).length;
+      if (sim >= 0.55 || (sh >= 2 && sim >= 0.2) || (sh >= 1 && sim >= 0.35)) hit = o;
+    }
+    if (hit){ hit.more = (hit.more || 0) + 1; (hit.others = hit.others || []).push(n.src); if (n.title.length > hit.title.length && n.url){ hit._alt = 1; } }
+    else { n._bg = bg; n._as = as; out.push(n); }
+  });
+  return out;
+}
 function waveNews(z){
   var out = [], seen = {}, ids = {};
   z.stocks.forEach(function(x){ ids[x.id] = 1; });
@@ -18216,14 +18255,16 @@ function waveNews(z){
     seen[k] = 1;
     out.push({d: n.d, src: n.src, title: n.title, url: n.url || '', kind: kind, kw: kw, dir: dr.dir});
   };
-  trNews(z, 20).forEach(function(n){ add(n, n.mops ? '重大訊息' : '個股'); });
+  if (WV_STOCK_NEWS) trNews(z, 20).forEach(function(n){ add(n, n.mops ? '重大訊息' : '個股'); });   // 2026-12-14 使用者：這一階段先只看產業新聞，個股新聞、重大訊息下一階段再加（WV_STOCK_NEWS 改 true 就會回來）
   var ds = BUNDLE.dates, ci = ds.indexOf(curDate), lo = ci - 19 >= 0 ? ds[ci - 19] : ds[0], tk = wvTokens(z.name);
   if (tk.length) (BUNDLE.infonews || []).forEach(function(r){
     if (!r[0] || r[0] < lo || r[0] > curDate) return;
+    if ((r[9] || []).length && !WV_STOCK_NEWS) return;   // 認得到台股公司的是個股新聞，先不收
     if ((r[9] || []).some(function(id){ return ids[id]; })) return;
     var hay = String(r[3]) + ' ' + (r[4] || []).join(' ');
     if (tk.some(function(t){ return hay.indexOf(t) >= 0; })) add({d: r[0], src: r[2] || '', title: r[3], url: r[5] || ''}, '產業');
   });
+  out = wvDedup(out);
   out.sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
   return out;
 }
@@ -18299,9 +18340,9 @@ function renderWaveVal(){
     if (op){
       var cp = r.cp, dc = function(d){ return '<span class="wvdr ' + (d === '正向' ? 'p' : d === '負向' ? 'n' : 'z') + '">' + d + '</span>'; };
       h += '<tr class="wvs wvnw"><td class="l" colspan="6"><div class="wvrp">' +
-        '<div class="wvrt">A. 近期關鍵事件<small>近 20 個交易日，最新資訊的個股新聞、重大訊息與產業新聞，新到舊，最多 10 則；只收有明確利多或利空字的標題</small></div>' +
+        '<div class="wvrt">A. 近期關鍵事件<small>近 20 個交易日，最新資訊裡的產業新聞，新到舊，最多 10 則；只收有明確利多或利空字的標題；同一件事多家媒體報導只列一則</small></div>' +
         (r.nw.length ? '<table class="wvrtb"><thead><tr><th>日期</th><th>類型</th><th>來源</th><th class="l">近期新增資訊</th><th>影響方向</th></tr></thead><tbody>' + r.nw.slice(0, 10).map(function(n){
-          return '<tr><td class="wvc1">' + esc(n.d.slice(5).replace('-', '/')) + '</td><td class="wvc1">' + n.kind + '</td><td class="wvc1">' + esc(n.src) + '</td><td class="l">' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a>' : esc(n.title)) + '<small>' + n.kw.slice(0, 3).map(esc).join('、') + '</small></td><td>' + dc(n.dir) + '</td></tr>';
+          return '<tr><td class="wvc1">' + esc(n.d.slice(5).replace('-', '/')) + '</td><td class="wvc1">' + n.kind + '</td><td class="wvc1">' + esc(n.src) + '</td><td class="l">' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a>' : esc(n.title)) + '<small>' + n.kw.slice(0, 3).map(esc).join('、') + (n.more ? '　另有 ' + n.more + ' 家報導：' + esc(n.others.filter(function(v, i, a){ return a.indexOf(v) === i; }).join('、')) : '') + '</small></td><td>' + dc(n.dir) + '</td></tr>';
         }).join('') + '</tbody></table>' + (r.nw.length > 10 ? '<div class="wvmore">另有 ' + (r.nw.length - 10) + ' 則</div>' : '') : '<div class="trn0">近 20 個交易日沒有明確利多或利空的標題。</div>') +
         '<div class="wvrt">B. 原先資訊與最新變化<small>同一批成分股的中位數，營收看前後 3 個月的年增，毛利率與營益率比去年同季</small></div>' +
         (cp.length ? '<table class="wvrtb"><thead><tr><th>分析項目</th><th class="l">原先資訊</th><th class="l">最新變化</th><th>變化方向</th></tr></thead><tbody>' + cp.map(function(c){
@@ -18643,7 +18684,8 @@ document.addEventListener('click', function(e){
     return;
   }
   if (!isRotV() || !t.closest('#view')) return;
-  if (t.closest('[data-rtcmpclr]')){ ROT.sel = {}; ROT.ss = {}; renderRot(); return; }
+  if (t.closest('[data-rtcmpclr]')){ rotCmpSave(); ROT.sel = {}; ROT.ss = {}; renderRot(); return; }
+  if (t.closest('[data-rtcmprs]')){ var lj = rotCmpLast(); if (lj){ ROT.sel = {}; ROT.ss = {}; lj.sel.forEach(function(k){ ROT.sel[k] = 1; }); lj.ss.forEach(function(k){ ROT.ss[k] = 1; }); renderRot(); } return; }
   var ssa = t.closest('[data-rtssall]');
   if (ssa){
     var zz = (D.sectors || []).filter(function(q){ return q.name === ssa.getAttribute('data-rtssall'); })[0], on1 = ssa.getAttribute('data-on') === '1';
@@ -18681,6 +18723,7 @@ document.addEventListener('click', function(e){
     if (sn){ if (ROT.open[sn]) delete ROT.open[sn]; else ROT.open[sn] = 1; renderRot(); return; }
   }
   if (t.closest('[data-rtcmp]')){
+    rotCmpSave();
     var sel = Object.keys(ROT.sel), ss = Object.keys(ROT.ss);
     if (sel.length || ss.length) cmpOpenMulti('子產業、個股比較（自選 ' + (sel.length + ss.length) + ' 項）', rotGroups(sel).concat(ss.map(function(i){ return {key: 'k:' + i, name: stockName(i) || i, ids: [i]}; })));
     else cmpOpenMulti('子產業比較', rotGroups(rotSort(rotRows().filter(rotFlt), ROT.k, ROT.d).slice(0, CMP_MULTI_MAX).map(function(r){ return r.name; })));
@@ -18907,7 +18950,7 @@ function refresh(){
   else if (view === 'wave') renderWave();
   else if (isR2()){ if (R2.m === 'tr' && trOk()) renderRotT(); else if (R2.m === 'fund') renderRotF(); else { if (R2.m === 'tr' || (R2.m === 'ex' && !trOk())) R2.m = 'px'; renderRot(); } }
   else renderRank();
-  document.body.classList.toggle('rotpg', view === 'rot' || view === 'rotf' || isR2()); document.body.classList.toggle('stkhd', view === 'rot' || view === 'rotf' || isR2() || view === 'fav'); var rdt = document.getElementById('rtdtools'); if (rdt) rdt.style.display = (view === 'rot' || view === 'rotf' || isR2()) ? '' : 'none';   // 2026-11-30 使用者：產業觀測這一頁的底色用淡藍色
+  document.body.classList.toggle('wavepg', view === 'wave'); document.body.classList.toggle('rotpg', view === 'rot' || view === 'rotf' || isR2()); document.body.classList.toggle('stkhd', view === 'rot' || view === 'rotf' || isR2() || view === 'fav'); var rdt = document.getElementById('rtdtools'); if (rdt) rdt.style.display = (view === 'rot' || view === 'rotf' || isR2()) ? '' : 'none';   // 2026-11-30 使用者：產業觀測這一頁的底色用淡藍色
   renderOrphans();
   stampUpd();
 }
