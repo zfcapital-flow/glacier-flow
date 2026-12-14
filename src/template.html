@@ -4488,12 +4488,25 @@ function recompute(){
   TOT.picks=n; TOT.sectors=secN;
 }
 
+// 資料更新時間（2026-12-14 使用者：每個有說明的頁面，說明寫更新時間表，頁面上顯示實際最後更新時間）
+// 時間表依 .github/workflows（daily／news／weekly／xbrl）；只寫跟該頁有關的時段，台灣時間
+var SCHED = {px: '15:30　收盤價、大盤、三大法人全市場總表', in17: '17:30　個股三大法人（上櫃較晚，21:10 補齊）', mg: '21:10　融資融券、鉅額交易', us: '08:30　美股收盤、費半', tdcc: '週五 21:10　集保大戶持股', news: '最新資訊、重大新聞每 2 小時（整點後 10 分）', wk: '週六 09:00　產業週報', rev: '月營收、財報公布後，隨每日更新併入'};
+function schedTxt(keys){ return keys.map(function(k){ return SCHED[k]; }).join('；'); }
+function schedItem(keys){ return '<b>資料更新時間</b>（平日，台灣時間）：' + schedTxt(keys) + '。頁面右上「資料更新」是網站資料最後一次更新的時間。'; }
+function schedCard(keys){ return '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>資料更新時間</b></div><p>平日（台灣時間）：' + esc(schedTxt(keys)) + '。頁面右上「資料更新」是網站資料最後一次更新的時間。</p></div>'; }
+function withSched(html, keys){ var i = html.lastIndexOf('</div>'); return i < 0 ? html : html.slice(0, i) + schedCard(keys) + html.slice(i); }
+function stampUpd(){
+  var e = document.getElementById('lastupd'); if (!e) return;
+  var g = String(BUNDLE.generated || ''), m = g.match(/^\d{4}-(\d\d)-(\d\d)\s+(\d\d:\d\d)/);
+  e.textContent = g ? '資料更新：' + (m ? m[1] + '/' + m[2] + ' ' + m[3] : g) : '';
+  e.title = '網站資料最後一次更新（建置）的時間，不是你打開頁面的時間';
+}
 /* ---- 摘要（每次換日期重畫） ---- */
 function renderHead(){
   // 2026-10-24 使用者：標題旁的「自建 · 官方資料」、下面那行的大盤／官方資料／共 N 個交易日／融資資料日期都拿掉
   // （大盤已經在市場儀表裡）；上方改寫「最後更新」。只有資料還沒出齊的警告照樣顯示。
   document.getElementById('vtag').innerHTML = '';
-  document.getElementById('lastupd').textContent = '';   // 2026-11-30 使用者：最後更新跟頁尾的產生時間是同一個時間 → 只留頁尾左下角那個（改名最後更新）
+  stampUpd();   // 2026-12-14 使用者：每頁顯示資料更新時間（原本 2026-11-30 拿掉，只留頁尾）；2026-11-30 使用者：最後更新跟頁尾的產生時間是同一個時間 → 只留頁尾左下角那個（改名最後更新）
   document.getElementById('sub').innerHTML =
     // 融資資料還沒公布的那天要講：每一格都是「—」，跟「有資料但沒變動」長得一樣
     (D.margin_ok === false
@@ -15423,7 +15436,7 @@ function renderRank(){
     '<div>依 <b>'+mlabel(meta[1])+'</b> 排序，取'+(isAmt?'前 ':'前後各 ')+N+' 名（共 '+items.length+
     (rkMode==='sector'?' 個子產業':' 檔')+'）。長條長度是相對於全體最大絕對值。'+
     (rkMode==='stock'?'點任一列可開個股頁。':'')+'</div>'+
-    (RKHELP[rkMetric] ? '<div class="rkdef">'+RKHELP[rkMetric]+'</div>' : '')+
+    (RKHELP[rkMetric] ? '<div class="rkdef">'+RKHELP[rkMetric]+'</div>' : '')+'<div class="rkdef">'+schedItem(['px', 'in17', 'mg', 'tdcc'])+'</div>'+
     // 「綠色在左、紅色在右」天然會被讀成「綠的好」，而兩次回測都說那個方向沒有優勢。
     // 一句就夠——使用者本來就不是拿它找訊號，長篇是在反駁一個他沒有的用法。
     // 完整數據留在規格 §14、§15，`title` 裡放一行線索讓人查得到。
@@ -16093,6 +16106,9 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-14', [
+    '每一頁日期列右邊顯示「資料更新」時間；有說明的頁面，說明裡寫了這一頁資料的更新時間表'
+  ]],
   ['2026-12-13', [
     '產業觀測：領先期數一樣時，四段都贏大盤的子產業排在前面，大盤下跌時跌得比大盤少的不會再被排到後面'
   ]],
@@ -17256,7 +17272,8 @@ var ROT_HI = {
   funnel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>',
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5" cy="6" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="18" r="1.3" fill="currentColor"/></svg>'
 };
-function rotHelpHTML(){
+function rotHelpHTML(){ return withSched(rotHelpHTML0(), ['px']); }
+function rotHelpHTML0(){
   var chip = function(t){ return '<span class="rthc">' + t + '</span>'; }, gt = '<i class="rthgt">＞</i>';
   var EXO = rotExOn();
   return '<div class="rthelpcards' + (EXO ? ' rth5' : '') + '"' + (ROT_HELP ? '' : ' hidden') + '>' +
@@ -17440,7 +17457,8 @@ function rfSpTd(v){
   if (v == null) return '<td class="rfsp"><span class="zero">—</span></td>';
   return '<td class="rfsp"><span class="rfspv ' + (v > 0 ? 'up' : v < 0 ? 'down' : 'zero') + '">' + rfPctTxt(v) + '</span></td>';
 }
-function rfHelpHTML(){
+function rfHelpHTML(){ return withSched(rfHelpHTML0(), ['px', 'in17', 'tdcc']); }
+function rfHelpHTML0(){
   return '<div class="rthelpcards rfhelp"' + (RF_HELP ? '' : ' hidden') + '>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.bars + '</span><b>數字怎麼算</b></div>' +
       '<p>子產業的當日、5日、10日、20日＝所有成分股<b>三大法人買賣超加總</b>，單位億元。大盤列＝本站全部個股加總。</p></div>' +
@@ -18001,6 +18019,7 @@ function waveHelp(){
     '依正向則數由多到少排。點子產業展開兩張表：<b>A. 近期關鍵事件</b>（日期、類型、來源、標題、影響方向，最多 10 則，點標題開原文）；<b>B. 原先資訊與最新變化</b>（營收年增前後 3 個月、毛利率與營業利益率比去年同季，同一批成分股的中位數；差 2 個百分點以上或 0.5 個百分點以上才算正向／負向，其餘「-」）。',
     '<b>營收</b>：成分股近 3 個月平均年增的中位數，▲ 加速＝比前 3 個月高 2 個百分點以上，▼ 放緩＝低 2 個百分點以上。<b>獲利</b>：成分股毛利率（沒有就看營業利益率）中位數，比去年同季增加或減少幾個百分點。<b>最新重點</b>＝這個子產業最近一則利多或利空消息。最新資訊只保留約 40 天的新聞，只列有明確字眼的標題，不代表沒列出的就沒有消息。'
   ];
+  L.push(schedItem(WV.m === 'rk' ? ['px'] : ['news', 'px', 'rev']));
   return '<div class="rthelpcards trhelp"' + (WV_HELP ? '' : ' hidden') + '><div class="rthk"><div class="rthh"><b>' + (WV.m === 'rk' ? '強勢精選排行榜' : '價值利多') + '怎麼看</b></div><ol class="trhl">' +
     L.map(function(x, k){ return '<li><span class="trhn">' + (k + 1) + '</span><span>' + x + '</span></li>'; }).join('') + '</ol></div></div>';
 }
@@ -18325,7 +18344,8 @@ function trTools(){
   x.innerHTML = '<button class="rtbtn rthelpb' + (TR_HELP ? ' on' : '') + '" data-trhelp="1" title="五種族群怎麼分、名次和檢查項目怎麼算">ⓘ 說明</button>';
   x.style.display = '';
 }
-function trHelpHTML(){
+function trHelpHTML(){ return withSched(trHelpHTML0(), ['px']); }
+function trHelpHTML0(){
   // 2026-12-11 使用者：說明排版要好讀 → 條列、一項一行，轉弱的差別放小字
   function dl(L){ return '<dl class="trhd">' + L.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + (x[2] ? '<span class="trhsub">' + x[2] + '</span>' : '') + '</dd></div>'; }).join('') + '</dl>'; }
   function ol(L){ return '<ol class="trhl">' + L.map(function(x, k){ return '<li><span class="trhn">' + (k + 1) + '</span><span>' + x + '</span></li>'; }).join('') + '</ol>'; }
@@ -18889,6 +18909,7 @@ function refresh(){
   else renderRank();
   document.body.classList.toggle('rotpg', view === 'rot' || view === 'rotf' || isR2()); document.body.classList.toggle('stkhd', view === 'rot' || view === 'rotf' || isR2() || view === 'fav'); var rdt = document.getElementById('rtdtools'); if (rdt) rdt.style.display = (view === 'rot' || view === 'rotf' || isR2()) ? '' : 'none';   // 2026-11-30 使用者：產業觀測這一頁的底色用淡藍色
   renderOrphans();
+  stampUpd();
 }
 // 選股系統分頁＝美股版今日訊號（2026-11-04 使用者選 A：版面照今日訊號，用選股系統的美股資料自己畫，取代原本嵌進來的同事網頁）。
 // 資料：/stock-system/data/index.json（股名 n、產業 i、美股交易日 trading_dates.us、標普 20 日 mr.us）＋ months/YYYY-MM.json（每天的入選紀錄）。
