@@ -1874,9 +1874,9 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .trrkw{overflow-x:auto}
 table.trrk{border-collapse:collapse;width:100%;font-size:14.5px;white-space:nowrap}
 .trrk.wvtb th.l:first-child,.trrk.wvtb td.l:first-child{text-align:left}
-.wva{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
+.wva{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed;min-width:900px}
 .wva th{background:#EEF2F5;color:#2F3E4A;font-weight:700;font-size:13.5px;padding:7px 8px;text-align:center}
-.wva td{padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:middle;cursor:pointer}.wva td:first-child{color:#7A8A96;font-size:13px;text-align:center;width:64px;cursor:default}
+.wva td{padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:middle;cursor:pointer}.wva td:first-child{color:#7A8A96;font-size:13px;text-align:center;cursor:default}
 .wva td.wvsum,.wva th.wvsum{background:#F6F1E7}.wva td.sel{box-shadow:inset 0 0 0 2px #C9A048}
 .wvc{display:flex;flex-direction:column;gap:1px;min-width:0}.wvn1{font-weight:600;white-space:normal;line-height:1.25}.wvp{font-size:13px}
 .wva td{text-align:center}.wvc{align-items:center}.trrk.wvtb td:nth-child(2){text-align:center}
@@ -1884,7 +1884,16 @@ table.trrk{border-collapse:collapse;width:100%;font-size:14.5px;white-space:nowr
 .wvbw{overflow-x:auto;margin:14px 0}.wvbump{display:block;min-width:900px;width:100%;height:auto}
 .wvmore{text-align:center;margin-top:8px}.wvmore button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 16px;cursor:pointer}
 tr.wvm.on td{background:#FBF4E3}tr.wvm[data-wvsel],tr.wvm[data-rtsid]{cursor:pointer}
-.rottb th .r2sw.wvff{margin:6px 0 0 8px}
+.rottb th .wvfk{display:inline-flex;gap:14px;margin:6px 0 0 10px;vertical-align:middle}.rottb th .wvckd{color:#fff;margin:0}.rottb th .wvckd input{accent-color:#C9A048}
+.wva th{color:#1B2A36!important;font-size:14px!important}.wva td:first-child{color:#3E4C57!important;font-size:13.5px!important}.wvn1{color:#142235;font-weight:700!important;font-size:14.5px}.wvp{font-size:14px!important;font-weight:700}.wvbase td{color:#142235;font-size:14px}
+.wvtb td{font-weight:600;color:#1F2D3A}.wvl{color:#3E4C57!important;font-weight:600!important}.wvs td{color:#2B3945!important;font-size:14px!important}.wvcn{color:#142235;font-weight:600}
+.wvck{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:#1F2D3A;cursor:pointer;margin-left:6px}.wvck input{width:16px;height:16px;cursor:pointer}
+.wvtb th small{display:block;font-weight:400;font-size:11.5px;color:#4B5B66}
+.wvtb td.wvpc{line-height:1.25}.wvtb td.wvpc b{display:block;font-size:14.5px;font-weight:700}.wvtb td.wvpc small{display:block;font-size:12.5px;font-weight:600}
+.wvtb .wvs td.wvcs{text-align:left;display:table-cell}.wvcg{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:3px 7px;margin:0 22px 2px 0}.wvcg em{font-style:normal;color:#4B5B66;font-size:12.5px;margin-left:4px}.wvcg b{font-size:13.5px}
+.wvtb td:nth-child(2){text-align:center}
+.wvkw{display:inline-block;background:#EEF2F5;border-radius:999px;padding:1px 9px;margin:1px 5px 1px 0;font-size:13px;font-weight:600;color:#1F2D3A}.wvkw i{font-style:normal;color:#8A6D1F;margin-left:4px}
+.wvk{flex:none;font-size:12px;font-weight:700;background:#E4F0EC;color:#1D6B55;border-radius:6px;padding:0 6px}.wvk.ind{background:#F3E8D2;color:#8A6D1F}.wvkws{flex:none;color:#8A6D1F;font-size:12.5px}
 .wvhd{margin-bottom:10px}.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
 .wvrn{display:block;font-size:11.5px;color:#8A98A3}
@@ -17959,9 +17968,9 @@ function trRkHTML(g, rows, G){
 //  四個分頁：相對強弱（＝平均領先幅度，沿用）、四之四排行榜、資金流向（沿用）、價值利多
 //  畫面沿用產業觀測的函式（view＝'wave' 當作 'rot2'），切換時暫時借用 R2.m，離開波段專用時還回去（WV.keep），不動使用者原本的產業觀測模式
 // ════════════════════════════════════════════════════════════
-var WV = {ff: 'in', m: (function(){ try { var v = localStorage.getItem('glacier_wave_mode'); return v === 'rk' || v === 'fund' || v === 'val' ? v : 'px'; } catch (e) { return 'px'; } })(), keep: null, dir: 'top', vf: 'all', open: {}};
+var WV = {v44: false, vn: false, o44: true, ff: 'in', m: (function(){ try { var v = localStorage.getItem('glacier_wave_mode'); return v === 'rk' || v === 'fund' || v === 'val' ? v : 'px'; } catch (e) { return 'px'; } })(), keep: null, dir: 'top', vf: 'all', open: {}};
 var WV_R2 = {px: 'ex', rk: 'rk', fund: 'fund', val: 'val'};
-var WV_TAB = [['px', '相對強弱'], ['rk', '四之四排行榜'], ['fund', '資金流向'], ['val', '價值利多']];
+var WV_TAB = [['px', '相對強弱'], ['rk', '強勢產業排行榜'], ['fund', '資金流向'], ['val', '價值利多']];
 var WV_P = [1, 5, 10, 20];
 var WV_HELP = false;
 function waveTitle(){
@@ -17979,16 +17988,17 @@ function waveTools(){
 }
 function waveHelp(){
   var L = WV.m === 'rk' ? [
-    '只列<b>當日、5日、10日、20日都贏大盤</b>的子產業（跟相對強弱的 4/4 一樣）。',
+    '<b>只抓 4/4</b>：當日、5日、10日、20日四段都贏大盤的子產業（跟相對強弱的 4/4 一樣）。上面勾著「只顯示 4/4」；取消勾選，就列出全部子產業一起排名次。',
     '四段各依漲跌排一次名次，<b>四個名次平均＝總名次</b>；平手先比 20 日。名稱右邊的數字＝20 → 10 → 5 → 當日的名次，比上一段前進紅底、退步藍底。',
     '上面是名次表（每段前 10 名）和名次走勢圖，下面是完整清單；清單每個子產業多一行，列各段漲最多（或最少）的企業。',
     '「最強」漲最多排第 1，「最弱」漲最少排第 1。點子產業，最下面看它的成分股排名，跟產業平均比。'
   ] : [
-    '每個子產業看成分股：<b>營收年增為正，而且近 3 個月平均年增比前 3 個月高</b>；格子裡是符合的公司數 ／ 有資料的公司數。',
-    '<b>毛利率或營業利益率，比去年同期提高</b>（用最新一季，跟去年同一季比）。',
-    '利多消息：近 20 個交易日成分股的新聞與重大訊息，標題含訂單、得標、簽約、擴產、上修、補助、政策等字，列出來由你判斷。點子產業展開。'
+    '<b>利多消息</b>：近 20 個交易日，最新資訊裡的<b>個股新聞、重大訊息</b>（這個子產業的成分股），加上標題提到<b>子產業名稱</b>的<b>產業新聞</b>，標題含訂單、得標、簽約、擴產、量產、上修、創高、認證、合作、補助、政策等利多關鍵字才算。',
+    '標題只要有下修、衰退、虧損、減產、砍單這類利空字，整則不算；同一則新聞只算一次。',
+    '依利多消息則數由多到少排；點子產業展開看新聞標題、來源、命中的關鍵字，點標題開原文。最新資訊只保留約 40 天的新聞。',
+    '右邊兩欄是參考：營收年增為正、而且近 3 個月比前 3 個月加速的公司數；毛利率或營業利益率比去年同期高的公司數（格子＝符合的公司數 ／ 有資料的公司數）。'
   ];
-  return '<div class="rthelpcards trhelp"' + (WV_HELP ? '' : ' hidden') + '><div class="rthk"><div class="rthh"><b>' + (WV.m === 'rk' ? '四之四排行榜' : '價值利多') + '怎麼看</b></div><ol class="trhl">' +
+  return '<div class="rthelpcards trhelp"' + (WV_HELP ? '' : ' hidden') + '><div class="rthk"><div class="rthh"><b>' + (WV.m === 'rk' ? '強勢產業排行榜' : '價值利多') + '怎麼看</b></div><ol class="trhl">' +
     L.map(function(x, k){ return '<li><span class="trhn">' + (k + 1) + '</span><span>' + x + '</span></li>'; }).join('') + '</ol></div></div>';
 }
 function renderWave(){
@@ -18007,13 +18017,11 @@ var WV_RAW = false;
 function waveFundSet(){ var i = BUNDLE.dates.indexOf(curDate), T = i < 0 ? {s: {}} : trDay(i); return T.s; }
 function waveFundKeep(r){
   var t = waveFundSet()[r.name];
-  if (!t || t.pat !== 'OOOO') return false;
+  if (WV.o44 && (!t || t.pat !== 'OOOO')) return false;
   return WV.ff !== 'in' || (r.st > 0 && r.v.n5 > 0 && r.v.n20 > 0);
 }
 function waveFundBar(){
-  WV_RAW = true; var all = rfRows(); WV_RAW = false;
-  var T = waveFundSet(), a44 = all.filter(function(r){ return T[r.name] && T[r.name].pat === 'OOOO'; }), nin = a44.filter(function(r){ return r.st > 0 && r.v.n5 > 0 && r.v.n20 > 0; }).length;
-  return '<span class="r2sw wvff"><button data-wvff="in"' + (WV.ff === 'in' ? ' class="on"' : '') + '>四之四有流入 ' + nin + '</button><button data-wvff="all"' + (WV.ff === 'in' ? '' : ' class="on"') + '>四之四全部 ' + a44.length + '</button></span>';
+  return '<span class="wvfk"><label class="wvck wvckd"><input type="checkbox" data-wv44="1"' + (WV.o44 ? ' checked' : '') + '>只顯示 4/4</label><label class="wvck wvckd"><input type="checkbox" data-wvin="1"' + (WV.ff === 'in' ? ' checked' : '') + '>只看有流入</label></span>';
 }
 function waveBest(z, i, n, top){
   var b = null;
@@ -18026,6 +18034,7 @@ function waveBest(z, i, n, top){
 }
 function waveCo(b){ return b ? '<span class="wvco"><span class="wvcn" data-rtsid="' + esc(b.id) + '">' + esc(b.name) + '</span><b class="' + cls(b.v) + '">' + num(b.v, 2) + '%</b></span>' : '—'; }
 // 四之四排行榜（2026-12-14 使用者：參考對內版強勢排行榜）：名次表＋名次走勢圖＋清單，固定前 10 名；點一個子產業，下面看它的成分股排名
+var WV_C0 = 16, WV_CW = 16.8;   // 名次表欄寬（％）：第一欄 16、其餘五欄各 16.8；走勢圖的欄位中心用同一組數字對齊
 var WV_SEL = null, WV_SS = 'all4', WV_GALL = false, WV_SALL = false, WV_TOP = 10;
 function wvPc(v){ return v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%'; }
 function wvAt(o){ return o.sid ? ' data-rtsid="' + esc(o.sid) + '"' : ' data-wvsel="' + esc(o.key) + '"'; }
@@ -18036,7 +18045,7 @@ function wvTable(L, n, sel, base, up){
     var v = k ? '<span class="wvp ' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</span>' : trRs(o);
     return '<td class="' + (k ? '' : 'wvsum') + (o.key === sel ? ' sel' : '') + '"' + wvAt(o) + ' title="' + esc(o.name) + '"><span class="wvc"><span class="wvn1">' + esc(o.name) + '</span>' + v + '</span></td>';
   };
-  var h = '<div class="trrkw"><table class="wva"><thead><tr><th>名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</th>'; }).join('') + '<th class="wvsum" title="名稱右邊＝' + KS.map(function(k){ return TR_LB[k]; }).join(' → ') + '的名次；比上一段前進紅底、退步藍底">總名次</th></tr></thead><tbody>';
+  var h = '<div class="trrkw"><table class="wva"><colgroup><col style="width:' + WV_C0 + '%">' + '<col style="width:' + WV_CW + '%">'.repeat(5) + '</colgroup><thead><tr><th>名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</th>'; }).join('') + '<th class="wvsum" title="名稱右邊＝' + KS.map(function(k){ return TR_LB[k]; }).join(' → ') + '的名次；比上一段前進紅底、退步藍底">總名次</th></tr></thead><tbody>';
   for (var i = 0; i < n; i++) h += '<tr><td>第 ' + (i + 1) + ' 名</td>' + KS.map(function(k){ return S[k][i] ? cell(S[k][i], k) : '<td></td>'; }).join('') + (L[i] ? cell(L[i], 0) : '<td class="wvsum"></td>') + '</tr>';
   if (base) h += '<tr class="wvbase"><td>' + base.lab + '</td>' + KS.map(function(k){ return '<td><span class="' + cls(base.v[k]) + '">' + wvPc(base.v[k]) + '</span></td>'; }).join('') + '<td class="wvsum"></td></tr>';
   return h + '</tbody></table></div>';
@@ -18045,30 +18054,40 @@ function wvBump(L, n, sel, up){
   var A = L.slice(0, n).map(function(o){ return {o: o, r: {}}; }), N = A.length, KS = TR_KS;
   if (N < 2) return '';
   KS.forEach(function(k){ A.slice().sort(function(a, b){ return up ? b.o.v[k] - a.o.v[k] : a.o.v[k] - b.o.v[k]; }).forEach(function(x, i){ x.r[k] = i + 1; }); });
-  var tw = function(s){ s = String(s); var w = 0; for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? 14.5 : 8; return w; }, lw = 0, rw = 0, kf = KS[0], kl = KS[KS.length - 1];
-  A.forEach(function(x){ var m = tw(x.o.name); lw = Math.max(lw, m + 6 + tw(wvPc(x.o.v[kf])) * .9); rw = Math.max(rw, m * 1.06 + 6 + tw(wvPc(x.o.v[kl])) * .9); });
-  var x0 = Math.max(190, Math.ceil(lw) + 26), RW = Math.max(230, Math.ceil(rw) + 26), W = Math.max(900, x0 + 520 + RW), x1 = W - RW;
-  var top = 36, gap = 34, H = top + gap * (N - 1) + 26, CC = ['', '#c39a3e', '#2f5f8a', '#3f8a74'];
-  var xs = KS.map(function(k, i){ return x0 + (x1 - x0) * i / (KS.length - 1); }), y = function(r){ return top + (r - 1) * gap; };
+  var kf = KS[0], kl = KS[KS.length - 1], W = 1000, top = 36, gap = 42, H = top + gap * (N - 1) + 30, CC = ['', '#c39a3e', '#2f5f8a', '#3f8a74'];
+  var xs = KS.map(function(k, i){ return W * (WV_C0 + (i + .5) * WV_CW) / 100; }), y = function(r){ return top + (r - 1) * gap; };   // 欄位中心跟名次表的欄位對齊（名次表第一欄 WV_C0％，其餘每欄 WV_CW％）
   var s = '<div class="trrkw wvbw"><svg class="wvbump" viewBox="0 0 ' + W + ' ' + H + '">';
-  KS.forEach(function(k, i){ s += '<text x="' + xs[i] + '" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#0c2443">' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</text><line x1="' + xs[i] + '" y1="' + (top - 10) + '" x2="' + xs[i] + '" y2="' + (H - 12) + '" stroke="rgba(4,41,62,.08)"/>'; });
+  KS.forEach(function(k, i){ s += '<text x="' + xs[i] + '" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#0c2443">' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</text><line x1="' + xs[i] + '" y1="' + (top - 10) + '" x2="' + xs[i] + '" y2="' + (H - 14) + '" stroke="rgba(4,41,62,.08)"/>'; });
   A.slice().reverse().forEach(function(x){
-    var o = x.o, hi = o.cr <= 3, c = hi ? CC[o.cr] : '#c9c2b6', w = hi ? 3 : 1.5, tc = hi ? '#16263f' : 'rgba(22,38,63,.55)';
+    var o = x.o, hi = o.cr <= 3, c = hi ? CC[o.cr] : '#aaa294', w = hi ? 3 : 1.8, tc = hi ? '#16263f' : 'rgba(22,38,63,.82)', fw = hi ? 700 : 500;
+    var lab = function(px, anc, k, yy){ return '<text x="' + px + '" y="' + (yy - 1) + '" text-anchor="' + anc + '" font-size="14" font-weight="' + fw + '" fill="' + tc + '">' + esc(o.name) + '</text><text x="' + px + '" y="' + (yy + 14) + '" text-anchor="' + anc + '" font-size="12.5" fill="rgba(22,38,63,.8)">' + wvPc(o.v[k]) + '</text>'; };
     s += '<g' + wvAt(o) + ' style="cursor:pointer"><title>' + esc(o.name) + '&#10;' + KS.map(function(k){ return TR_LB[k] + ' ' + wvPc(o.v[k]); }).join('&#10;') + '&#10;總名次第 ' + o.cr + ' 名</title>' +
       '<polyline points="' + KS.map(function(k, i){ return xs[i] + ',' + y(x.r[k]); }).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="' + (o.key === sel ? w + 2 : w) + '" stroke-linejoin="round"/>' +
-      KS.map(function(k, i){ return '<circle cx="' + xs[i] + '" cy="' + y(x.r[k]) + '" r="11" fill="#fff" stroke="' + c + '" stroke-width="2"/><text x="' + xs[i] + '" y="' + (y(x.r[k]) + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (hi ? c : '#8a8478') + '">' + o.r[k] + '</text>'; }).join('') +
-      '<text x="' + (xs[0] - 18) + '" y="' + (y(x.r[kf]) + 5) + '" text-anchor="end" font-size="14" fill="' + tc + '">' + esc(o.name) + ' <tspan fill="rgba(22,38,63,.55)" font-size="12.5">' + wvPc(o.v[kf]) + '</tspan></text>' +
-      '<text x="' + (xs[KS.length - 1] + 18) + '" y="' + (y(x.r[kl]) + 5) + '" font-size="14" font-weight="' + (hi ? 700 : 400) + '" fill="' + tc + '">' + esc(o.name) + ' <tspan font-weight="400" fill="rgba(22,38,63,.55)" font-size="12.5">' + wvPc(o.v[kl]) + '</tspan></text></g>';
+      KS.map(function(k, i){ return '<circle cx="' + xs[i] + '" cy="' + y(x.r[k]) + '" r="11" fill="#fff" stroke="' + c + '" stroke-width="2"/><text x="' + xs[i] + '" y="' + (y(x.r[k]) + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (hi ? c : '#4f4a40') + '">' + x.r[k] + '</text>'; }).join('') +
+      lab(xs[0] - 20, 'end', kf, y(x.r[kf])) + lab(xs[KS.length - 1] + 20, 'start', kl, y(x.r[kl])) + '</g>';
   });
   return s + '</svg></div>';
 }
+function wvLabel(k){ return k === 1 ? '當日' : k + '日'; }
+function wvCoGroups(z, i, up){
+  var G = [], ix = {};
+  TR_KS.forEach(function(k){
+    var b = waveBest(z, i, k, up);
+    if (!b) return;
+    if (!(b.id in ix)){ ix[b.id] = G.length; G.push({b: b, ks: []}); }
+    G[ix[b.id]].ks.push([k, b.v]);
+  });
+  return G.map(function(g){
+    return '<span class="wvcg"><span class="wvcn" data-rtsid="' + esc(g.b.id) + '">' + esc(g.b.name) + '</span>' + g.ks.map(function(a){ return '<em>' + wvLabel(a[0]) + '</em><b class="' + cls(a[1]) + '">' + num(a[1], 1) + '%</b>'; }).join('') + '</span>';
+  }).join('');
+}
 function wvList(L, isG, full, sel, up, I){
-  var ref = isG ? '大盤' : '產業', LL = full ? L : L.slice(0, WV_TOP), KS = TR_KS;
-  var h = '<div class="trrkw"><table class="trrk wvtb"><thead><tr><th class="l">' + (isG ? '子產業' : '股票') + '</th><th>總名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '</th><th>贏' + ref + '</th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
+  var ref = isG ? '大盤' : '產業', LL = full ? L : L.slice(0, WV_TOP), KS = TR_KS, nc = KS.length + 2 + (isG ? 1 : 0);
+  var h = '<div class="trrkw"><table class="trrk wvtb"><thead><tr><th class="l">' + (isG ? '子產業' : '股票') + '</th><th>總名次</th>' + KS.map(function(k){ return '<th>' + (k === 1 ? '當日' : '近 ' + k + ' 日') + '<small>漲幅／贏' + ref + '</small></th>'; }).join('') + (isG ? '<th>檔數</th>' : '') + '</tr></thead><tbody>';
   LL.forEach(function(o){
-    h += '<tr class="wvm' + (isG && o.key === sel ? ' on' : '') + '"' + wvAt(o) + '><td class="l">' + (isG ? esc(o.name) : esc(o.name) + '<span class="trid">' + esc(o.sid) + '</span>') + '</td><td>' + trBd(o.cr) + '</td>' +
-      KS.map(function(k){ var d = o.v[k] - o.ref[k]; return '<td class="' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</td><td class="' + cls(d) + '">' + (d > 0 ? '+' : '') + d.toFixed(1) + '</td>'; }).join('') + (isG ? '<td>' + o.n + '</td>' : '') + '</tr>';
-    if (isG) h += '<tr class="wvs"><td class="l wvl">' + (up ? '最強企業' : '最弱企業') + '</td><td></td>' + KS.map(function(k){ return '<td colspan="2">' + waveCo(waveBest(o.z, I, k, up)) + '</td>'; }).join('') + '<td></td></tr>';
+    h += '<tr class="wvm' + (isG && o.key === sel ? ' on' : '') + '"' + wvAt(o) + '><td class="l">' + (isG ? esc(o.name) + (o.pat && o.pat !== 'OOOO' ? ' ' + trPat(o.pat) : '') : esc(o.name) + '<span class="trid">' + esc(o.sid) + '</span>') + '</td><td>' + trBd(o.cr) + '</td>' +
+      KS.map(function(k){ var d = o.v[k] - o.ref[k]; return '<td class="wvpc"><b class="' + cls(o.v[k]) + '">' + wvPc(o.v[k]) + '</b><small class="' + cls(d) + '">' + (d > 0 ? '贏 +' : d < 0 ? '輸 ' : '') + d.toFixed(1) + '</small></td>'; }).join('') + (isG ? '<td>' + o.n + '</td>' : '') + '</tr>';
+    if (isG) h += '<tr class="wvs"><td class="l wvl">' + (up ? '最強企業' : '最弱企業') + '</td><td class="wvcs" colspan="' + (nc - 1) + '">' + wvCoGroups(o.z, I, up) + '</td></tr>';
   });
   h += '</tbody></table></div>';
   if (L.length > WV_TOP) h += '<div class="wvmore"><button data-wvall="' + (isG ? 'g' : 's') + '">' + (full ? '收起' : '列出全部 ' + L.length + (isG ? ' 組' : ' 檔')) + '</button></div>';
@@ -18079,14 +18098,15 @@ function renderWaveRk(){
   waveTools();
   if (i < 0){ host.innerHTML = waveHead() + '<div class="empty">沒有這一天的資料。</div>'; return; }
   var T = trDay(i), rows = [];
-  Object.keys(T.s).forEach(function(nm){ var t = T.s[nm]; if (t.pat === 'OOOO') rows.push({key: nm, name: nm, v: t.v, ref: T.M, r: {}, n: t.z.total, z: t.z}); });
+  Object.keys(T.s).forEach(function(nm){ var t = T.s[nm]; if ((t.pat === 'OOOO' || !WV.o44) && WV_P.every(function(k){ return t.v[k] != null; })) rows.push({key: nm, name: nm, v: t.v, ref: T.M, r: {}, n: t.z.total, z: t.z, pat: t.pat}); });
   TR_KR = WV_P.slice(); TR_KS = WV_P.slice().reverse();
   var L = trRk(rows, up);
   if (!WV_SEL || !L.some(function(o){ return o.key === WV_SEL; })) WV_SEL = L.length ? L[0].key : null;
   var n = Math.min(WV_TOP, L.length);
-  var h = waveHead() + waveHelp() + '<div class="trrksec wvrk"><div class="trrkh"><b>四之四產業的' + (up ? '最強' : '最弱') + '排行</b><span>共 ' + L.length + ' 個；當日、5日、10日、20日都贏大盤，四段名次平均＝總名次</span>' +
+  var h = waveHead() + waveHelp() + '<div class="trrksec wvrk"><div class="trrkh"><b>強勢產業排行榜</b><span>共 ' + L.length + ' 個；' + (WV.o44 ? '只列當日、5日、10日、20日都贏大盤（4/4）的子產業' : '全部子產業，名稱旁標出四段贏（O）輸（X）大盤') + '；四段名次平均＝總名次</span>' +
+    '<label class="wvck"><input type="checkbox" data-wv44="1"' + (WV.o44 ? ' checked' : '') + '>只顯示 4/4</label>' +
     '<span class="trseg"><button data-wvdir="top"' + (up ? ' class="on"' : '') + '>最強</button><button data-wvdir="bot"' + (up ? '' : ' class="on"') + '>最弱</button></span></div>';
-  if (!L.length) return void (host.innerHTML = h + '<div class="trn0">今天沒有四段都贏大盤的子產業。</div></div>');
+  if (!L.length) return void (host.innerHTML = h + '<div class="trn0">沒有符合的子產業。</div></div>');
   var base = {lab: '加權指數', v: {}}; WV_P.forEach(function(k){ base.v[k] = T.M[k]; });
   h += wvTable(L, n, WV_SEL, base, up) + wvBump(L, n, WV_SEL, up) + wvList(L, true, WV_GALL, WV_SEL, up, i) + '</div>';
   if (WV_SEL){
@@ -18127,12 +18147,53 @@ function waveProfOk(id, qi){
   if (r[0] == null && r[1] == null) return null;
   return r[0] === true || r[1] === true;
 }
-var WV_KW = ['訂單', '接單', '得標', '標案', '簽約', '合約', '供貨', '量產', '擴產', '新廠', '上修', '調高', '補助', '減稅', '法案', '政策'];
+// 價值利多（2026-12-14 使用者：從最新資訊延伸——個股新聞、重大訊息、產業新聞抓利多關鍵字，要抓多一點）
+// 利多詞：標題含任一個就算（沒有下面的利空詞才算）；利空詞：標題只要有就整則不算
+var WV_STRONG = ['訂單', '接單', '獲單', '拿下', '搶下', '得標', '標案', '簽約', '長約', '大單', '追單', '急單', '量產', '擴產', '增產', '新廠', '上修', '調高', '優於預期', '超預期', '創高', '創新高', '轉盈',
+  '認證', '打入', '切入', '導入', '策略聯盟', '入股', '併購', '加碼', '補助', '減稅', '免稅', '優惠', '關稅豁免', '國家隊', '供不應求', '缺貨', '漲價', '調漲', '滿載', '放量'];   // 重大訊息也認的明確利多詞
+var WV_WEAK = ['供貨', '合約', '產能', '出貨', '大增', '獲利', '營收創', '合作', '投資', '政策', '法案', '標竿', '首款', '推出', '發表', '看好'];   // 只用在最新資訊的新聞（重大訊息多半是行政公告，不認這些）
+var WV_ADM = ['董事會', '股東會', '財務報告', '處分', '除權', '除息', '股利', '質押', '澄清', '異動', '庫藏股', '更名', '持股', '召開', '代理'];   // 行政公告用字：出現就不算
+var WV_NEG = ['下修', '調降', '衰退', '虧損', '裁員', '減產', '砍單', '下滑', '停產', '延後', '延遲', '年減', '月減', '減少', '罰款', '調查', '跌停', '退出', '終止', '取消', '示警'];
+var WV_GEN = ['其他', '零組件', '待細分', '設備', '服務', '製造', '材料', '系統', '產業', '相關', '應用', '整合', '管理', '模組', '技術', '電子', '工業', '科技', '企業', '公司'];
+function wvKw(title, mops){
+  var t = String(title || '');
+  if (WV_NEG.some(function(k){ return t.indexOf(k) >= 0; }) || WV_ADM.some(function(k){ return t.indexOf(k) >= 0; })) return null;
+  var h = WV_STRONG.concat(mops ? [] : WV_WEAK).filter(function(k){ return t.indexOf(k) >= 0; });
+  return h.length ? h : null;
+}
+function wvTokens(name){
+  var out = [];
+  String(name || '').split(/[｜、（）()\s\/\-與及和]+/).forEach(function(t){
+    if (t.length < 2 || WV_GEN.indexOf(t) >= 0 || (/^[\x00-\x7f]+$/.test(t) && t.length < 3)) return;
+    if (out.indexOf(t) < 0) out.push(t);
+  });
+  return out;
+}
+// 這個子產業近 20 個交易日的利多消息：個股新聞（最新資訊）、重大訊息、產業新聞（標題或最新資訊關鍵字提到子產業名稱的字）
 function waveNews(z){
-  return trNews(z, 20).filter(function(n){ return WV_KW.some(function(k){ return n.title.indexOf(k) >= 0; }); });
+  var out = [], seen = {}, ids = {};
+  z.stocks.forEach(function(x){ ids[x.id] = 1; });
+  var add = function(n, kind){
+    var kw = wvKw(n.title, kind === '重大訊息');
+    if (!kw) return;
+    var k = String(n.title).replace(/\s/g, '').slice(0, 18);
+    if (seen[k]) return;
+    seen[k] = 1;
+    out.push({d: n.d, src: n.src, title: n.title, url: n.url || '', kind: kind, kw: kw});
+  };
+  trNews(z, 20).forEach(function(n){ add(n, n.mops ? '重大訊息' : '個股'); });
+  var ds = BUNDLE.dates, ci = ds.indexOf(curDate), lo = ci - 19 >= 0 ? ds[ci - 19] : ds[0], tk = wvTokens(z.name);
+  if (tk.length) (BUNDLE.infonews || []).forEach(function(r){
+    if (!r[0] || r[0] < lo || r[0] > curDate) return;
+    if ((r[9] || []).some(function(id){ return ids[id]; })) return;
+    var hay = String(r[3]) + ' ' + (r[4] || []).join(' ');
+    if (tk.some(function(t){ return hay.indexOf(t) >= 0; })) add({d: r[0], src: r[2] || '', title: r[3], url: r[5] || ''}, '產業');
+  });
+  out.sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  return out;
 }
 function waveVal(){
-  var i = BUNDLE.dates.indexOf(curDate), key = 'V|' + curDate;
+  var i = BUNDLE.dates.indexOf(curDate), key = 'V2|' + curDate;
   if (key in _trC) return _trC[key];
   var T = trDay(i), out = [];
   (D.sectors || []).forEach(function(z){
@@ -18143,32 +18204,36 @@ function waveVal(){
       if (a != null){ rn++; if (a) rv++; }
       if (b != null){ pn++; if (b) pf++; }
     });
-    var rp = rn ? rv / rn : null, pp = pn ? pf / pn : null, nw = waveNews(z);
-    out.push({name: z.name, z: z, v20: T.s[z.name].v[20], pat: T.s[z.name].pat, rv: rv, rn: rn, pf: pf, pn: pn, rp: rp, pp: pp, nw: nw, ok: false});
+    var nw = waveNews(z), kc = {};
+    nw.forEach(function(n){ n.kw.forEach(function(k){ kc[k] = (kc[k] || 0) + 1; }); });
+    var kws = Object.keys(kc).sort(function(a, b){ return kc[b] - kc[a]; });
+    out.push({name: z.name, z: z, v20: T.s[z.name].v[20], pat: T.s[z.name].pat, rv: rv, rn: rn, pf: pf, pn: pn, nw: nw, kws: kws, kc: kc,
+      n1: nw.filter(function(n){ return n.kind !== '產業'; }).length, n2: nw.filter(function(n){ return n.kind === '產業'; }).length});
   });
-  out.sort(function(a, b){ return (b.v20 == null ? -999 : b.v20) - (a.v20 == null ? -999 : a.v20); });
+  out.sort(function(a, b){ var d = b.nw.length - a.nw.length; return d || (b.v20 == null ? -999 : b.v20) - (a.v20 == null ? -999 : a.v20); });
   return (_trC[key] = out);
 }
-function waveFrac(n, d, p){ return d ? '<span>' + n + ' / ' + d + '</span>' : '<span class="trck na">—</span>'; }
+function waveFrac(n, d){ return d ? '<span>' + n + ' / ' + d + '</span>' : '<span class="trck na">—</span>'; }
 function renderWaveVal(){
   var host = document.getElementById('view'), i = BUNDLE.dates.indexOf(curDate);
   waveTools();
   if (i < 0){ host.innerHTML = waveHead() + '<div class="empty">沒有這一天的資料。</div>'; return; }
-  var all = waveVal(), n44 = all.filter(function(r){ return r.pat === 'OOOO'; }).length;
-  var rows = all.filter(function(r){ return WV.vf === '44' ? r.pat === 'OOOO' : true; });
-  var chips = [['all', '全部', all.length], ['44', '四之四', n44]];
-  var h = waveHead() + waveHelp() + '<div class="trrksec wvrk"><div class="trrkh"><b>價值利多</b><span>營收加速、毛利率或營業利益率提高的公司數，加上近 20 日的利多消息</span><span class="trseg">' +
-    chips.map(function(c){ return '<button data-wvf="' + c[0] + '"' + (WV.vf === c[0] ? ' class="on"' : '') + '>' + c[1] + ' ' + c[2] + '</button>'; }).join('') + '</span></div>';
+  var all = waveVal(), rows = all.filter(function(r){ return (!WV.v44 || r.pat === 'OOOO') && (!WV.vn || r.nw.length); });
+  var h = waveHead() + waveHelp() + '<div class="trrksec wvrk"><div class="trrkh"><b>價值利多</b><span>近 20 個交易日最新資訊裡的利多消息，依則數排序；共 ' + rows.length + ' 個子產業</span>' +
+    '<label class="wvck"><input type="checkbox" data-wvv44="1"' + (WV.v44 ? ' checked' : '') + '>只顯示 4/4</label><label class="wvck"><input type="checkbox" data-wvvn="1"' + (WV.vn ? ' checked' : '') + '>只看有利多消息</label></div>';
   if (!rows.length) return void (host.innerHTML = h + '<div class="trn0">沒有符合的子產業。</div></div>');
-  h += '<div class="trrkw"><table class="trrk wvtb"><thead><tr><th class="l">子產業</th><th>20日漲幅</th><th>營收年增為正且加速</th><th>毛利率或營益率提高</th><th>利多消息</th></tr></thead><tbody>';
+  h += '<div class="trrkw"><table class="trrk wvtb"><thead><tr><th class="l">子產業</th><th>20日漲幅</th><th>利多消息<small>個股／產業（則）</small></th><th class="l">命中的關鍵字</th><th>營收年增為正且加速<small>公司數</small></th><th>毛利率或營益率提高<small>公司數</small></th></tr></thead><tbody>';
   rows.forEach(function(r){
     var op = !!WV.open[r.name];
-    h += '<tr class="wvm" data-wvo="' + esc(r.name) + '"><td class="l">' + esc(r.name) + (r.pat === 'OOOO' ? ' ' + trPat('OOOO') : '') + '</td><td class="' + cls(r.v20) + '">' + (r.v20 == null ? '—' : num(r.v20, 2) + '%') + '</td>' +
-      '<td>' + waveFrac(r.rv, r.rn, r.rp) + '</td><td>' + waveFrac(r.pf, r.pn, r.pp) + '</td><td>' + (r.nw.length ? r.nw.length + ' 則' + (op ? ' ▴' : ' ▾') : '<span class="trck na">—</span>') + '</td></tr>';
+    h += '<tr class="wvm" data-wvo="' + esc(r.name) + '"><td class="l">' + esc(r.name) + (r.pat === 'OOOO' ? ' ' + trPat('OOOO') : '') + '</td><td class="' + cls(r.v20) + '"><b>' + (r.v20 == null ? '—' : num(r.v20, 2) + '%') + '</b></td>' +
+      '<td>' + (r.nw.length ? '<b>' + r.n1 + '</b> ／ <b>' + r.n2 + '</b>' + (op ? ' ▴' : ' ▾') : '<span class="trck na">—</span>') + '</td>' +
+      '<td class="l">' + (r.kws.length ? r.kws.slice(0, 6).map(function(k){ return '<span class="wvkw">' + esc(k) + '<i>' + r.kc[k] + '</i></span>'; }).join('') : '<span class="trck na">—</span>') + '</td>' +
+      '<td>' + waveFrac(r.rv, r.rn) + '</td><td>' + waveFrac(r.pf, r.pn) + '</td></tr>';
     if (op && r.nw.length){
-      h += '<tr class="wvs wvnw"><td class="l" colspan="5">' + r.nw.slice(0, 8).map(function(n){
-        return '<div class="wvni"><em>' + esc(n.d) + '</em><span>' + esc(n.src) + '</span>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a>' : esc(n.title)) + '</div>';
-      }).join('') + '</td></tr>';
+      h += '<tr class="wvs wvnw"><td class="l" colspan="6">' + r.nw.slice(0, 15).map(function(n){
+        return '<div class="wvni"><em>' + esc(n.d) + '</em><span class="wvk' + (n.kind === '產業' ? ' ind' : '') + '">' + n.kind + '</span><span>' + esc(n.src) + '</span>' +
+          '<span class="wvkws">' + n.kw.slice(0, 3).map(esc).join('、') + '</span>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a>' : esc(n.title)) + '</div>';
+      }).join('') + (r.nw.length > 15 ? '<div class="wvni"><span>另有 ' + (r.nw.length - 15) + ' 則</span></div>' : '') + '</td></tr>';
     }
   });
   host.innerHTML = h + '</tbody></table></div></div>';
@@ -18183,11 +18248,13 @@ document.addEventListener('click', function(e){
     e.stopPropagation(); return;
   }
   if ((b = t.closest('[data-wvdir]'))){ WV.dir = b.getAttribute('data-wvdir'); renderWaveRk(); return; }
+  if ((b = t.closest('[data-wv44]'))){ WV.o44 = !WV.o44; WV_SEL = null; if (WV.m === 'fund') renderRotF(); else renderWaveRk(); return; }
+  if ((b = t.closest('[data-wvin]'))){ WV.ff = WV.ff === 'in' ? 'all' : 'in'; renderRotF(); return; }
   if ((b = t.closest('[data-wvss]'))){ WV_SS = b.getAttribute('data-wvss'); renderWaveRk(); return; }
   if ((b = t.closest('[data-wvall]'))){ if (b.getAttribute('data-wvall') === 'g') WV_GALL = !WV_GALL; else WV_SALL = !WV_SALL; renderWaveRk(); return; }
   if (!t.closest('[data-rtsid]') && (b = t.closest('[data-wvsel]'))){ WV_SEL = b.getAttribute('data-wvsel'); renderWaveRk(); return; }
-  if ((b = t.closest('[data-wvff]'))){ WV.ff = b.getAttribute('data-wvff'); renderRotF(); return; }
-  if ((b = t.closest('[data-wvf]'))){ WV.vf = b.getAttribute('data-wvf'); renderWaveVal(); return; }
+  if ((b = t.closest('[data-wvv44]'))){ WV.v44 = !WV.v44; renderWaveVal(); return; }
+  if ((b = t.closest('[data-wvvn]'))){ WV.vn = !WV.vn; renderWaveVal(); return; }
   if ((b = t.closest('[data-wvo]'))){ var nm = b.getAttribute('data-wvo'); WV.open[nm] = !WV.open[nm]; renderWaveVal(); return; }
   if (t.closest('#rtdtools [data-wvhelp]')){
     WV_HELP = !WV_HELP;
