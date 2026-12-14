@@ -1905,11 +1905,16 @@ tr.wvm.on td{background:#FBF4E3}tr.wvm[data-wvsel],tr.wvm[data-rtsid]{cursor:poi
 .wvsrc{margin:6px 2px 0;font-size:12.5px;color:#6B6558}.wvsn{display:flex;flex-direction:column;gap:6px;padding:4px 2px;font-size:14px;color:#2B3A47}.wvsn b{color:#16263F}@media(max-width:820px){.wvsn{position:sticky;left:8px;width:calc(100vw - 90px);white-space:normal}}
 .wvrtb thead th{position:static!important;top:auto!important}
 .wvvt > thead th:nth-child(-n+3){text-align:left!important;vertical-align:bottom}
+.wvvt > tbody > tr.wvm{cursor:pointer}
 .wvvt > tbody > tr.wvm > td{vertical-align:top!important;padding-top:13px;padding-bottom:12px}
 .wvvt > tbody > tr.wvm > td:nth-child(2){text-align:left!important}
 .wvvt > tbody > tr.wvm > td:nth-child(-n+2),.wvcn{font-size:15px;line-height:1.5}
 .wvvt > tbody > tr.wvm > td:nth-child(3){padding-top:13px}
 .wvrtb.wvat{table-layout:fixed}.wvat th:nth-child(4),.wvat td:nth-child(4){padding-left:6px!important}
+.cftb th,.cftb td{text-align:left!important}.cftb td:first-child,.cftb th:first-child{white-space:nowrap;width:78px}
+.cftb .cfday td{background:#EEF2F5;font-weight:700;color:#16263F;padding:7px 10px}.cftb .cfday small{font-weight:500;color:#6B6558;margin-left:8px}
+.cfmk{margin-left:6px;font-size:12px;background:#EEF2F5;border-radius:4px;padding:1px 6px;color:#4B5B66}.cfwait{color:#8A8478;font-size:13px}.cfsel,.cfq{padding:5px 10px;border:1px solid #cfd6dc;border-radius:16px;font-size:13.5px;background:#fff;margin-left:8px}.cfq{min-width:170px}.ifsep{display:inline-block;width:10px}
+.pcf .pcftag{display:inline-block;background:#E4EEF3;color:#1F6F8B;border-radius:4px;padding:0 6px;font-size:12px;font-style:normal}
 .wvhd{margin-bottom:10px}.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
 .wvrn{display:block;font-size:11.5px;color:#8A98A3}
@@ -14897,7 +14902,7 @@ var INFO_DAYS = 5;
 var INFO_SCR = {};   // 各區框內捲到哪裡
 var INFO_LIM = 20, INFO_MORE = {}, _infoN = null, INFO_G = '', INFO_S = '';
 // 2026-11-10 使用者：最新資訊下面一排按鈕切換「政策專區／重大新聞」，一次看一個（記在這台瀏覽器）
-var INFO_TAB = (function(){ try { return localStorage.getItem('glacier_info_tab') === 'nw' ? 'nw' : 'pl'; } catch (e) { return 'pl'; } })();
+var INFO_TAB = (function(){ try { var v = localStorage.getItem('glacier_info_tab'); return v === 'nw' || v === 'cf' ? v : 'pl'; } catch (e) { return 'pl'; } })();
 var INFO_PS = '', INFO_PC = '';   // 政策專區（2026-11-05）看哪個來源、哪一類   // INFO_G＝重大新聞看哪一類（個股／總經政策），INFO_S＝哪個大產業
 // 重大新聞（2026-11-03 改成 Seeking Alpha、工商時報國際、科技新報三家 RSS，見 news_kw.py）：
 // 新聞列 [日期, 時間, 來源, 標題, [關鍵字], 連結, 類型, '', '', [公司代號], [13 大產業]]；重訊列第 8 欄是代號、沒有第 9、10 欄。
@@ -14980,6 +14985,42 @@ function renderW44(){
     fit(); setTimeout(fit, 500); setTimeout(fit, 2000);
     try { new ResizeObserver(fit).observe(doc.body); } catch (x) {}
   };
+}
+// 法說會行事曆（2026-12-14 使用者：很重要，放最新資訊；個股頁的個股新聞也有）。資料：公開資訊觀測站法人說明會一覽表，見 conf_slides.py
+var INFO_CF = {mk: '', fav: false, sup: '', when: 'up'};
+function infoCal(host){
+  var all = BUNDLE.confcal || [], c0 = Date.parse(curDate + 'T00:00:00Z'), DAY = 86400000;
+  var iso = function(d){ return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8); };
+  var wk = '日一二三四五六', rows = all.filter(function(r){
+    var ms = Date.parse(iso(r[2]) + 'T00:00:00Z');
+    return INFO_CF.when === 'up' ? ms >= c0 && ms <= c0 + 30 * DAY : ms < c0 && ms >= c0 - 7 * DAY;
+  });
+  var supOfId = function(id){ var s = typeof secOfStock === 'function' && secOfStock(id), u = s && supOf(s); return u && u !== '其他' ? u : ''; };
+  var sc = {};
+  rows.forEach(function(r){ var u = supOfId(r[0]); if (u) sc[u] = (sc[u] || 0) + 1; });
+  if (INFO_CF.sup && !sc[INFO_CF.sup]) INFO_CF.sup = '';
+  var list = rows.filter(function(r){ return (!INFO_CF.mk || r[6] === INFO_CF.mk) && (!INFO_CF.fav || favHas(r[0])) && (!INFO_CF.sup || supOfId(r[0]) === INFO_CF.sup); });
+  list.sort(function(a, b){ return INFO_CF.when === 'up' ? (a[2] + a[3] < b[2] + b[3] ? -1 : 1) : (a[2] + a[3] < b[2] + b[3] ? 1 : -1); });
+  var chip = function(on, k, v, t){ return '<button class="chip' + (on ? ' on' : '') + '" data-icf="' + k + '" data-v="' + esc(v) + '">' + esc(t) + '</button>'; };
+  var h = '<div class="ifbox" data-ik="法說會行事曆"><div class="ifhd"><b>法說會行事曆<em>' + list.length + '</em> 場</b><span class="ifhrng">' + (INFO_CF.when === 'up' ? '未來 30 天' : '近 7 天已召開') + '　資料來源：公開資訊觀測站，每天更新</span></div>' +
+    '<div class="mgopt">' + chip(INFO_CF.when === 'up', 'when', 'up', '即將召開') + chip(INFO_CF.when !== 'up', 'when', 'past', '近 7 天已開') + '<span class="ifsep"></span>' +
+    chip(!INFO_CF.mk, 'mk', '', '全部上市櫃') + chip(INFO_CF.mk === 'sii', 'mk', 'sii', '上市') + chip(INFO_CF.mk === 'otc', 'mk', 'otc', '上櫃') +
+    '<button class="chip' + (INFO_CF.fav ? ' on' : '') + '" data-icf="fav" data-v="' + (INFO_CF.fav ? '' : '1') + '">只看自選</button>' +
+    '<select class="cfsel" data-icfs="1"><option value="">產業：全部</option>' + Object.keys(sc).sort().map(function(u){ return '<option value="' + esc(u) + '"' + (INFO_CF.sup === u ? ' selected' : '') + '>' + esc(u) + '（' + sc[u] + '）</option>'; }).join('') + '</select>' +
+    '<input class="cfq" type="search" placeholder="搜尋股票或公司" data-icfq="1"></div>';
+  if (!list.length){ return h + '<div class="ifno">這段期間沒有符合的法說會</div></div>'; }
+  var day = '';
+  h += '<table class="iftb cftb"><thead><tr><th>時間</th><th class="l">公司</th><th class="l">產業</th><th class="l">地點／形式</th><th class="l">簡報</th></tr></thead><tbody>';
+  list.forEach(function(r){
+    if (r[2] !== day){
+      day = r[2];
+      var dd = new Date(iso(day) + 'T00:00:00Z'), n = list.filter(function(x){ return x[2] === day; }).length;
+      h += '<tr class="cfday"><td colspan="5">' + (+day.slice(4, 6)) + '/' + (+day.slice(6, 8)) + '（' + wk[dd.getUTCDay()] + '）<small>' + n + ' 場</small></td></tr>';
+    }
+    var u = supOfId(r[0]), brief = r[5] && r[5].indexOf(r[2]) >= 0 ? 'https://mopsov.twse.com.tw/nas/STR/' + r[5] : '';
+    h += '<tr data-cfq="' + esc(r[0] + ' ' + r[1]) + '"><td>' + esc(r[3] || '') + '</td><td class="l"><a class="ifstk" data-sid="' + esc(r[0]) + '">' + esc(r[1]) + '<span class="etc">' + esc(r[0]) + '</span></a><span class="cfmk">' + (r[6] === 'otc' ? '上櫃' : '上市') + '</span></td><td class="l">' + (u ? '<span class="ifsup">' + esc(u) + '</span>' : '') + '</td><td class="l">' + esc(r[4] || '') + '</td><td class="l">' + (brief ? '<a class="iflnk" href="' + esc(brief) + '" target="_blank" rel="noopener noreferrer">簡報</a>' : '<span class="cfwait">會後公告</span>') + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
 }
 function renderInfo(){
   var host = document.getElementById('view'), ds = BUNDLE.dates.filter(function(d){ return d <= curDate; }), lo = ds[Math.max(0, ds.length - INFO_DAYS)];
@@ -15076,7 +15117,7 @@ function renderInfo(){
   var empty = function(t){ return '<div class="ifno">' + t + '</div>'; };
   host.innerHTML =
     // 2026-11-17 使用者：「最新資訊」標題拿掉，「近 5 個交易日」移進下面深藍標題列（box）
-    '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="zpsub infotab">' + [['pl', '政策專區'], ['nw', '重大新聞'], ['cf', '法說會行事曆']].map(function(x){ return '<button class="' + (INFO_TAB === x[0] ? 'on' : '') + '" data-itab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     // 2026-11-10 使用者：政策專區移到最上面
     (INFO_TAB !== 'pl' ? '' : box('政策專區', pol.length,
       '<div class="mgopt">' + [['', '全部來源', pol0.length]].concat(Object.keys(psCnt).sort().reverse().map(function(s){ return [s, s, psCnt[s]]; })).map(function(x){
@@ -15104,6 +15145,7 @@ function renderInfo(){
         return '<tr><td>' + md(r[1]) + '</td><td class="l">' + (r[5] ? stk(r[5], '券商報告') : r[3] ? esc(r[3]) + (r[4] ? '<span class="etc">' + esc(r[4]) + '</span>' : '') : '—') + '</td>' +
           '<td class="l">' + esc(r[2]) + '</td><td class="l ifsum">' + (r[8] ? '<a class="iflnk" href="' + esc(r[8]) + '" target="_blank" rel="noopener">' : '<a class="iflnk" data-in="' + i + '">') + esc(r[6]) + '</a>' + trLine(r[6]) + '</td></tr>';
       }).join('') + '</tbody></table>' + more('in', ins)) +
+    (INFO_TAB !== 'cf' ? '' : infoCal(host)) +
     (INFO_TAB !== 'nw' ? '' : box('重大新聞', nws.length, (Object.keys(gCnt).length < 2 ? '' : '<div class="mgopt">' + [['', '全部', nws0.length]].concat(Object.keys(gCnt).map(function(g){ return [g, g === '資本支出' ? '重訊・資本支出' : g, gCnt[g]]; })).map(function(x){
         return '<button class="chip' + (INFO_G === x[0] ? ' on' : '') + '" data-ig="' + x[0] + '">' + x[1] + ' ' + x[2] + '</button>'; }).join('') + '</div>') +
       // 2026-11-06 使用者：大產業的編號用「01、02…」（同比較圖），不用 ①②
@@ -15128,6 +15170,16 @@ function renderInfo(){
     var r = nws[+a.getAttribute('data-nw')]; PANEL.openText(r[3], stockName(r[8]) + ' ' + r[8] + '　' + r[0] + ' ' + r[1], r[7]); }; });
   [].forEach.call(host.querySelectorAll('[data-ig]'), function(b){ b.onclick = function(){ INFO_G = b.getAttribute('data-ig'); INFO_MORE.nw = 0; renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-is]'), function(b){ b.onclick = function(){ INFO_S = b.getAttribute('data-is'); INFO_MORE.nw = 0; renderInfo(); }; });
+  [].forEach.call(host.querySelectorAll('[data-icf]'), function(b){ b.onclick = function(){ var k = b.getAttribute('data-icf'), v = b.getAttribute('data-v'); if (k === 'fav') INFO_CF.fav = !!v; else INFO_CF[k] = v; renderInfo(); }; });
+  [].forEach.call(host.querySelectorAll('[data-icfs]'), function(b){ b.onchange = function(){ INFO_CF.sup = b.value; renderInfo(); }; });
+  [].forEach.call(host.querySelectorAll('[data-icfq]'), function(b){ b.oninput = function(){
+    var q = b.value.trim().toLowerCase(), day = null;
+    [].forEach.call(host.querySelectorAll('.cftb tbody tr'), function(tr){
+      if (tr.classList.contains('cfday')){ day = tr; tr._n = 0; return; }
+      var ok = !q || (tr.getAttribute('data-cfq') || '').toLowerCase().indexOf(q) >= 0; tr.style.display = ok ? '' : 'none'; if (day && ok) day._n++;
+    });
+    [].forEach.call(host.querySelectorAll('.cftb tr.cfday'), function(tr){ tr.style.display = !q || tr._n ? '' : 'none'; });
+  }; });
   [].forEach.call(host.querySelectorAll('[data-itab]'), function(b){ b.onclick = function(){ INFO_TAB = b.getAttribute('data-itab'); try { localStorage.setItem('glacier_info_tab', INFO_TAB); } catch (e) {} renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-ips]'), function(b){ b.onclick = function(){ INFO_PS = b.getAttribute('data-ips'); INFO_PC = ''; INFO_MORE.pl = 0; renderInfo(); }; });
   [].forEach.call(host.querySelectorAll('[data-ipc]'), function(b){ b.onclick = function(){ INFO_PC = b.getAttribute('data-ipc'); INFO_MORE.pl = 0; renderInfo(); }; });
@@ -18199,7 +18251,7 @@ var WV_CTX_NEG = ['不足', '外洩', '駭客', '遭駭', '攻擊', '漏洞', '�
 var WV_CTX_AMB = ['遭', '事件', '疑慮', '風險', '傳出', '恐'];
 var WV_ADM = ['董事會', '股東會', '財務報告', '處分', '除權', '除息', '股利', '質押', '澄清', '異動', '庫藏股', '更名', '持股', '召開', '代理'];   // 行政公告用字：出現就不算
 var WV_NEG = ['下修', '調降', '衰退', '虧損', '裁員', '減產', '砍單', '下滑', '停產', '延後', '延遲', '年減', '減少', '罰款', '調查', '跌停', '退出', '終止', '取消', '示警', '慘跌', '重挫', '大跌', '暴跌', '急跌', '侵蝕', '低於預期', '不如預期', '財測弱', '財測保守', '疲軟', '惡化'];
-var WV_GEN = ['設計', '其他', '零組件', '待細分', '設備', '服務', '製造', '材料', '系統', '產業', '相關', '應用', '整合', '管理', '模組', '技術', '電子', '工業', '科技', '企業', '公司'];
+var WV_GEN = ['高階', '低階', '中階', '先進', '傳統', '通用', '驗證', '機構', '設計', '其他', '零組件', '待細分', '設備', '服務', '製造', '材料', '系統', '產業', '相關', '應用', '整合', '管理', '模組', '技術', '電子', '工業', '科技', '企業', '公司'];
 function wvKw(title, mops){
   var t = String(title || '');
   if (WV_NEG.some(function(k){ return t.indexOf(k) >= 0; }) || WV_ADM.some(function(k){ return t.indexOf(k) >= 0; })) return null;
@@ -18419,6 +18471,20 @@ function renderWaveVal(){
   });
   host.innerHTML = h + '</tbody></table></div></div>';
 }
+// 點列展開改在「按下、放開」都是同一列時就展開：背景資料載入完會把整頁重畫，若剛好發生在按下和放開之間，瀏覽器不會送出 click，第一下就沒反應（2026-12-14 使用者：要點兩次才會展開）
+var WV_PD = null, WV_PU = 0;
+document.addEventListener('pointerdown', function(e){
+  var t = e.target, b = view === 'wave' && WV.m === 'val' && t && t.closest && !t.closest('a') && t.closest('[data-wvo]');
+  WV_PD = b ? {nm: b.getAttribute('data-wvo'), x: e.clientX, y: e.clientY} : null;
+}, true);
+document.addEventListener('pointerup', function(e){
+  var d = WV_PD; WV_PD = null;
+  if (!d || view !== 'wave' || WV.m !== 'val' || Math.abs(e.clientX - d.x) > 6 || Math.abs(e.clientY - d.y) > 6) return;
+  var t = e.target, b = t && t.closest && !t.closest('a') && t.closest('[data-wvo]');
+  if (!b || b.getAttribute('data-wvo') !== d.nm) return;
+  if (window.getSelection && String(window.getSelection())) return;
+  WV.open[d.nm] = !WV.open[d.nm]; WV_PU = Date.now(); renderWaveVal();
+}, true);
 document.addEventListener('click', function(e){
   var t = e.target;
   if (!t || !t.closest || view !== 'wave') return;
@@ -18436,7 +18502,7 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('[data-wvv44]'))){ WV.v44 = !WV.v44; renderWaveVal(); return; }
   if ((b = t.closest('[data-wvvn]'))){ WV.vn = !WV.vn; renderWaveVal(); return; }
   if ((b = t.closest('[data-wvvs]'))){ var k = b.getAttribute('data-wvvs'); WV.vs = WV.vs && WV.vs.k === k ? {k: k, d: -WV.vs.d} : {k: k, d: k === 'n' ? 1 : -1}; renderWaveVal(); return; }
-  if (!t.closest('a') && (b = t.closest('[data-wvo]'))){ var nm = b.getAttribute('data-wvo'); WV.open[nm] = !WV.open[nm]; renderWaveVal(); return; }
+  if (!t.closest('a') && (b = t.closest('[data-wvo]'))){ if (WV_PU && Date.now() - WV_PU < 500) return; var nm = b.getAttribute('data-wvo'); WV.open[nm] = !WV.open[nm]; renderWaveVal(); return; }
   if (t.closest('#rtdtools [data-wvhelp]')){
     WV_HELP = !WV_HELP;
     var hc = document.querySelector('#view .trhelp'); if (hc) hc.hidden = !WV_HELP;

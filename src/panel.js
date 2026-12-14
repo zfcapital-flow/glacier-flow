@@ -1597,8 +1597,23 @@ var PANEL = (function(){
       return seen[k] ? false : (seen[k] = 1);
     }).sort(function(a, b){ return (a[0] + a[1]) < (b[0] + b[1]) ? 1 : -1; }).slice(0, 15);
     var md = function(d){ return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); };
-    return '<div class="psec fnsec" data-fk="snews"><div class="psech" data-nav="個股新聞"><b class="fnt"><i class="fnico"></i>個股新聞</b><span>' + (_sn.length ? '最新 ' + _sn.length + ' 則' : '') + '</span></div>' +
-      (!_sn.length ? '<div class="pempty">' + '最新資訊' + '裡沒有這一檔的新聞。</div>' : _sn.map(function(r, i){
+    // 法說會（2026-12-14 使用者：行事曆也放在個股新聞裡）：這一檔即將召開與最近開過的場次，來源公開資訊觀測站（conf_slides.py）
+    var cf = [];
+    if (typeof BUNDLE !== 'undefined' && BUNDLE.confcal && typeof curDate !== 'undefined'){
+      var c0 = Date.parse(curDate + 'T00:00:00Z');
+      BUNDLE.confcal.forEach(function(r){
+        if (r[0] !== id) return;
+        var d = r[2].slice(0, 4) + '-' + r[2].slice(4, 6) + '-' + r[2].slice(6, 8), ms = Date.parse(d + 'T00:00:00Z');
+        if (ms < c0 - 30 * 86400000 || ms > c0 + 90 * 86400000) return;
+        cf.push({d: d, t: r[3], pl: r[4], u: r[5] && r[5].indexOf(r[2]) >= 0 ? 'https://mopsov.twse.com.tw/nas/STR/' + r[5] : 'https://mops.twse.com.tw/mops/web/t100sb02_1', up: ms >= c0});
+      });
+      cf.sort(function(a, b){ return a.up !== b.up ? (a.up ? -1 : 1) : (a.up ? (a.d < b.d ? -1 : 1) : (a.d < b.d ? 1 : -1)); });
+    }
+    var cfH = cf.map(function(c){
+      return '<a class="pnews pcf" href="' + esc(c.u) + '" target="_blank" rel="noopener noreferrer"><i>' + md(c.d) + ' ' + esc(c.t || '') + '　<span class="pcftag">法說會' + (c.up ? '・即將召開' : '・已召開') + '</span></i><b>法人說明會　' + esc(c.pl || '') + '</b></a>';
+    }).join('');
+    return '<div class="psec fnsec" data-fk="snews"><div class="psech" data-nav="個股新聞"><b class="fnt"><i class="fnico"></i>個股新聞</b><span>' + (_sn.length || cf.length ? '最新 ' + (_sn.length + cf.length) + ' 則' : '') + '</span></div>' + cfH +
+      (!_sn.length ? (cf.length ? '' : '<div class="pempty">' + '最新資訊' + '裡沒有這一檔的新聞。</div>') : _sn.map(function(r, i){
         var t = '<i>' + md(r[0]) + ' ' + esc(r[1] || '') + '　' + esc(r[2] || '') + '</i><b>' + esc(r[3]) + '</b>';
         return r[8] ? '<button class="pnews" data-sni="' + i + '">' + t + '</button>'
              : NEWS_EMBED.test(r[5] || '') ? '<button class="pnews" data-snu="' + i + '" title="在頁面裡看（右上角可以改開新分頁）">' + t + '</button>'
