@@ -1897,6 +1897,7 @@ tr.wvm.on td{background:#FBF4E3}tr.wvm[data-wvsel],tr.wvm[data-rtsid]{cursor:poi
 .trrk.wvtb{table-layout:fixed;min-width:900px}.trrk.wvtb td.wvpc{text-align:center}.wvtb .wvs td.wvcs{padding:0}.wvcgrid{display:grid;grid-template-columns:repeat(4,1fr)}.wvcc{text-align:center;padding:6px 4px;font-size:13.5px;line-height:1.3}.wvcc .wvcn{margin-right:4px;font-weight:600}
 .wvvt td.l{white-space:normal;word-break:break-word;line-height:1.4}.wvvt td.l .trpat{white-space:nowrap}
 .wvrp{padding:6px 4px 10px;white-space:normal}.wvrt{font-weight:700;font-size:14.5px;color:#16263F;margin:10px 0 6px}.wvrt small{font-weight:500;font-size:12.5px;color:#6B6558;margin-left:10px}.wvrtb{width:100%;border-collapse:collapse;table-layout:auto;background:#fff}.trrk.wvvt .wvrtb th{background:#16263F!important;color:#fff!important;font-size:13px;padding:6px 8px;text-align:center!important;font-weight:600}.trrk.wvvt .wvrtb th.l{text-align:left!important}.trrk.wvvt .wvrtb td{text-align:center!important}.trrk.wvvt .wvrtb td.l{text-align:left!important}.trrk.wvvt .wvrtb tr:nth-child(even) td{background:#fff}.trrk.wvvt .wvrtb tr:nth-child(even) td.wvc1{background:#F1EEE6}.wvrtb td{border:1px solid #DDD9CF;padding:6px 8px;font-size:13.5px;vertical-align:middle;line-height:1.45;text-align:center}.wvrtb td.l{text-align:left}.wvrtb td.wvc1{background:#F1EEE6;color:#16263F;font-weight:600;white-space:nowrap}.wvrtb td small{display:block;color:#8A6D1F;font-size:12px}.wvdr{font-weight:700}.wvdr.p{color:#C0392B}.wvdr.n{color:#1E8E5A}.wvdr.z{color:#8C8C8C}.wvng{color:#1E8E5A;font-weight:700}.wvmore{font-size:12.5px;color:#6B6558;margin:4px 0}
+.wvsp{color:#B5AFA0;margin:0 3px}.wvlt{line-height:1.4}.wvlh{display:flex;gap:6px;align-items:flex-start}.wvlh .wvdr{flex:none}.wvlt a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wvlt small,.wvvt td>small{display:block;color:#6B6558;font-size:12px;font-weight:500}.wvar{font-size:12.5px;font-weight:700}.wvar.p{color:#C0392B}.wvar.n{color:#1E8E5A}.wvar.z{color:#8C8C8C}
 .wvhd{margin-bottom:10px}.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
 .wvrn{display:block;font-size:11.5px;color:#8A98A3}
@@ -17996,9 +17997,9 @@ function waveHelp(){
     '上面是名次表（每段前 10 名）和名次走勢圖，下面是完整清單；清單每格上面是漲幅、下面小字是贏（輸）大盤多少。要看族群裡最強的企業，點子產業，最下面是它的成分股名次表。',
     '「最強」漲最多排第 1，「最弱」漲最少排第 1。點子產業，最下面看它的成分股排名，跟產業平均比。'
   ] : [
-    '<b>利多消息</b>：近 20 個交易日，最新資訊裡這個子產業成分股的<b>個股新聞、重大訊息</b>，加上標題提到<b>子產業名稱</b>的<b>產業新聞</b>。標題含訂單、得標、簽約、擴產、量產、上修、創高、認證、補助等字算<b>正向</b>；含下修、衰退、虧損、減產、砍單等字算<b>負向</b>（表格「負 N」）；只是行政公告或沒有明確利多利空的標題不收。',
+    '<b>利多消息</b>：近 20 個交易日，最新資訊裡這個子產業成分股的<b>個股新聞、重大訊息</b>，加上標題提到<b>子產業名稱</b>的<b>產業新聞</b>。標題含訂單、得標、簽約、擴產、量產、上修、創高、認證、補助等字算<b>正向</b>；含下修、衰退、虧損、減產、砍單等字算<b>負向</b>（表格「負 N」）；只是行政公告或沒有明確利多利空的標題不收。<b>營收類標題</b>不看標題字眼（月增、月減常是基期造成），改查那家公司最近一個月的實際年增：年增 20% 以上算正向、年減 10% 以上算負向，其餘不收；對不到台股公司的營收標題不收。',
     '依正向則數由多到少排。點子產業展開兩張表：<b>A. 近期關鍵事件</b>（日期、類型、來源、標題、影響方向，最多 10 則，點標題開原文）；<b>B. 原先資訊與最新變化</b>（營收年增前後 3 個月、毛利率與營業利益率比去年同季，同一批成分股的中位數；差 2 個百分點以上或 0.5 個百分點以上才算正向／負向，其餘「-」）。',
-    '右邊兩欄是參考：營收年增為正、而且近 3 個月比前 3 個月加速的公司數；毛利率或營業利益率比去年同期高的公司數（格子＝符合的公司數 ／ 有資料的公司數）。最新資訊只保留約 40 天的新聞，只列有明確字眼的標題，不代表沒列出的就沒有消息。'
+    '<b>營收</b>：成分股近 3 個月平均年增的中位數，▲ 加速＝比前 3 個月高 2 個百分點以上，▼ 放緩＝低 2 個百分點以上。<b>獲利</b>：成分股毛利率（沒有就看營業利益率）中位數，比去年同季增加或減少幾個百分點。<b>最新重點</b>＝這個子產業最近一則利多或利空消息。最新資訊只保留約 40 天的新聞，只列有明確字眼的標題，不代表沒列出的就沒有消息。'
   ];
   return '<div class="rthelpcards trhelp"' + (WV_HELP ? '' : ' hidden') + '><div class="rthk"><div class="rthh"><b>' + (WV.m === 'rk' ? '強勢精選排行榜' : '價值利多') + '怎麼看</b></div><ol class="trhl">' +
     L.map(function(x, k){ return '<li><span class="trhn">' + (k + 1) + '</span><span>' + x + '</span></li>'; }).join('') + '</ol></div></div>';
@@ -18148,7 +18149,7 @@ var WV_STRONG = ['訂單', '接單', '獲單', '拿下', '搶下', '得標', '�
   '認證', '打入', '切入', '導入', '策略聯盟', '入股', '併購', '加碼', '補助', '減稅', '免稅', '優惠', '關稅豁免', '國家隊', '供不應求', '缺貨', '漲價', '調漲', '滿載', '放量'];   // 重大訊息也認的明確利多詞
 var WV_WEAK = ['供貨', '合約', '產能', '出貨', '大增', '獲利', '營收創', '合作', '投資', '政策', '法案', '標竿', '首款', '推出', '發表', '看好'];   // 只用在最新資訊的新聞（重大訊息多半是行政公告，不認這些）
 var WV_ADM = ['董事會', '股東會', '財務報告', '處分', '除權', '除息', '股利', '質押', '澄清', '異動', '庫藏股', '更名', '持股', '召開', '代理'];   // 行政公告用字：出現就不算
-var WV_NEG = ['下修', '調降', '衰退', '虧損', '裁員', '減產', '砍單', '下滑', '停產', '延後', '延遲', '年減', '月減', '減少', '罰款', '調查', '跌停', '退出', '終止', '取消', '示警', '慘跌', '重挫', '大跌', '暴跌', '急跌', '侵蝕', '低於預期', '不如預期', '財測弱', '財測保守', '疲軟', '惡化'];
+var WV_NEG = ['下修', '調降', '衰退', '虧損', '裁員', '減產', '砍單', '下滑', '停產', '延後', '延遲', '年減', '減少', '罰款', '調查', '跌停', '退出', '終止', '取消', '示警', '慘跌', '重挫', '大跌', '暴跌', '急跌', '侵蝕', '低於預期', '不如預期', '財測弱', '財測保守', '疲軟', '惡化'];
 var WV_GEN = ['其他', '零組件', '待細分', '設備', '服務', '製造', '材料', '系統', '產業', '相關', '應用', '整合', '管理', '模組', '技術', '電子', '工業', '科技', '企業', '公司'];
 function wvKw(title, mops){
   var t = String(title || '');
@@ -18157,8 +18158,18 @@ function wvKw(title, mops){
   return h.length ? h : null;
 }
 // 影響方向（2026-12-14 使用者：價值利多參考對內研究報告）：正向＝有利多詞且沒有利空字；負向＝有利空字；其餘不收，不為了湊數
-function wvDir(title, mops){
+// 營收類標題（2026-12-14 使用者）：不看標題字眼（月減、月增常是基期造成），改查這家公司最近一個月的實際年增；對不到公司的不收
+function wvRevDir(id){
+  var r = id && BUNDLE.rev && BUNDLE.rev.s && BUNDLE.rev.s[id], y = r && r[1], v = null;
+  if (y) for (var k = y.length - 1; k >= 0; k--) if (y[k] != null){ v = y[k]; break; }
+  if (v == null) return null;
+  if (v >= 20) return {dir: '正向', kw: ['營收年增 +' + v.toFixed(0) + '%']};
+  if (v <= -10) return {dir: '負向', kw: ['營收年減 ' + v.toFixed(0) + '%']};
+  return null;
+}
+function wvDir(title, mops, id){
   var t = String(title || '');
+  if (t.indexOf('營收') >= 0) return wvRevDir(id);
   if (WV_ADM.some(function(k){ return t.indexOf(k) >= 0; })) return null;
   var ng = WV_NEG.filter(function(k){ return t.indexOf(k) >= 0; });
   if (ng.length) return {dir: '負向', kw: ng};
@@ -18178,7 +18189,7 @@ function waveNews(z){
   var out = [], seen = {}, ids = {};
   z.stocks.forEach(function(x){ ids[x.id] = 1; });
   var add = function(n, kind){
-    var dr = wvDir(n.title, kind === '重大訊息');
+    var dr = wvDir(n.title, kind === '重大訊息', n.id);
     if (!dr) return;
     var kw = dr.kw;
     var k = String(n.title).replace(/\s/g, '').slice(0, 18);
@@ -18198,7 +18209,7 @@ function waveNews(z){
   return out;
 }
 function waveVal(){
-  var i = BUNDLE.dates.indexOf(curDate), key = 'V3|' + curDate;
+  var i = BUNDLE.dates.indexOf(curDate), key = 'V4|' + curDate;
   if (key in _trC) return _trC[key];
   var T = trDay(i), out = [];
   (D.sectors || []).forEach(function(z){
@@ -18212,7 +18223,7 @@ function waveVal(){
     var nw = waveNews(z), kc = {};
     nw.forEach(function(n){ if (n.dir === '正向') n.kw.forEach(function(k){ kc[k] = (kc[k] || 0) + 1; }); });
     var kws = Object.keys(kc).sort(function(a, b){ return kc[b] - kc[a]; });
-    out.push({name: z.name, z: z, v20: T.s[z.name].v[20], pat: T.s[z.name].pat, rv: rv, rn: rn, pf: pf, pn: pn, nw: nw, kws: kws, kc: kc, np: nw.filter(function(n){ return n.dir === '正向'; }).length, ng: nw.filter(function(n){ return n.dir === '負向'; }).length,
+    out.push({name: z.name, z: z, v20: T.s[z.name].v[20], pat: T.s[z.name].pat, rv: rv, rn: rn, pf: pf, pn: pn, nw: nw, cp: waveCmp(z), kws: kws, kc: kc, np: nw.filter(function(n){ return n.dir === '正向'; }).length, ng: nw.filter(function(n){ return n.dir === '負向'; }).length,
       n1: nw.filter(function(n){ return n.dir === '正向' && n.kind !== '產業'; }).length, n2: nw.filter(function(n){ return n.dir === '正向' && n.kind === '產業'; }).length});
   });
   out.sort(function(a, b){ var d = b.np - a.np; return d || (b.v20 == null ? -999 : b.v20) - (a.v20 == null ? -999 : a.v20); });
@@ -18233,7 +18244,7 @@ function waveCmp(z){
     if (a != null && b != null){ A.push(a); B.push(b); }
   });
   var ma = wvMed(A), mb = wvMed(B), ml = function(a, b){ return mm.length >= 6 ? mm[mm.length - a].slice(2).replace('-', '/') + '～' + mm[mm.length - b].slice(2).replace('-', '/') : ''; };
-  if (A.length) out.push({name: '營收年增', old: '前 3 個月（' + ml(6, 4) + '）平均 ' + wvPct(mb), now: '近 3 個月（' + ml(3, 1) + '）平均 ' + wvPct(ma), dir: wvDirOf(ma - mb, 2), n: A.length});
+  if (A.length) out.push({name: '營收年增', old: '前 3 個月（' + ml(6, 4) + '）平均 ' + wvPct(mb), now: '近 3 個月（' + ml(3, 1) + '）平均 ' + wvPct(ma), dir: wvDirOf(ma - mb, 2), n: A.length, ov: mb, nv: ma});
   var qi = waveQi(ids);
   if (qi >= 4) [[3, '毛利率'], [5, '營業利益率']].forEach(function(kk){
     var O = [], N = [];
@@ -18243,7 +18254,7 @@ function waveCmp(z){
       var a = st[kk[0]][qi], b = st[kk[0]][qi - 4];
       if (a != null && b != null){ N.push(a); O.push(b); }
     });
-    if (O.length) out.push({name: kk[1], old: '去年同季（' + FQ[qi - 4] + '）中位數 ' + wvPct(wvMed(O)), now: '本季（' + FQ[qi] + '）中位數 ' + wvPct(wvMed(N)), dir: wvDirOf(wvMed(N) - wvMed(O), 0.5), n: O.length});
+    if (O.length) out.push({name: kk[1], old: '去年同季（' + FQ[qi - 4] + '）中位數 ' + wvPct(wvMed(O)), now: '本季（' + FQ[qi] + '）中位數 ' + wvPct(wvMed(N)), dir: wvDirOf(wvMed(N) - wvMed(O), 0.5), n: O.length, ov: wvMed(O), nv: wvMed(N)});
   });
   return out;
 }
@@ -18253,18 +18264,21 @@ function renderWaveVal(){
   waveTools();
   if (i < 0){ host.innerHTML = waveHead() + '<div class="empty">沒有這一天的資料。</div>'; return; }
   var all = waveVal(), rows = all.filter(function(r){ return (!WV.v44 || r.pat === 'OOOO') && (!WV.vn || r.np); });
-  var h = waveHead() + waveHelp() + '<div class="trrksec wvrk"><div class="trrkh"><b>價值利多</b><span>近 20 個交易日最新資訊裡的利多消息，依則數排序；共 ' + rows.length + ' 個子產業</span>' +
+  var h = waveHead() + waveHelp() + '<div class="trrksec wvrk"><div class="trrkh"><b>價值利多</b><span>近 20 個交易日最新資訊的利多、利空消息，依利多則數排序；共 ' + rows.length + ' 個子產業，點一列看明細</span>' +
     '<label class="wvck"><input type="checkbox" data-wvv44="1"' + (WV.v44 ? ' checked' : '') + '>只顯示 4/4</label><label class="wvck"><input type="checkbox" data-wvvn="1"' + (WV.vn ? ' checked' : '') + '>只看有利多消息</label></div>';
   if (!rows.length) return void (host.innerHTML = h + '<div class="trn0">沒有符合的子產業。</div></div>');
-  h += '<div class="trrkw"><table class="trrk wvtb wvvt"><colgroup><col style="width:31%"><col style="width:9%"><col style="width:11%"><col style="width:25%"><col style="width:12%"><col style="width:12%"></colgroup><thead><tr><th class="l">子產業</th><th>20日漲幅</th><th>利多消息<small>個股／產業（則）</small></th><th class="l">命中的關鍵字</th><th>營收年增為正且加速<small>公司數</small></th><th>毛利率或營益率提高<small>公司數</small></th></tr></thead><tbody>';
+  h += '<div class="trrkw"><table class="trrk wvtb wvvt"><colgroup><col style="width:24%"><col style="width:9%"><col style="width:13%"><col style="width:30%"><col style="width:12%"><col style="width:12%"></colgroup><thead><tr><th class="l">子產業</th><th>20日漲幅</th><th>消息面<small>近 20 日（則）</small></th><th class="l">最新重點</th><th>營收<small>近 3 個月平均年增</small></th><th>獲利<small>比去年同季</small></th></tr></thead><tbody>';
   rows.forEach(function(r){
-    var op = !!WV.open[r.name];
+    var op = !!WV.open[r.name], rv = null, pf = null, lt = r.nw[0];
+    r.cp.forEach(function(c){ if (c.name === '營收年增') rv = c; else if (!pf || c.name === '毛利率') pf = c; });
+    var pd = pf ? pf.nv - pf.ov : null;
     h += '<tr class="wvm" data-wvo="' + esc(r.name) + '"><td class="l">' + esc(r.name) + (r.pat === 'OOOO' ? ' ' + trPat('OOOO') : '') + '</td><td class="' + cls(r.v20) + '"><b>' + (r.v20 == null ? '—' : num(r.v20, 2) + '%') + '</b></td>' +
-      '<td>' + (r.np || r.ng ? '<b>' + r.n1 + '</b> ／ <b>' + r.n2 + '</b>' + (r.ng ? ' <small class="wvng">負 ' + r.ng + '</small>' : '') + (op ? ' ▴' : ' ▾') : '<span class="trck na">—</span>') + '</td>' +
-      '<td class="l">' + (r.kws.length ? r.kws.slice(0, 6).map(function(k){ return '<span class="wvkw">' + esc(k) + '<i>' + r.kc[k] + '</i></span>'; }).join('') : '<span class="trck na">—</span>') + '</td>' +
-      '<td>' + waveFrac(r.rv, r.rn) + '</td><td>' + waveFrac(r.pf, r.pn) + '</td></tr>';
+      '<td>' + (r.np || r.ng ? '<b class="wvdr p">利多 ' + r.np + '</b><span class="wvsp">｜</span><b class="wvdr n">利空 ' + r.ng + '</b>' + (op ? ' ▴' : ' ▾') : '<span class="trck na">—</span>') + '</td>' +
+      '<td class="l wvlt">' + (lt ? '<div class="wvlh"><span class="wvdr ' + (lt.dir === '正向' ? 'p' : 'n') + '">' + (lt.dir === '正向' ? '利多' : '利空') + '</span>' + (lt.url ? '<a href="' + esc(lt.url) + '" target="_blank" rel="noopener">' + esc(lt.title) + '</a>' : '<span>' + esc(lt.title) + '</span>') + '</div><small>' + esc(lt.d.slice(5).replace('-', '/')) + '　' + esc(lt.src) + '</small>' : '<span class="trck na">—</span>') + '</td>' +
+      '<td>' + (rv ? '<b class="' + cls(rv.nv) + '">' + (rv.nv > 0 ? '+' : '') + rv.nv.toFixed(1) + '%</b> <span class="wvar ' + (rv.dir === '正向' ? 'p' : rv.dir === '負向' ? 'n' : 'z') + '">' + (rv.dir === '正向' ? '▲ 加速' : rv.dir === '負向' ? '▼ 放緩' : '─ 持平') + '</span><small>前 3 個月 ' + (rv.ov > 0 ? '+' : '') + rv.ov.toFixed(1) + '%</small>' : '<span class="trck na">—</span>') + '</td>' +
+      '<td>' + (pf ? '<b class="' + cls(pd) + '">' + (pd > 0 ? '+' : '') + pd.toFixed(1) + ' 點</b><small>' + pf.name + ' ' + pf.ov.toFixed(1) + '% → ' + pf.nv.toFixed(1) + '%</small>' : '<span class="trck na">—</span>') + '</td></tr>';
     if (op){
-      var cp = waveCmp(r.z), dc = function(d){ return '<span class="wvdr ' + (d === '正向' ? 'p' : d === '負向' ? 'n' : 'z') + '">' + d + '</span>'; };
+      var cp = r.cp, dc = function(d){ return '<span class="wvdr ' + (d === '正向' ? 'p' : d === '負向' ? 'n' : 'z') + '">' + d + '</span>'; };
       h += '<tr class="wvs wvnw"><td class="l" colspan="6"><div class="wvrp">' +
         '<div class="wvrt">A. 近期關鍵事件<small>近 20 個交易日，最新資訊的個股新聞、重大訊息與產業新聞，新到舊，最多 10 則；只收有明確利多或利空字的標題</small></div>' +
         (r.nw.length ? '<table class="wvrtb"><thead><tr><th>日期</th><th>類型</th><th>來源</th><th class="l">近期新增資訊</th><th>影響方向</th></tr></thead><tbody>' + r.nw.slice(0, 10).map(function(n){
@@ -18295,7 +18309,7 @@ document.addEventListener('click', function(e){
   if (!t.closest('[data-rtsid]') && (b = t.closest('[data-wvsel]'))){ WV_SEL = b.getAttribute('data-wvsel'); renderWaveRk(); return; }
   if ((b = t.closest('[data-wvv44]'))){ WV.v44 = !WV.v44; renderWaveVal(); return; }
   if ((b = t.closest('[data-wvvn]'))){ WV.vn = !WV.vn; renderWaveVal(); return; }
-  if ((b = t.closest('[data-wvo]'))){ var nm = b.getAttribute('data-wvo'); WV.open[nm] = !WV.open[nm]; renderWaveVal(); return; }
+  if (!t.closest('a') && (b = t.closest('[data-wvo]'))){ var nm = b.getAttribute('data-wvo'); WV.open[nm] = !WV.open[nm]; renderWaveVal(); return; }
   if (t.closest('#rtdtools [data-wvhelp]')){
     WV_HELP = !WV_HELP;
     var hc = document.querySelector('#view .trhelp'); if (hc) hc.hidden = !WV_HELP;
