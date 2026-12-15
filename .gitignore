@@ -35,3 +35,5 @@ data/_tdcc/official/
 # ── 企業重訊全文：每次由 data/_news 重新產生（mops_news.export_full），不進倉庫 ──
 # data/_news（重訊）、data/_rev（月營收）要進倉庫：雲端每次都從倉庫開始，沒存就沒有歷史。
 data/_newsfull/
+
+.daycache/

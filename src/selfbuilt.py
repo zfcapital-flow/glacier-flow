@@ -20,7 +20,10 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import pickle
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -34,6 +37,7 @@ import dividend   # noqa: E402  配股配息（2026-12-07）
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
+SRC_DIR = Path(__file__).resolve().parent
 OUT_FILE = "資金流向選股對照_自建.html"
 
 YI = 1e8
@@ -1724,6 +1728,25 @@ def _news() -> dict:
         return {}
 
 
+def _dc_norm(x) -> str:
+    return json.dumps(x, sort_keys=True, ensure_ascii=False, default=lambda o: sorted(o) if isinstance(o, (set, frozenset)) else str(o))
+
+
+def _daycache_key(usable, days, gindex, picks, margin, idx_all, partial_days) -> str:
+    """日檔快取的鑰匙：程式碼、每天資料實際吃到的輸入、分類設定、本週週別。任何一項不同就不是同一把。"""
+    h = hashlib.sha256()
+    h.update(datetime.now().strftime("%G-W%V").encode())
+    for f in sorted(SRC_DIR.glob("*.py")):
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    ex = sorted(excluded_ids())
+    parts = (usable, days, gindex, picks, margin, idx_all, sorted(partial_days), ex, merge_map(), auto_unhide(),
+             custom_class(), promoted_subs(), load_mdj(), [_fut_day(d) for d in usable])
+    for o in parts:
+        h.update(_dc_norm(o).encode())
+    return h.hexdigest()
+
+
 def main(argv: list) -> int:
     limit = 0
     # 預設兩個都產：單檔（本機自用、複製給誰都能開）＋ 拆檔站（上網給同事）。
@@ -1781,17 +1804,50 @@ def main(argv: list) -> int:
         # 等 release/template.html 也有 BUNDLE.hidden 的處理（上架之後）才輸出。
         HID_KEEP = set()
     log(f"  瘦身隱藏股：{len(_ex)} 檔，近 20 天入選過 {len(HID_KEEP)} 檔（搜尋找得到，不進族群）")
+    # 2026-12-15 日檔快取（只在雲端「重建上架」開：環境變數 DAYCACHE_DIR）：只改畫面時，這 116 天的算法和輸入都沒變，
+    # 不必每次重算（約 1.5～3 分）。鑰匙＝所有 src/*.py ＋ 建每天資料實際吃到的輸入（逐日資料、選股紀錄、融資、分類設定…）＋ 本週週別；
+    # 任何一項有變、或換週，鑰匙就變，整批重建。DAYCACHE_VERIFY=1：就算命中也完整重算一次，兩邊內容不同就中止。
     out_days, empty = {}, []
-    for d in usable:
-        m = build_model(d, days, gindex, picks, margin, idx_all, partial_days)
-        if not m or (m["pick_count"] == 0 and d in picks):   # 2026-11-22：公司選股系統沒給紀錄的日子照樣輸出（見上面 usable）
-            empty.append(d)
-            continue
-        out_days[d] = build.compact(m)
-        fu = _fut_day(d)
-        if fu:
-            out_days[d]["fut"] = fu
-        log(f"  {d}  藏鋒 {m['pick_count']:>3} 檔　板塊 {m['sector_hit']}/{m['sector_total']}")
+    _dc_dir = os.environ.get("DAYCACHE_DIR")
+    _dc_key, _dc_hit = None, None
+    if _dc_dir:
+        try:
+            _dc_key = _daycache_key(usable, days, gindex, picks, margin, idx_all, partial_days)
+            _dcp = Path(_dc_dir) / "days.pkl"
+            if _dcp.exists():
+                _c = pickle.loads(_dcp.read_bytes())
+                if _c.get("key") == _dc_key and os.environ.get("DAYCACHE_FULL") != "1":
+                    _dc_hit = _c
+        except Exception as e:                                # noqa: BLE001
+            log(f"  [注意] 日檔快取讀不到（{e}），整批重建。")
+            _dc_key, _dc_hit = None, None
+    if _dc_hit is not None:
+        out_days, empty = _dc_hit["out_days"], _dc_hit["empty"]
+        log(f"  沿用快取的日檔：{len(out_days)} 天（鑰匙 {_dc_key[:10]}，資料與程式都沒變）")
+    if _dc_hit is None or os.environ.get("DAYCACHE_VERIFY") == "1":
+        fresh_days, fresh_empty = {}, []
+        for d in usable:
+            m = build_model(d, days, gindex, picks, margin, idx_all, partial_days)
+            if not m or (m["pick_count"] == 0 and d in picks):   # 2026-11-22：公司選股系統沒給紀錄的日子照樣輸出（見上面 usable）
+                fresh_empty.append(d)
+                continue
+            fresh_days[d] = build.compact(m)
+            fu = _fut_day(d)
+            if fu:
+                fresh_days[d]["fut"] = fu
+            log(f"  {d}  藏鋒 {m['pick_count']:>3} 檔　板塊 {m['sector_hit']}/{m['sector_total']}")
+        if _dc_hit is not None:    # 驗證：快取版和完整重算版逐日比對（generated 是建置時間，不算）
+            _bad = [d for d in sorted(set(fresh_days) | set(out_days)) if _dc_norm(fresh_days.get(d)) != _dc_norm(out_days.get(d))]
+            if _bad or fresh_empty != empty:
+                raise SystemExit(f"[中止] 日檔快取和完整重算不一致：{_bad[:5]}（共 {len(_bad)} 天）")
+            log(f"  日檔快取驗證：{len(fresh_days)} 天逐日比對，快取版與完整版一致")
+        out_days, empty = fresh_days, fresh_empty
+        if _dc_dir and _dc_key:
+            try:
+                Path(_dc_dir).mkdir(parents=True, exist_ok=True)
+                (Path(_dc_dir) / "days.pkl").write_bytes(pickle.dumps({"key": _dc_key, "out_days": out_days, "empty": empty}, protocol=4))
+            except Exception as e:                            # noqa: BLE001
+                log(f"  [注意] 日檔快取存不下來（{e}），不影響成品。")
     if empty:
         log(f"  [注意] 0 檔命中已排除：{', '.join(empty)}")
     if not out_days:
@@ -1908,6 +1964,8 @@ def main(argv: list) -> int:
     # LINE 推播的訊息（只組字、存檔，不送；送出在 line_push.py）。
     # 失敗不能影響成品，所以整段包起來。
     try:
+        if os.environ.get("SKIP_LINE_MSG") == "1":   # 雲端「重建上架」不存資料回倉庫，LINE 訊息組了也用不到
+            raise RuntimeError("略過（重建上架用不到）")
         import line_msg
         lm = line_msg.build(bundle)
         if lm:

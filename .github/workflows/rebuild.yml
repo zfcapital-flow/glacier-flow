@@ -11,6 +11,11 @@ on:
       - 'cf_pages/**'
       - '.github/workflows/rebuild.yml'
   workflow_dispatch:
+    inputs:
+      verify:
+        description: '日檔快取驗證：就算命中快取也完整重算一次、逐日比對，不一致就中止'
+        type: boolean
+        default: false
 
 # 連續推好幾次只跑最後一次
 concurrency:
@@ -28,6 +33,9 @@ jobs:
       TZ: Asia/Taipei
       PYTHONIOENCODING: utf-8
       FLOW_CLOUD: '1'
+      DAYCACHE_DIR: .daycache
+      SKIP_LINE_MSG: '1'   # 重建上架不存資料回倉庫，LINE 訊息組了用不到
+      DAYCACHE_VERIFY: ${{ inputs.verify && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -37,6 +45,13 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+
+      # 2026-12-15 日檔快取：只改畫面時沿用上次建好的 116 天日檔（鑰匙＝程式碼＋輸入資料＋週別，任一項變了就整批重建，見 selfbuilt._daycache_key）
+      - uses: actions/cache@v4
+        with:
+          path: .daycache
+          key: daycache-${{ github.run_id }}
+          restore-keys: daycache-
 
       - name: 寫出設定（有 Secrets 才寫）
         env:
