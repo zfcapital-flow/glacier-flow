@@ -95,12 +95,21 @@ def deploy() -> None:
     except Exception:                                          # noqa: BLE001
         pass
     print(f"  wrangler pages deploy → {proj}")
+    emb = cfg.get("embed")
+    # 2026-12-15：嵌入版另開執行緒同時上傳（用自己的暫存複本，不跟主站共用 _routes.json／wrangler.jsonc／w44.html）
+    import threading
+    emb_t = None
+    if emb:
+        emb_t = threading.Thread(target=deploy_embed, args=(exe, web, fn_dir, proj, emb), daemon=True)
+        emb_t.start()
     try:
         r = subprocess.run([exe, "pages", "deploy", str(web), "--project-name", proj],
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=900, cwd=str(fn_dir))
     except Exception as e:
         print(f"  [注意] 上架失敗（{e}），本機成品不受影響。")
+        if emb_t:
+            emb_t.join()
         return
     tail = [x for x in (r.stdout or "").splitlines() if x.strip()][-3:]
     for x in tail:
@@ -110,31 +119,32 @@ def deploy() -> None:
         for x in err:
             say("  " + x)
         print("  [注意] 上架失敗，本機成品不受影響。下次執行會再試。")
-    emb = cfg.get("embed")
-    if emb:
-        deploy_embed(exe, web, fn_dir, proj, emb)
+    if emb_t:
+        emb_t.join()
 
 
 def deploy_embed(exe: str, web: Path, fn_dir: Path, proj: str, emb: str) -> None:
     """嵌入官網用的第二個 Pages 專案（2026-11-16 使用者）：同一份 web/，不掛 Cloudflare Access。
     每個請求都要經過 functions/_middleware.js 檢查來源（只准官網嵌入），所以 _routes.json 改成全部進 functions；
-    wrangler.jsonc 的 name 暫時換成這個專案。推完兩個檔都還原。"""
+    wrangler.jsonc 的 name 換成這個專案。
+    2026-12-15：改在暫存複本上做（web／cf_pages 各複製一份），不動原檔，才能跟主站同時上傳。"""
     import subprocess
     import shutil
-    routes, wj = web / "_routes.json", fn_dir / "wrangler.jsonc"
-    r0, w0 = routes.read_text(encoding="utf-8"), wj.read_text(encoding="utf-8")
-    # 2026-12-08 使用者：4/4 產業週報只給三個帳號；嵌入版沒有登入，知道網址就打得開 → 嵌入版不放這一頁（推完再放回來）
-    w44, w44h = web / "w44.html", fn_dir.parent / "w44.html.hold"
-    if w44.exists():
-        shutil.move(str(w44), str(w44h))
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="embed_"))
     try:
-        routes.write_text('{"version":1,"include":["/*"],"exclude":["/icon-*","/manifest.webmanifest"]}', encoding="utf-8")
-        wj.write_text(w0.replace(f'"name": "{proj}"', f'"name": "{emb}"'), encoding="utf-8")
+        web2, fn2 = tmp / "web", tmp / "cf_pages"
+        # 嵌入版不放 w44（4/4 產業週報只給三個帳號；嵌入版沒有登入）；_routes.json 由下面重寫
+        shutil.copytree(web, web2, ignore=shutil.ignore_patterns("w44.html"))
+        shutil.copytree(fn_dir, fn2)
+        (web2 / "_routes.json").write_text('{"version":1,"include":["/*"],"exclude":["/icon-*","/manifest.webmanifest"]}', encoding="utf-8")
+        wj = fn2 / "wrangler.jsonc"
+        wj.write_text(wj.read_text(encoding="utf-8").replace(f'"name": "{proj}"', f'"name": "{emb}"'), encoding="utf-8")
         subprocess.run([exe, "pages", "project", "create", emb, "--production-branch", "main", "--force"],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, cwd=str(fn_dir))
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, cwd=str(fn2))
         print(f"  wrangler pages deploy → {emb}（嵌入官網用）")
-        r = subprocess.run([exe, "pages", "deploy", str(web), "--project-name", emb],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, cwd=str(fn_dir))
+        r = subprocess.run([exe, "pages", "deploy", str(web2), "--project-name", emb],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, cwd=str(fn2))
         for x in [x for x in (r.stdout or "").splitlines() if x.strip()][-2:]:
             say("  " + x)
         if r.returncode != 0:
@@ -144,10 +154,7 @@ def deploy_embed(exe: str, web: Path, fn_dir: Path, proj: str, emb: str) -> None
     except Exception as e:                                     # noqa: BLE001
         print(f"  [注意] 嵌入用網址上架失敗（{e}），主網站不受影響。")
     finally:
-        routes.write_text(r0, encoding="utf-8")
-        wj.write_text(w0, encoding="utf-8")
-        if w44h.exists():
-            shutil.move(str(w44h), str(w44))
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def rule(title: str) -> None:
