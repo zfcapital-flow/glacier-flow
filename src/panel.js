@@ -3413,6 +3413,8 @@ var PANEL = (function(){
   var _kRelay = null;
   function kRelayAll(){ if (_kRelay && document.getElementById('pkchart')) _kRelay(); }
   // 圖的總高：一般畫面＝整段量價型態（含下面的成交量、圖例）剛好放進視窗；全螢幕＝吃滿螢幕
+  // 價格圖左下角的品牌標示（2026-12-15 使用者）：價格軸下方已留空白帶，K 棒不會壓到；box 被清掉重畫時補回
+  function kBrand(box){ if (box && !box.querySelector('.pkbrand')) box.insertAdjacentHTML('beforeend', '<div class="phbrand pkbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div>'); }
   function kFitH(box, kSec){
     var lgE = document.getElementById('pkvleg'), lgH = lgE ? lgE.offsetHeight : 40;
     var off = kSec ? box.getBoundingClientRect().top - kSec.getBoundingClientRect().top + kSec.scrollTop : 0;
@@ -3432,7 +3434,7 @@ var PANEL = (function(){
     if (!b) return;
     var on = kIsFull(b.closest('.psec'));
     b.innerHTML = on ? KFS_OUT : KFS_IN;
-    b.title = on ? '離開全螢幕（Esc）' : '全螢幕（在 K 線圖上點兩下也可以）';
+    b.title = on ? '離開全螢幕（Esc）' : '全螢幕（在 K 線圖或成交量上點兩下也可以）';
     b.setAttribute('aria-label', b.title);
   }
   function kAxW(c){ try { return c ? c.priceScale('right').width() : KAXW; } catch (e) { return KAXW; } }
@@ -3510,6 +3512,14 @@ var PANEL = (function(){
       el.classList.toggle('pkax', ax && !tx); el.classList.toggle('pktx', tx);
     });
     el.addEventListener('mouseleave', function(){ el.classList.remove('pkax', 'pktx'); });
+    // 2026-12-15 使用者：成交量那張圖點兩下也要全螢幕（規則同股價圖：畫線、測量模式、按鈕／輸入框、右邊價格軸上都不算）
+    el.addEventListener('dblclick', function(e){
+      var sec2 = box.closest('.psec');
+      if (!sec2 || _ulMode || _kMeasOn || !sec2.requestFullscreen || (e.target.closest && e.target.closest('button,input,select,.uled'))) return;
+      if (e.clientX - el.getBoundingClientRect().left >= el.clientWidth - kAxW(_kVol)) return;
+      e.preventDefault();
+      kFsToggle(sec2);
+    });
     _kVol = LC.createChart(el, {
       width: box.clientWidth, height: h,
       layout: {background: {type: 'solid', color: 'transparent'}, textColor: txt, fontSize: 12},
@@ -3625,11 +3635,12 @@ var PANEL = (function(){
         var kHs = function(){ var t = kH(), a = Math.round(t * kTop()); return [a, t - a]; };   // 價格、量各一張圖（右軸各自獨立）
         var tsOpt = {borderVisible: false, timeVisible: true, secondsVisible: false, fixLeftEdge: true, fixRightEdge: true, tickMarkFormatter: function(t){ return hm(t); }};
         box.style.height = kHs()[0] + 'px';
+        kBrand(box);
         ch = LC.createChart(box, {
           width: box.clientWidth, height: kHs()[0],
           layout: {background: {type: 'solid', color: 'transparent'}, textColor: txt, fontSize: 12},
           grid: {vertLines: {color: grd}, horzLines: {color: grd}},
-          rightPriceScale: {borderVisible: false, minimumWidth: KAXW, scaleMargins: {top: 0.08, bottom: 0.04}},
+          rightPriceScale: {borderVisible: false, minimumWidth: KAXW, scaleMargins: {top: 0.08, bottom: 0.14}},
           timeScale: Object.assign({}, tsOpt, {visible: false}),
           localization: {timeFormatter: function(t){ return hm(t); }},
           crosshair: {mode: 0}, handleScroll: false, handleScale: false
@@ -3700,11 +3711,12 @@ var PANEL = (function(){
     var kH = function(){ return kFitH(box, kSec); };
     var kHs = function(){ var t = kH(), a = Math.round(t * kTop()); return [a, t - a]; };   // [價格那張, 量那張] 的高度
     box.style.height = kHs()[0] + 'px';
+    kBrand(box);
     var ch = LC.createChart(box, {
       width: box.clientWidth, height: kHs()[0],
       layout: {background: {type: 'solid', color: 'transparent'}, textColor: txt, fontSize: 12},
       grid: {vertLines: {color: grd}, horzLines: {color: grd}},
-      rightPriceScale: {borderVisible: false, minimumWidth: KAXW, scaleMargins: {top: 0.08, bottom: 0.04}},
+      rightPriceScale: {borderVisible: false, minimumWidth: KAXW, scaleMargins: {top: 0.08, bottom: 0.14}},
       timeScale: {borderVisible: false, rightOffset: 4, barSpacing: W ? 10 : 7, visible: false},   // 時間軸畫在下面量那張
       crosshair: {mode: 0},
       handleScale: {axisPressedMouseMove: {time: true, price: false}},   // 價格軸拖拉由我們處理（box._kDown）
