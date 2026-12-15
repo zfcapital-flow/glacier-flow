@@ -2756,6 +2756,7 @@ body.wavepg .rottb td.rtck{position:relative;padding:0!important;text-align:cent
 .rtstkw>td{padding:0!important;border:0!important;background:transparent!important}.rtstks{max-height:760px;overflow-y:auto;overflow-x:hidden;box-shadow:inset 3px 0 0 #C2A464;scrollbar-width:thin;scrollbar-color:#9aa8b0 transparent}.rtstks::-webkit-scrollbar{width:9px}.rtstks::-webkit-scrollbar-thumb{background:#9aa8b0;border-radius:6px}.rtstks::-webkit-scrollbar-track{background:transparent}.rottb.rtinner{width:100%;margin:0;border:0;box-shadow:none;background:transparent}.rottb.rtinner thead{display:none}.rtfbtns{display:flex;gap:8px;margin-top:2px}.rtfbtns button{flex:1}.rtfbtns .rtfok{background:#0B3A4E!important;color:#fff!important;border-color:#0B3A4E!important}.rottb.rftb .rfscr table.rfco thead tr th{position:sticky!important;top:0;z-index:3}.rottb.rftb .rfscr table.rfco thead tr:nth-child(2) th{top:38px!important}.rottb.rftb .rfscr table.rfco thead tr:first-child th{height:38px;box-sizing:border-box}
 .rfsum.rfsumc{grid-template-columns:1fr;padding:8px 12px}.rfsum.rfsumc .rfcard{display:none}.rfsumar{font-size:13px;color:#6B7A80;margin-left:2px}.rfsumnet{margin-left:auto;font-size:15px;font-weight:700}
 .rktrl{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-size:13px}
+.cmpendl{position:absolute;z-index:2;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#9aa8b0 transparent}.cmpendr{display:flex;align-items:center;gap:7px;padding:3px 9px;margin-bottom:4px;border-radius:999px;background:#EEF2F7;font-size:12.5px;font-weight:700;color:var(--navy);cursor:pointer}.cmpendr i{width:8px;height:8px;border-radius:50%;flex:none}.cmpendr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmpendr em{font-style:normal;font-size:12px;padding:1px 7px;border-radius:999px;background:#fff}.cmpendr em.up{color:var(--rise);background:#FDE4E6}.cmpendr em.down{color:var(--fall);background:#DFF3E4}
 .rfscr{isolation:isolate;max-height:760px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#9aa8b0 transparent}.rfscr::-webkit-scrollbar{width:9px}.rfscr::-webkit-scrollbar-thumb{background:#9aa8b0;border-radius:6px}.rfscr thead th{position:sticky;z-index:2}.rfscr thead tr:first-child th{top:0}
 .cmpnav{margin-top:6px;margin-bottom:2px;user-select:none;touch-action:none}.cmpnbar{position:relative;height:52px;background:#F2F3F1;border-radius:4px}.cmpnbar svg{position:absolute;inset:0;width:100%;height:100%}.cmpnsel{position:absolute;top:-1px;bottom:-1px;border:1.5px solid #1D5A68;background:rgba(29,90,104,.10);border-radius:5px;cursor:grab;min-width:6px}.cmpnh{position:absolute;top:50%;width:9px;height:26px;margin-top:-13px;left:-6px;background:#145060;border-radius:4px;cursor:ew-resize}.cmpnh.r{left:auto;right:-6px}.cmpnticks{position:relative;height:22px}.cmpnt{position:absolute;top:2px;transform:translateX(-50%);font-style:normal;font-size:12px;color:#8E8A9C;white-space:nowrap}.cmpnt s{position:absolute;left:50%;top:-4px;width:1px;height:6px;background:#C9C6D0}@media(max-width:700px){.cmpnh{width:11px;height:30px;margin-top:-15px}.cmpnbar{height:42px}}
 .cmpbx{container-type:inline-size}.cmpbx > svg{position:relative;z-index:1}.cmpbrand{position:absolute;bottom:calc(100cqw*.0305);left:calc(100cqw*.0582);margin:0;pointer-events:none;z-index:0;opacity:.7;gap:calc(100cqw*.0055)}.cmpbrand .phbm{width:calc(100cqw*.0228);height:calc(100cqw*.0205)}.cmpbrand .phbt b{font-size:calc(100cqw*.0098)}.cmpbrand .phbt em{font-size:calc(100cqw*.0066)}@media(max-width:700px){.cmpbx > svg{z-index:auto}.cmpbrand{position:static;justify-content:flex-end;opacity:1;margin:2px 4px 0 0;gap:6px}.cmpbrand .phbm{width:30px;height:26px}.cmpbrand .phbt{display:flex}.cmpbrand .phbt b{font-size:13px}.cmpbrand .phbt em{font-size:8.5px}}.cmpsvg .cmphv{stroke:var(--text-dim);stroke-width:1;stroke-dasharray:3 3}
@@ -8846,6 +8847,10 @@ function cmpHTML(){
       var allOn = function(L){ return L.every(function(s){ return !CMP.off[s.key]; }); }, allOff = function(L){ return L.every(function(s){ return CMP.off[s.key]; }); };
       var peer = coS.filter(function(s){ return G.grp || !s.main; }), mainOn = coS.every(function(s){ return G.grp || !s.main || !CMP.off[s.key]; });   // 比大盤：主角那條不算在「同業」裡
       var mode = allOn(coS) && allOn(bmS) ? 'all' : allOn(coS) && allOff(bmS) ? 'co' : allOff(peer) && mainOn && allOn(bmS) ? 'mk' : '';
+      if (G.multi){   // 2026-12-15 使用者：只有產業＝公司（個股）線和加權指數都關掉，只看產業線
+        var isCo = function(s){ return String(s.key).indexOf('k:') === 0; }, secS = coS.filter(function(s){ return !isCo(s); }), cpS = coS.filter(isCo);
+        mode = allOn(coS) && allOn(bmS) ? 'all' : allOn(secS) && allOff(cpS) && allOff(bmS) ? 'co' : '';
+      }
       var mb = function(k, lab){ return '<button class="cmpk cmpall' + (mode === k ? ' on' : '') + '" data-cmpall="' + k + '">' + lab + '</button>'; };
       return '<div class="cmplg">' + coS.map(chip).join('') + (bmS.length ? '<i class="cmpsep"></i>' + bmS.map(chip).join('') : '') + '<i class="cmpsep"></i>' +
         mb('co', G.multi ? '只有產業' : '只有公司') + mb('all', '全部') +
@@ -8892,7 +8897,7 @@ function cmpHTML(){
   var co = ends.filter(function(e){ return !e.idx && !e.avg; });
   var vmx = co.length > 1 ? Math.max.apply(null, co.map(function(e){ return e.v; })) : null, vmn = co.length > 1 ? Math.min.apply(null, co.map(function(e){ return e.v; })) : null;
   ends.sort(function(a, b){ return a.y - b.y; });
-  var LH = 23;
+  var LH = 23, BIGL = ends.length > Math.floor((H - PT - PB) / LH);   // 線太多：線尾膠囊放不下 → 改成右邊一個可捲動的名單
   ends.forEach(function(e, j){ if (j && e.y - ends[j - 1].y < LH) e.y = ends[j - 1].y + LH; });
   // 超出底部：從最下面那個往上收（每個至少隔一行），不整串平移，最上面的才不會被推到圖外
   for (var ej = ends.length - 1; ej >= 0; ej--){ var lim = ej === ends.length - 1 ? H - PB - LH / 2 : ends[ej + 1].y - LH; if (ends[ej].y > lim) ends[ej].y = lim; }
@@ -8901,6 +8906,7 @@ function cmpHTML(){
   var px = W - PR + 12;
   ends.forEach(function(e){
     var vs = (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%', ph = LH - 4, py = e.y - ph / 2;
+    if (BIGL){ g += '<circle cx="' + e.x.toFixed(1) + '" cy="' + e.y0.toFixed(1) + '" r="3" fill="' + e.c + '" stroke="#fff" stroke-width="1.2"/>'; return; }
     var cx0 = px + 12;   // 2026-12-10 使用者：名稱長短不一，置中看起來沒對齊 → 圓點＋名稱一律靠左（跟影片裡的標籤一樣）
     var vc = e.v > 0 ? 'up' : e.v < 0 ? 'down' : '';
     g += '<circle cx="' + e.x.toFixed(1) + '" cy="' + e.y0.toFixed(1) + '" r="4" fill="' + e.c + '" stroke="#fff" stroke-width="1.6"/>' +
@@ -8915,7 +8921,14 @@ function cmpHTML(){
   g += '<line class="cmphv" x1="0" x2="0" y1="' + PT + '" y2="' + (H - PB) + '" style="display:none"/>';
   var hd = esc(JSON.stringify({W: W, PL: PL, PR: PR, x0: x0, x1: x1, lab: CMP.rng === 0 ? null : cmpDays(),
     s: S.map(function(s){ return {n: nm(s), c: s.col, p: s.pts}; })}));
-  return '<div class="cmpwrap">' + head + '<div class="cmpbx"><svg viewBox="0 0 ' + W + ' ' + H + '" class="cmpsvg" data-cmph="' + hd + '">' + g + '</svg><div class="cmptip" style="display:none"></div><div class="phbrand cmpbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div></div>' + cmpNavHTML(G, W, PL, PR) + '</div>';
+  var bigList = '';
+  if (BIGL){
+    bigList = '<div class="cmpendl" style="left:' + ((px / W) * 100).toFixed(2) + '%;width:' + (((W - px - 6) / W) * 100).toFixed(2) + '%;top:' + ((PT / H) * 100).toFixed(2) + '%;height:' + (((H - PT - PB) / H) * 100).toFixed(2) + '%">' + ends.slice().sort(function(a, b){ return b.v - a.v; }).map(function(e){
+      var vc = e.v > 0 ? 'up' : e.v < 0 ? 'down' : '';
+      return '<div class="cmpendr" data-cmpoff="' + esc(e.k) + '" title="點一下隱藏這條線"><i style="background:' + e.c + '"></i><span>' + esc(e.n) + '</span><em class="' + vc + '">' + (e.v >= 0 ? '+' : '') + e.v.toFixed(1) + '%</em></div>';
+    }).join('') + '</div>';
+  }
+  return '<div class="cmpwrap">' + head + '<div class="cmpbx"><svg viewBox="0 0 ' + W + ' ' + H + '" class="cmpsvg" data-cmph="' + hd + '">' + g + '</svg>' + bigList + '<div class="cmptip" style="display:none"></div><div class="phbrand cmpbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div></div>' + cmpNavHTML(G, W, PL, PR) + '</div>';
 }
 document.addEventListener('mousemove', function(e){
   var s = e.target.closest && e.target.closest('.cmpsvg');
@@ -9732,7 +9745,8 @@ document.addEventListener('click', function(e){
   var m = t.getAttribute('data-cmpall'), G = CMP.id && cmpGroup(CMP.id);
   if (!G) return;
   CMP.off = {};
-  if (m === 'co'){ CMP.off[CMP.bx === 'otc' ? 'otc' : 'tx'] = true; CMP.off.avg = true; }   // 只有公司：族群平均也關（2026-11-06）
+  if (m === 'co' && G.multi) cmpSeries(G).forEach(function(x){ if (x.idx || x.avg || String(x.key).indexOf('k:') === 0) CMP.off[x.key] = true; });
+  else if (m === 'co'){ CMP.off[CMP.bx === 'otc' ? 'otc' : 'tx'] = true; CMP.off.avg = true; }   // 只有公司：族群平均也關（2026-11-06）
   if (m === 'mk') (G.grp ? G.ids : G.ids.slice(1)).forEach(function(i){ CMP.off[i] = true; });
   cmpPaint();
 });
