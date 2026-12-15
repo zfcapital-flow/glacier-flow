@@ -18007,7 +18007,7 @@ function rfDetail0(r, tabbed){
     '<th colspan="2" class="rfgh g4">400 張大戶</th><th colspan="2" class="rfgh g10">1,000 張大戶</th></tr>' +
     '<tr><th class="rfgs g4" title="近 4 週持股比重增減，單位：個百分點">近四週增減</th><th class="rfgs g4">目前持股比重</th><th class="rfgs g10" title="近 4 週持股比重增減，單位：個百分點">近四週增減</th><th class="rfgs g10">目前持股比重</th></tr></thead><tbody>';
   L.forEach(function(x){
-    h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span>' + (tabbed && EVC[x.id] ? '<span class="rfnwc" data-rfen="' + esc(x.id) + '" data-rfdn="' + esc(r.name) + '" title="近 20 個交易日有 ' + EVC[x.id] + ' 則新聞，點了看近期資訊">' + RF_NWI + EVC[x.id] + ' 則</span>' : '') + '</td>' +
+    h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span>' + (tabbed && EVC[x.id] ? '<span class="rfnwc" data-rfen="' + esc(x.id) + '" data-rfdn="' + esc(r.name) + '" title="近 20 個交易日有 ' + EVC[x.id] + ' 則新聞，點了看價值趨勢">' + RF_NWI + EVC[x.id] + ' 則</span>' : '') + '</td>' +
       '<td class="' + rfCls(x.v) + ' rfamt" data-rfjump="法人買賣" data-sv="' + (x.v == null ? '' : x.v) + '">' + rfAmt(x.v) + '</td>' +
       '<td>' + ((x.v || 0) > 0 && bs ? '<span class="up">' + (x.v / bs * 100).toFixed(1) + '%</span>' : (x.v || 0) < 0 && ss ? '<span class="down">' + (x.v / ss * 100).toFixed(1) + '%</span>' : '<span class="zero">—</span>') + '</td>' +
       rfSpTd(x.sp) +
@@ -18124,7 +18124,7 @@ function renderRotF(){
       var on = PS.indexOf(c[0]) >= 0, ck = '<label class="rtpck" title="' + (on ? '取消這個區間' : '加回這個區間') + '"><input type="checkbox" data-rfper="' + c[0] + '"' + (on ? ' checked' : '') + '><i></i></label>';
       return on ? '<th class="tssort' + (c[0] === RF.sk ? ' tson' : '') + '" data-rfk="' + c[0] + '" title="點了照這一段排序">' + ck + c[1] + '<i class="tsi"> ' + (c[0] === RF.sk ? (RF.d < 0 ? '▼' : '▲') : '') + '</i></th>' : '<th class="rtoff">' + ck + c[1] + '</th>';
     }).join('') +
-    (w2() ? '<th class="rfevh" title="近 20 個交易日，產業新聞加成分股的個股新聞、重大訊息，合計則數">近期資訊</th>' : '') + '<th class="rfunit">單位：億元</th></tr>' +
+    (w2() ? '<th class="rfevh" title="近 20 個交易日，產業新聞加成分股的個股新聞、重大訊息，合計則數">價值趨勢</th>' : '') + '<th class="rfunit">單位：億元</th></tr>' +
     '<tr class="rtmkt"><td class="l"><b>大盤</b><span class="rtsid">法人淨買賣超（全部 ' + M.n.toLocaleString('en-US') + ' 檔合計）</span></td>' +
     '<td class="rfstd"></td>' + rfColsOrd().map(function(c){ return cell(M[c[0]], c[0]); }).join('') + (w2() ? '<td></td>' : '') + '<td class="rfend"></td></tr></thead><tbody>';
   var PSEEN = false;
