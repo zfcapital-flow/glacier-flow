@@ -18395,13 +18395,19 @@ function waveNews(z){
   };
   if (WV_STOCK_NEWS) trNews(z, 20).forEach(function(n){ add(n, n.mops ? '重大訊息' : '個股'); });   // 2026-12-14 使用者：這一階段先只看產業新聞，個股新聞、重大訊息下一階段再加（WV_STOCK_NEWS 改 true 就會回來）
   var ds = BUNDLE.dates, ci = ds.indexOf(curDate), lo = ci - 19 >= 0 ? ds[ci - 19] : ds[0], tk = wvTokens(z.name);
-  if (tk.length) (BUNDLE.infonews || []).forEach(function(r){
-    if (!r[0] || r[0] < lo || r[0] > curDate) return;
-    if ((r[9] || []).length && !WV_STOCK_NEWS) return;   // 認得到台股公司的是個股新聞，先不收
-    if ((r[9] || []).some(function(id){ return ids[id]; })) return;
-    var hay = String(r[3]) + ' ' + (r[4] || []).join(' ');
-    if (tk.some(function(t){ return hay.indexOf(t) >= 0; })) add({d: r[0], src: r[2] || '', title: r[3], url: r[5] || ''}, '產業');
-  });
+  var pp = String(z.name || '').split('｜'), tkSub = pp.length > 1 ? wvTokens(pp.slice(1).join('｜')) : tk;   // 2026-12-15 使用者：只比子產業自己的詞，不退回大產業的詞，避免同一個大產業底下每個子產業都顯示同一批新聞
+  var scan = function(words){
+    var n0 = out.length;
+    if (words.length) (BUNDLE.infonews || []).forEach(function(r){
+      if (!r[0] || r[0] < lo || r[0] > curDate) return;
+      if ((r[9] || []).length && !WV_STOCK_NEWS) return;   // 認得到台股公司的是個股新聞，先不收
+      if ((r[9] || []).some(function(id){ return ids[id]; })) return;
+      var hay = String(r[3]) + ' ' + (r[4] || []).join(' ');
+      if (words.some(function(t){ return hay.indexOf(t) >= 0; })) add({d: r[0], src: r[2] || '', title: r[3], url: r[5] || ''}, '產業');
+    });
+    return out.length - n0;
+  };
+  scan(tkSub);
   out = wvDedup(out);
   out.sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
   return out;
