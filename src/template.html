@@ -17655,7 +17655,7 @@ function rttFit(){
   if (k >= cs.length) mb.style.display = 'none';
 }
 window.addEventListener('resize', function(){ if (w2()) rttFit(); });
-// ── 波段專用II 驅動因子：點子產業名稱彈出「企業法人資金觀測」（2026-12-15 使用者）──
+// ── 波段專用II 資金 / 價值（原名驅動因子，2026-12-15 同事 apan 要求、使用者同意改名）：點子產業名稱彈出「企業法人資金觀測」（2026-12-15 使用者）──
 // 一個子產業底下每家企業一張長條卡：柱子＝每日買賣超（左軸，紅買綠賣）、橘線＝累計淨額（右軸），單位億元。
 // 資金類別＝三大法人合計／外資／投信／自營商（自營商＝合計－外資－投信）；外資、投信由逐日張數×當天收盤價換成億，跟個股頁同一算法。
 var RFM = {name: '', per: 66, cat: 'tot', sort: 'desc', dir: 'all', q: ''};
@@ -18567,7 +18567,7 @@ var WV_P = [1, 5, 10, 20];
 var WV_HELP = false;
 function waveTitle(sel){
   return '波段專用' + (WV2 ? 'II' : '') + (sel ? '<span class="rthx rthx2">' + sel + '</span>' : '') + '<span class="r2sw r2sw3" role="group" aria-label="切換波段專用的分頁">' + WV_TAB.filter(function(t){ return t[0] !== 'val' && !(WV2 && (t[0] === 'rk' || t[0] === 'tr')); }).map(function(t){
-    return '<button type="button" data-wvm="' + t[0] + '"' + (WV.m === t[0] ? ' class="on"' : '') + '>' + (WV2 && t[0] === 'fund' ? '驅動因子' : t[1]) + '</button>';
+    return '<button type="button" data-wvm="' + t[0] + '"' + (WV.m === t[0] ? ' class="on"' : '') + '>' + (WV2 && t[0] === 'fund' ? '資金 / 價值' : t[1]) + '</button>';
   }).join('') + '</span>';
 }
 function waveHead(){ return '<table class="rottb tsno r2tb wvhd"><thead><tr><th class="l rtnmh"><i class="mkico trend"></i>' + waveTitle() + '</th></tr></thead></table>'; }
