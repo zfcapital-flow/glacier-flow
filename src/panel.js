@@ -2989,6 +2989,7 @@ var PANEL = (function(){
             (typeof favMenuRows === 'function'
               ? '<span class="pfavw"><button class="pfav" id="pfav" title="加入自選清單（可選哪一張）">☆</button><div class="pfavm" id="pfavm" hidden></div></span>'
               : '')+'</div>'+
+          '<div class="phbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div><i class="phsep"></i>'+
           '<button class="pclose" id="pclose" title="關閉">&#10005;</button>'+
         '</div>'+
         pinfo +
@@ -3234,6 +3235,7 @@ var PANEL = (function(){
     document.getElementById('pmodal').innerHTML =
       '<div class="pbg" id="pbg"><div class="pcard pus" id="pcard">' +
         '<div class="phead"><div class="phl"><i class="phbar"></i><span class="pcode">' + esc(sym) + '</span> <span class="pname">' + esc(U.nm[sym] || '') + '</span>' + headPx + '</div>' +
+          '<div class="phbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div><i class="phsep"></i>' +
           '<button class="pclose" id="pclose" title="關閉">&#10005;</button></div>' +
         pinfo +
         (hasFin ? '<div class="pvpane' + (pv === 'basic' ? '' : ' off') + '" data-pane="basic">' + basic + '</div>' : '') +
