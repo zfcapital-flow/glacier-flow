@@ -17944,7 +17944,7 @@ function rfDetail(r){
   if (!w2()) return rfDetail0(r, false);
   var tb = RF_DT[r.name] || 'fund', ev = rfEv(r), fu = tb === 'future' ? waveFuture(r.z) : [];
   var tab = function(k, t, sub){ return '<button type="button" class="rfdtb' + (tb === k ? ' on' : '') + '" data-rfdt="' + k + '" data-rfdn="' + esc(r.name) + '">' + t + '</button>'; };
-  var h = '<div class="rfdts">' + tab('fund', '資金動向', '') + tab('recent', '近期資訊', '') + tab('future', '未來事件', '') + '</div>';
+  var h = '<div class="rfdts">' + tab('fund', '資金動向', '') + tab('recent', '價值趨勢', '') + tab('future', '未來事件', '') + '</div>';
   if (tb === 'fund') return h + rfDetail0(r, true);
   var lk = function(n){ return n.url ? wvLnk(n.url, n.title) : esc(n.title); }, dd = function(d){ return esc(String(d).slice(5).replace('-', '/')); };
   if (tb === 'recent'){
