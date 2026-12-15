@@ -32,8 +32,9 @@ SEED = SRC / "title_tr.json"
 AUTO = ROOT / "data" / "_tr" / "auto.json"
 # 2026-11-12 使用者：對內版（Mac）把翻好的「新聞＋政策」標題推進這個倉庫，有的直接用、沒有的才自己翻；檔案不存在就照舊
 INTERNAL = ROOT / "data" / "_tr" / "news_tr.json"
-MODELS = ["gemini-3.5-flash", "gemini-3.8-flash"]      # 免費層只有 Flash 系列（2.5 系列 404）
-BATCH = 40
+# 2026-12-15 使用者：額度要省著用 → 先用最便宜的 flash-lite（別名不存在回 404 就自動換下一個），貴的 flash 只當備援
+MODELS = ["gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.8-flash"]
+BATCH = 60                                              # 一次呼叫翻 60 則（規則文字只送一次，呼叫數更少）
 MAX_PER_RUN = 400                                        # 一輪最多翻幾則（第一次補舊的、或某天暴量時不要一次打太多）
 
 RULES = """你是財經新聞編輯，把下面的英文標題翻成台灣用語的繁體中文，給內部投資網站用。
@@ -110,6 +111,8 @@ def _ask(key: str, batch: list):
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}
     last = None
     for model in MODELS:
+        if last and ("HTTP 402" in last or "HTTP 429" in last):   # 402＝預付用完、429＝額度或頻率超過：整把金鑰的問題，換模型也一樣 → 這輪不再多打，下一輪再試
+            break
         for attempt in range(3):
             req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                                          data=json.dumps(body).encode("utf-8"),
@@ -124,8 +127,8 @@ def _ask(key: str, batch: list):
                 last = f"{model} 回的數量不對（{len(arr) if isinstance(arr, list) else '?'}／{len(batch)}）"
             except urllib.error.HTTPError as e:
                 last = f"{model} HTTP {e.code}"
-                if e.code in (400, 401, 402, 403, 404):            # 402＝金鑰的帳單／額度問題，重試也沒用
-                    break                                   # 這個模型不能用，換下一個
+                if e.code in (400, 401, 402, 403, 404, 429):            # 402＝金鑰的帳單／額度問題，重試也沒用
+                    break                                   # 這個模型不能用（402 時上面的檢查會直接結束），換下一個
             except Exception as e:                          # noqa: BLE001
                 last = f"{model} {type(e).__name__}"
             time.sleep(4 * (attempt + 1))
