@@ -1675,7 +1675,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb .rtstar{border:0;background:none;color:#B5AA98;font-size:17px;line-height:1;cursor:pointer;padding:0 4px;margin-left:6px;font-family:inherit;vertical-align:-1px}
 .rottb .rtstar:hover,.rottb .rtstar.on{color:#C9A048}
 /* 2026-11-30 使用者：子產業列一律同一個底色（跟展開中的那列一樣），公司列另一個底色，分得出來 */
-.rottb tbody tr.rtsec td{background:#F6F1ED}
+.rottb tbody tr.rtsec td{background:#F6F1ED}.rottb tbody tr.rtpinned td{position:sticky;z-index:2;box-shadow:0 1px 0 rgba(4,41,62,.08)}
 .rottb tbody tr.rtstk td,.rottb tbody tr.rtstk td:first-child{background:var(--surface)}
 .rottb tbody tr.rtsec:hover td{background:#EFE7DE} .rottb tbody tr.rtstk:hover td{background:var(--surface-hover)}
 /* 領先期數：子產業藍綠、公司金色 */
@@ -17547,7 +17547,7 @@ function renderRot(){
     if (ST.indexOf(r.name) >= 0) PSEEN = true;
     // 2026-12-01 使用者：展開的子產業列鎖在上方，但捲過那一組就要放開（不然一路蓋住下面、好幾組疊在一起）→ 展開的那一組自己一個 tbody，固定範圍只到這一組
     if (op) h += '</tbody><tbody class="rtgrp">';
-    h += '<tr class="rtsec' + (op ? ' rtop' : '') + '"><td class="l rtnm">' + (W2 ? (ST.indexOf(r.name) >= 0 ? '<span class="rtno rtnopin"><button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button></span>' : '<span class="rtno">' + (ORK[r.name] < 10 ? '0' : '') + ORK[r.name] + '</span>') : '') + '<button class="rtarr" data-rtx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
+    h += '<tr class="rtsec' + (op ? ' rtop' : '') + (W2 && ST.indexOf(r.name) >= 0 ? ' rtpinned' : '') + '"><td class="l rtnm">' + (W2 ? (ST.indexOf(r.name) >= 0 ? '<span class="rtno rtnopin"><button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button></span>' : '<span class="rtno">' + (ORK[r.name] < 10 ? '0' : '') + ORK[r.name] + '</span>') : '') + '<button class="rtarr" data-rtx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
       (US ? '<span class="rtpeer rtpus">' : '<span class="rtpeer" data-rtp="' + esc(r.name) + '">') + esc(r.name) + '</span>' + (W2 && ST.indexOf(r.name) >= 0 ? '<span class="rtorig" title="釘選前的排名">#' + (ORK[r.name] < 10 ? '0' : '') + ORK[r.name] + '</span>' : '') + '<span class="rtex rtcnt">' + r.n + ' 檔</span>' +
       (W2 && ST.indexOf(r.name) >= 0 ? '' : ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + rotSubStar(r.name) + '</td>' + rotWTd(r) + (EXO ? rotExTd(r) : '') +
       rotColsOrd().map(function(c){ return P.indexOf(c[0]) >= 0 ? rotPc(r[c[0]], M[c[0]], undefined, '優於同期間大盤') : '<td class="rtoffc"></td>'; }).join('') +
@@ -18181,7 +18181,7 @@ function renderRotF(){
     if (PSEEN && ST.indexOf(r.name) < 0){ PSEEN = false; h += '<tr class="rtpinsep"><td colspan="20"></td></tr>'; }   // 釘選的子產業和下面的表格之間加分隔列（2026-12-14 使用者）
     if (ST.indexOf(r.name) >= 0) PSEEN = true;
     if (op) h += '</tbody><tbody class="rtgrp">';
-    h += '<tr class="rtsec' + (op ? ' rtop' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm">' + (w2() ? (ST.indexOf(r.name) >= 0 ? '<span class="rtno rtnopin"><button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button></span>' : '<span class="rtno">' + (RNK[r.name] < 10 ? '0' : '') + RNK[r.name] + '</span>') : '') + '<button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
+    h += '<tr class="rtsec' + (op ? ' rtop' : '') + (w2() && ST.indexOf(r.name) >= 0 ? ' rtpinned' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm">' + (w2() ? (ST.indexOf(r.name) >= 0 ? '<span class="rtno rtnopin"><button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button></span>' : '<span class="rtno">' + (RNK[r.name] < 10 ? '0' : '') + RNK[r.name] + '</span>') : '') + '<button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
       '<span class="rfnm" ' + (w2() ? 'data-rfm' : 'data-rfx') + '="' + esc(r.name) + '">' + esc(r.name) + '</span>' + (w2() && ST.indexOf(r.name) >= 0 ? '<span class="rtorig" title="釘選前的排名">#' + (RNK[r.name] < 10 ? '0' : '') + RNK[r.name] + '</span>' : '') + '<span class="rtex rtcnt">' + r.n + ' 檔</span>' +
       (w2() && ST.indexOf(r.name) >= 0 ? '' : ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + rotSubStar(r.name) + '</td><td class="rfstd">' + (rfStTag(r.st) || '<span class="zero">—</span>') + '</td>' +
       rfColsOrd().map(function(c){ return cell(r.v[c[0]], c[0], r.name); }).join('') + (w2() ? rfEvTds(r) : '') + '<td class="rfend"></td></tr>';
@@ -18196,6 +18196,7 @@ function renderRotF(){
   if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
   rfRoh();
   if (w2()) rfInnerFit(host);
+  if (w2()) rtPinStick();
   if (typeof rotStickPush === 'function') rotStickPush();
 }
 // 展開那列的高度（摘要卡固定在它下面）
@@ -19586,6 +19587,16 @@ document.addEventListener('click', function(e){
   ROT.open = {}; renderRot();
 });
 // 2026-12-01 使用者：展開的子產業列鎖在上方，捲過那一組時要被推走（瀏覽器的 sticky 只會一路鎖到整張表底，好幾組會疊在一起、蓋住下面的列）
+// 2026-12-16 Eddie：釘選的產業捲動時固定在大盤列下面（一列一列疊起來），不跟著捲走
+function rtPinStick(){
+  var rows = document.querySelectorAll('#view .rottb tbody tr.rtpinned'), mk = document.querySelector('#view .rottb thead tr.rtmkt'), sum = mk ? mk.offsetHeight : 0;
+  [].forEach.call(rows, function(tr){
+    var top = 'calc(var(--sth,0px) + var(--rth,48px) + ' + sum + 'px)';
+    [].forEach.call(tr.cells, function(td){ td.style.top = top; });
+    sum += tr.offsetHeight;
+  });
+}
+window.addEventListener('resize', function(){ if (w2()) rtPinStick(); });
 function rotStickPush(){
   if (!isRotV() && !isRfV()) return;   // 2026-12-09：資金觀測展開的那一組也一樣，捲過就推走
   [].forEach.call(document.querySelectorAll('#view .rottb tbody.rtgrp'), function(g){
@@ -19623,7 +19634,7 @@ function rotStickJs(g, tr){
 window.addEventListener('scroll', rotStickPush, {passive: true});
 window.addEventListener('resize', rotStickPush);
 var _rotRender0 = renderRot;   // 重畫後也算一次（停在中間時重畫，鎖住的列位置要對）
-renderRot = function(){ _rotRender0.apply(this, arguments); rotStickPush(); };
+renderRot = function(){ _rotRender0.apply(this, arguments); rotStickPush(); if (w2()) rtPinStick(); };
 function refresh(){
   if (view === 'entry' && typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版不出現舊的族群頁（選股站內容），從任何地方跳過來都改到產業觀測
     var efx = entryFocus; waveLeave(); view = 'rot2';
