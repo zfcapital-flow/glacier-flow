@@ -1942,6 +1942,8 @@ body.wavepg .rottb td.rtnm,body.wavepg .rottb th.rtnmh{max-width:370px!important
 .rottb .rtxab.rtxaon{width:auto;height:auto;padding:3px 12px;border:1.5px solid var(--gold,#b09765);border-radius:999px;background:#fff;color:#8A6A2A;font:inherit;font-size:14px;font-weight:700}
 .rottb.wvvt2 td.wvlt{white-space:normal;min-width:420px;max-width:560px}.rottb.rftb table.rfco.wvnt,.rottb.rftb table.rfco.wvft2{table-layout:fixed}.rottb.wvvt2 td.wvlt .wvlh small{display:block;color:#8A8F95;font-size:12.5px;margin-top:2px}.rottb.wvvt2 .wvck{margin-left:10px;color:#fff;font-size:13.5px;white-space:nowrap}
 .rottb.rftb table.rfco td.l{text-align:left;white-space:normal}.rottb.rftb table.rfco td small{display:block;color:#8A8F95;font-size:12.5px}.rottb.rftb table.rfco td a{color:#1F4E79;text-decoration:none}.rottb.rftb table.rfco td a:hover{text-decoration:underline}
+/* 2026-12-16 Eddie：價值趨勢、未來事件的第一欄（日期）跟資金動向的第一欄一樣縮進 42px，不再貼左邊 */
+.rfco.wvnt td:first-child,.rfco.wvnt thead tr th:first-child,.rfco.wvft2 td:first-child,.rfco.wvft2 thead tr th:first-child{padding-left:42px!important}
 .rottb .rtsubstar{margin-left:2px;font-size:16px}
 .wvhd{margin-bottom:10px}body.wavepg #view > table.wvhd{position:sticky;top:var(--sth,0px);z-index:5}   /* 波段專用：排行榜、強弱翻轉的標題列也釘在上方 */.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
@@ -2238,14 +2240,14 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 #cmpvid .cmpviddt{font:inherit;font-size:13.5px;padding:2px 6px;border:1px solid var(--border-hover);border-radius:8px;color:var(--navy)}
 #cmpvid .cmpvidest{font-size:13.5px;color:var(--text-dim);padding-left:46px}#cmpvid .cmpvidpv{margin-top:8px}#cmpvid .cmpvidpv canvas{width:100%;height:auto;max-height:300px;object-fit:contain;border:1px solid var(--border);border-radius:8px;display:block}
 #cmpvid .cmpvidft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}#cmpvid .cmpvidpg{font-size:13.5px;color:var(--text-dim)}
-#cmpvid .cmpvidpv video{display:block;width:100%;height:auto;max-height:300px;background:#0C2443;border-radius:8px}
+#cmpvid .cmpvidpv video{display:block;width:100%;height:auto;max-height:300px;background:#0C2443;border-radius:8px}
 #cmpvid .cmpvidgo{white-space:nowrap}#cmpvid .cmpvidpg{min-width:0;flex:1 1 auto}
 #cmpvid .cmpvidft:has(.cmpviddl){flex-wrap:wrap}#cmpvid .cmpvidft:has(.cmpviddl) .cmpvidpg{flex-basis:100%}   /* 做好後：訊息一行，播放／下載／重新產生一行 */
-#cmpvidbig{position:fixed;inset:0;z-index:10050;background:rgba(8,20,36,.78);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
-#cmpvidbig .cvbbox{position:relative;width:min(92vw,calc((90vh - 40px) * 16 / 9));max-width:1600px}#cmpvidbig video{display:block;width:100%;aspect-ratio:16/9;background:#0C2443;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
-#cmpvidbig .cvbx{position:absolute;top:-40px;right:0;border:0;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:6px}
-#cmpvid .cmpviddl+.cmpviddl{margin-left:0}
-#cmpvid .cmpviddl{margin-left:auto;font-weight:700;font-size:14.5px;border:1px solid #155766;border-radius:999px;color:#155766;background:#fff;padding:5px 16px;text-decoration:none;white-space:nowrap}#cmpvid .cmpviddl:hover{background:#EAF2F4}
+#cmpvidbig{position:fixed;inset:0;z-index:10050;background:rgba(8,20,36,.78);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+#cmpvidbig .cvbbox{position:relative;width:min(92vw,calc((90vh - 40px) * 16 / 9));max-width:1600px}#cmpvidbig video{display:block;width:100%;aspect-ratio:16/9;background:#0C2443;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#cmpvidbig .cvbx{position:absolute;top:-40px;right:0;border:0;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:6px}
+#cmpvid .cmpviddl+.cmpviddl{margin-left:0}
+#cmpvid .cmpviddl{margin-left:auto;font-weight:700;font-size:14.5px;border:1px solid #155766;border-radius:999px;color:#155766;background:#fff;padding:5px 16px;text-decoration:none;white-space:nowrap}#cmpvid .cmpviddl:hover{background:#EAF2F4}
 #cmpvid .cmpvidgo{font:inherit;font-weight:700;border:0;border-radius:999px;background:#155766;color:#fff;padding:6px 18px;cursor:pointer}#cmpvid .cmpvidgo.stop{background:#d64545}
 .cmpk.cmpall.cmpvidb{background:#155766;border-color:#155766;color:#fff}.cmpk.cmpall.cmpvidb:hover{background:#0f4450}
 #cmpvid .cmpvidlbs{display:grid;gap:6px;margin:4px 0 8px;max-height:220px;overflow:auto;padding:2px 2px 2px 46px}#cmpvid .cmpvidlbs label{display:flex;align-items:center;gap:8px}#cmpvid .cmpvidlbs i{flex:none;width:12px;height:12px;border-radius:50%;font-style:normal}#cmpvid .cmpvidlbs i.ttl{width:auto;height:auto;border-radius:0;font-size:13px;color:var(--text-dim)}#cmpvid .cmpvidlb{flex:1;min-width:0;font:inherit;font-size:14px;padding:3px 8px;border:1px solid var(--border-hover);border-radius:8px;color:var(--navy)}
@@ -19639,6 +19641,7 @@ function rotStickPush(){
   [].forEach.call(document.querySelectorAll('#view .rottb tbody.rtgrp'), function(g){
     var tr = g.rows[0];
     if (!tr || !tr.classList.contains('rtop')) return;
+    if (tr.classList.contains('rtpinned')){ [].forEach.call(tr.cells, function(c){ c.style.transform = ''; c.style.visibility = ''; }); return; }   // 2026-12-16 使用者：釘選又展開的那一組捲過去時不要被推走（原本它被推走、別的釘選列還在，疊在一起）
     if (g.closest('table').classList.contains('thjs')){ rotStickJs(g, tr); return; }
     var td = tr.cells[0], cs = getComputedStyle(td);
     var tds = [].slice.call(tr.cells);
