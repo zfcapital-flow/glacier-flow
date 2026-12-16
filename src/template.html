@@ -17971,7 +17971,7 @@ function rfRows(){
 }
 function rfDetail(r){
   if (!w2()) return rfDetail0(r, false);
-  var tb = RF_DT[r.name] || 'fund', ev = rfEv(r), fu = tb === 'future' ? waveFuture(r.z) : [];
+  var tb = RF_DT[r.name] || 'fund', ev = rfEv(r), fu = tb === 'future' ? waveFuture(r.z).filter(function(e){ return e.k !== 1; }) : [];   // 2026-12-16 Eddie：未來事件不列月營收公告（要救回：拿掉 filter）
   var tab = function(k, t, sub){ return '<button type="button" class="rfdtb' + (tb === k ? ' on' : '') + '" data-rfdt="' + k + '" data-rfdn="' + esc(r.name) + '">' + t + '</button>'; };
   var h = '<div class="rfdts">' + tab('fund', '資金動向', '') + tab('recent', '價值趨勢', '') + tab('future', '未來事件', '') + '</div>';
   if (tb === 'fund') return h + rfDetail0(r, true);
@@ -17995,7 +17995,8 @@ function rfDetail(r){
 var RF_DT = {}, RF_RF = {}, RF_EN = {}, RF_EVC = {}, RF_NWI = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h6"/></svg> ';
 function rfEv(r){
   var k = r.name + '|' + curDate;
-  if (!RF_EVC[k]){ var ent = trNews(r.z, 20, true), c = {}; ent.forEach(function(n){ (n.ids || [n.id]).forEach(function(i){ c[i] = (c[i] || 0) + 1; }); }); RF_EVC[k] = {ind: waveNews(r.z), ent: ent, c: c}; }
+  if (!RF_EVC[k]){ var ent = trNews(r.z, 20, true).filter(function(n){ return !n.mops; }), c = {};   // 2026-12-16 Eddie：價值趨勢不列重大訊息（要救回：拿掉 filter）
+   ent.forEach(function(n){ (n.ids || [n.id]).forEach(function(i){ c[i] = (c[i] || 0) + 1; }); }); RF_EVC[k] = {ind: waveNews(r.z), ent: ent, c: c}; }
   return RF_EVC[k];
 }
 function rfEvTds(r){ var e = rfEv(r), f = function(n){ return '<td class="rfevc">' + (n ? '<b>' + n + ' 則</b>' : '<span class="zero">—</span>') + '</td>'; }; return f(e.ind.length + e.ent.length); }
