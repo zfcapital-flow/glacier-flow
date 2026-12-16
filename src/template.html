@@ -1686,7 +1686,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb .rtstar{border:0;background:none;color:#B5AA98;font-size:17px;line-height:1;cursor:pointer;padding:0 4px;margin-left:6px;font-family:inherit;vertical-align:-1px}
 .rottb .rtstar:hover,.rottb .rtstar.on{color:#C9A048}
 /* 2026-11-30 使用者：子產業列一律同一個底色（跟展開中的那列一樣），公司列另一個底色，分得出來 */
-.rottb tbody tr.rtsec td{background:#F6F1ED}.rottb tbody tr.rtpinned td{position:sticky;z-index:2;box-shadow:0 1px 0 rgba(4,41,62,.08)}
+.rottb tbody tr.rtsec td{background:#F6F1ED}.rottb tbody tr.rtpinned td,.rottb tbody tr.rtpinned td.rtck{position:sticky!important;z-index:2;box-shadow:0 1px 0 rgba(4,41,62,.08)}
 .rottb tbody tr.rtstk td,.rottb tbody tr.rtstk td:first-child{background:var(--surface)}
 .rottb tbody tr.rtsec:hover td{background:#EFE7DE} .rottb tbody tr.rtstk:hover td{background:var(--surface-hover)}
 /* 領先期數：子產業藍綠、公司金色 */
@@ -18056,7 +18056,7 @@ function rfDetail0(r, tabbed){
     '<th title="' + lab + '法人累計淨買賣超股數 ÷ 公司已發行股數">股份買賣超比</th>' +
     '<th title="近 4 週持股比重增減，單位：個百分點">400張大戶</th><th title="近 4 週持股比重增減，單位：個百分點">1000張大戶</th></tr></thead><tbody>';
   L.forEach(function(x){
-    h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l">' + rotFavStar(x.id) + '<span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span>' + (tabbed && EVC[x.id] ? '<span class="rfnwc" data-rfen="' + esc(x.id) + '" data-rfdn="' + esc(r.name) + '" title="近 20 個交易日有 ' + EVC[x.id] + ' 則新聞，點了看價值趨勢">' + RF_NWI + EVC[x.id] + ' 則</span>' : '') + '</td>' +
+    h += '<tr class="' + ((x.v || 0) > 0 ? 'rb' : (x.v || 0) < 0 ? 'rs' : '') + '" data-rtsid="' + esc(x.id) + '"><td class="l"><span class="rtsnm">' + esc(x.name) + '</span><span class="rtsid">' + esc(x.id) + '</span>' + rotExTag(x.id) + (tabbed && EVC[x.id] ? '<span class="rfnwc" data-rfen="' + esc(x.id) + '" data-rfdn="' + esc(r.name) + '" title="近 20 個交易日有 ' + EVC[x.id] + ' 則新聞，點了看價值趨勢">' + RF_NWI + EVC[x.id] + ' 則</span>' : '') + rotFavStar(x.id) + '</td>' +
       '<td class="' + rfCls(x.v) + ' rfamt" data-rfjump="法人買賣" data-sv="' + (x.v == null ? '' : x.v) + '">' + rfAmt(x.v) + '</td>' +
 
       '<td data-sv="' + (x.st || '') + '">' + (rfStTag(x.st) || '<span class="zero">—</span>') + '</td>' +
