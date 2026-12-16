@@ -9011,8 +9011,8 @@ function cmpRankHTML(){
       rows += '<tr class="rkr">' + P.map(function(p){
         var u = d.L[p[0]][i];
         if (!u) return '<td><span class="rkx">—</span></td>';
-        return '<td><div class="rkc" data-rkk="' + esc(u.key) + '"><b>' + esc(u.name) + '</b><em class="' + cls(u.v[p[0]]) + (CMP_RK.rel ? '' : ' rkhide') + '">' + (pct(u.v[p[0]]) || '&nbsp;') + '</em></div></td>';
-      }).join('') + '<td class="rkt">' + (tu ? '<div class="rkc" data-rkk="' + esc(tu.u.key) + '"><b>' + esc(tu.u.name) + '</b><em class="rkhide">&nbsp;</em></div>' : '<span class="rkx">—</span>') + '</td></tr>';
+        return '<td><div class="rkc" data-rkk="' + esc(u.key) + '" data-rkhov="' + esc(u.key) + '"><b>' + esc(u.name) + '</b><em class="' + cls(u.v[p[0]]) + (CMP_RK.rel ? '' : ' rkhide') + '">' + (pct(u.v[p[0]]) || '&nbsp;') + '</em></div></td>';
+      }).join('') + '<td class="rkt">' + (tu ? '<div class="rkc" data-rkk="' + esc(tu.u.key) + '" data-rkhov="' + esc(tu.u.key) + '"><b>' + esc(tu.u.name) + '</b><em class="rkhide">&nbsp;</em></div>' : '<span class="rkx">—</span>') + '</td></tr>';
     }
     body = '<table class="rktb"><thead><tr>' + P.map(function(p){ return '<th>' + p[1] + '</th>'; }).join('') + '<th>總排名</th></tr>' +
       '<tr class="rkmk">' + P.map(function(p, pi){ var v = d.M[p[0]]; return '<td class="' + cls(v) + '">' + (pi === 0 ? '<span class="rkml">大盤</span>' : '') + pct(v) + '</td>'; }).join('') + '<td></td></tr></thead><tbody>' + rows + '</tbody></table>';
