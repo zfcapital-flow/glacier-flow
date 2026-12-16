@@ -18035,7 +18035,8 @@ function rfDetail0(r, tabbed){
     card('買超企業合計', buy.length ? bs : 0, buy.length + ' 家企業', buy.length ? 'up' : 'zero', 'kb') +
     card('賣超企業合計', sel.length ? ss : 0, sel.length + ' 家企業', sel.length ? 'down' : 'zero', 'ks') +
     card(net < 0 ? '產業淨賣超' : '產業淨買超', net, '', rfCls(net), 'kn') + '</div>';
-  h += '<div class="rfcoh"><i class="rfppl"></i><b>企業法人動向</b></div>' +
+  h += (tabbed ? '' : '<div class="rfcoh"><i class="rfppl"></i><b>企業法人動向</b></div>') +   // 2026-12-16 Eddie：資金動向分頁不列「企業法人動向」標題（要救回：拿掉 tabbed 判斷）
+   
     '<div class="rfcow' + (tabbed && L.length > 10 ? ' rfscr' : '') + '"><table class="rfco"><thead><tr><th rowspan="2" class="l">企業（代號）</th><th rowspan="2">' + lab + '法人買賣超</th>' +
     '<th rowspan="2" title="買超的錢有幾 % 落在這檔（紅）；賣超的錢有幾 % 落在這檔（綠）">買賣比例</th>' +
     '<th rowspan="2" title="' + lab + '法人累計淨買賣超股數 ÷ 公司已發行股數">股份買賣超比</th>' +
