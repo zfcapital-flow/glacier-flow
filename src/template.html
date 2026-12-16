@@ -19411,6 +19411,7 @@ document.addEventListener('click', function(e){
   if (t.closest('[data-rtcmp]')){
     rotCmpSave();
     var sel = Object.keys(ROT.sel), ss = Object.keys(ROT.ss);
+    if (sel.length || ss.length) CMP_RK.on = false;   // 2026-12-16 Eddie：有勾選才進漲幅比較（沒勾選走下面，直接進排名比較）
     if (sel.length || ss.length) cmpOpenMulti('子產業、個股比較（自選 ' + (sel.length + ss.length) + ' 項）', rotGroups(sel).concat(ss.map(function(i){ return {key: 'k:' + i, name: stockName(i) || i, ids: [i]}; })));
     else { cmpOpenMulti('子產業比較', rotGroups(rotSort(rotRows().filter(rotFlt), ROT.k, ROT.d).slice(0, CMP_MULTI_MAX).map(function(r){ return r.name; }))); CMP_RK.on = true; CMP_RK.foc = null; cmpPaint(); }   // 2026-12-16 Eddie：沒勾任何產業或企業就按比較圖，直接進排名比較
     return;
