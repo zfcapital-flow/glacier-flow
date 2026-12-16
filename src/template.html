@@ -18103,12 +18103,21 @@ function renderRotF(){
   gl.sort(function(a, b){ return gs[a].i - gs[b].i; });
   if (RF.g && !gs[RF.g]) RF.g = '';
   var rows = all.filter(function(r){ return (!RF.g || r.gn === RF.g) && rfSfOk(r.st); });
+  var FOL = w2() && RF.fol !== false, FK = {}, RNK = {};   // 2026-12-16 Eddie：波段專用II 的資金／價值預設照「相對強弱」篩出來的順序排，點欄位標題才改成那一欄排序
+  if (FOL){   // 相對強弱那一頁是「平均領先幅度」模式（R2.m＝ex），排序要在同樣的模式下算才會一樣
+    var r2m = R2.m, rk0 = ROT.k;
+    try { R2.m = WV_R2.px || 'ex'; if (ROT.k === 'ex' && !rotExOn()) ROT.k = 'w'; rotSort(rotRows().filter(rotFlt), ROT.k, ROT.d).forEach(function(z, i){ FK[z.name] = i + 1; }); }
+    finally { R2.m = r2m; ROT.k = rk0; }
+  }
   rows.sort(function(a, b){
     if (a.sk == null && b.sk == null) return 0;
     if (a.sk == null) return 1;
     if (b.sk == null) return -1;
     return RF.d * (a.sk - b.sk);
   });
+  if (FOL && (Object.keys(ROT.pf).length || Object.keys(ROT.fm).length)) rows = rows.filter(function(r){ return FK[r.name]; });   // 相對強弱有選強弱型態／領先期數時，資金／價值只列同一批
+  if (FOL) rows.sort(function(a, b){ return (FK[a.name] || 1e6) - (FK[b.name] || 1e6); });
+  rows.forEach(function(r, i){ RNK[r.name] = i + 1; });   // 序號：排完序、釘選前的名次
   // 2026-12-10 使用者：資金流向的子產業也可以釘選（跟相對強弱共用同一份釘選，釘了的放最上面）
   var ST = rotStars();
   rows = rows.filter(function(r){ return ST.indexOf(r.name) >= 0; }).concat(rows.filter(function(r){ return ST.indexOf(r.name) < 0; }));
@@ -18133,7 +18142,7 @@ function renderRotF(){
     if (PSEEN && ST.indexOf(r.name) < 0){ PSEEN = false; h += '<tr class="rtpinsep"><td colspan="20"></td></tr>'; }   // 釘選的子產業和下面的表格之間加分隔列（2026-12-14 使用者）
     if (ST.indexOf(r.name) >= 0) PSEEN = true;
     if (op) h += '</tbody><tbody class="rtgrp">';
-    h += '<tr class="rtsec' + (op ? ' rtop' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm"><button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
+    h += '<tr class="rtsec' + (op ? ' rtop' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm">' + (w2() ? '<span class="rtno">' + (RNK[r.name] < 10 ? '0' : '') + RNK[r.name] + '</span>' : '') + '<button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
       '<span class="rfnm" ' + (w2() ? 'data-rfm' : 'data-rfx') + '="' + esc(r.name) + '">' + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
       (ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + rotSubStar(r.name) + '</td><td class="rfstd">' + (rfStTag(r.st) || '<span class="zero">—</span>') + '</td>' +
       rfColsOrd().map(function(c){ return cell(r.v[c[0]], c[0], r.name); }).join('') + (w2() ? rfEvTds(r) : '') + '<td class="rfend"></td></tr>';
@@ -18191,7 +18200,7 @@ document.addEventListener('click', function(e){
   if (RF_FOPEN){ RF_FOPEN = false; renderRotF(); if (t.closest('.rottb thead')) return; }
   if (t.closest('.rtpck')) return;   // 勾選框：只開關那一欄，不排序
   var k = t.closest('[data-rfk]');
-  if (k){ var kk = k.getAttribute('data-rfk'); R2_ORD = null; if (RF.sk === kk) RF.d = -RF.d; else { RF.sk = kk; RF.d = -1; } if (kk !== 'st') RF.p = kk; rtTopAfter(renderRotF); return; }
+  if (k){ var kk = k.getAttribute('data-rfk'); R2_ORD = null; RF.fol = false; if (RF.sk === kk) RF.d = -RF.d; else { RF.sk = kk; RF.d = -1; } if (kk !== 'st') RF.p = kk; rtTopAfter(renderRotF); return; }
   var pv = t.closest('[data-rfp]');
   if (pv){
     RF.p = pv.getAttribute('data-rfp');
