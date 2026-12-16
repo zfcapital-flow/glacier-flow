@@ -1297,9 +1297,9 @@ tr.flwatch td{color:var(--text-dim)}
 .gsrch{position:relative;margin-left:18px}
 .gsrch input{font:inherit;font-size:15px;width:320px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text)}
 .gsg.gsgh{background:#E7EEF1;color:#4A6573}.gsrch input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 2px rgba(12,36,67,.12)}
-.gsres{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:max(100%,430px);max-width:92vw;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:950;overflow:hidden}
+.gsres{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:max(100%,430px);width:max-content;max-width:92vw;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:950;overflow:hidden}
 .gsi .gsg{min-width:34px;text-align:center;box-sizing:border-box;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--gold-deep,#8a6d2f);border-radius:4px;padding:0 6px;margin-right:6px;align-self:center}
-.gsi .gsg.gsgh{background:#E7EEF1;color:#4A6573}.gsi b{flex:1}
+.gsi .gsg.gsgh{background:#E7EEF1;color:#4A6573}.gsi b{flex:1;white-space:nowrap}.gsi.gsk b{flex:none}.gsi.gsk span{flex:1;text-align:left}
 .gsi .gsp{font-style:normal;font-size:12px;color:var(--navy);border:1px solid var(--border);border-radius:5px;padding:0 6px;align-self:center}
 .gsi .gsp:hover{background:var(--navy);color:#fff}
 #view .w44f{display:block;width:100%;min-height:600px;border:0;border-radius:12px;background:#F6F1E7}
@@ -19954,7 +19954,7 @@ function pJumpDefault(){
   var inPage = function(){ return view === 'signal' || view === 'entry' || view === 'rot' || isR2() || view === 'rotf'; };   // 2026-11-30 使用者：產業觀測頁也在頁內找
   var paint = function(){
     box.innerHTML = hits.map(function(h, k){
-      return '<div class="gsi' + (k === sel ? ' on' : '') + '" data-gsi="' + k + '">' + (h.g ? '<i class="gsg">族群</i>' : h.usp ? '<i class="gsg">美股</i>' : '<i class="gsg gsgh">個股</i>') + '<b>' + esc(h[1]) + '</b><span>' + esc(h[0]) + '</span>' +
+      return '<div class="gsi' + (h.g || h.usp ? '' : ' gsk') + (k === sel ? ' on' : '') + '" data-gsi="' + k + '">' + (h.g ? '<i class="gsg">族群</i>' : h.usp ? '<i class="gsg">美股</i>' : '<i class="gsg gsgh">個股</i>') + '<b>' + esc(h[1]) + '</b><span>' + esc(h[0]) + '</span>' +
         (!h.g && !h.usp && inPage() ? '<em class="gsp" data-gsp="' + k + '" title="直接開個股頁">個股頁</em>' : '') + '</div>'; }).join('');
     box.style.display = hits.length ? 'block' : 'none';
   };
