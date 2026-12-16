@@ -1585,6 +1585,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb.rftb .rfdet table.rfco tbody tr td,.rottb.rftb .rfdet table.rfco tbody tr:nth-child(even) td{background:#FDFDFB}
 .rottb.rftb .rfdet table.rfco tbody tr:hover td{background:#F4F6F5}
 .rottb.rftb .rfdet table.rfco td{border-top:1px solid #E7E8E3}
+/* 2026-12-16 Eddie（b65d277c／0011d616）：企業名稱、表頭「企業（代號）」的起點跟相對強弱頁展開後的企業名稱對齊（縮進） */
+.rottb.rftb .rfdet table.rfco:not(.wvnt):not(.wvft2) td:first-child,.rottb.rftb .rfdet table.rfco:not(.wvnt):not(.wvft2) thead tr th:first-child{padding-left:42px!important}
 .rottb.rftb .rfdet table.rfco:not(.wvnt):not(.wvft2) td:nth-child(n+2),.rottb.rftb .rfdet table.rfco:not(.wvnt):not(.wvft2) thead tr th:nth-child(n+2){text-align:center!important}.rottb.rftb .rfdet table.rfco td:nth-child(6),.rottb.rftb .rfdet table.rfco td:nth-child(8){border-left:0}
 .rottb.rftb .rfdet .rfst.b{background:#F4DCDA;color:#B9504E}
 .rottb.rftb .rfdet .rfst.s{background:#DCEBDF;color:#3F8A63}
@@ -18055,7 +18057,14 @@ function rfDetail0(r, tabbed){
   var EVC = tabbed ? rfEv(r).c : {};
   var buy = L.filter(function(x){ return (x.v || 0) > 0; }), sel = L.filter(function(x){ return (x.v || 0) < 0; });
   var bs = buy.reduce(function(a, x){ return a + x.v; }, 0), ss = sel.reduce(function(a, x){ return a + x.v; }, 0), net = bs + ss;
-  L.sort(function(a, b){ return (b.v == null ? -1e9 : b.v) - (a.v == null ? -1e9 : a.v); });
+  // 2026-12-16 Eddie 297e0690：企業排序跟相對強弱頁一樣（領先期數、再照相對強弱目前選的欄位），不用買賣超排序
+  try {
+    var M0 = rotM(), sec0 = rotRows().filter(function(q){ return q.name === r.name; })[0], rcols = rotCols(), byW0 = ROT.k === 'name' || ROT.k === 'n' || ROT.k === 'w' || ROT.k === 'ex', sk0 = byW0 ? rcols[0][0] : ROT.k, sd0 = byW0 ? -1 : ROT.d, solo0 = r.z.stocks.length === 1;
+    if (!sec0 || !rcols.length) throw 0;
+    var ord = rotSort(r.z.stocks.map(function(x){ return rotWinStk(rotStk(x), sec0, M0, solo0); }), sk0, sd0).sort(function(a, b){ return (b.w || 0) - (a.w || 0); }), pos = {};
+    ord.forEach(function(o, i){ pos[o.id] = i; });
+    L.sort(function(a, b){ return (pos[a.id] == null ? 1e9 : pos[a.id]) - (pos[b.id] == null ? 1e9 : pos[b.id]); });
+  } catch (er) { L.sort(function(a, b){ return (b.v == null ? -1e9 : b.v) - (a.v == null ? -1e9 : a.v); }); }
   var card = function(t, v, sub, c, k){ return '<div class="rfcard' + (k ? ' ' + k : '') + '"><span>' + t + '</span><b class="' + c + '">' + rfAmt(v) + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; };
   var cl = tabbed && !RF_SUMOPEN;   // 2026-12-15 使用者：三張摘要小卡預設收起來，點標題展開
   var h = '<div class="rfsum' + (cl ? ' rfsumc' : '') + '"><div class="rfsumh"' + (tabbed ? ' data-rfsumtog="1" title="' + (cl ? '展開' : '收合') + '摘要" style="cursor:pointer"' : '') + '><i class="rfcoin"></i><b>' + lab + '法人買賣超摘要</b>' + (tabbed ? '<span class="rfsumar">' + (cl ? '▸' : '▾') + '</span>' + (cl ? '<span class="rfsumnet ' + rfCls(net) + '">' + (net < 0 ? '產業淨賣超 ' : '產業淨買超 ') + rfAmt(net) + '</span>' : '') : '') + '</div>' +
