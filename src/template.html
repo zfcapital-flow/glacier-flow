@@ -18152,9 +18152,9 @@ function renderRotF(){
     if (PSEEN && ST.indexOf(r.name) < 0){ PSEEN = false; h += '<tr class="rtpinsep"><td colspan="20"></td></tr>'; }   // 釘選的子產業和下面的表格之間加分隔列（2026-12-14 使用者）
     if (ST.indexOf(r.name) >= 0) PSEEN = true;
     if (op) h += '</tbody><tbody class="rtgrp">';
-    h += '<tr class="rtsec' + (op ? ' rtop' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm">' + (w2() ? '<span class="rtno">' + (RNK[r.name] < 10 ? '0' : '') + RNK[r.name] + '</span>' : '') + '<button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
-      '<span class="rfnm" ' + (w2() ? 'data-rfm' : 'data-rfx') + '="' + esc(r.name) + '">' + esc(r.name) + '</span><span class="rtex rtcnt">' + r.n + ' 檔</span>' +
-      (ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + rotSubStar(r.name) + '</td><td class="rfstd">' + (rfStTag(r.st) || '<span class="zero">—</span>') + '</td>' +
+    h += '<tr class="rtsec' + (op ? ' rtop' : '') + '" data-rfrow="' + esc(r.name) + '"><td class="l rtnm">' + (w2() ? (ST.indexOf(r.name) >= 0 ? '<span class="rtno rtnopin"><button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button></span>' : '<span class="rtno">' + (RNK[r.name] < 10 ? '0' : '') + RNK[r.name] + '</span>') : '') + '<button class="rtarr" data-rfx="' + esc(r.name) + '">' + (op ? '▼' : '▶') + '</button>' +
+      '<span class="rfnm" ' + (w2() ? 'data-rfm' : 'data-rfx') + '="' + esc(r.name) + '">' + esc(r.name) + '</span>' + (w2() && ST.indexOf(r.name) >= 0 ? '<span class="rtorig" title="釘選前的排名">#' + (RNK[r.name] < 10 ? '0' : '') + RNK[r.name] + '</span>' : '') + '<span class="rtex rtcnt">' + r.n + ' 檔</span>' +
+      (w2() && ST.indexOf(r.name) >= 0 ? '' : ST.indexOf(r.name) >= 0 ? '<button class="rtpin on" data-rtstar="' + esc(r.name) + '" title="取消釘選">' + ROT_PIN + '</button>' : '<button class="rtpin" data-rtstar="' + esc(r.name) + '" title="釘選置頂">' + ROT_PIN + '</button>') + rotSubStar(r.name) + '</td><td class="rfstd">' + (rfStTag(r.st) || '<span class="zero">—</span>') + '</td>' +
       rfColsOrd().map(function(c){ return cell(r.v[c[0]], c[0], r.name); }).join('') + (w2() ? rfEvTds(r) : '') + '<td class="rfend"></td></tr>';
     if (op) h += '<tr class="rfdet"><td colspan="' + (RF_COLS.length + 3 + (w2() ? 1 : 0)) + '">' + rfDetail(r) + '</td></tr></tbody><tbody>';
   });
