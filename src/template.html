@@ -1296,7 +1296,7 @@ tr.flwatch td{color:var(--text-dim)}
 .etbl .necl{display:inline-flex}
 .gsrch{position:relative;margin-left:18px}
 .gsrch input{font:inherit;font-size:15px;width:320px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text)}
-.gsrch input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 2px rgba(12,36,67,.12)}
+.gsg.gsgh{background:#E7EEF1;color:#4A6573}.gsrch input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 2px rgba(12,36,67,.12)}
 .gsres{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:240px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:950;overflow:hidden}
 .gsi .gsg{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--gold-deep,#8a6d2f);border-radius:4px;padding:0 6px;margin-right:6px;align-self:center}
 .gsi b{flex:1}
@@ -19058,7 +19058,11 @@ document.addEventListener('click', function(e){
   var b = t.closest('[data-wvm]');
   if (b){
     var m = b.getAttribute('data-wvm');
-    if (WV.m !== m){ WV.m = m; try { localStorage.setItem('glacier_wave_mode', m); } catch (er) {} renderWave(); window.scrollTo(0, 0); }
+    if (WV.m !== m){ if ((WV.m === 'px' || WV.m === 'fund') && (m === 'px' || m === 'fund')){ var os = WV.m === 'fund' ? RF.open : ROT.open, oo = {}; Object.keys(os).forEach(function(k){ oo[k] = 1; }); if (m === 'fund'){ RF.open = oo; RF.g = ROT.g; } else { ROT.open = oo; ROT.g = RF.g; } }   // 2026-12-16 Eddie：搜尋展開的產業，切到另一頁也維持展開
+      var anm = null, ay = null, two = (WV.m === 'px' || WV.m === 'fund') && (m === 'px' || m === 'fund');
+      if (two){ try { anm = r2Anchor(); var ae = anm && r2RowEl(anm); ay = ae ? ae.getBoundingClientRect().top : null; } catch (er) { anm = null; } }
+      WV.m = m; try { localStorage.setItem('glacier_wave_mode', m); } catch (er) {} renderWave();
+      if (two && anm && ay != null){ var ae2 = r2RowEl(anm); if (ae2) window.scrollBy(0, ae2.getBoundingClientRect().top - ay); else window.scrollTo(0, 0); } else window.scrollTo(0, 0); }
     e.stopPropagation(); return;
   }
   if ((b = t.closest('[data-wvdir]'))){ WV.dir = b.getAttribute('data-wvdir'); renderWaveRk(); return; }
@@ -19911,10 +19915,22 @@ function pJumpDefault(){
   // 2026-11-03 使用者：只剩一個搜尋框後「在這一頁找股票」不見了 → 選股票時看人在哪一頁：
   //   今日訊號＝原本頁內搜尋的結果（sigLookup：這檔在哪些族群、今天狀態）；產業輪動＝跳到它所屬的那一組並把那一列標出來；
   //   其他頁＝開個股頁。每一列右邊另有「個股頁」，在哪一頁都能直接開個股頁
+  // 2026-12-16 Eddie：點搜尋框（空的時候）列出最近成功搜尋過的項目，任何頁面都一樣；選了才算成功，存在這台瀏覽器
+  var HK = 'glacier_search_hist', hist = function(){ try { return JSON.parse(localStorage.getItem(HK) || '[]'); } catch (er) { return []; } };
+  var record = function(h){
+    var it = {c: h[0], n: h[1], g: h.g ? 1 : 0, sup: h.sup || '', us: h.us ? 1 : 0, usp: h.usp ? 1 : 0};
+    var L = hist().filter(function(x){ return !(x.c === it.c && x.n === it.n && x.g === it.g); });
+    L.unshift(it);
+    try { localStorage.setItem(HK, JSON.stringify(L.slice(0, 8))); } catch (er) {}
+  };
+  var showHist = function(){
+    hits = hist().map(function(x){ var h = [x.c, x.n]; if (x.g){ h.g = true; h.sup = x.sup; } if (x.us) h.us = true; if (x.usp) h.usp = true; h.hist = true; return h; });
+    sel = -1; paint();
+  };
   var inPage = function(){ return view === 'signal' || view === 'entry' || view === 'rot' || isR2() || view === 'rotf'; };   // 2026-11-30 使用者：產業觀測頁也在頁內找
   var paint = function(){
     box.innerHTML = hits.map(function(h, k){
-      return '<div class="gsi' + (k === sel ? ' on' : '') + '" data-gsi="' + k + '">' + (h.g ? '<i class="gsg">族群</i>' : '') + (h.usp ? '<i class="gsg">美股</i>' : '') + '<b>' + esc(h[1]) + '</b><span>' + esc(h[0]) + '</span>' +
+      return '<div class="gsi' + (k === sel ? ' on' : '') + '" data-gsi="' + k + '">' + (h.hist ? '<i class="gsg gsgh">最近</i>' : '') + (h.g ? '<i class="gsg">族群</i>' : '') + (h.usp ? '<i class="gsg">美股</i>' : '') + '<b>' + esc(h[1]) + '</b><span>' + esc(h[0]) + '</span>' +
         (!h.g && !h.usp && inPage() ? '<em class="gsp" data-gsp="' + k + '" title="直接開個股頁">個股頁</em>' : '') + '</div>'; }).join('');
     box.style.display = hits.length ? 'block' : 'none';
   };
@@ -19936,6 +19952,7 @@ function pJumpDefault(){
   };
   var go = function(k, panel){
     var h = hits[k], q = inp.value.trim();
+    if (h) record(h);
     if (!h) return;
     inp.value = ''; hits = []; paint(); inp.blur();
     if (h.us){ ussFind(h[0]); return; }
@@ -19977,6 +19994,7 @@ function pJumpDefault(){
       }).catch(function(){ usLoading = false; });
   };
   inp.addEventListener('input', function(){
+    if (!inp.value.trim()){ showHist(); return; }
     if (view === 'picksys'){
       return usLoad(function(){
         var q2 = inp.value.trim().toUpperCase();
@@ -20020,7 +20038,8 @@ function pJumpDefault(){
     var d = e.target.closest('[data-gsi]'); if (d){ e.preventDefault(); go(+d.getAttribute('data-gsi')); }
   });
   inp.addEventListener('blur', function(){ setTimeout(function(){ box.style.display = 'none'; }, 150); });
-  inp.addEventListener('focus', function(){ if (hits.length) box.style.display = 'block'; });
+  inp.addEventListener('focus', function(){ if (!inp.value.trim()) showHist(); else if (hits.length) box.style.display = 'block'; });
+  inp.addEventListener('click', function(){ if (!inp.value.trim() && box.style.display !== 'block') showHist(); });
 })();
 
 /* ---- 日期切換 ---- */
