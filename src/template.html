@@ -19410,7 +19410,7 @@ document.addEventListener('change', function(e){
   var c = e.target;
   if (c && c.hasAttribute && (c.hasAttribute('data-rtfm') || c.hasAttribute('data-rtfp'))){
     var fk = c.hasAttribute('data-rtfm') ? 'fm' : 'pf', fv2 = c.getAttribute(fk === 'fm' ? 'data-rtfm' : 'data-rtfp');
-    if (c.checked){ ROT[fk] = {}; ROT[fk][fv2] = 1; } else delete ROT[fk][fv2];   // 2026-12-16 Eddie：強弱型態、強弱變化各自單選（再點一次取消）
+    if (c.checked){ ROT.fm = {}; ROT.pf = {}; ROT[fk][fv2] = 1; } else delete ROT[fk][fv2];   // 2026-12-16 Eddie：強弱型態和強弱變化合起來只能單選一個（再點一次取消）
     renderRot(); return;
   }
   if (c && c.hasAttribute && c.hasAttribute('data-rtfs')){ ROT.f = +c.value; rtTopAfter(renderRot); return; }
