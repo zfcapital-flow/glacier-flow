@@ -20290,6 +20290,7 @@ loadDay(curDate, true);
     BUNDLE.dates.length = 0;
     DATES_ALL.forEach(function(d){ if (BUNDLE.days[d]) BUNDLE.dates.push(d); });
     window.__oldDaysDone = true;
+    dsel.min = BUNDLE.dates[0]; dsel.max = BUNDLE.dates[BUNDLE.dates.length - 1];   // 日期選單的下限也接回完整的（原本停在最近 25 天）
     if (document.getElementById('cmpvid') && !CMP_VREC) cmpVidPanel();
     _secFlowCache = {}; _secSeriesCache = {}; _wkWin = {}; _bhPrev = {}; _gwAct = null; _volRk = {}; _rkSecPx = {};
     var y = window.scrollY, pc = document.querySelector('#pmodal .pcode'), pid = pc && window._phId, bg = document.getElementById('pbg'), py = bg ? bg.scrollTop : 0;
