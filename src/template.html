@@ -1944,6 +1944,9 @@ body.wavepg .rottb td.rtnm,body.wavepg .rottb th.rtnmh{max-width:370px!important
 .rottb.rftb table.rfco td.l{text-align:left;white-space:normal}.rottb.rftb table.rfco td small{display:block;color:#8A8F95;font-size:12.5px}.rottb.rftb table.rfco td a{color:#1F4E79;text-decoration:none}.rottb.rftb table.rfco td a:hover{text-decoration:underline}
 /* 2026-12-16 Eddie：價值趨勢、未來事件的第一欄（日期）跟資金動向的第一欄一樣縮進 42px，不再貼左邊 */
 .rfco.wvnt td:first-child,.rfco.wvnt thead tr th:first-child,.rfco.wvft2 td:first-child,.rfco.wvft2 thead tr th:first-child{padding-left:42px!important}
+/* 2026-12-16 Eddie：價值趨勢的股票代號接在名稱後面（同相對強弱的寫法）；資金／價值／未來事件的表格寬度跟相對強弱的產業展開一樣（左邊不再縮 4px、不被捲軸吃掉寬度） */
+.rottb.rftb table.rfco.wvnt td .wvcode{color:#8A8F95;font-size:12.5px;margin-left:6px;white-space:nowrap}
+.rottb.rftb.r2ev .rfdet .rfcow{margin-left:-4px;width:calc(100% + 4px)}
 .rottb .rtsubstar{margin-left:2px;font-size:16px}
 .wvhd{margin-bottom:10px}body.wavepg #view > table.wvhd{position:sticky;top:var(--sth,0px);z-index:5}   /* 波段專用：排行榜、強弱翻轉的標題列也釘在上方 */.wvrk{margin-top:10px}
 .wvm td{border-top:1px solid var(--border)}.wvs td{padding-top:0;color:#4B5B66;font-size:13.5px}.wvl{color:#7A8A96;font-size:12.5px}
@@ -18024,7 +18027,7 @@ function rfDetail(r){
     if (en) h += '<div class="rfenb">只看：' + esc(stockName(en)) + '<button type="button" data-rfen="" data-rfdn="' + esc(r.name) + '" title="看全部">✕</button></div>';
     var L = all.filter(function(x){ return sc === 'all' || x.sc === sc; });
     return h + (L.length ? '<div class="rfcow"><table class="rfco wvnt"><colgroup><col style="width:8%"><col style="width:7%"><col style="width:14%"><col style="width:10%"><col></colgroup><thead><tr><th class="l">日期</th><th class="l">範圍</th><th class="l">關聯對象</th><th class="l">來源</th><th class="l">近期資訊</th></tr></thead><tbody>' + L.slice(0, 40).map(function(n){
-      return '<tr><td class="l wvc1">' + dd(n.d) + '</td><td class="l wvc1">' + n.sc + '</td><td class="l wvc1">' + esc(n.who) + (n.id ? '<small>' + esc(n.id) + '</small>' : '') + '</td><td class="l wvc1">' + esc(n.src) + '</td><td class="l">' + lk(n) + (n.more ? '<small>另有 ' + n.more + ' 家媒體報導</small>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' + (L.length > 40 ? '<div class="wvmore">另有 ' + (L.length - 40) + ' 則</div>' : '') : '<div class="trn0">近 20 個交易日沒有符合的資訊。</div>');
+      return '<tr><td class="l wvc1">' + dd(n.d) + '</td><td class="l wvc1">' + n.sc + '</td><td class="l wvc1">' + esc(n.who) + (n.id ? ' <span class="wvcode">' + esc(n.id) + '</span>' : '') + '</td><td class="l wvc1">' + esc(n.src) + '</td><td class="l">' + lk(n) + (n.more ? '<small>另有 ' + n.more + ' 家媒體報導</small>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' + (L.length > 40 ? '<div class="wvmore">另有 ' + (L.length - 40) + ' 則</div>' : '') : '<div class="trn0">近 20 個交易日沒有符合的資訊。</div>');
   }
   return h + (fu.length ? '<div class="rfcow"><table class="rfco wvft2"><colgroup><col style="width:8%"><col style="width:7%"><col></colgroup><thead><tr><th class="l">日期</th><th class="l">類型</th><th class="l">事件</th></tr></thead><tbody>' + fu.slice(0, 20).map(function(e){
     return '<tr><td class="l wvc1">' + dd(e.d) + (e.t ? '<small>' + esc(e.t) + '</small>' : '') + '</td><td class="l wvc1">' + ['法說會', '月營收公告', '財報公告'][e.k] + '</td><td class="l"><a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + esc(e.ev) + '</a></td></tr>'; }).join('') + '</tbody></table></div>' + (fu.length > 20 ? '<div class="wvmore">另有 ' + (fu.length - 20) + ' 項</div>' : '') : '<div class="trn0">這個子產業還沒有追蹤事件。</div>');
