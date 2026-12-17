@@ -293,15 +293,28 @@ var PANEL = (function(){
   // 產業別法人買賣超趨勢（2026-12-17 Allen 需求）：跟個股頁同一種雙軸圖（每日柱狀＋累計線），區間 1／2／3 個月、全部。
   // 產業頁沒有個股面板，畫布寬由呼叫端量好傳進來（W），畫完立刻還原 _pw。
   function secTrendInner(vals, dates, W, range){
-    var N = dates.length, n = range > 0 ? Math.min(range, N) : N;
-    var d = dates.slice(-n), v = vals.slice(-n), sparse = fzSparse(d);
+    // range：天數（0＝全部），或 {f, t}＝自訂起訖日（含頭含尾，2026-12-17 Allen：做案例要能選任意區間）
+    var N = dates.length, cus = range && typeof range === 'object', d, v, k;
+    if (cus){
+      var a = 0, z = N - 1;
+      for (k = 0; k < N; k++){ if (dates[k] >= range.f){ a = k; break; } a = N; }
+      for (k = N - 1; k >= 0; k--){ if (dates[k] <= range.t){ z = k; break; } z = -1; }
+      d = a <= z ? dates.slice(a, z + 1) : []; v = a <= z ? vals.slice(a, z + 1) : [];
+    } else {
+      var n = range > 0 ? Math.min(range, N) : N;
+      d = dates.slice(-n); v = vals.slice(-n);
+    }
+    var sparse = fzSparse(d);
     var tabs = [[20, '1 個月'], [40, '2 個月'], [60, '3 個月']].filter(function(t){ return t[0] <= N; }).concat([[0, '全部']])
-      .map(function(t){ return '<button type="button" class="tdtab fzt' + (range === t[0] ? ' on' : '') + '" data-sfr="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+      .map(function(t){ return '<button type="button" class="tdtab fzt' + (!cus && range === t[0] ? ' on' : '') + '" data-sfr="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    var f0 = cus ? range.f : (d[0] || dates[0]), t0 = cus ? range.t : (d[d.length - 1] || dates[N - 1]);
+    var dts = '<span class="sfdt' + (cus ? ' on' : '') + '"><input type="date" class="sfdi" data-sfd="f" value="' + f0 + '" min="' + dates[0] + '" max="' + dates[N - 1] + '" title="起始日">' +
+      '<i>～</i><input type="date" class="sfdi" data-sfd="t" value="' + t0 + '" min="' + dates[0] + '" max="' + dates[N - 1] + '" title="結束日"></span>';
     var pw0 = _pw, svg;
     _pw = Math.max(320, W);
-    try { svg = fzDraw(v, d, {H: 300, sparse: sparse, name: '法人買賣超', unit: fzUnit, val: function(x){ return x == null ? '—' : amtN(x); }}); }
+    try { svg = d.length >= 2 ? fzDraw(v, d, {H: 300, sparse: sparse, name: '法人買賣超', unit: fzUnit, val: function(x){ return x == null ? '—' : amtN(x); }}) : '<div class="pnote">這段期間少於兩個交易日，畫不出走勢圖。</div>'; }
     finally { _pw = pw0; }
-    return '<div class="sfhd"><span class="fzbtns">' + tabs + '</span></div>' +
+    return '<div class="sfhd"><span class="fzbtns">' + tabs + '</span>' + dts + '</div>' +
       '<div class="rylg"><span><i class="fzlb"></i>每日法人買賣超（左軸，紅買綠賣）</span>' +
         (sparse ? '' : '<span><i style="background:#e8822d"></i>累計淨額（右軸，從畫面最左邊那天開始加）</span>') + '</div>' +
       '<div class="fzwrap sfwrap">' + svg + '</div>';
@@ -319,6 +332,16 @@ var PANEL = (function(){
         bindHC(body);
         [].forEach.call(body.querySelectorAll('[data-sfr]'), function(b){
           b.onclick = function(e){ e.stopPropagation(); ranges[nm] = parseInt(b.getAttribute('data-sfr'), 10) || 0; draw(); };
+        });
+        [].forEach.call(body.querySelectorAll('[data-sfd]'), function(inp){
+          inp.onclick = function(e){ e.stopPropagation(); };
+          inp.onchange = function(e){
+            e.stopPropagation();
+            var fi = body.querySelector('[data-sfd="f"]').value, ti = body.querySelector('[data-sfd="t"]').value;
+            if (!fi || !ti) return;
+            if (fi > ti){ var tmp = fi; fi = ti; ti = tmp; }   // 兩個日期填反了就對調
+            ranges[nm] = {f: fi, t: ti}; draw();
+          };
         });
       };
       draw();

@@ -2911,7 +2911,7 @@ body.wavepg .rottb td.rtck{position:relative;padding:0!important;text-align:cent
 .mgpill.up{background:#FDE4E6;color:var(--rise)}.mgpill.down{background:#DFF3E4;color:var(--fall)}
 .mgcs .mgpill{margin-left:0}
 .mgtrend .pisubh .fzbtns{margin-left:auto}
-.sftr{margin:10px 0 14px}.sftr .pisubh{font-size:17px}.sfhd{display:flex;justify-content:flex-end;margin:-44px 0 6px}.sfwrap svg{cursor:default}
+.sftr{margin:10px 0 14px}.sftr .pisubh{font-size:17px}.sfhd{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-44px 0 6px}.sfdt{display:inline-flex;align-items:center;gap:4px}.sfdt i{font-style:normal;color:var(--text-dim)}.sfdi{font:inherit;font-size:14px;color:var(--text-mid);border:1px solid var(--border);border-radius:999px;padding:2px 10px;background:var(--surface)}.sfdt.on .sfdi{background:var(--navy);color:#fff;border-color:var(--navy);color-scheme:dark}.sfwrap svg{cursor:default}
 .mgico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23C9A048' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 15l5-5 3 3 7-7'/%3E%3Cpath d='M13 6h4v4'/%3E%3C/svg%3E")!important}
 .mgtop{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px}
 .mgunit{font-size:13.5px;color:var(--text-dim)}
@@ -18114,7 +18114,7 @@ function rfHelpHTML0(){
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>切換期間</b></div>' +
       '<p>點表頭的期間，或子產業列上的數字，就換成看那一段：排序、展開後的摘要、企業表一起換。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>法人買賣超趨勢</b></div>' +
-      '<p>展開子產業後，上方的圖＝這個子產業所有成分股每天的三大法人買賣超加總（柱子，紅買綠賣，看左軸），橘線＝從畫面最左邊那天開始累計（看右軸）。可選 1／2／3 個月或全部；滑鼠移上去看每天的數字。</p></div>' +
+      '<p>展開子產業後，上方的圖＝這個子產業所有成分股每天的三大法人買賣超加總（柱子，紅買綠賣，看左軸），橘線＝從畫面最左邊那天開始累計（看右軸）。可選 1／2／3 個月、全部，或在右邊自己選起訖日期（累計從起始日重新加）；滑鼠移上去看每天的數字。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>比例與連續天數</b></div>' +
       '<p>買賣比例＝這檔買超佔這組買超企業合計的比例（紅），賣超同理（綠）。股份買賣超比＝期間法人累計淨買賣超股數 ÷ 公司已發行股數，正數越高＝法人淨買進的股份比例越高。連續天數＝到所看那天為止，法人連續買超或賣超幾天。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.palette + '</span><b>大戶持股</b></div>' +
