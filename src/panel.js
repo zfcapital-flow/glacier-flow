@@ -147,7 +147,8 @@ var PANEL = (function(){
   // 每日資金（個股面板新版，2026-10-27 使用者）：跟月營收同一種雙軸圖——柱子＝每日法人買賣超（左軸）、
   // 橘線＝累計淨額（右軸，從畫面最左邊那天開始加）；預設看近 2 個月，可以像 K 棒一樣滾輪縮放、拖曳左右移動。
   // _fz＝目前畫面範圍 {n: 顯示幾天, end: 最後一天的索引+1}（索引對 _flow.dates）。
-  var _fz = null, FZ_DEF = 40, FZ_MIN = 10, FZ_PL = 66, FZ_PR = 66;
+  // 2026-12-17 apan：法人、外資買賣超只看最近三個月（FZ_CAP＝60 個交易日），區間 1／2／3 個月；外資那張有自己的區間（_fzF）。
+  var _fz = null, _fzF = null, FZ_DEF = 40, FZ_MIN = 10, FZ_CAP = 60, FZ_PL = 66, FZ_PR = 66;
   function fzUnit(arr){
     var mx = Math.max.apply(null, arr.filter(function(x){ return x != null; }).map(Math.abs).concat([0]));
     return mx >= YI_MIN ? ['億', 1] : mx >= 0.0001 ? ['萬', 10000] : ['元', 1e8];
@@ -230,36 +231,51 @@ var PANEL = (function(){
     };
     return hcChart(W, H, PT, PB, v.map(function(y, k){ return X(k); }), g, tip);
   }
-  function flowZoomHTML(){
-    var Z = instU() === 'z', V = Z ? _flow.valsZ : _flow.vals, D = _flow.dates, N = D.length, k;
-    var UNIT = Z ? lotsUnit : fzUnit, VAL = Z ? lotsN : function(x){ return x == null ? '—' : amtN(x); };
-    if (!_fz) _fz = {n: Math.min(FZ_DEF, N), end: N};
-    var n = Math.max(Math.min(_fz.n, N), Math.min(FZ_MIN, N));
-    var end = Math.min(Math.max(_fz.end, n), N), st = end - n;
-    _fz = {n: n, end: end};
-    var v = V.slice(st, end), d = D.slice(st, end);
-    var sparse = false;
-    for (k = 1; k < d.length; k++) if ((new Date(d[k]) - new Date(d[k - 1])) / 864e5 > 7){ sparse = true; break; }
-
-    // 區間按鈕（跟集保的切換鈕同一個樣子）；範圍不到的不列，免得「3個月」跟「全部」一模一樣
-    var tabs = [[20, '1 個月'], [40, '2 個月'], [60, '3 個月'], [0, '全部']].filter(function(t){ return !t[0] || t[0] < N; })
+  // 區間視窗：n＝顯示幾天，end＝最後一天的索引+1，st＝第一天的索引（都相對於最近 FZ_CAP 天）
+  function fzWin(cur, N){
+    if (!cur) cur = {n: Math.min(FZ_DEF, N), end: N};
+    var n = Math.max(Math.min(cur.n, N), Math.min(FZ_MIN, N));
+    var end = Math.min(Math.max(cur.end, n), N);
+    return {n: n, end: end, st: end - n};
+  }
+  function fzSparse(dd){
+    for (var k = 1; k < dd.length; k++) if ((new Date(dd[k]) - new Date(dd[k - 1])) / 864e5 > 7) return true;
+    return false;
+  }
+  // 1／2／3 個月按鈕；資料不到的那一格不列。attr＝data 屬性名（fz 或 fzf）
+  function fzTabs(cur, N, attr){
+    return [[20, '1 個月'], [40, '2 個月'], [60, '3 個月']].filter(function(t){ return t[0] <= N; })
       .map(function(t){
-        var tn = t[0] || N, on = end === N && n === tn;
-        return '<button class="tdtab fzt' + (on ? ' on' : '') + '" data-fz="' + t[0] + '">' + t[1] + '</button>';
+        var on = cur.end === N && cur.n === t[0];
+        return '<button class="tdtab fzt' + (on ? ' on' : '') + '" data-' + attr + '="' + t[0] + '">' + t[1] + '</button>';
       }).join('');
-    // 2026-11-05 使用者設計稿：上面已有四格摘要，這裡只留區間按鈕（右上）；畫面區間累計標在累計線尾巴的對話框
-    var head = '<div class="psub fzhead"><span class="fzbtns">' + tabs + '</span></div>';
+  }
+  function flowZoomHTML(){
+    var Z = instU() === 'z';
+    var NF = _flow.dates.length, B0 = Math.max(0, NF - FZ_CAP);   // 只畫最近三個月
+    var V = (Z ? _flow.valsZ : _flow.vals).slice(B0), D = _flow.dates.slice(B0), N = D.length, k;
+    var UNIT = Z ? lotsUnit : fzUnit, VAL = Z ? lotsN : function(x){ return x == null ? '—' : amtN(x); };
+    var w = fzWin(_fz, N), wf = fzWin(_fzF, N);
+    _fz = {n: w.n, end: w.end}; _fzF = {n: wf.n, end: wf.end};
+    var st = w.st, end = w.end;
+    var v = V.slice(st, end), d = D.slice(st, end);
+    var sparse = fzSparse(d);
 
-    // 外資、投信分圖（2026-12-04 從對內版搬來）：跟上面合計圖同一個畫面範圍，縮放、拖曳一起動；
-    // 各用自己的刻度（外資常是投信的十倍，放同一張會把投信壓平）
+    // 區間按鈕（跟集保的切換鈕同一個樣子）：1／2／3 個月，不再有「全部」
+    var head = '<div class="psub fzhead"><span class="fzbtns">' + fzTabs(_fz, N, 'fz') + '</span></div>';
+
+    // 外資（有自己的區間按鈕，可拖曳、滾輪縮放）、投信（跟著上面合計圖的區間）各自用自己的刻度
     var di = D.indexOf(ctx.date);
-    var subs = [['外資', Z ? _flow.fgZ : _flow.fg], ['投信', Z ? _flow.itZ : _flow.it]].map(function(s){
-      var S = s[1] || [], sv = S.slice(st, end);
+    var subs = [['外資', Z ? _flow.fgZ : _flow.fg, true], ['投信', Z ? _flow.itZ : _flow.it, false]].map(function(s){
+      var S = (s[1] || []).slice(B0);
       if (!anyNZ(S)) return '';        // 整段都沒買賣（或還沒有資料）：不畫（看整段不看畫面範圍，縮放時版面才不會一下有一下沒有）
+      var W2 = s[2] ? wf : w, sd = D.slice(W2.st, W2.end), sv = S.slice(W2.st, W2.end);
+      var sp = s[2] ? fzSparse(sd) : sparse;
       var today = di >= 0 ? S[di] : null;
+      var tabs = s[2] ? '<span class="fzbtns">' + fzTabs(_fzF, N, 'fzf') + '</span>' : '';
       return '<div class="fzsubh"><b>' + s[0] + '買賣超</b><span>' + (di >= 0 ? esc(mmdd(D[di])) : '') + '</span>' +
-               '<em class="' + (today == null || today === 0 ? 'zero' : today > 0 ? 'up' : 'down') + '">' + VAL(today) + '</em></div>' +
-             '<div class="fzwrap">' + fzDraw(sv, d, {H: 240, sparse: sparse, name: s[0] + '買賣超', unit: UNIT, val: VAL}) + '</div>';
+               '<em class="' + (today == null || today === 0 ? 'zero' : today > 0 ? 'up' : 'down') + '">' + VAL(today) + '</em>' + tabs + '</div>' +
+             '<div class="fzwrap' + (s[2] ? ' fzwrapF' : '') + '">' + fzDraw(sv, sd, {H: 240, sparse: sp, name: s[0] + '買賣超', unit: UNIT, val: VAL}) + '</div>';
     }).join('');
     var hasSub = !!subs;
 
@@ -271,7 +287,7 @@ var PANEL = (function(){
       '<div class="fzhint">滾輪放大縮小、按住拖曳左右移動<button class="zreset" data-fzreset title="回到預設：近 2 個月、最新一天在最右邊">⟲ 復原</button></div>' +
       helpBox(['柱子＝外資＋投信＋自營商當天合計買賣超（看左軸）：紅＝買超、綠＝賣超。',
         '橘線＝從畫面最左邊那天開始，把每天的買賣超加起來（看右軸）。線往上＝這段期間法人淨買進，往下＝淨賣出。']
-        .concat(hasSub ? ['下面兩張是外資、投信各自的每日買賣超（' + (Z ? '張' : '億') + '），各用自己的刻度；橘線一樣是畫面區間累計。標題列的「億｜張」可以切換單位。'] : [])
+        .concat(hasSub ? ['下面兩張是外資、投信各自的每日買賣超（' + (Z ? '張' : '億') + '），各用自己的刻度；外資那張可以另外選 1～3 個月，投信跟著上面的區間。橘線一樣是畫面區間累計。標題列的「億｜張」可以切換單位。'] : [])
         .concat(['兩個軸的 0 在同一條線上；縮放或拖曳後，累計會從新的最左邊那天重新算。金色虛線＝目前所看的日期。']));
   }
   function fzRedraw(){
@@ -324,9 +340,15 @@ var PANEL = (function(){
     [].forEach.call(wrap.querySelectorAll('[data-fz]'), function(b){
       b.onclick = function(){ var t = +b.getAttribute('data-fz'), N = _flow.dates.length; _fz = {n: t || N, end: N}; fzRedraw(); };
     });
+    [].forEach.call(wrap.querySelectorAll('[data-fzf]'), function(b){
+      b.onclick = function(){ var t = +b.getAttribute('data-fzf'), N = Math.min(_flow.dates.length, FZ_CAP); _fzF = {n: t || N, end: N}; fzRedraw(); };
+    });
     var fe = wrap.querySelector('[data-fzreset]');
-    if (fe) fe.onclick = function(){ _fz = null; fzRedraw(); };
-    zoomBind(wrap, {svg: '.fzwrap svg', st: function(){ return _fz; }, put: function(z){ _fz = z; },
+    if (fe) fe.onclick = function(){ _fz = null; _fzF = null; fzRedraw(); };
+    var fF = wrap.querySelector('.fzwrapF');   // 外資那張：自己的縮放與拖曳
+    if (fF) zoomBind(fF, {svg: 'svg', st: function(){ return _fzF; }, put: function(z){ _fzF = z; },
+      N: function(){ return Math.min(_flow.dates.length, FZ_CAP); }, min: FZ_MIN, W: function(){ return _pw; }, PL: FZ_PL, PR: FZ_PR, bars: true, redraw: fzRedraw});
+    zoomBind(wrap, {svg: '.fzwrap:not(.fzwrapF) svg', st: function(){ return _fz; }, put: function(z){ _fz = z; },
       N: function(){ return _flow.dates.length; }, min: FZ_MIN, W: function(){ return _pw; }, PL: FZ_PL, PR: FZ_PR, bars: true, redraw: fzRedraw});
   }
 
@@ -2222,7 +2244,7 @@ var PANEL = (function(){
     }
     _pw = plotW();
     _tz = null; _td = null;   // 集保走勢範圍：每次開面板回到預設（近 2 個月）
-    _fz = null;               // 每日資金縮放範圍：每次開面板回到預設（近 2 個月）
+    _fz = null; _fzF = null;  // 每日資金縮放範圍：每次開面板回到預設（近 2 個月）
     _mgR = 0;                 // 融資餘額走勢：每次開面板回到「全部」
     _hc = [];                 // 每次開面板重新編號（每日資金、集保、月營收的圖都登記在這裡）
     var x = byId[id];
