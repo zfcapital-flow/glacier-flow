@@ -2911,6 +2911,7 @@ body.wavepg .rottb td.rtck{position:relative;padding:0!important;text-align:cent
 .mgpill.up{background:#FDE4E6;color:var(--rise)}.mgpill.down{background:#DFF3E4;color:var(--fall)}
 .mgcs .mgpill{margin-left:0}
 .mgtrend .pisubh .fzbtns{margin-left:auto}
+.sftr{margin:10px 0 14px}.sftr .pisubh{font-size:17px}.sfhd{display:flex;justify-content:flex-end;margin:-44px 0 6px}.sfwrap svg{cursor:default}
 .mgico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23C9A048' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 15l5-5 3 3 7-7'/%3E%3Cpath d='M13 6h4v4'/%3E%3C/svg%3E")!important}
 .mgtop{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px}
 .mgunit{font-size:13.5px;color:var(--text-dim)}
@@ -17890,7 +17891,7 @@ function rotHelpHTML0(){
 // ════════════════════════════════════════════════════════════
 var RF = {p: 'n5', sk: 'st', d: -1, open: {}, g: ''};   // 2026-12-09 使用者：預設照買賣天數排序（連買最久的在最上面）   // p＝看哪一段（摘要、企業表）；sk＝照哪一段排序（2026-12-09 使用者：點數字只換期間、不重排，頁面才不會跳）
 var RF_COLS = [['n1', '當日', 1], ['n5', '5日', 5], ['n10', '10日', 10], ['n20', '20日', 20]];
-var RF_HELP = false;
+var RF_HELP = false, RF_TR = {};   // RF_TR：各子產業趨勢圖目前選的區間（天數，0＝全部）
 // 期間勾選（2026-12-09 使用者：跟相對強弱一樣，欄名前面加勾勾，取消就收起那一欄）；記在這台電腦
 function rfPerSel(){
   var v = null;
@@ -18083,7 +18084,8 @@ function rfDetail0(r, tabbed){
     card('賣超企業合計', sel.length ? ss : 0, sel.length + ' 家企業', sel.length ? 'down' : 'zero', 'ks') +
     card(net < 0 ? '產業淨賣超' : '產業淨買超', net, '', rfCls(net), 'kn') + '</div>';
   if (tabbed) h = '<div class="rfdtc">' + card('買超企業合計', buy.length ? bs : 0, buy.length + ' 家', buy.length ? 'up' : 'zero', 'kb') + card('賣超企業合計', sel.length ? ss : 0, sel.length + ' 家', sel.length ? 'down' : 'zero', 'ks') + card(net < 0 ? '產業淨賣超' : '產業淨買超', net, '', rfCls(net), 'kn') + '</div>';   // 2026-12-16 Eddie：摘要三張卡縮小，放分頁標籤那一列右邊（只在資金動向分頁）
-  h += (tabbed ? '\u0001' : '<div class="rfcoh"><i class="rfppl"></i><b>企業法人動向</b></div>') +   // 2026-12-16 Eddie：資金動向分頁不列「企業法人動向」標題（要救回：拿掉 tabbed 判斷）
+  var TRB = '<div class="pisub sftr" data-sn="' + esc(r.name) + '"><div class="pisubh"><i class="pisico"></i>法人買賣超趨勢</div><div class="sftrb"></div></div>';   // 2026-12-17 Allen：產業每日法人買賣超趨勢（圖在 renderRotF 結尾由 PANEL.secTrendMount 畫）
+  h += (tabbed ? '\u0001' + TRB : TRB + '<div class="rfcoh"><i class="rfppl"></i><b>企業法人動向</b></div>') +   // 2026-12-16 Eddie：資金動向分頁不列「企業法人動向」標題（要救回：拿掉 tabbed 判斷）
    
     '<div class="rfcow' + (tabbed && L.length > 10 ? ' rfscr' : '') + '"><table class="rfco"><thead><tr><th class="l">企業（代號）</th><th>法人買賣超</th>' +
     '<th title="到所看那天為止，法人連續買超或賣超的天數">連續天數</th>' +
@@ -18111,6 +18113,8 @@ function rfHelpHTML0(){
       '<p>子產業的當日、5日、10日、20日＝所有成分股<b>三大法人買賣超加總</b>，單位億元。大盤列＝本站全部個股加總。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>切換期間</b></div>' +
       '<p>點表頭的期間，或子產業列上的數字，就換成看那一段：排序、展開後的摘要、企業表一起換。</p></div>' +
+    '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>法人買賣超趨勢</b></div>' +
+      '<p>展開子產業後，上方的圖＝這個子產業所有成分股每天的三大法人買賣超加總（柱子，紅買綠賣，看左軸），橘線＝從畫面最左邊那天開始累計（看右軸）。可選 1／2／3 個月或全部；滑鼠移上去看每天的數字。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>比例與連續天數</b></div>' +
       '<p>買賣比例＝這檔買超佔這組買超企業合計的比例（紅），賣超同理（綠）。股份買賣超比＝期間法人累計淨買賣超股數 ÷ 公司已發行股數，正數越高＝法人淨買進的股份比例越高。連續天數＝到所看那天為止，法人連續買超或賣超幾天。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.palette + '</span><b>大戶持股</b></div>' +
@@ -18238,6 +18242,7 @@ function renderRotF(){
   if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px');
   var mr = tb && tb.querySelector('thead tr.rtmkt');
   if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
+  PANEL.secTrendMount(host, function(nm){ return {dates: BUNDLE.dates, vals: secFlow(nm)}; }, RF_TR);   // 展開的子產業：法人買賣超趨勢圖
   rfRoh();
   if (w2()) rfInnerFit(host);
   if (w2()) rtPinStick();

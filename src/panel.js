@@ -290,6 +290,40 @@ var PANEL = (function(){
         .concat(hasSub ? ['下面兩張是外資、投信各自的每日買賣超（' + (Z ? '張' : '億') + '），各用自己的刻度；外資那張可以另外選 1～3 個月，投信跟著上面的區間。橘線一樣是畫面區間累計。標題列的「億｜張」可以切換單位。'] : [])
         .concat(['兩個軸的 0 在同一條線上；縮放或拖曳後，累計會從新的最左邊那天重新算。金色虛線＝目前所看的日期。']));
   }
+  // 產業別法人買賣超趨勢（2026-12-17 Allen 需求）：跟個股頁同一種雙軸圖（每日柱狀＋累計線），區間 1／2／3 個月、全部。
+  // 產業頁沒有個股面板，畫布寬由呼叫端量好傳進來（W），畫完立刻還原 _pw。
+  function secTrendInner(vals, dates, W, range){
+    var N = dates.length, n = range > 0 ? Math.min(range, N) : N;
+    var d = dates.slice(-n), v = vals.slice(-n), sparse = fzSparse(d);
+    var tabs = [[20, '1 個月'], [40, '2 個月'], [60, '3 個月']].filter(function(t){ return t[0] <= N; }).concat([[0, '全部']])
+      .map(function(t){ return '<button type="button" class="tdtab fzt' + (range === t[0] ? ' on' : '') + '" data-sfr="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    var pw0 = _pw, svg;
+    _pw = Math.max(320, W);
+    try { svg = fzDraw(v, d, {H: 300, sparse: sparse, name: '法人買賣超', unit: fzUnit, val: function(x){ return x == null ? '—' : amtN(x); }}); }
+    finally { _pw = pw0; }
+    return '<div class="sfhd"><span class="fzbtns">' + tabs + '</span></div>' +
+      '<div class="rylg"><span><i class="fzlb"></i>每日法人買賣超（左軸，紅買綠賣）</span>' +
+        (sparse ? '' : '<span><i style="background:#e8822d"></i>累計淨額（右軸，從畫面最左邊那天開始加）</span>') + '</div>' +
+      '<div class="fzwrap sfwrap">' + svg + '</div>';
+  }
+  // 把 box 內的 .sftr 佔位畫成圖；name→{dates, vals} 由 get(name) 提供。切區間只重畫圖，不動整頁。
+  function secTrendMount(root, get, ranges){
+    [].forEach.call((root || document).querySelectorAll('.sftr[data-sn]'), function(el){
+      var nm = el.getAttribute('data-sn'), body = el.querySelector('.sftrb'), S = get(nm);
+      if (!body || !S || !S.vals || S.vals.filter(function(x){ return x != null; }).length < 2){ if (body) body.innerHTML = '<div class="pnote">歷史資料不足兩天，畫不出走勢圖。</div>'; return; }
+      var draw = function(){
+        var cs = getComputedStyle(el), W = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        if (!(W > 0)) W = 900;
+        if (ranges[nm] == null) ranges[nm] = 40;
+        body.innerHTML = secTrendInner(S.vals, S.dates, Math.min(W, 1400), ranges[nm]);
+        bindHC(body);
+        [].forEach.call(body.querySelectorAll('[data-sfr]'), function(b){
+          b.onclick = function(e){ e.stopPropagation(); ranges[nm] = parseInt(b.getAttribute('data-sfr'), 10) || 0; draw(); };
+        });
+      };
+      draw();
+    });
+  }
   function fzRedraw(){
     var wrap = document.getElementById('flowwrap');
     if (!wrap) return;
@@ -715,8 +749,8 @@ var PANEL = (function(){
            '<line class="hchl" x1="0" x2="0" y1="' + PT + '" y2="' + (H - PB) + '" style="display:none"/></svg>' +
            '<div class="rytip hctip" style="display:none"></div></div>';
   }
-  function bindHC(){
-    [].forEach.call(document.querySelectorAll('#pmodal .hcwrap[data-hc]'), function(w){
+  function bindHC(root){
+    [].forEach.call((root || document).querySelectorAll(root ? '.hcwrap[data-hc]' : '#pmodal .hcwrap[data-hc]'), function(w){
       var c = _hc[+w.getAttribute('data-hc')];
       if (!c || w.__hcb) return;          // 切換區間只重畫每日資金那塊，其他圖已綁過
       w.__hcb = true;
@@ -5348,6 +5382,6 @@ var PANEL = (function(){
     get: function(name){ var g = cgAll().filter(function(x){ return x.name === name; })[0]; return g ? g.members.map(function(m){ return m[0]; }) : null; },
     set: function(name, ids){ cgSetMembers(name, ids); if (window._phId) peerRefresh(window._phId); }};
   return {bind: bind, open: open, openUS: openUS, close: close, openViewer: openViewer, openText: openText, kData: kData, peer: peerApi,   // kData：族群比較圖（template）借用
-          flowBox: flowBox, bindHover: bindHover, dualLine: dualLine, mini: mini,
+          flowBox: flowBox, secTrendMount: secTrendMount, bindHover: bindHover, dualLine: dualLine, mini: mini,
           stackChart: stackChart};
 })();
