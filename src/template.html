@@ -2236,6 +2236,7 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .cmplg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .cmpk{font:inherit;font-size:13px;border:1px solid var(--border);border-radius:999px;background:var(--surface);padding:2px 10px;cursor:pointer}
 .cmpadd{font:inherit;font-size:13px;max-width:240px;border:1px solid var(--gold,#b09765);border-radius:999px;background:var(--surface);padding:2px 8px;cursor:pointer;color:var(--navy)}
+.cmpsw{position:relative;display:inline-block}.cmpsin{font:inherit;font-size:13px;width:190px;border:1px solid var(--gold,#b09765);border-radius:999px;background:var(--surface);padding:3px 12px;color:var(--navy);outline:0}.cmpsin:focus{box-shadow:0 0 0 2px rgba(176,151,101,.3)}.cmpsug{position:absolute;left:0;top:calc(100% + 4px);z-index:80;min-width:240px;max-height:300px;overflow:auto;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px}.cmpsug[hidden]{display:none}.cmpsi{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:7px;font-size:13.5px;cursor:pointer;color:var(--text)}.cmpsi b{font-variant-numeric:tabular-nums;min-width:44px;color:var(--navy)}.cmpsi span{flex:1}.cmpsi em{font-style:normal;font-size:12px;color:var(--text-dim)}.cmpsi:hover:not(.dis){background:#FAF0DC}.cmpsi.dis{cursor:default;color:var(--text-dim)}.cmpgx{margin-left:6px;font-size:11px;color:var(--text-dim);padding:0 2px}.cmpgx:hover{color:#c0392b}
 .etcmp{justify-self:end;margin-left:0;font-size:13px;padding:4px 12px}
 .cmpk i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .cmpk.off{opacity:.38}.cmpk.main{font-weight:700}.cmpk.cmpall{color:var(--text-dim);border-style:dashed}
@@ -8867,7 +8868,7 @@ function cmpHTML(){
     // 2026-11-06 使用者設計稿：功能列分三組排——公司｜族群平均、加權指數｜只有公司、平均＋加權、全部（目前是哪一種就反白）
     (function(){
       var cgn = G.grp && typeof PANEL !== 'undefined' && PANEL.peer && PANEL.peer.get(G.sec) ? G.sec : null, ed = CMP.ed && cgn;
-      var chip = function(s){ var rm = ed && !s.idx && !s.avg; return '<button class="cmpk' + (CMP.off[s.key] ? ' off' : '') + (s.main ? ' main' : '') + (s.key === CMP.focus ? ' focus' : '') + (rm ? ' rm' : '') + '" ' + (rm ? 'data-cmprm' : 'data-cmpoff') + '="' + esc(s.key) + '"' + (rm ? ' title="從自訂族群移除"' : '') + '><i style="background:' + s.col + '"></i>' + esc(nm(s)) + (rm ? ' ✕' : '') + '</button>'; };
+      var chip = function(s){ var rm = ed && !s.idx && !s.avg; return '<button class="cmpk' + (CMP.off[s.key] ? ' off' : '') + (s.main ? ' main' : '') + (s.key === CMP.focus ? ' focus' : '') + (rm ? ' rm' : '') + '" ' + (rm ? 'data-cmprm' : 'data-cmpoff') + '="' + esc(s.key) + '"' + (rm ? ' title="從自訂族群移除"' : '') + '><i style="background:' + s.col + '"></i>' + esc(nm(s)) + (rm ? ' ✕' : '') + (G.multi && !s.idx && !s.avg && G.groups.length > 1 ? '<span class="cmpgx" data-cmpgdel="' + esc(s.key) + '" title="從比較移除">✕</span>' : '') + '</button>'; };
       var coS = all.filter(function(s){ return !s.idx && !s.avg; }), bmS = all.filter(function(s){ return s.idx || s.avg; });
       var allOn = function(L){ return L.every(function(s){ return !CMP.off[s.key]; }); }, allOff = function(L){ return L.every(function(s){ return CMP.off[s.key]; }); };
       var peer = coS.filter(function(s){ return G.grp || !s.main; }), mainOn = coS.every(function(s){ return G.grp || !s.main || !CMP.off[s.key]; });   // 比大盤：主角那條不算在「同業」裡
@@ -8880,7 +8881,7 @@ function cmpHTML(){
       return '<div class="cmplg">' + coS.map(chip).join('') + (bmS.length ? '<i class="cmpsep"></i>' + bmS.map(chip).join('') : '') + '<i class="cmpsep"></i>' +
         mb('co', G.multi ? '只有產業' : '只有公司') + mb('all', '全部') +
         (CMP.rng !== 0 && VID_OK ? '<i class="cmpsep"></i><button class="cmpk cmpall cmpvidb" data-cmpvid="1" title="把比較圖做成影片：每段 20 個交易日往前滑，一天 1 秒；做好先在這裡播放，要檔案再下載">▶ 產生影片</button>' : '') +   // 2026-11-12 使用者：「主角＋平均＋加權／櫃買」那顆移除
-        (G.multi ? cmpAddOpts(G) : '') +
+        (G.multi ? cmpAddOpts(G) + cmpStkIn() : '') +
         (cgn ? '<i class="cmpsep"></i>' + (ed
           ? '<input class="cmpedin" id="cmpedin" placeholder="輸入股號或名稱" maxlength="12"><button class="cmpk cmpall" data-cmpedadd="1">加入</button>' + (CMP.edMsg ? '<span class="cmpedmsg">' + esc(CMP.edMsg) + '</span>' : '') + '<button class="cmpk cmpall on" data-cmped="1">完成</button>'
           : '<button class="cmpk cmpall" data-cmped="1" title="加入或移除這個自訂族群的成員（族群裡每一檔都會跟著變）">編輯自訂族群</button>') : '') + '</div>';
@@ -9719,7 +9720,7 @@ function cmpClose(){
   document.body.style.overflow = pm && pm.innerHTML ? 'hidden' : '';   // 從個股頁開的（比大盤）：個股頁還開著，底下的頁面照樣不能捲
 }
 // 捕獲階段先接走 Esc（2026-11-06：從個股頁開的比大盤，按 Esc 只關比較圖，個股頁留著）
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('cmpvidbig')){ e.preventDefault(); e.stopPropagation(); cmpVidBigClose(); return; } if (e.key === 'Escape' && document.getElementById('cmpmodal')){ e.preventDefault(); e.stopPropagation(); cmpClose(); } }, true);   // preventDefault＝告訴個股頁這次 Esc 已經用掉了
+document.addEventListener('keydown', function(e){ var sg = document.getElementById('cmpsug'); if (e.key === 'Escape' && sg && !sg.hidden){ sg.hidden = true; e.preventDefault(); e.stopPropagation(); return; } if (e.key === 'Escape' && document.getElementById('cmpvidbig')){ e.preventDefault(); e.stopPropagation(); cmpVidBigClose(); return; } if (e.key === 'Escape' && document.getElementById('cmpmodal')){ e.preventDefault(); e.stopPropagation(); cmpClose(); } }, true);   // preventDefault＝告訴個股頁這次 Esc 已經用掉了
 function cmpLoadTs(){
   var u = cmpTsUrl(), G = CMP.id && cmpGroup(CMP.id);
   if (!u || !G || (G.multi && !cmpMultiTsOk())) return;
@@ -9798,6 +9799,70 @@ function cmpAddOpts(G){
         return '<option value="g:' + esc(x.name) + '">' + esc(x.name) + '</option>'; }).join('') + '</optgroup>';
     }).join('') + '</select>';
 }
+// 比較圖加入個股（2026-12-18 Allen）：輸入股號開頭或名稱，跳出建議，選了就加成一條線；名單用現有的個股（有收錄的），不另外抓資料
+function cmpStkIn(){
+  return '<span class="cmpsw"><input class="cmpsin" id="cmpsin" placeholder="＋ 輸入股號或名稱加入個股" autocomplete="off" maxlength="12"><div class="cmpsug" id="cmpsug" hidden></div></span>';
+}
+function cmpStkSug(q){
+  var norm = function(t){ return String(t || '').toUpperCase().replace(/臺/g, '台').replace(/[ *＊]/g, ''); };
+  var Q = norm(q); if (!Q || !CMP.multi) return [];
+  inUniverse('');
+  var a = [], b = [];
+  Object.keys(_uni).forEach(function(i){
+    var n = norm(stockName(i));
+    if (i.toUpperCase().indexOf(Q) === 0) a.push(i);
+    else if (n.indexOf(Q) >= 0) b.push([i, n.indexOf(Q) === 0 ? 0 : 1]);
+  });
+  a.sort();
+  b.sort(function(x, y){ return x[1] - y[1] || (x[0] < y[0] ? -1 : 1); });
+  return a.concat(b.map(function(x){ return x[0]; })).slice(0, 40);
+}
+function cmpStkShow(){
+  var inp = document.getElementById('cmpsin'), box = document.getElementById('cmpsug');
+  if (!inp || !box) return;
+  var L = cmpStkSug(inp.value), have = {};
+  CMP.multi.groups.forEach(function(g){ have[g.key] = 1; });
+  if (!inp.value.trim()){ box.hidden = true; return; }
+  box.innerHTML = L.length ? L.map(function(i){
+    var h = have['k:' + i];
+    return '<div class="cmpsi' + (h ? ' dis' : '') + '"' + (h ? '' : ' data-cmpsadd="' + esc(i) + '"') + '><b>' + esc(i) + '</b><span>' + esc(stockName(i) || i) + '</span>' + (h ? '<em>已加入</em>' : '') + '</div>';
+  }).join('') : '<div class="cmpsi dis"><span>找不到「' + esc(inp.value.trim()) + '」</span></div>';
+  box.hidden = false;
+}
+function cmpStkAdd(id){
+  if (!CMP.multi || !id || !inUniverse(id)) return;
+  if (!CMP.multi.groups.some(function(g){ return g.key === 'k:' + id; })){
+    CMP.multi.groups.push({key: 'k:' + id, name: stockName(id) || id, ids: [id]});
+    delete CMP.off['k:' + id];
+  }
+  cmpPaint();
+  var ni = document.getElementById('cmpsin'); if (ni) ni.focus();
+}
+document.addEventListener('input', function(e){ if (e.target && e.target.id === 'cmpsin') cmpStkShow(); });
+document.addEventListener('focusin', function(e){ if (e.target && e.target.id === 'cmpsin') cmpStkShow(); });
+document.addEventListener('keydown', function(e){
+  if (!e.target || e.target.id !== 'cmpsin') return;
+  var box = document.getElementById('cmpsug');
+  if (e.key === 'Escape') return;
+  if (e.key === 'Enter'){
+    var first = box && box.querySelector('[data-cmpsadd]');
+    if (first){ e.preventDefault(); cmpStkAdd(first.getAttribute('data-cmpsadd')); }
+  }
+}, true);
+document.addEventListener('mousedown', function(e){
+  var it = e.target.closest && e.target.closest('[data-cmpsadd]');
+  if (it){ e.preventDefault(); cmpStkAdd(it.getAttribute('data-cmpsadd')); return; }
+  var box = document.getElementById('cmpsug');
+  if (box && !box.hidden && !(e.target.closest && e.target.closest('.cmpsw'))) box.hidden = true;
+});
+document.addEventListener('click', function(e){
+  var x = e.target.closest && e.target.closest('[data-cmpgdel]');
+  if (!x || !CMP.multi) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  var k = x.getAttribute('data-cmpgdel');
+  if (CMP.multi.groups.length > 1) CMP.multi.groups = CMP.multi.groups.filter(function(g){ return g.key !== k; });
+  delete CMP.off[k]; cmpPaint();
+}, true);
 document.addEventListener('change', function(e){
   var t = e.target;
   if (!t.hasAttribute || !t.hasAttribute('data-cmpadd') || !CMP.multi || !t.value) return;
