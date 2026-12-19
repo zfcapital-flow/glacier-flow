@@ -14629,7 +14629,7 @@ function stickTop0(){
   var busy = false, T = [];
   var scan = function(){
     busy = false;
-    var tb = document.getElementById('topbar'), TB = tb ? tb.offsetHeight : 0;
+    var tb = document.getElementById('topbar'), TB = tb ? tb.getBoundingClientRect().height : 0;
     document.body.style.setProperty('--tbh', TB + 'px');
     // 2026-12-01：日期那一列也固定住的頁面（body.stkhd，電腦版），頁面上的表頭要再往下讓出它的高度
     var hd0 = document.querySelector('.wrap > header'), vw0 = document.getElementById('view');
@@ -14666,7 +14666,22 @@ function stickTop0(){
       var top = mode === 'page' ? TB + 'px' : '0px';
       if (tbl.style.getPropertyValue('--sth') !== top) tbl.style.setProperty('--sth', top);
     });
+    syncRotVars();
     push();
+  };
+  // 2026-12-19 使用者：產業觀測往下捲，表頭跟大盤列中間會露出底下列的字。原因＝表頭、大盤列高度用「四捨五入的整數」量，實際有小數（54.5px 量成 55px），中間留 0.5px 縫；字型載入、視窗縮放後高度變了也沒重量。改成量含小數的高度，且每次重畫、字型載入、列高改變都重量
+  var syncRotVars = function(){
+    var tb = document.querySelector('#view .rottb');
+    if (!tb) return;
+    var hr = tb.tHead && tb.tHead.rows[0], mr = tb.querySelector('thead tr.rtmkt');
+    if (hr){ var a = hr.getBoundingClientRect().height + 'px'; if (tb.style.getPropertyValue('--rth') !== a) tb.style.setProperty('--rth', a); }
+    if (mr){ var b = mr.getBoundingClientRect().height + 'px'; if (tb.style.getPropertyValue('--rmh') !== b) tb.style.setProperty('--rmh', b); }
+    if (window.ResizeObserver){
+      if (!window._rotRO) window._rotRO = new ResizeObserver(function(){ kick(); });
+      [hr, mr].forEach(function(el){ if (el && !el._rotRO){ el._rotRO = 1; window._rotRO.observe(el); } });
+    }
+    if (typeof rfRoh === 'function' && typeof isRfV === 'function' && isRfV()) rfRoh();
+    if (typeof rtPinStick === 'function' && typeof w2 === 'function' && w2()) rtPinStick();
   };
   // 只有 thjs 的表格（要左右滑的）捲動時才要動
   var push = function(){
@@ -14686,6 +14701,8 @@ function stickTop0(){
   window.addEventListener('resize', function(){ [].forEach.call(document.querySelectorAll('.thnox'), function(x){ x.classList.remove('thnox'); }); kick(); });
   // 表格重畫（每 5 秒的盤中更新、排序、換分頁、框的高度變了）後重新判斷
   new MutationObserver(kick).observe(document.documentElement, {childList: true, subtree: true});
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(kick);   // 字型載入完，列高會變
+  window.addEventListener('load', kick);
 })();
 // 2026-12-03 使用者回報手機官網個股頁下半截變白：iPhone 在個股頁捲到頂／底後再滑，會改捲官網頁面，整個框被推上去（overscroll-behavior 在 iPhone 的 iframe 裡擋不住）
 // 嵌在別的網站裡、而且開著跳出視窗（個股頁、比較圖…）時：這一下滑動沒有任何框能再往那個方向捲，就把滑動吃掉，不交給官網
@@ -16490,6 +16507,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-19', [
+    '修正產業觀測往下捲動時，表頭與大盤列之間偶爾露出底下列文字的問題',
     '補回約 390 檔先前搜尋不到的個股（例如智易），現在都能搜尋、看個股頁，也會出現在排行與統計'
   ]],
   ['2026-12-14', [
@@ -17687,9 +17705,9 @@ function renderRot(){
   if (W2) rtInnerFit(host);
   // 表頭高度會隨勾選、下拉換行改變 → 量實際高度給大盤列固定在欄名下面用
   var tb = host.querySelector('.rottb'), hr = tb && tb.tHead && tb.tHead.rows[0];
-  if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px');
+  if (hr) tb.style.setProperty('--rth', hr.getBoundingClientRect().height + 'px');
   var mr = tb && tb.querySelector('thead tr.rtmkt');
-  if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
+  if (mr) tb.style.setProperty('--rmh', mr.getBoundingClientRect().height + 'px');
 }
 // 比較圖按鈕；有勾選時右邊多一個 ✕ 一次清掉（2026-11-30 使用者）
 // 復原：清掉（✕）、開比較圖、離開頁面時，把目前勾選的清單記在這台瀏覽器，之後一鍵還原（2026-12-14 使用者）
@@ -18307,9 +18325,9 @@ function renderRotF(){
   if (!rows.length) h = h.replace('<tbody>', '<tbody><tr><td class="l zero" colspan="' + (RF_COLS.length + 3) + '">沒有符合的子產業</td></tr>');
   host.innerHTML = all.length ? h : '<div class="empty">這一天沒有子產業資料。</div>';
   var tb = host.querySelector('.rottb'), hr = tb && tb.tHead && tb.tHead.rows[0];
-  if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px');
+  if (hr) tb.style.setProperty('--rth', hr.getBoundingClientRect().height + 'px');
   var mr = tb && tb.querySelector('thead tr.rtmkt');
-  if (mr) tb.style.setProperty('--rmh', mr.offsetHeight + 'px');
+  if (mr) tb.style.setProperty('--rmh', mr.getBoundingClientRect().height + 'px');
   PANEL.secTrendMount(host, function(nm){ return {dates: BUNDLE.dates, vals: secFlow(nm)}; }, RF_TR);   // 展開的子產業：法人買賣超趨勢圖
   rfRoh();
   if (w2()) rfInnerFit(host);
@@ -18318,7 +18336,7 @@ function renderRotF(){
 }
 // 展開那列的高度（摘要卡固定在它下面）
 function rfRoh(){
-  [].forEach.call(document.querySelectorAll('#view .rftb tbody.rtgrp'), function(g){ if (g.rows[0]) g.style.setProperty('--roh', g.rows[0].offsetHeight + 'px'); });
+  [].forEach.call(document.querySelectorAll('#view .rftb tbody.rtgrp'), function(g){ if (g.rows[0]) g.style.setProperty('--roh', g.rows[0].getBoundingClientRect().height + 'px'); });
 }
 window.addEventListener('resize', function(){ if (isRfV()) rfRoh(); });
 document.addEventListener('change', function(e){
@@ -19147,7 +19165,7 @@ function renderWaveVal(){
   if (!rows.length) h = h.replace('<tbody>', '<tbody><tr><td class="l zero" colspan="' + NC + '">沒有符合的子產業</td></tr>');
   host.innerHTML = h;
   var tb = host.querySelector('.rottb'), hr = tb && tb.tHead && tb.tHead.rows[0];
-  if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px');
+  if (hr) tb.style.setProperty('--rth', hr.getBoundingClientRect().height + 'px');
   if (typeof rotStickPush === 'function') rotStickPush();
 }
 document.addEventListener('change', function(e){
@@ -19608,7 +19626,7 @@ document.addEventListener('change', function(e){
 });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && ROT_PEER) rotPeerClose(); });
 
-window.addEventListener('resize', function(){ var tb = document.querySelector('#view .rottb'), hr = tb && tb.tHead && tb.tHead.rows[0]; if (hr) tb.style.setProperty('--rth', hr.offsetHeight + 'px'); });
+window.addEventListener('resize', function(){ var tb = document.querySelector('#view .rottb'), hr = tb && tb.tHead && tb.tHead.rows[0]; if (hr) tb.style.setProperty('--rth', hr.getBoundingClientRect().height + 'px'); });
 // 2026-11-30 使用者：日期旁邊的搜尋欄（全站搜尋，有建議清單）在產業觀測頁也要能用 → 選子產業＝展開那一組；選股票＝展開它所屬的子產業、標出那一家
 // 2026-12-09 使用者：產業觀測頁搜尋美股 → 切到美股、只展開它所屬的子產業、標出那一家
 function rotFindUS(sid){
@@ -19710,11 +19728,11 @@ document.addEventListener('click', function(e){
 // 2026-12-01 使用者：展開的子產業列鎖在上方，捲過那一組時要被推走（瀏覽器的 sticky 只會一路鎖到整張表底，好幾組會疊在一起、蓋住下面的列）
 // 2026-12-16 Eddie：釘選的產業捲動時固定在大盤列下面（一列一列疊起來），不跟著捲走
 function rtPinStick(){
-  var rows = document.querySelectorAll('#view .rottb tbody tr.rtpinned'), mk = document.querySelector('#view .rottb thead tr.rtmkt'), sum = mk ? mk.offsetHeight : 0;
+  var rows = document.querySelectorAll('#view .rottb tbody tr.rtpinned'), mk = document.querySelector('#view .rottb thead tr.rtmkt'), sum = mk ? mk.getBoundingClientRect().height : 0;
   [].forEach.call(rows, function(tr){
     var top = 'calc(var(--sth,0px) + var(--rth,48px) + ' + sum + 'px)';
     [].forEach.call(tr.cells, function(td){ td.style.top = top; });
-    sum += tr.offsetHeight;
+    sum += tr.getBoundingClientRect().height;
   });
 }
 window.addEventListener('resize', function(){ if (w2()) rtPinStick(); });
