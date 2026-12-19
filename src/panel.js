@@ -203,7 +203,7 @@ var PANEL = (function(){
     }
     var stepx = Math.max(1, Math.round((n - 1) / 6));
     for (k = 0; k < n; k += stepx)
-      if (n - 1 - k >= stepx / 2) g += '<text x="' + X(k).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(d[k]) + '</text>';
+      if (n - 1 - k >= stepx * 0.8) g += '<text x="' + X(k).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(d[k]) + '</text>';
     g += '<text x="' + X(n - 1).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(d[n - 1]) + '</text>';
     var cur = d.indexOf(ctx.date);
     if (cur >= 0) g += '<line x1="' + X(cur).toFixed(1) + '" x2="' + X(cur).toFixed(1) + '" y1="' + PT + '" y2="' + (H - PB) + '" class="mcur" stroke-dasharray="4 3"/>';

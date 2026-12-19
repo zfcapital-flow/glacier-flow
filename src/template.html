@@ -4112,6 +4112,62 @@ table.sdtb tbody tr.stk:hover>td{background:#FFF3DF}
   .pklg3 .pkcv,.pkcv,.pklg3 .pkc:nth-child(2) .pkcs{flex-wrap:wrap;row-gap:4px;white-space:normal}
   .pipill{white-space:nowrap}
 }
+@media(max-width:380px){.phl .phpx,.phl .phchg{font-size:17px;padding-left:8px;margin-right:6px}.phl .pfav{font-size:24px}.phl .pcode{font-size:26px}.phl .pname{font-size:22px}}
+/* 2026-12-19 手機版檢視修正（Duke）：只動 ≤640px，桌機不受影響 */
+@media(max-width:640px){
+  /* 1 個股頁季表：欄位不再壓成 15px，超出就左右捲 */
+  table.fntb.al{table-layout:auto;min-width:100%}
+  table.fntb.al th,table.fntb.al td{padding-left:6px;padding-right:6px}
+  /* 2 全站搜尋下拉不超出畫面 */
+  .gsres{left:0;right:0;min-width:0;width:auto;max-width:none}
+  /* 3 管理清單選單改靠右 */
+  .favmg .zpmpop{left:auto;right:0}
+  /* 4 個股頁上方固定區縮矮 */
+  .phl .phpx,.phl .phchg{font-size:20px;margin:0 8px 0 0;padding-left:10px}
+  .phl .phpx{margin-left:0;margin-top:4px}
+  .phl .pfavw{margin-left:auto}
+  .pinfo{flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+  .pinfo::-webkit-scrollbar{display:none}
+  .pinfo>*{flex:none;white-space:nowrap}
+  .pinfo .pilab{display:none}
+  .pstick .pnavbar{margin-top:6px}
+  /* 5 月份膠囊不直排、標題與膠囊分行 */
+  .fzbtns{flex:none}.fzbtns button,.tdtab{white-space:nowrap}
+  .fzsubh,.pisubh{flex-wrap:wrap}
+  .fzsubh b{white-space:nowrap}
+  /* 15 功能開放狀態標題不折字 */
+  .ftbox h3,.ftbox .fthd{white-space:nowrap}
+  .ftbox .zpbar{flex-wrap:wrap}
+  /* 7 產業觀測：名稱欄與領先期數欄變窄，手機一眼多看一欄 */
+  .rottb.r2tb tr > :nth-child(2){width:84px;min-width:84px;max-width:84px}
+  /* 8 波段專用排行榜／翻轉：標題列不比畫面寬 */
+  table.wvhd{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important}
+  table.wvhd thead,table.wvhd tbody,table.wvhd tr,table.wvhd th{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;white-space:normal}
+  /* 10 產業動態篩選卡：標籤字看得見、寬度與下面卡片一致 */
+  #controls .rktool{box-sizing:border-box;width:100%;max-width:none}
+  .rktool .rkseg{background:rgba(255,255,255,.14)}
+  .rknm{white-space:normal}
+  /* 11 小按鈕加大點擊範圍（外觀不變） */
+  .mkinfb,.rtpin,.rtstar,.rtarr,.zpgren,.zpgdel,.rtfun{position:relative}
+  .mkinfb::after,.rtpin::after,.rtstar::after,.rtarr::after,.zpgren::after,.zpgdel::after,.rtfun::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,36px);height:max(100%,36px);transform:translate(-50%,-50%)}
+  .zpaddg::after{content:'';position:absolute;left:50%;top:50%;width:36px;height:36px;transform:translate(-50%,-50%)}
+  .rottb th .r2seg button,.rottb th .r2sw button{min-height:32px}
+  /* 12 指標篩選：孤零零的分隔線拿掉 */
+  .zphdiv{display:none}
+  /* 13 「表格可以左右滑」小字不壓在圓角上 */
+  .xs-hint::before{padding:5px 0 3px 12px}
+}
+@media(max-width:640px){
+  /* 9 政策專區：手機改成一則一張，標題整行換行，不用左右捲 */
+  table.iftb.ifpol,table.iftb.ifpol tbody{display:block;width:100%}
+  table.iftb.ifpol thead{display:none}
+  table.iftb.ifpol tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:10px 4px;border-bottom:1px dashed var(--border)}
+  table.iftb.ifpol td{display:block;padding:0;border:0;text-align:left;white-space:normal;min-width:0}
+  table.iftb.ifpol td:nth-child(1){order:1;white-space:nowrap;color:var(--text-dim);font-size:13.5px}
+  table.iftb.ifpol td:nth-child(2){order:2}
+  table.iftb.ifpol td:nth-child(4){order:3;text-align:right;color:var(--text-dim);font-size:13.5px}
+  table.iftb.ifpol td:nth-child(3){order:4;grid-column:1/-1;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -15461,7 +15517,7 @@ function renderInfo(){
       (pcKeys.length < 2 ? '' : '<div class="mgopt">' + [['', '全部類別']].concat(pcKeys.map(function(c){ return [c, c + ' ' + pcCnt[c]]; })).map(function(x){
         return '<button class="chip' + (INFO_PC === x[0] ? ' on' : '') + '" data-ipc="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>') +
       (!pol.length ? empty('這段期間沒有政策消息') :
-      '<table class="iftb"><thead><tr><th>日期</th><th class="l">類別</th><th class="l">標題</th><th class="l">來源</th></tr></thead><tbody>' + cut('pl', pol).map(function(r){   // 2026-11-07 使用者：來源移到最後（同重大新聞）
+      '<table class="iftb ifpol"><thead><tr><th>日期</th><th class="l">類別</th><th class="l">標題</th><th class="l">來源</th></tr></thead><tbody>' + cut('pl', pol).map(function(r){   // 2026-11-07 使用者：來源移到最後（同重大新聞）
         return '<tr><td>' + md(r[0]) + ' ' + esc(r[1]) + '</td><td class="l"><span class="ifkw">' + esc(r[3]) + '</span></td>' +
           '<td class="l ifsum"><a class="iflnk" href="' + esc(r[5]) + '" target="_blank" rel="noopener">' + esc(r[4]) + '</a>' + trLine(r[4]) + '</td><td class="l">' + esc(r[2]) + '</td></tr>';
       }).join('') + '</tbody></table>' + more('pl', pol)))) +
@@ -16507,6 +16563,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-19', [
+    '手機版整理：個股頁財報季表數字不再重疊、搜尋與管理清單的選單不再超出畫面、個股頁上方縮矮、月份按鈕不再直排、產業觀測一眼看到更多欄位、波段專用標題列與政策專區改成手機好讀的排版、小按鈕更好點',
     '修正產業觀測往下捲動時，表頭與大盤列之間偶爾露出底下列文字的問題',
     '補回約 390 檔先前搜尋不到的個股（例如智易），現在都能搜尋、看個股頁，也會出現在排行與統計'
   ]],
@@ -16579,11 +16636,11 @@ var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，�
   ['2026-11-09', [
     '網站上線']]];
 // 功能開放狀態（2026-12-12 使用者：只有自己看得到，列出哪些全公開、哪些限名單、在哪裡）
-// 名單本身在 GitHub 變數（US_SHOW、DIV_SHOW、PICK2_HIDE），這裡只顯示帳號數；開放範圍改了要一起改 FEATS
+// 名單本身在 GitHub 變數（US_SHOW、DIV_SHOW、PICK2_HIDE），這裡不顯示名單名稱；開放範圍改了要一起改 FEATS
 var FEATS = [
   ['all', '全部公開', '登入版、官網嵌入版都看得到', [
     ['自選清單', '功能列「自選清單」'],
-    ['指標篩選（台股）', '功能列「指標篩選」；名單 PICK2_HIDE 的帳號看不到這一頁'],
+    ['指標篩選（台股）', '功能列「指標篩選」；部分帳號看不到這一頁'],
     ['大盤觀測', '功能列「大盤觀測」'],
     ['產業觀測：相對強弱、資金流向', '功能列「產業觀測」上方切換'],
     ['產業動態、個股動態', '功能列「產業動態」「個股動態」'],
@@ -16616,7 +16673,7 @@ function openFeat(){
         '<small>' + esc(g[2]) + (c ? '｜' + esc(c) : '') + '</small></div>' +
         '<div class="ftlist">' + g[3].map(function(x){ return '<div class="ftrow"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div></div>';
     }).join('') +
-    (FEAT_N && FEAT_N.pick2 ? '<p class="ftnote">PICK2_HIDE：' + FEAT_N.pick2 + ' 個帳號看不到「指標篩選」。</p>' : '') + '</div>';
+    '' + '</div>';
   m.addEventListener('click', function(e){ if (e.target === m || e.target.closest('.mkmx')) m.remove(); });
   document.body.appendChild(m);
 }
