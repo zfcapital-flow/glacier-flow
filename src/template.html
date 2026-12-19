@@ -4168,6 +4168,17 @@ table.sdtb tbody tr.stk:hover>td{background:#FFF3DF}
   table.iftb.ifpol td:nth-child(4){order:3;text-align:right;color:var(--text-dim);font-size:13.5px}
   table.iftb.ifpol td:nth-child(3){order:4;grid-column:1/-1;min-width:0}
 }
+@media(max-width:640px){
+  /* 2026-12-19 補：大戶持股週表數字不重疊、主產業下拉不被截、政策專區卡片版仍可排序 */
+  table.fntb{table-layout:auto}
+  .fzhint{flex-wrap:wrap}.zreset{white-space:nowrap;flex:none}
+  table.fntb th,table.fntb td{padding-left:6px;padding-right:6px}
+  .rottb th .rthx .rtwsel,.rottb th .rtwsel{font-size:12.5px;padding:3px 6px;max-width:100%;text-overflow:ellipsis}
+  table.iftb.ifpol td{background:transparent!important}
+  table.iftb.ifpol thead{display:block}
+  table.iftb.ifpol thead tr{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px;border:0}
+  table.iftb.ifpol thead th{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;background:#fff!important;padding:3px 12px!important;font-size:13px;text-align:left}
+}
 </style>
 </head>
 <body>
@@ -16563,7 +16574,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-19', [
-    '手機版整理：個股頁財報季表數字不再重疊、搜尋與管理清單的選單不再超出畫面、個股頁上方縮矮、月份按鈕不再直排、產業觀測一眼看到更多欄位、波段專用標題列與政策專區改成手機好讀的排版、小按鈕更好點',
+    '手機版整理：大戶持股週表與圖表日期軸不再擠在一起、主產業下拉文字完整、政策專區手機版可排序；個股頁財報季表數字不再重疊、搜尋與管理清單的選單不再超出畫面、個股頁上方縮矮、月份按鈕不再直排、產業觀測一眼看到更多欄位、波段專用標題列與政策專區改成手機好讀的排版、小按鈕更好點',
     '修正產業觀測往下捲動時，表頭與大盤列之間偶爾露出底下列文字的問題',
     '補回約 390 檔先前搜尋不到的個股（例如智易），現在都能搜尋、看個股頁，也會出現在排行與統計'
   ]],
@@ -17695,7 +17706,7 @@ function renderRot(){
   gl.sort(function(a, b){ return gs[a].i - gs[b].i; });
   if (ROT.g && !gs[ROT.g]) ROT.g = '';
   var gsel = '<select class="rtwsel" data-rtgs="1" title="依主產業分類篩選">' + [['', '主產業：全部（' + all.filter(rotFltW).length + '）' + r2GAmt('')]].concat(gl.map(function(g){ return [g, g + '（' + gs[g].n + '）' + r2GAmt(g)]; })).map(function(o){
-    return '<option value="' + esc(o[0]) + '"' + (ROT.g === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    return '<option value="' + esc(o[0]) + '"' + (ROT.g === o[0] ? ' selected' + (MOB() ? ' label="' + esc(o[1].replace(/　.*$/, '')) + '"' : '') : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
   // 領先期數（2026-11-30 使用者：欄名可以排序，也可以選 0/4～4/4 篩選）：下拉放在欄名裡
   var cnt = function(f){ return all.filter(function(r){ return (!ROT.g || r.gn === ROT.g) && (f < 0 || (r.wn === nP && r.w === f)); }).length; };
   var fo = [[-1, (W2 ? '強弱型態' : '領先期數') + '：全部']];
@@ -18353,7 +18364,7 @@ function renderRotF(){
   rows = rows.filter(function(r){ return ST.indexOf(r.name) >= 0; }).concat(rows.filter(function(r){ return ST.indexOf(r.name) < 0; }));
   rows = r2Ord(rows);
   var gsel = '<select class="rtwsel" data-rfgs="1" title="依主產業分類篩選">' + [['', '主產業：全部（' + all.length + '）' + r2GAmt('')]].concat(gl.map(function(g){ return [g, g + '（' + gs[g].n + '）' + r2GAmt(g)]; })).map(function(o){
-    return '<option value="' + esc(o[0]) + '"' + (RF.g === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    return '<option value="' + esc(o[0]) + '"' + (RF.g === o[0] ? ' selected' + (MOB() ? ' label="' + esc(o[1].replace(/　.*$/, '')) + '"' : '') : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
   var cell = function(v, k, nm){
     if (PS.indexOf(k) < 0) return '<td class="rtoffc"></td>';
     return '<td class="' + rfCls(v) + (k === p ? ' rfon' : '') + '"><span class="rfv" data-rfp="' + k + '"' + (nm ? ' data-rfo="' + esc(nm) + '"' : '') + '>' + rfYi(v) + '</span></td>';
@@ -19182,7 +19193,7 @@ function renderWaveVal(){
   var ST = rotStars();
   rows = rows.filter(function(r){ return ST.indexOf(r.name) >= 0; }).concat(rows.filter(function(r){ return ST.indexOf(r.name) < 0; }));
   var gsel = '<select class="rtwsel" data-wvgs="1" title="依主產業分類篩選">' + [['', '主產業：全部（' + all.length + '）']].concat(gl.map(function(g){ return [g, g + '（' + gs[g].n + '）']; })).map(function(o){
-    return '<option value="' + esc(o[0]) + '"' + (WV.g === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    return '<option value="' + esc(o[0]) + '"' + (WV.g === o[0] ? ' selected' + (MOB() ? ' label="' + esc(o[1].replace(/　.*$/, '')) + '"' : '') : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
   var ar = function(k){ return '<i class="tsi"> ' + (WV.vs && WV.vs.k === k ? (WV.vs.d < 0 ? '▼' : '▲') : (!WV.vs && k === 'p' ? '▼' : '')) + '</i>'; };
   var th = function(k, t){ return '<th class="tssort' + ((WV.vs ? WV.vs.k === k : k === 'p') ? ' tson' : '') + '" data-wvvs="' + k + '" title="點了照這一欄排序">' + t + ar(k) + '</th>'; };
   var h = waveHelp() + '<div class="rtwrap"><table class="rottb rftb tsno r2tb wvvt2"><thead><tr><th class="l rtnmh"><i class="mkico trend"></i>' + waveTitle() + '<span class="rthx">' + gsel +

@@ -201,7 +201,7 @@ var PANEL = (function(){
       var z2 = Math.abs(y) < st2 / 1e6 ? 0 : y;
       g += '<text x="' + (W - PR + 8) + '" y="' + (Y2(z2) + 4).toFixed(1) + '" class="rya rvr">' + fzLab(z2, U2, st2) + '</text>';
     }
-    var stepx = Math.max(1, Math.round((n - 1) / 6));
+    var stepx = axStep(n, W - PL - PR);
     for (k = 0; k < n; k += stepx)
       if (n - 1 - k >= stepx * 0.8) g += '<text x="' + X(k).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(d[k]) + '</text>';
     g += '<text x="' + X(n - 1).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(d[n - 1]) + '</text>';
@@ -929,6 +929,8 @@ var PANEL = (function(){
   // 點上標數值（2026-11-06 使用者：預設顯示數值，可以選要標哪一段——太早的沒意義）：0＝不標、N＝最近 N 週、99＝畫面全部；記在這台瀏覽器
   var TDN = {lots: '集保總張數', p1000: '>1000 張', p400: '>400 張', holders: '總股東人數'}, TD_OFF = {'集保總張數': 1, '總股東人數': 1};   // 預設只標兩條比例線
   // 集保三合一（2026-10-29）：S＝[{k, lab, v(新→舊), col, ax:'L'|'R', fmt, dfmt}]，dates 新→舊。左軸＝大戶比例、右軸＝股東人數。
+  // 日期軸標籤數：照圖寬決定（手機窄，每個標籤約 48px），避免標籤互相蓋住（2026-12-19）
+  function axStep(n, span){ return Math.max(Math.max(1, Math.round((n - 1) / 6)), Math.ceil(n / Math.max(2, Math.floor(span / 48)))); }
   function tdCombo(S, dates){
     if (!S.length) return '<div class="pempty">三個都關掉了，勾上面的開關看走勢。</div>';
     var n = dates.length, dd = dates.slice().reverse();
@@ -960,8 +962,8 @@ var PANEL = (function(){
       for (y = tk[0]; y <= tk[1] + tk[2] / 2; y += tk[2])
         g += '<text x="' + xa + '" y="' + (Y(key, y) + 4).toFixed(1) + '" class="rya"' + (key === 'L' ? '' : ' style="fill:' + sx.col + '"') + ' text-anchor="' + (key === 'L' ? 'end' : 'start') + '">' + sx.fmt(y, true) + '</text>';
     });
-    var step = Math.max(1, Math.round((n - 1) / 6));
-    for (i = 0; i < n; i += step) if (n - 1 - i >= step / 2)
+    var step = axStep(n, W - PL - PR);
+    for (i = 0; i < n; i += step) if (n - 1 - i >= step * 0.8)
       g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(dd[i]) + '</text>';
     g += '<text x="' + X(n - 1).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(dd[n - 1]) + '</text>';
     // 線下色塊（2026-11-05 使用者設計稿）：大戶比例兩條各自往下填自己的顏色（上深下淺），股東人數那條虛線不填；先畫色塊、線疊在上面
@@ -1015,9 +1017,9 @@ var PANEL = (function(){
     for (var y = tk[0]; y <= tk[1] + tk[2] / 2; y += tk[2])
       g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '" class="ryg"/>' +
            '<text x="' + (PL - 8) + '" y="' + (Y(y) + 4).toFixed(1) + '" class="rya" text-anchor="end">' + fmt(y, true) + '</text>';
-    var step = Math.max(1, Math.round((v.length - 1) / 6));
+    var step = axStep(v.length, W - PL - PR);
     for (i = 0; i < v.length; i += step)
-      if (v.length - 1 - i >= step / 2)                  // 最後一天下面另外標（靠右對齊），這裡不重複
+      if (v.length - 1 - i >= step * 0.8)                  // 最後一天下面另外標（靠右對齊），這裡不重複
         g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="middle">' + mmdd(dd[i]) + '</text>';
     g += '<text x="' + X(v.length - 1).toFixed(1) + '" y="' + (H - PB + 18) + '" class="rya" text-anchor="end">' + mmdd(dd[v.length - 1]) + '</text>';
     var P = v.map(function(y, k){ return [X(k), Y(y)]; }), line = smoothD(P);
