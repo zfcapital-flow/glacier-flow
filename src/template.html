@@ -2686,6 +2686,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpchip .zpgi{width:18px;height:18px}.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:var(--zc);opacity:.7;font-weight:400}.zpchip b:hover{opacity:1}
 .zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:var(--navy)}
 .zpok{color:#2a8c6e;font-weight:700}
+.zpsecgo{cursor:pointer;color:inherit;text-decoration:none}.zpsecgo:hover{color:var(--navy);text-decoration:underline}
 .zpcaps{white-space:normal}.zpcap{display:inline-block;font-size:13px;font-weight:700;line-height:1.5;padding:1px 11px;margin:2px 6px 2px 0;border-radius:999px;white-space:nowrap}   /* 2b4b2e11／96fa8abe：符合條件膠囊，顏色是條件組設定的顏色 */
 .zpgcol{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}.zpgcol::-webkit-color-swatch-wrapper{padding:0}.zpgcol::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #c9d6e3}.zpgcol::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
 .zpfav{font:inherit;width:28px;height:28px;border-radius:6px;border:0;background:#4a5563;color:#fff;cursor:pointer}.zpfav.on{background:#c9a048}
@@ -16550,7 +16551,7 @@ function zpTable(ids, conds, tag){
     var on = rotFavIn(r.id).length > 0;
     k = no++;
     return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
-      '<td class="l">' + esc(secOfStock(r.id) || '') + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
+      '<td class="l">' + zpSecLink(secOfStock(r.id) || '') + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       (GC ? '<td class="l zpcaps">' + (r.cv.some(function(v){ return v; }) ? GC.map(function(G, j){ return r.cv[j] ? zpCap(G.n, G.c) : ''; }).join('') : '—') + '</td>' : r.cv.map(function(v, j){ return '<td>' + zpFmt(v, conds[j]) + '</td>'; }).join('')) +
       '<td>' + zpFavBtn(r.id) + '</td></tr>';
   }).join('');
@@ -16842,6 +16843,17 @@ function zpGColor(g, gi, sc){
 function zpColIn(g, gi, sc){
   return '<input type="color" class="zpgcol" data-zpgcol="' + g + '" data-zpsc="' + (sc || 'b') + '" value="' + zpGColor(g, gi, sc) + '" title="設定這一組在篩選結果裡的膠囊顏色">';
 }
+// 2026-12-20 Eddie（571dd51a）：結果表的子產業可以點，跳到波段專用II、直接展開那個子產業
+function zpSecLink(sec){ return sec ? '<a class="zpsecgo" data-zpsecgo="' + esc(sec) + '" title="到波段專用II 看這個子產業">' + esc(sec) + '</a>' : ''; }
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest && e.target.closest('[data-zpsecgo]');
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  var sec = a.getAttribute('data-zpsecgo'), tb = document.querySelector('#tabs .tab[data-v="wave2"]');
+  if (!tb) return;
+  tb.click();
+  setTimeout(function(){ rtFind(sec); }, 30);
+}, true);
 function zpCap(n, c){
   var v = parseInt(c.slice(1), 16), lum = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
   return '<span class="zpcap" style="background:' + c + ';color:' + (lum > 0.62 ? '#2b2b2b' : '#fff') + '">' + esc(n) + '</span>';
