@@ -9090,16 +9090,18 @@ function cmpRkFocusData(d){
 }
 // 2026-12-20 Eddie：排名比較進到企業頁後切去漲幅比較，要同時有大盤、產業、企業的漲幅比較：把這個產業（與點選的企業）加進比較的項目
 function cmpRkCarry(){
-  var add = [rotGroups([CMP_RK.foc.slice(2)])[0]];
-  // 沒點選企業時，就用總排名第 1 名那一家（ba70d35e：到了企業頁直接點漲幅比較，就要看到大盤＋產業＋企業）
-  var fd = cmpRkFocusData(cmpRkData()), pick = CMP_RK.comp || (fd && fd.T[0] ? fd.T[0].u.key : null);
-  if (pick) add.push({key: pick, name: stockName(pick.slice(2)) || pick.slice(2), ids: [pick.slice(2)]});
+  // 67e11117（取代 ba70d35e／d3d82f1f）：漲幅比較要顯示 大盤＋產業＋這個排行榜上的企業（照目前的前 5／前 10／全部）
+  var fd = cmpRkFocusData(cmpRkData()), add = [rotGroups([CMP_RK.foc.slice(2)])[0]];
+  if (fd){
+    var N = CMP_RK.top ? Math.min(CMP_RK.top, fd.T.length) : fd.T.length;
+    fd.T.slice(0, N).forEach(function(x){ add.push({key: x.u.key, name: x.u.name, ids: [x.u.key.slice(2)]}); });
+  }
   add.forEach(function(g){
     if (!g || !g.key) return;
     if (!CMP.multi.groups.some(function(x){ return x.key === g.key; })) CMP.multi.groups.push(g);
     delete CMP.off[g.key];
   });
-  // d3d82f1f／ba70d35e：漲幅比較只看 大盤＋產業＋企業，其他族群先關掉（右邊的圖例點一下可以再打開）
+  // 只看 大盤＋產業＋企業，其他族群先關掉（右邊的圖例點一下可以再打開）
   var keep = {}; add.forEach(function(g){ if (g) keep[g.key] = 1; });
   cmpSeries(cmpGroup(CMP.id)).forEach(function(s){ CMP.off[s.key] = !(keep[s.key] || s.idx); });
 }
