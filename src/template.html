@@ -4020,6 +4020,8 @@ table > thead th{position:sticky!important;top:var(--sth,0px)!important;z-index:
 table.thjs > thead th{position:relative!important;top:auto!important}
 /* 2026-12-20 使用者：手機左右滑時，表頭左上角的標題、展開那一列的名稱被滑走，只有下面個股的名稱固定住，整張表對不齊。第一欄一律固定在左邊 */
 table.thjs > thead tr > :first-child{position:sticky!important;left:0;top:auto!important;z-index:8!important}
+/* 2026-12-20 使用者：iPhone 左右滑時表頭格子變白（漸層底圖沒畫出來，露出底下的白），先墊一層實色 */
+table.thjs > thead th{background-color:#0A3449!important}
 table.thjs > thead{position:relative;z-index:3}
 table > thead.thfloat th{box-shadow:0 3px 5px -2px rgba(12,36,67,.18)}
 .thclip{overflow:clip!important}.thnox{overflow:visible!important}
@@ -16604,7 +16606,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-20', [
     'iPhone 上產業觀測、波段專用往下滑時，表頭與大盤列不再被左邊欄位的列蓋住',
-    '手機左右滑動產業觀測、波段專用時，表頭標題、產業名稱不再被滑走，跟個股名稱一起固定在左邊',
+    '手機左右滑動產業觀測、波段專用時，表頭標題、產業名稱不再被滑走，跟個股名稱一起固定在左邊，表頭格子不再變白',
   ]],
   ['2026-12-19', [
     '手機版整理：大戶持股週表與圖表日期軸不再擠在一起、主產業下拉文字完整、政策專區手機版可排序；個股頁財報季表數字不再重疊、搜尋與管理清單的選單不再超出畫面、個股頁上方縮矮、月份按鈕不再直排、產業觀測一眼看到更多欄位、波段專用標題列與政策專區改成手機好讀的排版、小按鈕更好點',
