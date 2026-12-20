@@ -8812,9 +8812,9 @@ function cmpTsIds(G){
   }
   return G.grp ? G.all : G.ids;
 }
-function cmpOpenMulti(title, groups){
+function cmpOpenMulti(title, groups, noCap){
   var off = {};
-  groups.forEach(function(g, k){ if (k >= CMP_MULTI_MAX) off[g.key] = true; });
+  if (!noCap) groups.forEach(function(g, k){ if (k >= CMP_MULTI_MAX) off[g.key] = true; });   // 7828a673：排名比較不限 13 組（全部子產業都排）；切到漲幅比較時才限制線條數
   CMP = {id: 'multi', multi: {title: title, groups: groups}, rng: CMP.rng === 0 && !cmpMultiTsOk() ? 20 : CMP.rng, off: off, ts: null, tsKey: ''};
   var m = document.getElementById('cmpmodal');
   if (!m){ m = document.createElement('div'); m.id = 'cmpmodal'; document.body.appendChild(m); }
@@ -9161,7 +9161,10 @@ document.addEventListener('click', function(e){
 document.addEventListener('click', function(e){
   var t = e.target.closest && e.target.closest('[data-cmprkm],[data-cmprkmode],[data-cmprktop]');
   if (!t || !CMP.multi) return;
-  if (t.hasAttribute('data-cmprkm')){ var v = t.getAttribute('data-cmprkm'); if (v === '0' && CMP_RK.foc) cmpRkCarry(); CMP_RK.on = v !== '0'; CMP_RK.foc = null; CMP_RK.comp = null; }
+  if (t.hasAttribute('data-cmprkm')){ var v = t.getAttribute('data-cmprkm'); if (v === '0' && CMP_RK.foc) cmpRkCarry(); CMP_RK.on = v !== '0'; CMP_RK.foc = null; CMP_RK.comp = null;
+    if (v === '0' && CMP.multi){ var kept = 0; CMP.multi.groups.forEach(function(g){ if (CMP.off[g.key]) return; if (++kept > CMP_MULTI_MAX) CMP.off[g.key] = true; }); }
+    // 7828a673：排名比較可以放超過 13 組，切回漲幅比較時只留前 13 條線
+  }
   else if (t.hasAttribute('data-cmprkmode')) CMP_RK.mode = t.getAttribute('data-cmprkmode');
   else CMP_RK.top = +t.getAttribute('data-cmprktop');
   e.stopPropagation(); cmpPaint();
@@ -19724,7 +19727,7 @@ document.addEventListener('click', function(e){
     var sel = Object.keys(ROT.sel), ss = Object.keys(ROT.ss);
     if (sel.length || ss.length) CMP_RK.on = false;   // 2026-12-16 Eddie：有勾選才進漲幅比較（沒勾選走下面，直接進排名比較）
     if (sel.length || ss.length) cmpOpenMulti('子產業、個股比較（自選 ' + (sel.length + ss.length) + ' 項）', rotGroups(sel).concat(ss.map(function(i){ return {key: 'k:' + i, name: stockName(i) || i, ids: [i]}; })));
-    else { cmpOpenMulti('子產業比較', rotGroups(rotSort(rotRows().filter(rotFlt), ROT.k, ROT.d).slice(0, CMP_MULTI_MAX).map(function(r){ return r.name; }))); CMP_RK.on = true; CMP_RK.foc = null; cmpPaint(); }   // 2026-12-16 Eddie：沒勾任何產業或企業就按比較圖，直接進排名比較
+    else { cmpOpenMulti('子產業比較', rotGroups(rotSort(rotRows().filter(rotFlt), ROT.k, ROT.d).map(function(r){ return r.name; })), true); CMP_RK.on = true; CMP_RK.foc = null; cmpPaint(); }   // 2026-12-16 Eddie：沒勾任何產業或企業就按比較圖，直接進排名比較
     return;
   }
 });
