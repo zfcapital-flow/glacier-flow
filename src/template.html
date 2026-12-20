@@ -14728,7 +14728,7 @@ function stickTop0(){
           if ((o2 === 'auto' || o2 === 'scroll') && q.scrollHeight > q.clientHeight + 1){ v = q; break; }
         }
         T.push([h, v]);
-      } else if (h.style.transform){ h.style.transform = ''; h.classList.remove('thfloat'); }
+      } else if (h.getAttribute('data-thv')){ thMove(h, ''); h.classList.remove('thfloat'); }
       tbl.classList.toggle('thjs', mode === 'js');
       var top = mode === 'page' ? TB + 'px' : '0px';
       if (tbl.style.getPropertyValue('--sth') !== top) tbl.style.setProperty('--sth', top);
@@ -14751,6 +14751,14 @@ function stickTop0(){
     if (typeof rtPinStick === 'function' && typeof w2 === 'function' && w2()) rtPinStick();
   };
   // 只有 thjs 的表格（要左右滑的）捲動時才要動
+  // 2026-12-20 使用者：iPhone 滑動時左欄的列蓋住表頭、大盤列。Safari 不認 thead 的 position，推 thead 的 transform 不會疊在列上面；
+  // 這種瀏覽器改成逐格推（格子本身是 relative + z-index，Safari 認得）
+  var thMove = function(h, v){
+    h.setAttribute('data-thv', v);
+    if (getComputedStyle(h).position !== 'static'){ h.style.transform = v; return; }
+    h.style.transform = '';
+    [].forEach.call(h.querySelectorAll('th, td'), function(c){ c.style.transform = v; });
+  };
   var push = function(){
     var T0 = stickTop0();
     T.forEach(function(x){
@@ -14759,7 +14767,7 @@ function stickTop0(){
       var r = tbl.getBoundingClientRect(), hh = h.offsetHeight, b = tbl.tBodies[0], last = b && b.rows.length ? b.rows[b.rows.length - 1].offsetHeight : 0;
       if (r.top < top) off = Math.max(0, Math.min(top - r.top, r.height - hh - last));
       var v = off ? 'translateY(' + Math.round(off) + 'px)' : '';
-      if (h.style.transform !== v){ h.style.transform = v; h.classList.toggle('thfloat', !!off); }
+      if ((h.getAttribute('data-thv') || '') !== v){ thMove(h, v); h.classList.toggle('thfloat', !!off); }
     });
   };
   var kick = function(){ if (!busy){ busy = true; requestAnimationFrame(scan); } };
@@ -16573,6 +16581,9 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-20', [
+    'iPhone 上產業觀測、波段專用往下滑時，表頭與大盤列不再被左邊欄位的列蓋住',
+  ]],
   ['2026-12-19', [
     '手機版整理：大戶持股週表與圖表日期軸不再擠在一起、主產業下拉文字完整、政策專區手機版可排序；個股頁財報季表數字不再重疊、搜尋與管理清單的選單不再超出畫面、個股頁上方縮矮、月份按鈕不再直排、產業觀測一眼看到更多欄位、波段專用標題列與政策專區改成手機好讀的排版、小按鈕更好點',
     '修正產業觀測往下捲動時，表頭與大盤列之間偶爾露出底下列文字的問題',
