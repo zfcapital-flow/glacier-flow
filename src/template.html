@@ -4021,7 +4021,7 @@ table.thjs > thead th{position:relative!important;top:auto!important}
 /* 2026-12-20 使用者：手機左右滑時，表頭左上角的標題、展開那一列的名稱被滑走，只有下面個股的名稱固定住，整張表對不齊。第一欄一律固定在左邊 */
 table.thjs > thead tr > :first-child{position:sticky!important;left:0;top:auto!important;z-index:8!important}
 /* 2026-12-20 使用者：iPhone 左右滑時表頭格子變白（漸層底圖沒畫出來，露出底下的白），先墊一層實色 */
-table.thjs > thead th{background-color:#0A3449!important}
+table.thjs:not(.rfco) > thead th{background-color:#0A3449!important}   /* b9bb9839：展開後的企業小表（rfco）有自己的淺色表頭，不要蓋深色 */
 table.thjs > thead{position:relative;z-index:3}
 table > thead.thfloat th{box-shadow:0 3px 5px -2px rgba(12,36,67,.18)}
 .thclip{overflow:clip!important}.thnox{overflow:visible!important}
