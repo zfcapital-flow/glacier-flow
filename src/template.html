@@ -9089,7 +9089,9 @@ function cmpRkFocusData(d){
 // 2026-12-20 Eddie：排名比較進到企業頁後切去漲幅比較，要同時有大盤、產業、企業的漲幅比較：把這個產業（與點選的企業）加進比較的項目
 function cmpRkCarry(){
   var add = [rotGroups([CMP_RK.foc.slice(2)])[0]];
-  if (CMP_RK.comp) add.push({key: CMP_RK.comp, name: stockName(CMP_RK.comp.slice(2)) || CMP_RK.comp.slice(2), ids: [CMP_RK.comp.slice(2)]});
+  // 沒點選企業時，就用總排名第 1 名那一家（ba70d35e：到了企業頁直接點漲幅比較，就要看到大盤＋產業＋企業）
+  var fd = cmpRkFocusData(cmpRkData()), pick = CMP_RK.comp || (fd && fd.T[0] ? fd.T[0].u.key : null);
+  if (pick) add.push({key: pick, name: stockName(pick.slice(2)) || pick.slice(2), ids: [pick.slice(2)]});
   add.forEach(function(g){
     if (!g || !g.key) return;
     if (!CMP.multi.groups.some(function(x){ return x.key === g.key; })) CMP.multi.groups.push(g);
