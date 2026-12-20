@@ -9116,8 +9116,8 @@ function cmpRankHTML(){
       rows += '<tr class="rkr">' + P.map(function(p){
         var u = d.L[p[0]][i];
         if (!u) return '<td><span class="rkx">—</span></td>';
-        return '<td><div class="rkc' + (FD ? '' : ' rkgo') + (FD && CMP_RK.comp === u.key ? ' rkcsel' : '') + '" data-rkk="' + esc(u.key) + '" data-rkhov="' + esc(u.key) + '"' + (FD ? ' data-rkcomp="' + esc(u.key) + '" title="點一下，把這家企業加進漲幅比較"' : ' data-rkgo="' + esc(u.key) + '" title="點一下，看這個產業裡的個股前 10 名"') + '><b>' + esc(u.name) + '</b><em class="' + cls(u.v[p[0]]) + (CMP_RK.rel ? '' : ' rkhide') + '">' + (pct(u.v[p[0]]) || '&nbsp;') + '</em></div></td>';
-      }).join('') + '<td class="rkt">' + (tu ? '<div class="rkc' + (FD ? '' : ' rkgo') + (FD && CMP_RK.comp === tu.u.key ? ' rkcsel' : '') + '" data-rkk="' + esc(tu.u.key) + '" data-rkhov="' + esc(tu.u.key) + '"' + (FD ? ' data-rkcomp="' + esc(tu.u.key) + '" title="點一下，把這家企業加進漲幅比較"' : ' data-rkgo="' + esc(tu.u.key) + '" title="點一下，看這個產業裡的個股前 10 名"') + '><span class="rkno">' + (i < 9 ? '0' : '') + (i + 1) + '</span><b>' + esc(tu.u.name) + '</b><em class="rkhide">&nbsp;</em></div>' : '<span class="rkx">—</span>') + '</td></tr>';
+        return '<td><div class="rkc' + (FD ? '' : ' rkgo') + (FD && CMP_RK.comp === u.key ? ' rkcsel' : '') + '" data-rkk="' + esc(u.key) + '" data-rkhov="' + esc(u.key) + '"' + (FD ? ' data-rkcomp="' + esc(u.key) + '" title="點一下，看這家企業的個股頁（資金心理、量價型態）"' : ' data-rkgo="' + esc(u.key) + '" title="點一下，看這個產業裡的個股前 10 名"') + '><b>' + esc(u.name) + '</b><em class="' + cls(u.v[p[0]]) + (CMP_RK.rel ? '' : ' rkhide') + '">' + (pct(u.v[p[0]]) || '&nbsp;') + '</em></div></td>';
+      }).join('') + '<td class="rkt">' + (tu ? '<div class="rkc' + (FD ? '' : ' rkgo') + (FD && CMP_RK.comp === tu.u.key ? ' rkcsel' : '') + '" data-rkk="' + esc(tu.u.key) + '" data-rkhov="' + esc(tu.u.key) + '"' + (FD ? ' data-rkcomp="' + esc(tu.u.key) + '" title="點一下，看這家企業的個股頁（資金心理、量價型態）"' : ' data-rkgo="' + esc(tu.u.key) + '" title="點一下，看這個產業裡的個股前 10 名"') + '><span class="rkno">' + (i < 9 ? '0' : '') + (i + 1) + '</span><b>' + esc(tu.u.name) + '</b><em class="rkhide">&nbsp;</em></div>' : '<span class="rkx">—</span>') + '</td></tr>';
     }
     body = '<table class="rktb"><thead><tr>' + P.map(function(p){ return '<th>' + p[1] + '</th>'; }).join('') + '<th class="rkth">總排名</th></tr>' +
       '<tr class="rkmk">' + P.map(function(p, pi){ var v = d.M[p[0]]; return '<td class="' + cls(v) + '">' + (pi === 0 ? '<span class="rkml">大盤</span>' : '') + pct(v) + '</td>'; }).join('') + '<td class="rkt"></td></tr>' + (FD ? '<tr class="rkmk rkind">' + P.map(function(p, pi){ var v = FD.ind[p[0]]; return '<td class="' + cls(v) + '">' + (pi === 0 ? '<span class="rkml">產業</span>' : '') + pct(v) + '</td>'; }).join('') + '<td class="rkt"></td></tr>' : '') + '</thead><tbody>' + rows + '</tbody></table>';
@@ -9144,7 +9144,7 @@ document.addEventListener('click', function(e){
   var go = e.target.closest && e.target.closest('[data-rkgo],[data-rkback]');
   if (go && CMP.multi){ CMP_RK.foc = go.hasAttribute('data-rkback') ? null : go.getAttribute('data-rkgo'); CMP_RK.comp = null; e.stopPropagation(); cmpPaint(); return; }
   var cp = e.target.closest && e.target.closest('[data-rkcomp]');
-  if (cp && CMP.multi){ var ck = cp.getAttribute('data-rkcomp'); CMP_RK.comp = CMP_RK.comp === ck ? null : ck; e.stopPropagation(); cmpPaint(); return; }
+  if (cp && CMP.multi){ var ck = cp.getAttribute('data-rkcomp'); CMP_RK.comp = ck; e.stopPropagation(); cmpClose(); PANEL.open(ck.slice(2), '量價型態'); return; }   // 272eb0f2 Eddie：點企業→個股頁的資金心理、量價型態（先關強度比較）
 });
 document.addEventListener('click', function(e){
   var t = e.target.closest && e.target.closest('[data-cmprkm],[data-cmprkmode],[data-cmprktop]');
