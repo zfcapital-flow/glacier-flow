@@ -18380,7 +18380,7 @@ function renderRotF(){
   if (RF.g && !gs[RF.g]) RF.g = '';
   var rows = all.filter(function(r){ return (!RF.g || r.gn === RF.g) && rfSfOk(r.st); });
   var FOL = w2() && RF.fol !== false, FK = {}, RNK = {};   // 2026-12-16 Eddie：波段專用II 的資金／價值預設照「相對強弱」篩出來的順序排，點欄位標題才改成那一欄排序
-  if (FOL){   // 相對強弱那一頁是「平均領先幅度」模式（R2.m＝ex），排序要在同樣的模式下算才會一樣
+  if (w2()){   // 相對強弱那一頁是「平均領先幅度」模式（R2.m＝ex），排序要在同樣的模式下算才會一樣（bd2016cb：點欄位排序時，名單仍要用相對強弱的清單）
     var r2m = R2.m, rk0 = ROT.k;
     try { R2.m = WV_R2.px || 'ex'; if (ROT.k === 'ex' && !rotExOn()) ROT.k = 'w'; rotSort(rotRows().filter(rotFlt), ROT.k, ROT.d).forEach(function(z, i){ FK[z.name] = i + 1; }); }
     finally { R2.m = r2m; ROT.k = rk0; }
@@ -18391,7 +18391,7 @@ function renderRotF(){
     if (b.sk == null) return -1;
     return RF.d * (a.sk - b.sk);
   });
-  if (FOL && (Object.keys(ROT.pf).length || Object.keys(ROT.fm).length)) rows = rows.filter(function(r){ return FK[r.name]; });   // 相對強弱有選強弱型態／領先期數時，資金／價值只列同一批
+  if (w2() && (Object.keys(ROT.pf).length || Object.keys(ROT.fm).length)) rows = rows.filter(function(r){ return FK[r.name]; });   // 相對強弱有選強弱型態／領先期數時，資金／價值只列同一批（bd2016cb：點欄位排序也一樣，不回到全部企業）
   if (FOL) rows.sort(function(a, b){ return (FK[a.name] || 1e6) - (FK[b.name] || 1e6); });
   rows.forEach(function(r, i){ RNK[r.name] = i + 1; });   // 序號：排完序、釘選前的名次
   // 2026-12-10 使用者：資金流向的子產業也可以釘選（跟相對強弱共用同一份釘選，釘了的放最上面）
