@@ -1793,7 +1793,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb.rftb tr.rfdet > td{position:static;padding:14px 16px 18px;background:#FBF8F3;white-space:normal;text-align:left;box-shadow:none}.rottb.rftb .rfdet table.rfco tbody tr td:first-child{box-shadow:inset 4px 0 0 #C9A048}   /* 2026-12-16 使用者：金邊跟相對強弱一樣，一列一列分開（中間有列線的小斷點），不是一整條 */
 .rfsum{display:grid;grid-template-columns:minmax(190px,1.1fr) repeat(3,1fr);gap:12px;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
 /* 2026-12-09 使用者：往下滑時買賣超摘要卡固定在展開那列下面（手機版太高、不固定） */
-@media(min-width:701px){.rottb.rftb tbody.rtgrp .rfsum{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--roh,48px));z-index:1;box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}}
+@media(min-width:701px){.rottb.rftb tbody.rtgrp .rfsum{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--rph,0px) + var(--roh,48px));z-index:1;box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}}
 .rottb.thjs tbody tr.rtsec.rtop td{position:relative;top:auto;z-index:2}.rottb.thjs tbody tr.rtsec.rtop td:first-child{position:sticky;left:0;z-index:3}.rottb.thjs tbody.rtgrp .rfsum{position:relative;top:auto;z-index:1}.rottb.thjs tbody.rtgrp .rfsum.rfsfl{box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}
 .rfsumh{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--navy)}
 .rfcoin{display:inline-block;width:28px;height:28px;flex:none;background:no-repeat center/28px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97C2B' stroke-width='1.7' stroke-linecap='round'%3E%3Cellipse cx='12' cy='6' rx='7' ry='2.8'/%3E%3Cpath d='M5 6v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6'/%3E%3Cpath d='M5 10v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3Cpath d='M5 14v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3C/svg%3E")}
@@ -1853,7 +1853,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 5. 產業觀測這一頁的底色用淡藍色 */
 /* 2026-11-30 使用者：頁面底色藍色改回來（維持全站米色） */
 /* 6. 點開的子產業列固定在大盤列下面（捲動公司時一直看得到） */
-.rottb tbody tr.rtsec.rtop td{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px));z-index:2;box-shadow:0 2px 0 rgba(4,41,62,.08)}
+.rottb tbody tr.rtsec.rtop td{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--rph,0px));z-index:2;box-shadow:0 2px 0 rgba(4,41,62,.08)}   /* 2026-12-21：展開列要接在釘選列下面（--rph＝釘選列總高），不然會蓋在釘選列上 */
 .rottb tbody tr.rtsec.rtop td:first-child{z-index:3}
 .rottb th[data-rtk="w"] .rtwf{margin-left:0;margin-right:4px}
 /* 2026-11-30 使用者：
@@ -19934,6 +19934,8 @@ function rtPinStick(){
     [].forEach.call(tr.cells, function(td){ td.style.top = top; });
     sum += tr.getBoundingClientRect().height;
   });
+  document.documentElement.style.setProperty('--rph', (sum - (mk ? mk.getBoundingClientRect().height : 0)) + 'px');
+  if (typeof rotStickPush === 'function') rotStickPush();
 }
 window.addEventListener('resize', function(){ if (w2()) rtPinStick(); });
 function rotStickPush(){
