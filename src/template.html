@@ -2681,12 +2681,14 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpclr{font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text-mid);cursor:pointer;margin-left:auto}
 .zpsel{display:flex;flex-direction:column}.zpguide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0 60px}.zpguide b{display:block;font-size:24px;color:var(--navy);margin:0 0 18px}.zpguide ol{margin:0;padding:0;list-style:none;counter-reset:zpg;font-size:15px;font-weight:700;color:var(--text)}.zpguide li{counter-increment:zpg;display:flex;align-items:center;gap:14px;margin:0 0 18px}.zpguide li em{display:block;font-style:normal;font-size:16.5px;font-weight:700;color:var(--text);margin:0 0 3px}.zpguide li span{font-size:14px;font-weight:400;color:var(--text-mid)}.zpguide li::before{content:counter(zpg);flex:none;width:30px;height:30px;border:1.5px solid var(--text);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
 .zpchips{display:flex;flex-wrap:wrap;gap:8px}
+.zpsel .zpchips.zpmgrid,.zpchips.zpmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));grid-auto-rows:1fr;align-items:stretch;gap:14px}.zpmgrid>.zpgcard{min-width:0;max-width:none;width:auto;margin:0}   /* 2026-12-21 Eddie（d3f83a36）：條件組的視窗一樣大 */
+.zpgcard,.zpgcard .zpchip,.zpgcard .zpchip b{cursor:default}.zpgcard .zpgdrag{cursor:grab}.zpgcard button,.zpgcard .zpgcol,.zpgcard .zpgren{cursor:pointer}.zpgcard{user-select:none}   /* 2026-12-21 Eddie（2a008ced）：條件組裡的游標是箭頭，不是文字游標 */
 .zptb thead th,.zptb tbody td{text-align:center!important;vertical-align:middle}.zptb thead th.l,.zptb tbody td.l{text-align:left!important;padding-left:14px}   /* cce0f0ee／e8a10ee1 Eddie：股票、子產業、符合條件（膠囊）欄靠左，表頭跟內容一起；其他欄維持置中 */   /* 2026-11-11 使用者：表頭文字置中；11-12 內容也置中，跟表頭上下對齊 */
 .zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;line-height:1.3;border:1px solid var(--zc,var(--border));border-radius:999px;background:var(--zl,#E9F1F2);color:var(--zc,#155766);font-size:15px;font-weight:700}
 .zpchip .zpgi{width:18px;height:18px}.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:var(--zc);opacity:.7;font-weight:400}.zpchip b:hover{opacity:1}
 .zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:var(--navy)}
 .zpok{color:#2a8c6e;font-weight:700}
-.zpgdrag{flex:none;cursor:grab;color:var(--text-dim);font-size:17px;line-height:1;padding:2px 4px;border-radius:6px;user-select:none}.zpgdrag:hover{background:rgba(21,87,102,.1);color:#155766}.zpgcard.zpdrop{outline:2px dashed #155766;outline-offset:2px}.zpgcard.zpdragging{opacity:.5}
+.zpgdrag{flex:none;cursor:grab;color:var(--text-dim);font-size:17px;line-height:1;padding:2px 4px;border-radius:6px;user-select:none}.zpgdrag:hover{background:rgba(21,87,102,.1);color:#155766}.zpgcard.zpdragging{opacity:.45;outline:2px dashed #155766;outline-offset:2px}
 .zpsecgo{cursor:pointer;color:inherit;text-decoration:none}.zpsecgo:hover{color:var(--navy);text-decoration:underline}
 .zpcaps{white-space:normal}.zpcap{display:inline-block;font-size:13px;font-weight:700;line-height:1.5;padding:1px 11px;margin:2px 6px 2px 0;border-radius:999px;white-space:nowrap}   /* 2b4b2e11／96fa8abe：符合條件膠囊，顏色是條件組設定的顏色 */
 .zpgcol{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}.zpgcol::-webkit-color-swatch-wrapper{padding:0}.zpgcol::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #c9d6e3}.zpgcol::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
@@ -16840,39 +16842,46 @@ function zpGName(g, gi, sc){
 }
 // 2026-12-20 Eddie（96fa8abe）：每個條件組可以設膠囊顏色（存在組名那份資料裡，鍵是 c＋組號），篩選結果的「符合條件」膠囊跟著用
 var ZPDRG = null;
-function zpMoveGroup(from, to, inMv){
-  var LGv = inMv ? ZP.mine.lists[ZP.mine.cur] : null, cl = inMv ? LGv.c : ZP.conds, gids = zpGroupIds(cl), a = gids.indexOf(from), z = gids.indexOf(to);
-  if (a < 0 || z < 0 || a === z) return;
-  var ord = gids.slice(); ord.splice(a, 1); ord.splice(z, 0, from);
-  var mp = {}; ord.forEach(function(old, k){ mp[old] = gids[k]; });
+function zpApplyOrder(ord, inMv){
+  var LGv = inMv ? ZP.mine.lists[ZP.mine.cur] : null, cl = inMv ? LGv.c : ZP.conds, gids = zpGroupIds(cl);
+  if (ord.length !== gids.length || ord.some(function(g){ return gids.indexOf(g) < 0; })) return false;
+  var mp = {}, ch = false; ord.forEach(function(old, k){ mp[old] = gids[k]; if (old !== gids[k]) ch = true; });
+  if (!ch) return false;
   cl.forEach(function(c){ if (mp[c.g] != null) c.g = mp[c.g]; });
   var gbx = inMv ? (LGv.gn = LGv.gn || {}) : (ZP.gn = ZP.gn || {}), nb = {};
   Object.keys(gbx).forEach(function(k){ var m = /^(c?)(\d+)$/.exec(k); if (m && mp[+m[2]] != null) nb[m[1] + mp[+m[2]]] = gbx[k]; else nb[k] = gbx[k]; });
   Object.keys(gbx).forEach(function(k){ delete gbx[k]; }); Object.keys(nb).forEach(function(k){ gbx[k] = nb[k]; });
   if (!inMv) zpSave(zpK('gn'), ZP.gn);
   zpSave(zpK('sel'), ZP.sel); zpSave(zpK('draft'), ZP.conds); zpSave(zpK('mine'), ZP.mine); if (ZP.gl) zpSave(zpK('gl'), ZP.gl);
+  return true;
+}
+// 2026-12-21 Eddie（2a7e03cb）：拖的時候那個視窗直接跟著跑到目標位置（放開就定案）
+function zpDragEnd(){
+  var d = ZPDRG; ZPDRG = null;
+  document.querySelectorAll('.zpgcard.zpdragging').forEach(function(x){ x.classList.remove('zpdragging'); });
+  if (!d || !d.card || !d.card.parentNode) return;
+  var ord = [].map.call(d.card.parentNode.querySelectorAll(':scope > [data-zpgc]'), function(x){ return +x.getAttribute('data-zpgc'); });
+  zpApplyOrder(ord, d.m);
   renderPick();
 }
 document.addEventListener('dragstart', function(e){
   var h = e.target.closest && e.target.closest('[data-zpdrg]');
   if (!h) return;
-  ZPDRG = { g: +h.getAttribute('data-zpdrg'), m: h.getAttribute('data-zpsc') === 'm' };
-  try { e.dataTransfer.setData('text/plain', 'zpgrp'); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
-  var cd = h.closest('.zpgcard'); if (cd) cd.classList.add('zpdragging');
+  var cd = h.closest('.zpgcard');
+  ZPDRG = { g: +h.getAttribute('data-zpdrg'), m: h.getAttribute('data-zpsc') === 'm', card: cd };
+  try { e.dataTransfer.setData('text/plain', 'zpgrp'); e.dataTransfer.effectAllowed = 'move'; if (cd) e.dataTransfer.setDragImage(cd, 20, 20); } catch (x) {}
+  if (cd) setTimeout(function(){ cd.classList.add('zpdragging'); }, 0);
 });
 document.addEventListener('dragover', function(e){
-  var cd = ZPDRG && e.target.closest && e.target.closest('[data-zpgc]');
-  document.querySelectorAll('.zpgcard.zpdrop').forEach(function(x){ if (x !== cd) x.classList.remove('zpdrop'); });
-  if (cd){ e.preventDefault(); cd.classList.add('zpdrop'); }
-});
-document.addEventListener('drop', function(e){
-  var cd = ZPDRG && e.target.closest && e.target.closest('[data-zpgc]');
-  if (!cd) return;
+  if (!ZPDRG) return;
   e.preventDefault();
-  var d = ZPDRG; ZPDRG = null;
-  zpMoveGroup(d.g, +cd.getAttribute('data-zpgc'), d.m);
+  var cd = e.target.closest && e.target.closest('[data-zpgc]'), me = ZPDRG.card;
+  if (!cd || cd === me || !me || cd.parentNode !== me.parentNode) return;
+  var kids = [].slice.call(me.parentNode.children);
+  if (kids.indexOf(me) < kids.indexOf(cd)) cd.parentNode.insertBefore(me, cd.nextSibling); else cd.parentNode.insertBefore(me, cd);
 });
-document.addEventListener('dragend', function(){ ZPDRG = null; document.querySelectorAll('.zpgcard.zpdrop,.zpgcard.zpdragging').forEach(function(x){ x.classList.remove('zpdrop', 'zpdragging'); }); });
+document.addEventListener('drop', function(e){ if (ZPDRG) e.preventDefault(); });
+document.addEventListener('dragend', function(){ zpDragEnd(); });
 var ZP_GCOL = ['#155766', '#B9504E', '#B5832B', '#3F8A63', '#6B5CA5', '#2E6DA4', '#B04A83', '#7A7A3A'];
 function zpGColor(g, gi, sc){
   var L = sc === 'm' ? ZP.mine.lists[ZP.mine.cur] : null, src = L ? (L.gn || {}) : (ZP.gn || {});
@@ -17101,7 +17110,7 @@ function zpMineHTML(){
       // 2026-11-11 使用者：修改條件、改名、刪除清單收進右上角「⋯」
       '<button class="zpedbtn" id="zpedit" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>修改條件</button>' +
       '<button class="zpfoldbtn" id="zpmfold" type="button" title="' + (mfold ? '展開已加入條件' : '收合已加入條件') + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><span>' + (mfold ? '展開' : '收合') + '</span></button></div>' +
-    '<div class="zpchips">' + zpGroupWrap(allc, allc.map(function(c, j){ return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zpmtog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="移除">✕</b></span>'; }), 'm') + '</div>' +
+    '<div class="zpchips zpmgrid">' + zpGroupWrap(allc, allc.map(function(c, j){ return '<span class="zpchip' + (c.off ? ' off' : '') + '"' + zpCS(c.k) + ' data-zpmtog="' + j + '" title="' + (c.off ? '點一下恢復這個條件' : '點一下暫時停用這個條件') + '"><i class="zpgi ' + zpIc(c.k) + '"></i>' + esc(zpCondText(c)) + '<b data-zpmrm="' + j + '" title="移除">✕</b></span>'; }), 'm') + '</div>' +
     '</div>';
   if (!conds.length) return head;
   if ((zpNeedTech(conds) || ZP_US) && !zpTech()){ zpTechLoad(); return head + '<div class="zpbox"><div class="pempty">' + (ZP_US ? '美股' : '技術面') + '資料下載中…</div></div>'; }
