@@ -2601,7 +2601,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zplists .zplact button.zplren{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--text-mid);font-weight:600;padding:6px 8px}.zplists .zplact button.zplren:hover{color:var(--navy)}
 .zplists .zpmore.lt{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--text-mid);font-size:18px;padding:0}
 .zpfoldbtn{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:14.5px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}.zpfoldbtn:hover{background:rgba(255,255,255,.18)}
-.zpfoldbtn svg{transition:transform .15s}.zpfold .zpfoldbtn svg{transform:rotate(180deg)}
+.zpmcond>.zpbar{cursor:pointer}.zpfoldbtn svg{transition:transform .15s}.zpfold .zpfoldbtn svg{transform:rotate(180deg)}
 .zpbox.zpfold>.zpchips{display:none}.zpbox.zpfold>.zpbar{margin-bottom:-14px;border-radius:14px}
 .zpedbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14.5px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 14px;cursor:pointer;white-space:nowrap}.zpedbtn:hover{background:rgba(255,255,255,.18)}
 .zpmenu{margin-left:auto;position:relative}.zpmore{font:inherit;font-size:22px;line-height:1;width:36px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.zpmore:hover{background:rgba(255,255,255,.22)}
@@ -2700,7 +2700,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fffdf8}
 .zpk i{grid-row:span 2;font-style:normal;font-size:28px;color:#c08a2c;align-self:center}.zpk span{color:var(--text-mid);font-size:14px}
 .zpk b{font-size:28px;color:var(--navy)}.zpk b small{font-size:14px;margin-left:3px;color:var(--text-mid)}
-.zpgcnts{display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:10px;flex-wrap:wrap}.zpgcnts small{color:var(--text-dim);font-size:13px}.zpgn{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:4px 14px}.zpgn i{font-style:normal;font-weight:500;opacity:.9}
+.zpgcnts{display:inline-flex;align-items:center;gap:8px;margin-left:14px;margin-right:auto;flex-wrap:wrap}.zpgcnts small{color:var(--text-dim);font-size:13px}.zpgn{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:4px 14px}.zpgn{cursor:pointer;user-select:none}.zpgn.off{opacity:.4}.zpgn i{font-style:normal;font-weight:500;opacity:.9}
 .zpmf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}.zpdefb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;border:1px solid var(--border);background:#fff;color:var(--text-mid);border-radius:999px;padding:5px 12px;cursor:pointer}.zpdefb:hover{border-color:#155766;color:#155766}.zpdefp{width:340px;padding:12px 14px;gap:9px;cursor:default}.zpdefp span{font-size:13.5px;line-height:1.5;color:var(--text-mid)}.zpdefp b{display:block;font-size:14px;color:var(--text)}
 .zpmf button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zpmf button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}.zpmf button i{font-style:normal;margin-left:6px;opacity:.8}
@@ -16040,7 +16040,7 @@ var ZP_TR = {
   o_strong: [{t: '', p: {a: 50, b: 150, c: 200}, f: 'maStack'}, {t: '', p: {a: 200, n: 20}, f: 'maUp'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'},
              {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_high: [{t: '', p: {a: 5, w: 250}, f: 'newHigh'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
-  o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
+  o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],   // 2026-12-21 使用者：三線開花不要求強於大盤（跟選股站一致）
   o_vol: [{t: '', p: {n: 20, k: 3}, f: 'volX'}, {t: '', p: {n: 20, k: 25}, f: 'rangeLow'}, {t: '', p: {k: 3}, f: 'dayUp'}]};
 // 舊的條件（技術面原本是潛在強勢、股價漲幅、均線組合）改名成觀測指標，存在瀏覽器的清單照樣能用
 function zpMigrate(cs){
@@ -16180,6 +16180,7 @@ function zpTechCheck(id, c, date){
   var ret = function(A, n){ return i - n >= lo && A[i] != null && A[i - n] ? A[i] / A[i - n] - 1 : null; };
   var prv = function(n){ var r = []; for (var x = i - 1; x >= lo && r.length < n; x--) if (C[x] != null) r.push(x); return r; };
   if (C[i] == null) return false;
+  if (/^o_/.test(c.k) && !ZP_US && !(V[i] > 0)) return false;   // 2026-12-21 使用者：選股站當天沒成交（量 0）的股票直接跳過
   var any = false;
   for (var q = 0; q < rules.length; q++){
     var R = rules[q], P = R.p || {}, ok = false, a, b, d0;
@@ -16509,8 +16510,10 @@ function zpGrpCounts(ids, conds, tag){
   var add = function(g, i){
     var cs = conds.filter(function(c){ return c.g === g; });
     if (!cs.length) return;
+    var off = cs.every(function(c){ return c.off; });
     var n = ids.filter(function(id){ return cs.every(function(c){ return zpPass(id, c, day); }); }).length;
-    out.push('<span class="zpgn" style="background:' + zpGColor(g, i, tag) + '">' + esc(zpGName(g, i, tag)) + ' <i>' + n + '</i></span>');
+    // 2026-12-21 Eddie（8c998c19）：點膠囊＝這一組暫時不用（變灰、結果跟著變），再點恢復
+    out.push('<span class="zpgn' + (off ? ' off' : '') + '" style="background:' + zpGColor(g, i, tag) + '" data-zpmgrp="' + g + '" title="' + (off ? '點一下：恢復這一組' : '點一下：暫時不用這一組') + '">' + esc(zpGName(g, i, tag)) + (off ? '' : ' <i>' + n + '</i>') + '</span>');
   };
   if (conds.some(function(c){ return c.g === 0; })) add(0, 0);
   gid.forEach(function(g, i){ add(g, i); });
@@ -17219,7 +17222,7 @@ function zpMineHTML(){
   var res = '<div class="zpbox"><div class="zpbar"><i class="zpico res"></i>篩選結果<small>' + esc(T.d) + (ZP_US ? '（美東）' : '') + '</small>' +
       '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">歷史統計' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
     '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') +
-      (ZP.mf === 'gone' ? '' : zpGrpCounts(F[ZP.mf][0], conds, 'm')) +
+      (ZP.mf === 'gone' ? '' : zpGrpCounts(F[ZP.mf][0], allc, 'm')) +
       // 2026-11-11 使用者：這排最右邊放「說明」，點開是定義
       '<span class="zpmenu zpdef"><button type="button" class="zpdefb" data-zpmenu="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>說明</button><span class="zpmpop zpdefp">' +
         [['本日新進', '前一個交易日不符合，近 20 個交易日內也沒符合過，這一天才符合'], ['持續符合', '前一個交易日也符合'],
@@ -17244,7 +17247,7 @@ function renderPick(){
     '</div>';
   // 2026-11-17 使用者設計稿（同個股頁「資金心理｜個股筆記 ｜ 量價型態 法人買賣…」）：膠囊、分隔線、清單名稱（底線分頁）放同一排
   var mk = !ZP_II || !zpHasUS() ? '' : '<div class="zpsub zpmktsw">' + [['tw', '台股'], ['us', '美股']].map(function(x){ return '<button class="' + ((ZP_US ? 'us' : 'tw') === x[0] ? 'on' : '') + '" data-zpmkt="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><i class="zphdiv"></i>';
-  var tabs = '<div class="zphdrow">' + mk + '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">量化指標</button></div>' +
+  var tabs = '<div class="zphdrow">' + mk + '<div class="zpsub"><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">量化指標</button><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button></div>' +
     (lists ? '<i class="zphdiv"></i>' + lists : '') + '</div>';
   document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
   zpFitGrid();
@@ -17448,8 +17451,8 @@ document.addEventListener('click', function(e){
     if (confirm('刪除「' + ZP.mine.lists[ZP.mine.cur].n + '」這組條件？')){ ZP.mine.lists.splice(ZP.mine.cur, 1); ZP.mine.cur = 0; ZP.edit = null; zpSave(zpK('edit'), null); save(); renderPick(); }
     return;
   }
-  if (t.closest('#zpmfold')){
-    var fb = t.closest('.zpmcond'), fo = fb && fb.classList.toggle('zpfold'), fbtn = t.closest('#zpmfold');
+  if (t.closest('#zpmfold') || (t.closest('.zpmcond > .zpbar') && !t.closest('button'))){   // 2026-12-21 Eddie（ba52c073）：點整條「已加入條件」bar 也能展開、收合
+    var fb = t.closest('.zpmcond'), fo = fb && fb.classList.toggle('zpfold'), fbtn = fb.querySelector('#zpmfold');
     try { localStorage.setItem('glacier_zp_mfold', fo ? '1' : '0'); } catch (e) {}
     fbtn.title = fo ? '展開已加入條件' : '收合已加入條件'; fbtn.querySelector('span').textContent = fo ? '展開' : '收合';
     return;
