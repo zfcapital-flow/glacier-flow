@@ -2686,7 +2686,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpchip .zpgi{width:18px;height:18px}.zpchip .zpico{width:18px;height:18px;flex:none;margin-right:-2px;background-repeat:no-repeat;background-position:center;background-size:contain}.zpchip b{cursor:pointer;color:var(--zc);opacity:.7;font-weight:400}.zpchip b:hover{opacity:1}
 .zptw{overflow-x:auto}.zptb{width:100%;border-collapse:collapse;font-size:15px}.zptb th{background:#ead9bd;color:#4a3a1f;font-weight:700;padding:9px 8px;text-align:right;white-space:nowrap;font-size:14px}.zptb th.l,.zptb td.l{text-align:left}.zptb th:first-child{border-radius:8px 0 0 8px}.zptb th:last-child{border-radius:0 8px 8px 0;text-align:center}.zptb td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}.zptb td:first-child,.zptb td:last-child{text-align:center;color:var(--text-dim)}.zptb tr.stk{cursor:pointer}.zptb tr.stk:hover td{background:var(--surface-hover)}.zptb .etc{margin-left:6px;color:var(--text-dim);font-size:13px}.zptb th.zpsk{cursor:pointer}.zptb th.zpsk.on{color:var(--navy)}
 .zpok{color:#2a8c6e;font-weight:700}
-.zpgmvw{display:inline-flex;gap:2px;flex:none}.zpgmv{width:22px;height:22px;padding:0;border:1px solid #c9d6e3;border-radius:6px;background:#fff;color:var(--navy);font-size:16px;line-height:1;cursor:pointer}.zpgmv:hover:not(:disabled){background:#E8EDF0}.zpgmv:disabled{opacity:.35;cursor:default}
+.zpgdrag{flex:none;cursor:grab;color:var(--text-dim);font-size:17px;line-height:1;padding:2px 4px;border-radius:6px;user-select:none}.zpgdrag:hover{background:rgba(21,87,102,.1);color:#155766}.zpgcard.zpdrop{outline:2px dashed #155766;outline-offset:2px}.zpgcard.zpdragging{opacity:.5}
 .zpsecgo{cursor:pointer;color:inherit;text-decoration:none}.zpsecgo:hover{color:var(--navy);text-decoration:underline}
 .zpcaps{white-space:normal}.zpcap{display:inline-block;font-size:13px;font-weight:700;line-height:1.5;padding:1px 11px;margin:2px 6px 2px 0;border-radius:999px;white-space:nowrap}   /* 2b4b2e11／96fa8abe：符合條件膠囊，顏色是條件組設定的顏色 */
 .zpgcol{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}.zpgcol::-webkit-color-swatch-wrapper{padding:0}.zpgcol::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #c9d6e3}.zpgcol::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
@@ -16839,6 +16839,40 @@ function zpGName(g, gi, sc){
   return src[g] || (g === 0 ? '共同條件' : String.fromCharCode(65 + gi) + ' 條件組');
 }
 // 2026-12-20 Eddie（96fa8abe）：每個條件組可以設膠囊顏色（存在組名那份資料裡，鍵是 c＋組號），篩選結果的「符合條件」膠囊跟著用
+var ZPDRG = null;
+function zpMoveGroup(from, to, inMv){
+  var LGv = inMv ? ZP.mine.lists[ZP.mine.cur] : null, cl = inMv ? LGv.c : ZP.conds, gids = zpGroupIds(cl), a = gids.indexOf(from), z = gids.indexOf(to);
+  if (a < 0 || z < 0 || a === z) return;
+  var ord = gids.slice(); ord.splice(a, 1); ord.splice(z, 0, from);
+  var mp = {}; ord.forEach(function(old, k){ mp[old] = gids[k]; });
+  cl.forEach(function(c){ if (mp[c.g] != null) c.g = mp[c.g]; });
+  var gbx = inMv ? (LGv.gn = LGv.gn || {}) : (ZP.gn = ZP.gn || {}), nb = {};
+  Object.keys(gbx).forEach(function(k){ var m = /^(c?)(\d+)$/.exec(k); if (m && mp[+m[2]] != null) nb[m[1] + mp[+m[2]]] = gbx[k]; else nb[k] = gbx[k]; });
+  Object.keys(gbx).forEach(function(k){ delete gbx[k]; }); Object.keys(nb).forEach(function(k){ gbx[k] = nb[k]; });
+  if (!inMv) zpSave(zpK('gn'), ZP.gn);
+  zpSave(zpK('sel'), ZP.sel); zpSave(zpK('draft'), ZP.conds); zpSave(zpK('mine'), ZP.mine); if (ZP.gl) zpSave(zpK('gl'), ZP.gl);
+  renderPick();
+}
+document.addEventListener('dragstart', function(e){
+  var h = e.target.closest && e.target.closest('[data-zpdrg]');
+  if (!h) return;
+  ZPDRG = { g: +h.getAttribute('data-zpdrg'), m: h.getAttribute('data-zpsc') === 'm' };
+  try { e.dataTransfer.setData('text/plain', 'zpgrp'); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
+  var cd = h.closest('.zpgcard'); if (cd) cd.classList.add('zpdragging');
+});
+document.addEventListener('dragover', function(e){
+  var cd = ZPDRG && e.target.closest && e.target.closest('[data-zpgc]');
+  document.querySelectorAll('.zpgcard.zpdrop').forEach(function(x){ if (x !== cd) x.classList.remove('zpdrop'); });
+  if (cd){ e.preventDefault(); cd.classList.add('zpdrop'); }
+});
+document.addEventListener('drop', function(e){
+  var cd = ZPDRG && e.target.closest && e.target.closest('[data-zpgc]');
+  if (!cd) return;
+  e.preventDefault();
+  var d = ZPDRG; ZPDRG = null;
+  zpMoveGroup(d.g, +cd.getAttribute('data-zpgc'), d.m);
+});
+document.addEventListener('dragend', function(){ ZPDRG = null; document.querySelectorAll('.zpgcard.zpdrop,.zpgcard.zpdragging').forEach(function(x){ x.classList.remove('zpdrop', 'zpdragging'); }); });
 var ZP_GCOL = ['#155766', '#B9504E', '#B5832B', '#3F8A63', '#6B5CA5', '#2E6DA4', '#B04A83', '#7A7A3A'];
 function zpGColor(g, gi, sc){
   var L = sc === 'm' ? ZP.mine.lists[ZP.mine.cur] : null, src = L ? (L.gn || {}) : (ZP.gn || {});
@@ -16858,11 +16892,10 @@ document.addEventListener('click', function(e){
   tb.click();
   setTimeout(function(){ rtFind(sec); }, 30);
 }, true);
-// 2026-12-21 Eddie（74fa6a70）：條件組可以前後換位置（‹ 往前、› 往後）；篩選結果的膠囊順序也跟著組的順序
+// 2026-12-21 Eddie（74fa6a70）：條件組可以拖曳換位置（標題旁的 ⠿ 按住拖到別組上）；篩選結果的膠囊順序也跟著組的順序
 function zpMv(g, gi, n, sc){
   if (n < 2) return '';
-  var b = function(d, ch, ok){ return '<button type="button" class="zpgmv" data-zpgmv="' + g + '" data-zpdir="' + d + '" data-zpsc="' + (sc || 'b') + '"' + (ok ? ' title="' + (d < 0 ? '這一組往前移' : '這一組往後移') + '"' : ' disabled') + '>' + ch + '</button>'; };
-  return '<span class="zpgmvw">' + b(-1, '‹', gi > 0) + b(1, '›', gi < n - 1) + '</span>';
+  return '<span class="zpgdrag" draggable="true" data-zpdrg="' + g + '" data-zpsc="' + (sc || 'b') + '" title="按住拖曳，可以換條件組的前後順序">⠿</span>';
 }
 function zpCap(n, c){
   var v = parseInt(c.slice(1), 16), lum = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
@@ -16904,7 +16937,7 @@ function zpGroupWrap(conds, chips, sc){
     var allOff = idx.length && idx.every(function(j){ return conds[j].off; });
     var cur = hideEmpty && g === zpUG();
     out += (shown++ && hideEmpty ? '<div class="zpcmgap"></div>' : '') +   // 2026-11-11 使用者：組和組之間的「或（OR）」也拿掉
-      '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : sc === 'm' ? ' data-zpmgrp="' + g + '" title="' + (allOff ? '點一下：恢復這一組' : '點一下：暫時不用這一組') + '"' : '') + '><div class="zpgch">' +
+      '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '" data-zpgc="' + g + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : sc === 'm' ? ' data-zpmgrp="' + g + '" title="' + (allOff ? '點一下：恢復這一組' : '點一下：暫時不用這一組') + '"' : '') + '><div class="zpgch">' +
         '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按＋加進這一組"' : '') + '>' + esc(zpGName(g, gi, sc)) + '</b>' + '<button type="button" class="zpgren" data-zpgren="' + g + '" data-zpsc="' + (sc || 'b') + '" title="替這一組命名"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>' + zpColIn(g, gi, sc) + zpMv(g, gi, ids.length, sc) + '<small>組內全部符合 · ' + idx.length + ' 項</small>' +
         '<button type="button" class="zpgdel" data-zpgdel="' + g + '" data-zpsc="' + (sc || 'b') + '" title="刪除這一組">' +
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>' +
@@ -17232,19 +17265,6 @@ document.addEventListener('click', function(e){
     if (!inM) zpSave(zpK('gn'), ZP.gn);
     save(); renderPick(); return;
   }
-  if ((b = t.closest('[data-zpgmv]'))){
-    var gx = +b.getAttribute('data-zpgmv'), dr = +b.getAttribute('data-zpdir'), inMv = b.getAttribute('data-zpsc') === 'm', LGv = inMv ? ZP.mine.lists[ZP.mine.cur] : null;
-    var cl = inMv ? LGv.c : ZP.conds, gids = zpGroupIds(cl), gy = gids[gids.indexOf(gx) + dr];
-    if (gy != null){
-      cl.forEach(function(c){ if (c.g === gx) c.g = gy; else if (c.g === gy) c.g = gx; });
-      var gbx = inMv ? (LGv.gn = LGv.gn || {}) : (ZP.gn = ZP.gn || {});
-      ['', 'c'].forEach(function(pf){ var a1 = gbx[pf + gx], a2 = gbx[pf + gy]; delete gbx[pf + gx]; delete gbx[pf + gy]; if (a2 != null) gbx[pf + gx] = a2; if (a1 != null) gbx[pf + gy] = a1; });
-      if (!inMv) zpSave(zpK('gn'), ZP.gn);
-      zpSave(zpK('sel'), ZP.sel); zpSave(zpK('draft'), ZP.conds); zpSave(zpK('mine'), ZP.mine); if (ZP.gl) zpSave(zpK('gl'), ZP.gl);
-      renderPick();
-    }
-    return;
-  }
   if (t.closest('[data-zpgcol]')) return;   // 顏色選擇器自己處理（change 事件），點它不要當成點到條件組
   if (ZP_II && (b = t.closest('[data-zpcard]')) && !t.closest('button,[data-zptog],[data-zprm]')){ ZP.ug = +b.getAttribute('data-zpcard'); renderPick(); return; }
   if (ZP_II && t.closest('[data-zpors]')){   // 點「任一條件組」：有條件的第一組；都沒有就開一組空的
@@ -17373,7 +17393,7 @@ document.addEventListener('click', function(e){
   if (t.closest('[data-zphist]')){ ZP.hist = !ZP.hist; zpSave(zpK('hist'), ZP.hist); renderPick(); return; }
   if ((b = t.closest('[data-zpmrm]'))){ ZP.mine.lists[ZP.mine.cur].c.splice(+b.getAttribute('data-zpmrm'), 1); save(); renderPick(); return; }
   if ((b = t.closest('[data-zpmtog]'))){ var mc = ZP.mine.lists[ZP.mine.cur].c[+b.getAttribute('data-zpmtog')]; if (mc){ mc.off = !mc.off; if (!mc.off) delete mc.off; } save(); renderPick(); return; }
-  if ((b = t.closest('[data-zpmgrp]')) && !t.closest('button,input,[data-zpmrm]')){   // 2026-12-21 Eddie（3d5fcb34）：點條件組的視窗＝這一組暫時不用（再點一次恢復），篩選結果跟著變
+  if ((b = t.closest('[data-zpmgrp]')) && !t.closest('button,input,[data-zpmrm],[data-zpdrg]')){   // 2026-12-21 Eddie（3d5fcb34）：點條件組的視窗＝這一組暫時不用（再點一次恢復），篩選結果跟著變
     var mg = +b.getAttribute('data-zpmgrp'), mcs = ZP.mine.lists[ZP.mine.cur].c.filter(function(c){ return (c.g == null ? 0 : c.g) === mg; });
     var mall = mcs.length && mcs.every(function(c){ return c.off; });
     mcs.forEach(function(c){ if (mall) delete c.off; else c.off = true; });
