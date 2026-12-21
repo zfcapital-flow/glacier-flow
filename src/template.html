@@ -16883,7 +16883,7 @@ function zpGroupWrap(conds, chips, sc){
   var head = '';
   if (hideEmpty || cidx.length){
     var cOff = cidx.length && cidx.every(function(j){ return conds[j].off; }), cCur = hideEmpty && zpUG() === 0;
-    head = '<div class="zpgcard zpcm' + (cOff ? ' off' : '') + (cCur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="0" title="點一下：之後在設定條件按＋加進共同條件"' : '') + '><div class="zpgch">' +
+    head = '<div class="zpgcard zpcm' + (cOff ? ' off' : '') + (cCur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="0" title="點一下：之後在設定條件按＋加進共同條件"' : sc === 'm' ? ' data-zpmgrp="0" title="' + (cOff ? '點一下：恢復這一組' : '點一下：暫時不用這一組') + '"' : '') + '><div class="zpgch">' +
       '<b' + (sc !== 'm' ? ' data-zpgcur="0" title="點一下：之後按＋加進共同條件"' : '') + '>' + esc(zpGName(0, 0, sc)) + '</b>' + '<button type="button" class="zpgren" data-zpgren="' + 0 + '" data-zpsc="' + (sc || 'b') + '" title="替這一組命名"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>' + zpColIn(0, 0, sc) + '<small>全部必須符合 · ' + cidx.length + ' 項</small>' +
       '<span class="zpcmtag"></span>' + (cidx.length ? '<button type="button" class="zpgdel" data-zpgdel="0" data-zpsc="' + (sc || 'b') + '" title="清除共同條件">' +
         '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>' : '') + '</div>' +   // 2026-11-11 使用者：拿掉「加入中」、AND 換垃圾桶
@@ -16897,7 +16897,7 @@ function zpGroupWrap(conds, chips, sc){
     var allOff = idx.length && idx.every(function(j){ return conds[j].off; });
     var cur = hideEmpty && g === zpUG();
     out += (shown++ && hideEmpty ? '<div class="zpcmgap"></div>' : '') +   // 2026-11-11 使用者：組和組之間的「或（OR）」也拿掉
-      '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : '') + '><div class="zpgch">' +
+      '<div class="zpgcard' + (allOff ? ' off' : '') + (cur ? ' cur' : '') + '"' + (hideEmpty ? ' data-zpcard="' + g + '" title="點一下：之後在設定條件按＋加進這一組"' : sc === 'm' ? ' data-zpmgrp="' + g + '" title="' + (allOff ? '點一下：恢復這一組' : '點一下：暫時不用這一組') + '"' : '') + '><div class="zpgch">' +
         '<b' + (sc !== 'm' ? ' data-zpgcur="' + g + '" title="點一下：之後按＋加進這一組"' : '') + '>' + esc(zpGName(g, gi, sc)) + '</b>' + '<button type="button" class="zpgren" data-zpgren="' + g + '" data-zpsc="' + (sc || 'b') + '" title="替這一組命名"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>' + zpColIn(g, gi, sc) + '<small>組內全部符合 · ' + idx.length + ' 項</small>' +
         '<button type="button" class="zpgdel" data-zpgdel="' + g + '" data-zpsc="' + (sc || 'b') + '" title="刪除這一組">' +
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>' +
@@ -17353,6 +17353,12 @@ document.addEventListener('click', function(e){
   if (t.closest('[data-zphist]')){ ZP.hist = !ZP.hist; zpSave(zpK('hist'), ZP.hist); renderPick(); return; }
   if ((b = t.closest('[data-zpmrm]'))){ ZP.mine.lists[ZP.mine.cur].c.splice(+b.getAttribute('data-zpmrm'), 1); save(); renderPick(); return; }
   if ((b = t.closest('[data-zpmtog]'))){ var mc = ZP.mine.lists[ZP.mine.cur].c[+b.getAttribute('data-zpmtog')]; if (mc){ mc.off = !mc.off; if (!mc.off) delete mc.off; } save(); renderPick(); return; }
+  if ((b = t.closest('[data-zpmgrp]')) && !t.closest('button,input,[data-zpmrm]')){   // 2026-12-21 Eddie（3d5fcb34）：點條件組的視窗＝這一組暫時不用（再點一次恢復），篩選結果跟著變
+    var mg = +b.getAttribute('data-zpmgrp'), mcs = ZP.mine.lists[ZP.mine.cur].c.filter(function(c){ return (c.g == null ? 0 : c.g) === mg; });
+    var mall = mcs.length && mcs.every(function(c){ return c.off; });
+    mcs.forEach(function(c){ if (mall) delete c.off; else c.off = true; });
+    save(); renderPick(); return;
+  }
   if (t.closest('#zpren')){
     var L2 = ZP.mine.lists[ZP.mine.cur], n2 = prompt('新的名稱', L2.n);
     if (n2 && n2.trim()){ L2.n = n2.trim().slice(0, 20); save(); renderPick(); }
