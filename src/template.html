@@ -2681,8 +2681,8 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpclr{font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface-strong);color:var(--text-mid);cursor:pointer;margin-left:auto}
 .zpsel{display:flex;flex-direction:column}.zpguide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0 60px}.zpguide b{display:block;font-size:24px;color:var(--navy);margin:0 0 18px}.zpguide ol{margin:0;padding:0;list-style:none;counter-reset:zpg;font-size:15px;font-weight:700;color:var(--text)}.zpguide li{counter-increment:zpg;display:flex;align-items:center;gap:14px;margin:0 0 18px}.zpguide li em{display:block;font-style:normal;font-size:16.5px;font-weight:700;color:var(--text);margin:0 0 3px}.zpguide li span{font-size:14px;font-weight:400;color:var(--text-mid)}.zpguide li::before{content:counter(zpg);flex:none;width:30px;height:30px;border:1.5px solid var(--text);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
 .zpchips{display:flex;flex-wrap:wrap;gap:8px}
-.zpsel .zpchips.zpmgrid,.zpchips.zpmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),340px));justify-content:start;grid-auto-rows:1fr;align-items:stretch;gap:14px}   /* 2026-12-21 Eddie（fe5ca4f8）：視窗大小剛好，指標名稱和 ✕ 之間不留太多空白（同寬同高） */.zpmgrid>.zpgcard{min-width:0;max-width:none;width:auto;margin:0}   /* 2026-12-21 Eddie（d3f83a36）：條件組的視窗一樣大 */
-.zpgcard .zpchip b{margin-left:auto;padding-left:10px}   /* 2026-12-21 Eddie（e7479679）：取消條件的 ✕ 放最右邊 */
+.zpsel .zpchips.zpmgrid,.zpchips.zpmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--zpw,340px)),var(--zpw,340px)));justify-content:start;grid-auto-rows:1fr;align-items:stretch;gap:14px}   /* 2026-12-21 Eddie（fe5ca4f8）：視窗大小剛好，指標名稱和 ✕ 之間不留太多空白（同寬同高） */.zpmgrid>.zpgcard{min-width:0;max-width:none;width:auto;margin:0}   /* 2026-12-21 Eddie（d3f83a36）：條件組的視窗一樣大 */
+.zpgcard .zpchip b{margin-left:auto;padding-left:10px}.zpmgrid .zpchip{white-space:nowrap}.zpmgrid.zpmwrap .zpchip{white-space:normal}   /* 2026-12-21 Eddie（e7479679）：取消條件的 ✕ 放最右邊 */
 .zpgcard,.zpgcard .zpchip,.zpgcard .zpchip b{cursor:default}.zpgcard .zpgdrag{cursor:grab}.zpgcard button,.zpgcard .zpgcol,.zpgcard .zpgren{cursor:pointer}.zpgcard{user-select:none}   /* 2026-12-21 Eddie（2a008ced）：條件組裡的游標是箭頭，不是文字游標 */
 .zptb thead th,.zptb tbody td{text-align:center!important;vertical-align:middle}.zptb thead th.l,.zptb tbody td.l{text-align:left!important;padding-left:14px}   /* cce0f0ee／e8a10ee1 Eddie：股票、子產業、符合條件（膠囊）欄靠左，表頭跟內容一起；其他欄維持置中 */   /* 2026-11-11 使用者：表頭文字置中；11-12 內容也置中，跟表頭上下對齊 */
 .zpchip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;line-height:1.3;border:1px solid var(--zc,var(--border));border-radius:999px;background:var(--zl,#E9F1F2);color:var(--zc,#155766);font-size:15px;font-weight:700}
@@ -17231,6 +17231,20 @@ function renderPick(){
   var tabs = '<div class="zphdrow">' + mk + '<div class="zpsub"><button class="' + (ZP.sub === 'mine' ? 'on' : '') + '" data-zpsub="mine">我的條件</button><button class="' + (ZP.sub === 'build' ? 'on' : '') + '" data-zpsub="build">量化指標</button></div>' +
     (lists ? '<i class="zphdiv"></i>' + lists : '') + '</div>';
   document.getElementById('view').innerHTML = '<div class="zpwrap">' + tabs + (ZP.sub === 'mine' ? zpMineHTML() : zpBuildHTML()) + '</div>';
+  zpFitGrid();
+}
+// 2026-12-21 Eddie（d194977c）：條件文字不換行；所有條件組視窗取最長那一個的寬度，同寬同高
+function zpFitGrid(){
+  var g = document.querySelector('.zpmgrid');
+  if (!g || !g.querySelector('.zpgcard')) return;
+  g.classList.remove('zpmwrap');
+  var sd = g.style.cssText;
+  g.style.cssText = 'display:flex;flex-wrap:wrap;gap:14px';
+  var w = 0;
+  [].forEach.call(g.querySelectorAll(':scope > .zpgcard'), function(c){ w = Math.max(w, Math.ceil(c.getBoundingClientRect().width)); });
+  g.style.cssText = sd;
+  g.classList.toggle('zpmwrap', w > g.clientWidth);   // 太長放不下才換行
+  if (w) g.style.setProperty('--zpw', Math.min(w, Math.max(280, g.clientWidth)) + 'px');
 }
 document.addEventListener('mousemove', function(e){
   var s = e.target.closest && e.target.closest('.zphist');
