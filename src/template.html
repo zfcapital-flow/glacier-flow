@@ -2700,6 +2700,7 @@ th i.tsi,th .etsk .tsi{font-style:normal!important;font-size:inherit!important;c
 .zpk{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fffdf8}
 .zpk i{grid-row:span 2;font-style:normal;font-size:28px;color:#c08a2c;align-self:center}.zpk span{color:var(--text-mid);font-size:14px}
 .zpk b{font-size:28px;color:var(--navy)}.zpk b small{font-size:14px;margin-left:3px;color:var(--text-mid)}
+.zpgcnts{display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:10px;flex-wrap:wrap}.zpgcnts small{color:var(--text-dim);font-size:13px}.zpgn{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:4px 14px}.zpgn i{font-style:normal;font-weight:500;opacity:.9}
 .zpmf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}.zpdefb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;border:1px solid var(--border);background:#fff;color:var(--text-mid);border-radius:999px;padding:5px 12px;cursor:pointer}.zpdefb:hover{border-color:#155766;color:#155766}.zpdefp{width:340px;padding:12px 14px;gap:9px;cursor:default}.zpdefp span{font-size:13.5px;line-height:1.5;color:var(--text-mid)}.zpdefp b{display:block;font-size:14px;color:var(--text)}
 .zpmf button{font:inherit;font-size:15px;padding:6px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dim);cursor:pointer}
 .zpmf button.on{background:#E9F1F2;border-color:#155766;color:#155766;font-weight:700}.zpmf button i{font-style:normal;margin-left:6px;opacity:.8}
@@ -16501,6 +16502,20 @@ function zpPct(id, n){
   return a && b && a[1] && b[1] ? (a[1] / b[1] - 1) * 100 : null;
 }
 // 結果表（條件選股、我的條件共用）：編號、股票、子產業、收盤、今日漲跌、近 20 日漲跌、每個條件一欄、加入追蹤（自選清單）
+// 2026-12-21 Eddie（2df7b066）：篩選結果那排的空白處，列出每個條件組目前這一頁有幾檔符合（顏色跟組的顏色一樣）
+function zpGrpCounts(ids, conds, tag){
+  if (!conds.some(function(c){ return c.g != null; })) return '';
+  var full = tag === 'm' && ZP.mine.lists[ZP.mine.cur] ? ZP.mine.lists[ZP.mine.cur].c : ZP.conds, gid = zpGroupIds(full), day = ZP_US ? zpDay() : curDate, out = [];
+  var add = function(g, i){
+    var cs = conds.filter(function(c){ return c.g === g; });
+    if (!cs.length) return;
+    var n = ids.filter(function(id){ return cs.every(function(c){ return zpPass(id, c, day); }); }).length;
+    out.push('<span class="zpgn" style="background:' + zpGColor(g, i, tag) + '">' + esc(zpGName(g, i, tag)) + ' <i>' + n + '</i></span>');
+  };
+  if (conds.some(function(c){ return c.g === 0; })) add(0, 0);
+  gid.forEach(function(g, i){ add(g, i); });
+  return out.length ? '<span class="zpgcnts"><small>各組符合</small>' + out.join('') + '</span>' : '';
+}
 function zpTable(ids, conds, tag){
   if (!ids.length) return '<div class="pempty">沒有符合的股票。</div>';
   // 2026-11-11 使用者：表頭跟上面的共同條件、A／B／C 條件組對應，每格直接寫符合
@@ -16549,16 +16564,16 @@ function zpTable(ids, conds, tag){
     if (v == null) return '<span class="zero">—</span>';
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + zpN(v, 2) + '%</span>';
   };
-  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '子產業', 'l') + th('px', '收盤') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
+  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '子產業', 'l') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
     (GC ? [th('mc', '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + '<th>加入追蹤</th></tr>';   // 2026-12-20 Eddie（2b4b2e11）：條件組不再一組一欄，改成一欄「符合條件」，符合幾組就幾顆膠囊
   var no = 0;
   var body = rows.map(function(r, k){
-    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td><td></td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
+    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td><td></td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       (GC ? '<td></td>' : r.cv.map(function(){ return '<td></td>'; }).join('')) + '<td></td></tr>';
     var on = rotFavIn(r.id).length > 0;
     k = no++;
     return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
-      '<td class="l">' + zpSecLink(secOfStock(r.id) || '') + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
+      '<td class="l">' + zpSecLink(secOfStock(r.id) || '') + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       (GC ? '<td class="l zpcaps">' + (r.cv.some(function(v){ return v; }) ? GC.map(function(G, j){ return r.cv[j] ? zpCap(G.n, G.c) : ''; }).join('') : '—') + '</td>' : r.cv.map(function(v, j){ return '<td>' + zpFmt(v, conds[j]) + '</td>'; }).join('')) +
       '<td>' + zpFavBtn(r.id) + '</td></tr>';
   }).join('');
@@ -17204,6 +17219,7 @@ function zpMineHTML(){
   var res = '<div class="zpbox"><div class="zpbar"><i class="zpico res"></i>篩選結果<small>' + esc(T.d) + (ZP_US ? '（美東）' : '') + '</small>' +
       '<span class="zpbr"><button class="zphb' + (ZP.hist ? ' on' : '') + '" data-zphist="1">歷史統計' + (ZP.hist ? ' ▴' : ' ▾') + '</button></span></div>' +
     '<div class="zpmf">' + Object.keys(F).map(function(k){ return '<button class="' + (k === ZP.mf ? 'on' : '') + '" data-zpmf="' + k + '">' + F[k][1] + '<i>' + F[k][0].length + '</i></button>'; }).join('') +
+      (ZP.mf === 'gone' ? '' : zpGrpCounts(F[ZP.mf][0], conds, 'm')) +
       // 2026-11-11 使用者：這排最右邊放「說明」，點開是定義
       '<span class="zpmenu zpdef"><button type="button" class="zpdefb" data-zpmenu="1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>說明</button><span class="zpmpop zpdefp">' +
         [['本日新進', '前一個交易日不符合，近 20 個交易日內也沒符合過，這一天才符合'], ['持續符合', '前一個交易日也符合'],
