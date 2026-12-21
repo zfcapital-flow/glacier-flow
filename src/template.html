@@ -16180,7 +16180,7 @@ function zpTechCheck(id, c, date){
   var ret = function(A, n){ return i - n >= lo && A[i] != null && A[i - n] ? A[i] / A[i - n] - 1 : null; };
   var prv = function(n){ var r = []; for (var x = i - 1; x >= lo && r.length < n; x--) if (C[x] != null) r.push(x); return r; };
   if (C[i] == null) return false;
-  if (/^o_/.test(c.k) && !ZP_US && !(V[i] > 0)) return false;   // 2026-12-21 使用者：選股站當天沒成交（量 0）的股票直接跳過
+  if (!ZP_US && !(V[i] > 0)) return false;   // 2026-12-21 使用者：選股站當天沒成交（量 0）的股票直接跳過
   var any = false;
   for (var q = 0; q < rules.length; q++){
     var R = rules[q], P = R.p || {}, ok = false, a, b, d0;
