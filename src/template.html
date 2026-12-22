@@ -9177,9 +9177,20 @@ function cmpImgSave(btn){
     [].forEach.call(cl.querySelectorAll('.cmphd *,.cmplg *'), function(x){ if (x.namespaceURI !== 'http://www.w3.org/1999/xhtml') return; x.style.width = 'auto'; x.style.height = 'auto'; x.style.minWidth = '0'; x.style.maxWidth = 'none'; x.style.flexShrink = '0'; });
     [].forEach.call(cl.querySelectorAll('.cmphd,.cmplg'), function(x){ x.style.height = 'auto'; });
     [].forEach.call(cl.querySelectorAll('.cmprng'), function(x){ x.style.maxWidth = '100%'; x.style.flexWrap = 'wrap'; });   // 窄版（手機）期間那組本來就會換行，不要撐出卡片外
+    // 2026-12-22 使用者：項目多時右邊的數值名單在畫面上是可捲動的 → 存圖時整份攤開（不留捲軸、不裁切），圖的高度跟著加長
+    var hh = h + 400, lx = -1, lw = 0;
+    var el0 = box.querySelector('.cmpendl'), el1 = cl.querySelector('.cmpendl');
+    if (el0 && el1){
+      var ex = Math.max(0, el0.scrollHeight - el0.clientHeight);
+      el1.style.height = 'auto'; el1.style.maxHeight = 'none'; el1.style.overflow = 'visible'; el1.style.paddingRight = '0';
+      [].forEach.call(el1.querySelectorAll('*'), function(x){ x.style.maxHeight = 'none'; });
+      [].forEach.call(cl.querySelectorAll('.cmpwrap,.cmpbx'), function(x){ x.style.height = 'auto'; x.style.minHeight = '0'; x.style.maxHeight = 'none'; x.style.overflow = 'visible'; });
+      var bx = cl.querySelector('.cmpbx'); if (bx) bx.style.marginBottom = ex + 'px';
+      var mk2 = document.createElement('div'); mk2.setAttribute('style', 'height:2px;background:#ff00ff;margin:0;padding:0;flex:none'); el1.appendChild(mk2);   // 名單底部的標記線：名單比圖高時，用它量出要裁到哪裡
+      var br = box.getBoundingClientRect(), lr = el0.getBoundingClientRect(); lx = Math.round(lr.left - br.left + lr.width / 2); lw = lr.width; hh = h + el0.scrollHeight * 2 + 200;
+    }
     var mk = document.createElement('div'); mk.setAttribute('style', 'height:2px;background:#ff00ff;margin:0;padding:0'); cl.appendChild(mk);
     cl.style.margin = '0'; cl.style.width = w + 'px'; cl.style.height = 'auto'; cl.style.minHeight = h + 'px';
-    var hh = h + 400;
     var xml = new XMLSerializer().serializeToString(cl);
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hh + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
     var im = new Image(), sc = 2;
@@ -9187,8 +9198,20 @@ function cmpImgSave(btn){
       try {
         var cv = document.createElement('canvas'); cv.width = w * sc; cv.height = hh * sc;
         var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(sc, sc); c.drawImage(im, 0, 0);
-        var ch = h * sc, col = c.getImageData(Math.floor(w * sc / 2), 0, 1, cv.height).data;   // 找標記線（洋紅色）所在的列
-        for (var yy = cv.height - 1; yy > 0; yy--){ if (col[yy * 4] > 240 && col[yy * 4 + 1] < 40 && col[yy * 4 + 2] > 240){ ch = yy - 4 * sc / 2 + 1; break; } }
+        var ch = 0;   // 找標記線（洋紅色）：整張圖的底部一條（量出要裁到哪）、右邊名單底部一條（名單比圖高時用）
+        var lc = lx < 0 ? -1 : Math.floor(lx * sc), pk = function(d, y){ return d[y * 4] > 240 && d[y * 4 + 1] < 40 && d[y * 4 + 2] > 240; };
+        [Math.floor(w * sc / 2), lc].forEach(function(cx, ci){
+          if (cx < 0 || cx >= cv.width) return;
+          var d = c.getImageData(cx, 0, 1, cv.height).data, runs = [];
+          for (var y = cv.height - 1; y > 0; y--){ if (pk(d, y)){ runs.push(y); while (y > 0 && pk(d, y)) y--; } }   // 每一段的最下面一列
+          if (runs.length) ch = Math.max(ch, runs[0] - 4 * sc / 2 + 1);
+          if (ci === 1) runs.slice(1).forEach(function(yb){   // 名單底部那條留在圖裡 → 用它下面的底色蓋掉
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            var bg = c.getImageData(cx, yb + 8, 1, 1).data; c.fillStyle = 'rgb(' + bg[0] + ',' + bg[1] + ',' + bg[2] + ')';
+            c.fillRect(Math.floor((lx - lw / 2 - 2) * sc), yb - 4 * sc / 2, Math.ceil((lw + 4) * sc), 4 * sc / 2 + 2);
+          });
+        });
+        if (!ch) ch = h * sc;
         var out = document.createElement('canvas'); out.width = cv.width; out.height = ch; out.getContext('2d').drawImage(cv, 0, 0);
         out.toBlob(function(b){
           if (!b){ done('下載失敗'); return; }
