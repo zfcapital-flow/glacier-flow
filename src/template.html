@@ -1854,8 +1854,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 /* 5. 產業觀測這一頁的底色用淡藍色 */
 /* 2026-11-30 使用者：頁面底色藍色改回來（維持全站米色） */
 /* 6. 點開的子產業列固定在大盤列下面（捲動公司時一直看得到） */
-.rottb tbody tr.rtsec.rtop td{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--rph,0px));z-index:2;box-shadow:0 2px 0 rgba(4,41,62,.08)}   /* 2026-12-21：展開列要接在釘選列下面（--rph＝釘選列總高），不然會蓋在釘選列上 */
-.rottb tbody tr.rtsec.rtop td:first-child{z-index:3}
+.rottb tbody tr.rtsec.rtop td{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--rph,0px));z-index:1;box-shadow:0 2px 0 rgba(4,41,62,.08)}   /* 2026-12-22：z-index 比釘選列低，捲過被推走時從釘選列底下滑走，不蓋住它們 */   /* 2026-12-21：展開列要接在釘選列下面（--rph＝釘選列總高），不然會蓋在釘選列上 */
+.rottb tbody tr.rtsec.rtop td:first-child{z-index:1}
 .rottb th[data-rtk="w"] .rtwf{margin-left:0;margin-right:4px}
 /* 2026-11-30 使用者：
    1. 強過大盤（公司＝強過產業也強過大盤）的底色改淺藍
@@ -20037,7 +20037,7 @@ function rtPinStick(){
     [].forEach.call(tr.cells, function(td){ td.style.top = top; });
     sum += tr.getBoundingClientRect().height;
   });
-  document.documentElement.style.setProperty('--rph', (sum - (mk ? mk.getBoundingClientRect().height : 0)) + 'px');
+  rtPinPh();
   if (typeof rotStickPush === 'function') rotStickPush();
 }
 window.addEventListener('resize', function(){ if (w2()) rtPinStick(); });
@@ -20084,6 +20084,21 @@ function refresh(){
   if (view === 'entry' && typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版不出現舊的族群頁（選股站內容），從任何地方跳過來都改到產業觀測
     var efx = entryFocus; waveLeave(); view = 'rot2';
     [].forEach.call(document.querySelectorAll('.tab'), function(o){ o.classList.toggle('on', o.getAttribute('data-v') === 'rot2'); });
+// 2026-12-21：展開列要接在「目前還黏在上面」的釘選列下面；釘選列被推走後（它只在自己那一組裡黏）就不留空位
+function rtPinPh(){
+  var rows = document.querySelectorAll('#view .rottb tbody tr.rtpinned'), ph = 0;
+  if (rows.length){
+    var base = parseFloat(getComputedStyle(rows[0].cells[0]).top) || 0, mx = base, tot = 0;
+    [].forEach.call(rows, function(tr){ tot += tr.getBoundingClientRect().height; var b = tr.cells[0].getBoundingClientRect().bottom; if (b > mx) mx = b; });
+    ph = Math.min(tot, Math.max(0, mx - base));
+  }
+  // 2026-12-22 Duke：波段專用把 --rmh 設成 0（見 body.wavepg .rottb），展開列的 top 就少算了大盤列的高度，會壓進最後一個釘選列；這裡補上
+  var tb = document.querySelector('#view .rottb'), mk = document.querySelector('#view .rottb thead tr.rtmkt');
+  if (tb && mk && !(parseFloat(getComputedStyle(tb).getPropertyValue('--rmh')) > 0)) ph += mk.getBoundingClientRect().height;
+  var v = Math.round(ph) + 'px', d = document.documentElement.style;
+  if (d.getPropertyValue('--rph') !== v) d.setProperty('--rph', v);
+}
+window.addEventListener('scroll', function(){ if (w2()) rtPinPh(); }, {passive: true});
     if (typeof buildControls === 'function') buildControls();
     if (efx) setTimeout(function(){ rtFind(efx); }, 30);
   }
