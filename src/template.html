@@ -9170,15 +9170,23 @@ function cmpImgSave(btn){
     });
     [].forEach.call(cl.querySelectorAll('.cmpx,.cmpvidb,.cmpimgb,.cmptip,.cmpadd,.cmpsw,.cmpedin'), function(x){ x.remove(); });
     [].forEach.call(cl.querySelectorAll('.cmphv'), function(x){ x.style.display = 'none'; });
-    cl.style.margin = '0'; cl.style.width = w + 'px'; cl.style.height = h + 'px';
+    // 存圖用的 SVG 載不到網頁字型，退回系統字會比畫面寬 → 文字不准斷行（整組按鈕改成整個換到下一行），高度不固定，底部放一條標記線量出實際高度再裁掉多餘空白
+    [].forEach.call(cl.querySelectorAll('.cmphd *,.cmplg *'), function(x){ x.style.whiteSpace = 'nowrap'; });
+    [].forEach.call(cl.querySelectorAll('.cmphd,.cmplg,.cmprng'), function(x){ x.style.flexWrap = 'wrap'; });
+    var mk = document.createElement('div'); mk.setAttribute('style', 'height:2px;background:#ff00ff;margin:0;padding:0'); cl.appendChild(mk);
+    cl.style.margin = '0'; cl.style.width = w + 'px'; cl.style.height = 'auto'; cl.style.minHeight = h + 'px';
+    var hh = h + 400;
     var xml = new XMLSerializer().serializeToString(cl);
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hh + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
     var im = new Image(), sc = 2;
     im.onload = function(){
       try {
-        var cv = document.createElement('canvas'); cv.width = w * sc; cv.height = h * sc;
+        var cv = document.createElement('canvas'); cv.width = w * sc; cv.height = hh * sc;
         var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(sc, sc); c.drawImage(im, 0, 0);
-        cv.toBlob(function(b){
+        var ch = h * sc, col = c.getImageData(Math.floor(w * sc / 2), 0, 1, cv.height).data;   // 找標記線（洋紅色）所在的列
+        for (var yy = cv.height - 1; yy > 0; yy--){ if (col[yy * 4] > 240 && col[yy * 4 + 1] < 40 && col[yy * 4 + 2] > 240){ ch = yy - 4 * sc / 2 + 1; break; } }
+        var out = document.createElement('canvas'); out.width = cv.width; out.height = ch; out.getContext('2d').drawImage(cv, 0, 0);
+        out.toBlob(function(b){
           if (!b){ done('下載失敗'); return; }
           var ti = (box.querySelector('.cmphd b') || {}).textContent || '比較圖', D = (typeof BUNDLE !== 'undefined' && BUNDLE.dates) || [], d = (D[D.length - 1] || '').replace(/-/g, '');
           var a = document.createElement('a'); a.href = URL.createObjectURL(b);
