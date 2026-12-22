@@ -1402,8 +1402,8 @@ var PANEL = (function(){
   // 自選清單沿用自選頁那一份（favStore，順序＝自選頁拖曳調好的順序）；同族群沿用同業比較那一組（子產業或自訂族群）。
   // 寬螢幕並排；窄螢幕收成抽屜（右邊「清單」鈕）。選的分頁、清單記在這台瀏覽器。
   var _sdScroll = 0, _sdList = -1;
-  // 對外版先只給名單帳號（GitHub 變數 DIV_SHOW，同配股配息；見 template 的 DIV_OK）：側欄與量價整張版面一起開關；本機預覽一律顯示
-  function sdOK(){ return typeof DIV_OK === 'undefined' || !!DIV_OK; }
+  // 對外版先只給名單帳號（GitHub 變數 US_SHOW，同美股那三個帳號；見 template 的 US_OK）：側欄與量價整張版面一起開關；本機預覽一律顯示
+  function sdOK(){ return typeof US_OK === 'undefined' || !!US_OK; }
   function sdTabGet(id){
     var t = ''; try { t = localStorage.getItem('glacier_sd_tab') || ''; } catch (e) {}
     return t === 'peer' ? 'peer' : 'fav';
