@@ -9165,7 +9165,7 @@ function cmpImgSave(btn){
     var oa = [box].concat([].slice.call(box.querySelectorAll('*'))), ca = [cl].concat([].slice.call(cl.querySelectorAll('*')));
     oa.forEach(function(o, i){
       var k = ca[i], cs = getComputedStyle(o), tx = '';
-      for (var j = 0; j < cs.length; j++) tx += cs[j] + ':' + cs.getPropertyValue(cs[j]) + ';';
+      for (var j = 0; j < cs.length; j++){ if (/^(inline-size|block-size|min-inline-size|max-inline-size|min-block-size|max-block-size)$/.test(cs[j])) continue; tx += cs[j] + ':' + cs.getPropertyValue(cs[j]) + ';'; }
       k.setAttribute('style', tx);
     });
     [].forEach.call(cl.querySelectorAll('.cmpx,.cmpvidb,.cmpimgb,.cmptip,.cmpadd,.cmpsw,.cmpedin'), function(x){ x.remove(); });
@@ -9173,6 +9173,10 @@ function cmpImgSave(btn){
     // 存圖用的 SVG 載不到網頁字型，退回系統字會比畫面寬 → 文字不准斷行（整組按鈕改成整個換到下一行），高度不固定，底部放一條標記線量出實際高度再裁掉多餘空白
     [].forEach.call(cl.querySelectorAll('.cmphd *,.cmplg *'), function(x){ x.style.whiteSpace = 'nowrap'; });
     [].forEach.call(cl.querySelectorAll('.cmphd,.cmplg,.cmprng'), function(x){ x.style.flexWrap = 'wrap'; });
+    // 複製來的節點寬高是畫面上量到的 px；存圖字型比較寬時會裝不下（例如「自訂」掉出膠囊）→ 標題列、圖例列裡的寬高全部放開，各按鈕不縮、膠囊依內容撐開
+    [].forEach.call(cl.querySelectorAll('.cmphd *,.cmplg *'), function(x){ if (x.namespaceURI !== 'http://www.w3.org/1999/xhtml') return; x.style.width = 'auto'; x.style.height = 'auto'; x.style.minWidth = '0'; x.style.maxWidth = 'none'; x.style.flexShrink = '0'; });
+    [].forEach.call(cl.querySelectorAll('.cmphd,.cmplg'), function(x){ x.style.height = 'auto'; });
+    [].forEach.call(cl.querySelectorAll('.cmprng'), function(x){ x.style.maxWidth = '100%'; x.style.flexWrap = 'wrap'; });   // 窄版（手機）期間那組本來就會換行，不要撐出卡片外
     var mk = document.createElement('div'); mk.setAttribute('style', 'height:2px;background:#ff00ff;margin:0;padding:0'); cl.appendChild(mk);
     cl.style.margin = '0'; cl.style.width = w + 'px'; cl.style.height = 'auto'; cl.style.minHeight = h + 'px';
     var hh = h + 400;
