@@ -507,6 +507,7 @@ svg.twqsp{display:block;width:100%;height:80px;overflow:visible}.twqax{position:
 .favtb th.favsk:hover{color:var(--navy)}
 .favtb th.favsk.on{color:var(--navy)}
 .favx{border:0;background:none;color:var(--gold);font-size:21px;cursor:pointer;line-height:1;padding:0 4px}
+.favgrip{display:inline-block;margin-right:6px;padding:4px 3px;color:var(--text-dim);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:-2px;font-size:14px;line-height:1;vertical-align:1px;border-radius:4px}.favgrip:hover,.favgrip:focus-visible{color:var(--navy);background:var(--surface-hover);outline:none}tr.stk.favmoving td{background:#FFF3DF;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .favx:hover{color:var(--text-dim)}.favx.favx0{font-size:17px;padding:0 6px 0 0;vertical-align:-1px}   /* 2026-11-30 使用者：自選星號移到股票名稱前面 */
 .favbeat{background:rgba(176,151,101,.18);border-radius:5px;padding:1px 5px}
 .favempty{font-size:15px;color:var(--text-mid);padding:10px 2px 6px}
@@ -7433,6 +7434,7 @@ function favCardHTML(){
     body = '<div class="favempty">「' + esc(favCurName()) + '」還沒有股票。打開任一檔個股，按名稱旁邊的 <b>☆</b> 就會加進這張表單；也可以在右上角直接輸入代號或名稱。</div>';
   } else {
     var PS = pickState(curDate);
+    var favGrip = !pick && !favSort.k && ids.length > 1;   // 2026-12-22 使用者許願：自選股可以調上下順序（沒點欄位排序時才有把手）
     var rows = ids.map(function(i, ord){
       var y = dayStock(curDate, i);
       var f5 = (y && (y.fg5 != null || y.it5 != null || y.dl5 != null)) ? (y.fg5 || 0) + (y.it5 || 0) + (y.dl5 || 0) : null;
@@ -7476,7 +7478,7 @@ function favCardHTML(){
       '<th colspan="' + Math.max(1, OB.length) + '" class="fg fgobs"><span>觀測項目</span>' + favObsMenuHTML(OB) + '</th>' +
       ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<th colspan="2"></th>') + '</tr>';   // 2026-11-30 使用者：對外版最右邊的「自選」欄拿掉（星號移到股票前面）
     body = '<div class="inner"><table class="gwtb favtb tsno"><thead>' + grp + '<tr>' +
-      th('', '股票', '點一下回到加入順序（最新加的在最上面）', 1) + th('sec', '子產業', '依子產業名稱排序（同產業排在一起）', 1) + th('price', live ? '即時價' : '收盤', live ? '依即時價排序' : '依收盤價排序') +
+      th('', '股票', '點一下回到自訂順序（可拖曳左邊 ⋮⋮ 調整；新加的在最上面）', 1) + th('sec', '子產業', '依子產業名稱排序（同產業排在一起）', 1) + th('price', live ? '即時價' : '收盤', live ? '依即時價排序' : '依收盤價排序') +
       // 2026-11-30 使用者：「今日漲跌」欄拿掉（跟漲跌幅選「當日」的個股欄一樣）
       th('rs', '<i class="fgic s"></i>個股', '這一檔近 N 日漲跌幅。點一下排序') + th('rg', '<i class="fgic g"></i>子產業', '所屬子產業全部成員近 N 日的平均漲跌幅。點一下排序') + th('rx', '<i class="fgic x"></i>大盤', '加權指數近 N 日漲跌幅。點一下排序') +
       // 2026-11-05 使用者：盤中漲跌後面改成這 6 欄（原本股名後面的獲利、大戶標籤搬進來）；20 日漲幅、法人近 5 日買超金額、在榜條件拿掉；
@@ -7491,7 +7493,7 @@ function favCardHTML(){
         var i = r.i, y = r.y, f5 = r.f5;
         var by = pick ? PK.by[i] : null;
         return '<tr class="stk" data-sid="' + esc(i) + '">' +
-          '<td class="l nm"' + (by ? ' title="' + esc(by[0] + ' 加入於 ' + by[1]) + '"' : '') + '>' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="favx favx0" data-favrm="' + esc(i) + '" title="移出這張表單">★</button>' : '') + esc((y && y.name) || stockName(i)) + '<span class="etc">' + esc(i) + '</span></td>' +
+          '<td class="l nm"' + (by ? ' title="' + esc(by[0] + ' 加入於 ' + by[1]) + '"' : '') + '>' + (favGrip ? '<span class="favgrip" data-favgrip="' + esc(i) + '" tabindex="0" title="按住上下拖曳調整順序（鍵盤：聚焦後按 ↑ ↓）">⋮⋮</span>' : '') + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '<button class="favx favx0" data-favrm="' + esc(i) + '" title="移出這張表單">★</button>' : '') + esc((y && y.name) || stockName(i)) + '<span class="etc">' + esc(i) + '</span></td>' +
           '<td class="l favsec">' + secJumpHTML(secOfStock(i)) + '</td>' +
           '<td>' + (r.price != null ? r.price.toLocaleString('en-US', {maximumFractionDigits: 2}) + (r.lim === 'up' ? '<em class="rtlim">漲停</em>' : r.lim === 'down' ? '<em class="rtlim g">跌停</em>' : '') : '<span class="zero">—</span>') + '</td>' +
           favRel3Td(i, r.relR) +
@@ -7641,6 +7643,52 @@ function bindFav(){
   });
   [].forEach.call(document.querySelectorAll('#view [data-favrm]'), function(b){
     b.onclick = function(){ favToggle(b.getAttribute('data-favrm')); };
+  });
+  // 調順序：拖曳左邊「⋮⋮」把手（滑鼠、手指都行）；鍵盤聚焦後按 ↑ ↓。順序存回目前這張清單
+  var favSaveOrder = function(tb){
+    var a = [].map.call(tb.querySelectorAll('tr.stk'), function(r){ return r.getAttribute('data-sid'); });
+    if (a.length === favCur().length) favSave(a);
+  };
+  [].forEach.call(document.querySelectorAll('#view .favgrip'), function(g){
+    var tr = g.closest('tr'), tb = tr && tr.parentNode;
+    g.onclick = function(e){ e.stopPropagation(); };
+    g.onkeydown = function(e){
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault(); e.stopPropagation();
+      var sib = e.key === 'ArrowUp' ? tr.previousElementSibling : tr.nextElementSibling;
+      if (!sib) return;
+      if (e.key === 'ArrowUp') tb.insertBefore(tr, sib); else tb.insertBefore(sib, tr);
+      favSaveOrder(tb); g.focus();
+    };
+    g.onpointerdown = function(e){
+      if (e.button != null && e.button > 0) return;
+      e.preventDefault(); e.stopPropagation();
+      try { g.setPointerCapture(e.pointerId); } catch (er) {}
+      tr.classList.add('favmoving');
+      var moved = false;
+      g.onpointermove = function(ev){
+        var rs = [].slice.call(tb.querySelectorAll('tr.stk'));
+        for (var k = 0; k < rs.length; k++){
+          var r = rs[k];
+          if (r === tr) continue;
+          var bx = r.getBoundingClientRect();
+          if (ev.clientY >= bx.top && ev.clientY <= bx.bottom){
+            var after = ev.clientY > (bx.top + bx.bottom) / 2, cur = rs.indexOf(tr);
+            if (after && k > cur){ tb.insertBefore(tr, r.nextSibling); moved = true; }
+            else if (!after && k < cur){ tb.insertBefore(tr, r); moved = true; }
+            break;
+          }
+        }
+        // 靠近視窗上下緣時順便捲動（手機長清單用）
+        if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+      };
+      var done = function(){
+        g.onpointermove = g.onpointerup = g.onpointercancel = null;
+        tr.classList.remove('favmoving');
+        if (moved) favSaveOrder(tb);
+      };
+      g.onpointerup = done; g.onpointercancel = done;
+    };
   });
   [].forEach.call(document.querySelectorAll('#view [data-favrn]'), function(b){
     b.onclick = function(e){
