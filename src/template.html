@@ -16681,8 +16681,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-22', [
-    '強弱翻轉：明顯轉強也只抓首次，並由剛剛轉強型態變來；型態與說明欄改成由左到右 20日、10日、5日、當日',
-    '波段專用「強弱變化」：剛剛轉強只抓首次形成（前 10 個交易日沒出現過）、明顯轉強只抓由剛剛轉強首次轉變而成的；說明欄的期間順序改成跟表格一致（20日、10日、5日、當日）',
+    '強弱變化、強弱翻轉：剛剛轉強、明顯轉強、全面轉強只抓首次（該子產業最近一次四段都輸大盤之後，第一次出現該型態才算）；型態與說明欄由左到右改成 20日、10日、5日、當日',
   ]],
   ['2026-12-20', [
     'iPhone 上產業觀測、波段專用往下滑時，表頭與大盤列不再被左邊欄位的列蓋住',
@@ -17860,18 +17859,11 @@ function rotRows(){
 }
 // 波段專用II 的篩選（2026-12-15 使用者）：領先期數可多選（4/4 全面領先～0/4 全面落後）；強弱變化改用 1／5／10／20 日是否領先（O／X）定義
 var ROT_PF = [['a', '剛剛轉強', 'OOXX'], ['b', '明顯轉強', 'OOOX'], ['c', '全面轉強', 'OOOO'], ['d', '單日轉弱', 'XOOO'], ['e', '剛剛轉弱', 'XXOO']];
-// 2026-12-22 使用者：剛剛轉強只抓「首次」形成（前 10 個交易日沒出現過 OOXX）；明顯轉強只抓前一日是 OOXX、且前 10 個交易日沒出現過 OOOX 的（由剛剛轉強首次轉變而成）。美股名單那種自己的資料（usOn）不套用
-function rotSeen(nm, pat, n){
-  var ds = BUNDLE.dates, i = ds.indexOf(curDate);
-  for (var j = 1; j <= n && i - j >= 0; j++){ var o = trDay(i - j).s[nm]; if (o && o.pat === pat) return true; }
-  return false;
-}
+// 2026-12-22 使用者：剛剛轉強、明顯轉強、全面轉強只抓「首次」：該子產業最近一次四段都輸大盤（XXXX）之後，第一次出現這個型態才算；再回到 XXXX 後重新計算。從沒出現過 XXXX 的不算
 function rotPfHit(o, r){
   if (rotPat(r) !== o[2]) return false;
-  if (usOn() || (o[0] !== 'a' && o[0] !== 'b')) return true;
-  var ds = BUNDLE.dates, i = ds.indexOf(curDate);
-  if (o[0] === 'b'){ var y = i >= 1 ? trDay(i - 1).s[r.name] : null; if (!y || y.pat !== 'OOXX') return false; }
-  return !rotSeen(r.name, o[2], 10);
+  if (usOn() || o[0] > 'c') return true;
+  return trFirst(r.name, BUNDLE.dates.indexOf(curDate), o[2]);
 }
 var ROT_LF = [[4, '4/4 全面領先'], [3, '3/4 多數領先'], [2, '2/4 部分領先'], [1, '1/4 少數領先'], [0, '0/4 全面落後']];
 function rotPat(r){ var M = rotM(); return ['c1', 'c5', 'c10', 'c20'].map(function(k){ return r[k] != null && M[k] != null && r[k] > M[k] ? 'O' : 'X'; }).join(''); }
@@ -18266,7 +18258,7 @@ function rotHelpHTML0(){
       '<div class="rthsw"><span class="rthsq rthsq2"></span><b>企業領先</b><span>個股同時 ＞ 產業與大盤</span></div>' +
       '<p class="rthsm">領先期數膠囊：子產業用藍色、公司用金色，顏色越深、領先越多期。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.funnel + '</span><b>篩選與排序</b></div>' +
-      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br><b>強弱變化</b><br>看 20日、10日、5日、當日是否贏過大盤（O＝贏大盤，X＝輸大盤），由左到右依序排列：<br>' + ['剛剛轉強＝XXOO（只抓首次，前 10 個交易日沒出現過）','明顯轉強＝XOOO（只抓由剛剛轉強首次轉變而成）','全面轉強＝OOOO','單日轉弱＝OOOX','剛剛轉弱＝OOXX'].join('<br>') : '') + '</span></div>' +
+      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br><b>強弱變化</b><br>看 20日、10日、5日、當日是否贏過大盤（O＝贏大盤，X＝輸大盤），由左到右依序排列。轉強三種只抓首次：最近一次 XXXX（四段都輸大盤）之後，第一次出現該型態才算：<br>' + ['剛剛轉強＝XXOO','明顯轉強＝XOOO','全面轉強＝OOOO','單日轉弱＝OOOX','剛剛轉弱＝OOXX'].join('<br>') : '') + '</span></div>' +
       '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><span><em>1</em>預設依「領先期數」由多到少排。<br>' + (EXO ? '<em>2</em>期數相同時，依「平均領先幅度」由高到低排。<br><em>3</em>還是相同時，依「當日」漲跌幅由高到低排。<br><em>4</em>點欄名可改依那一欄排序；釘選的子產業固定在最上面。' : '<em>2</em>期數相同時，依「當日漲跌幅」由高到低排（只看有沒有贏大盤，不看子產業自己是漲是跌）。') + '</span></div></div>' +
   '</div>';
 }
@@ -18790,9 +18782,9 @@ function trOk(){ return typeof US_OK !== 'undefined' && !!US_OK; }
 var TR_P = [1, 5, 10, 20];
 var TR_LB = {1: '當日', 5: '5日', 10: '10日', 20: '20日'};
 var TR_G = [
-  {k: 'up1', n: '剛剛轉強', p: 'OOXX', q: ['XXXX', 'OXXX'], up: true, K: [1, 5], top: 5, nd: 10},
-  {k: 'up2', n: '明顯轉強', p: 'OOOX', q: ['OOXX'], up: true, K: [1, 5, 10], top: 5, nd: 20},
-  {k: 'up3', n: '全面轉強', p: 'OOOO', q: ['XXXX', 'OXXX', 'OOXX', 'OOOX'], up: true, K: [1, 5, 10, 20], top: 10, nd: 30},
+  {k: 'up1', n: '剛剛轉強', p: 'OOXX', q: null, up: true, K: [1, 5], top: 5, nd: 10},
+  {k: 'up2', n: '明顯轉強', p: 'OOOX', q: null, up: true, K: [1, 5, 10], top: 5, nd: 20},
+  {k: 'up3', n: '全面轉強', p: 'OOOO', q: null, up: true, K: [1, 5, 10, 20], top: 10, nd: 30},
   {k: 'dn1', n: '單日轉弱', p: 'XOOO', q: ['OOOO'], up: false, K: [1], fund: false, nd: 10},
   {k: 'dn2', n: '剛剛轉弱', p: 'XXOO', q: ['OOOO', 'XOOO'], up: false, K: [1, 5], fund: true, nd: 20}
 ];
@@ -18831,9 +18823,9 @@ function trDay(i){
   });
   return (_trC[key] = {M: M, s: o});
 }
-// 2026-12-22 使用者：剛剛轉強只抓首次（前 n 個交易日沒出現過同一型態）
-function trSeenPat(nm, i, pat, n){
-  for (var j = 1; j <= n && i - j >= 0; j++){ var o = trDay(i - j).s[nm]; if (o && o.pat === pat) return true; }
+// 往前找：先碰到 XXXX（四段都輸大盤）→ 這是 XXXX 之後第一次出現；先碰到同一型態 → 不是首次；一路找不到 XXXX → 不算
+function trFirst(nm, i, pat){
+  for (var j = i - 1; j >= 0; j--){ var o = trDay(j).s[nm]; if (!o) continue; if (o.pat === 'XXXX') return true; if (o.pat === pat) return false; }
   return false;
 }
 function trList(){
@@ -18846,7 +18838,7 @@ function trList(){
   Object.keys(T.s).forEach(function(nm){
     var t = T.s[nm], y = Y.s[nm];
     if (!y) return;
-    TR_G.forEach(function(g){ if (t.pat === g.p && g.q.indexOf(y.pat) >= 0 && !((g.k === 'up1' || g.k === 'up2') && trSeenPat(nm, i, g.p, 10))) out[g.k].push({name: nm, z: t.z, v: t.v, pat: t.pat, prev: y.pat}); });
+    TR_G.forEach(function(g){ if (t.pat === g.p && (g.q ? g.q.indexOf(y.pat) >= 0 : (!g.up || trFirst(nm, i, g.p)))) out[g.k].push({name: nm, z: t.z, v: t.v, pat: t.pat, prev: y.pat}); });
   });
   return (_trC[key] = out);
 }
@@ -19545,7 +19537,7 @@ function trHelpHTML0(){
       '<p>子產業的四段漲跌（當日、5日、10日、20日）各跟大盤比：</p>' +
       '<div class="trhlg"><span>' + trPat('O') + ' 贏大盤</span><span>' + trPat('X') + ' 輸大盤</span></div>' +
       '<p>前一交易日和今天的組合，決定分到哪一組：</p>' + grp +
-      '<p class="trhs">型態由左到右是 20日、10日、5日、當日。剛剛轉強、明顯轉強只抓首次：前 10 個交易日沒出現過同一型態；明顯轉強要由前一日的剛剛轉強型態變來。</p>' + '<p class="trhs">每組的完整條件寫在按鈕下方；按鈕上的數字＝今天有幾個子產業。</p></div>' +
+      '<p class="trhs">型態由左到右是 20日、10日、5日、當日。剛剛轉強、明顯轉強、全面轉強只抓首次：最近一次 XXXX（四段都輸大盤）之後，第一次出現該型態才算。</p>' + '<p class="trhs">每組的完整條件寫在按鈕下方；按鈕上的數字＝今天有幾個子產業。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>名次排行</b></div>' +
       ol(['只跟<b>同一組</b>的子產業比', '用這一組看的期間，<b>每段各排一次</b>名次', '名次平均＝<b>總名次</b>（平手先比最長的期間）', '轉強：漲最多第 1；轉弱：<b>跌最多第 1</b>', '列前 5 名，全面轉強列前 10 名']) +
       '<div class="trhbox"><span class="rthexl">例</span>　剛剛轉強看當日、5日<table class="rthtb"><thead><tr><th></th><th>當日</th><th>5日</th><th>平均</th></tr></thead><tbody>' +
