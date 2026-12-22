@@ -16681,6 +16681,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-22', [
+    '強弱翻轉：明顯轉強也只抓首次，並由剛剛轉強型態變來；型態與說明欄改成由左到右 20日、10日、5日、當日',
     '波段專用「強弱變化」：剛剛轉強只抓首次形成（前 10 個交易日沒出現過）、明顯轉強只抓由剛剛轉強首次轉變而成的；說明欄的期間順序改成跟表格一致（20日、10日、5日、當日）',
   ]],
   ['2026-12-20', [
@@ -18790,7 +18791,7 @@ var TR_P = [1, 5, 10, 20];
 var TR_LB = {1: '當日', 5: '5日', 10: '10日', 20: '20日'};
 var TR_G = [
   {k: 'up1', n: '剛剛轉強', p: 'OOXX', q: ['XXXX', 'OXXX'], up: true, K: [1, 5], top: 5, nd: 10},
-  {k: 'up2', n: '明顯轉強', p: 'OOOX', q: ['XXXX', 'OXXX', 'OOXX'], up: true, K: [1, 5, 10], top: 5, nd: 20},
+  {k: 'up2', n: '明顯轉強', p: 'OOOX', q: ['OOXX'], up: true, K: [1, 5, 10], top: 5, nd: 20},
   {k: 'up3', n: '全面轉強', p: 'OOOO', q: ['XXXX', 'OXXX', 'OOXX', 'OOOX'], up: true, K: [1, 5, 10, 20], top: 10, nd: 30},
   {k: 'dn1', n: '單日轉弱', p: 'XOOO', q: ['OOOO'], up: false, K: [1], fund: false, nd: 10},
   {k: 'dn2', n: '剛剛轉弱', p: 'XXOO', q: ['OOOO', 'XOOO'], up: false, K: [1, 5], fund: true, nd: 20}
@@ -18845,7 +18846,7 @@ function trList(){
   Object.keys(T.s).forEach(function(nm){
     var t = T.s[nm], y = Y.s[nm];
     if (!y) return;
-    TR_G.forEach(function(g){ if (t.pat === g.p && g.q.indexOf(y.pat) >= 0 && !(g.k === 'up1' && trSeenPat(nm, i, g.p, 10))) out[g.k].push({name: nm, z: t.z, v: t.v, pat: t.pat, prev: y.pat}); });
+    TR_G.forEach(function(g){ if (t.pat === g.p && g.q.indexOf(y.pat) >= 0 && !((g.k === 'up1' || g.k === 'up2') && trSeenPat(nm, i, g.p, 10))) out[g.k].push({name: nm, z: t.z, v: t.v, pat: t.pat, prev: y.pat}); });
   });
   return (_trC[key] = out);
 }
@@ -18946,7 +18947,8 @@ function trNews(z, nd, byName){
   out.sort(function(a, b){ return (b.d + b.t) < (a.d + a.t) ? -1 : (b.d + b.t) > (a.d + a.t) ? 1 : 0; });
   return out;
 }
-function trPat(p){ return '<span class="trpat">' + p.split('').map(function(c){ return '<i class="' + (c === 'O' ? 'o' : c === 'X' ? 'x' : 'q') + '">' + c + '</i>'; }).join('') + '</span>'; }
+// 2026-12-22 使用者：型態由左到右是 20日、10日、5日、當日（跟波段專用表格一致），內部字串仍是當日→20日
+function trPat(p){ return '<span class="trpat">' + p.split('').reverse().map(function(c){ return '<i class="' + (c === 'O' ? 'o' : c === 'X' ? 'x' : 'q') + '">' + c + '</i>'; }).join('') + '</span>'; }
 function trOkTag(b){ return b == null ? '<span class="trck na">—</span>' : b ? '<span class="trck ok">符合</span>' : '<span class="trck no">不符合</span>'; }
 function trPp(v){ return v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
 var TR_OPEN = {};
@@ -19543,7 +19545,7 @@ function trHelpHTML0(){
       '<p>子產業的四段漲跌（當日、5日、10日、20日）各跟大盤比：</p>' +
       '<div class="trhlg"><span>' + trPat('O') + ' 贏大盤</span><span>' + trPat('X') + ' 輸大盤</span></div>' +
       '<p>前一交易日和今天的組合，決定分到哪一組：</p>' + grp +
-      '<p class="trhs">每組的完整條件寫在按鈕下方；按鈕上的數字＝今天有幾個子產業。</p></div>' +
+      '<p class="trhs">型態由左到右是 20日、10日、5日、當日。剛剛轉強、明顯轉強只抓首次：前 10 個交易日沒出現過同一型態；明顯轉強要由前一日的剛剛轉強型態變來。</p>' + '<p class="trhs">每組的完整條件寫在按鈕下方；按鈕上的數字＝今天有幾個子產業。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>名次排行</b></div>' +
       ol(['只跟<b>同一組</b>的子產業比', '用這一組看的期間，<b>每段各排一次</b>名次', '名次平均＝<b>總名次</b>（平手先比最長的期間）', '轉強：漲最多第 1；轉弱：<b>跌最多第 1</b>', '列前 5 名，全面轉強列前 10 名']) +
       '<div class="trhbox"><span class="rthexl">例</span>　剛剛轉強看當日、5日<table class="rthtb"><thead><tr><th></th><th>當日</th><th>5日</th><th>平均</th></tr></thead><tbody>' +
