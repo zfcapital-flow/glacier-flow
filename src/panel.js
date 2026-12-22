@@ -1402,6 +1402,8 @@ var PANEL = (function(){
   // 自選清單沿用自選頁那一份（favStore，順序＝自選頁拖曳調好的順序）；同族群沿用同業比較那一組（子產業或自訂族群）。
   // 寬螢幕並排；窄螢幕收成抽屜（右邊「清單」鈕）。選的分頁、清單記在這台瀏覽器。
   var _sdScroll = 0, _sdList = -1;
+  // 對外版先只給名單帳號（GitHub 變數 DIV_SHOW，同配股配息；見 template 的 DIV_OK）：側欄與量價整張版面一起開關；本機預覽一律顯示
+  function sdOK(){ return typeof DIV_OK === 'undefined' || !!DIV_OK; }
   function sdTabGet(id){
     var t = ''; try { t = localStorage.getItem('glacier_sd_tab') || ''; } catch (e) {}
     return t === 'peer' ? 'peer' : 'fav';
@@ -3139,7 +3141,7 @@ var PANEL = (function(){
     })();
     document.getElementById('pmodal').innerHTML =
       // 2026-11-07 使用者：個股頁裡換日期會閃——重畫同一檔（jump===false）不要再跑一次淡入動畫
-      '<div class="pbg" id="pbg"><div class="pcard psd' + (jump === false ? ' noanim' : '') + '" id="pcard"><div class="pmain" id="pmain">'+
+      '<div class="pbg" id="pbg"><div class="pcard' + (sdOK() ? ' psd' : '') + (jump === false ? ' noanim' : '') + '" id="pcard"><div class="pmain" id="pmain">'+
         '<div class="phead">'+
           '<div class="phl"><i class="phbar"></i><span class="pcode">'+esc(x.id)+'</span> <span class="pname">'+esc(x.name)+'</span>'+headPx+
             // 自選清單星號（2026-10-26）；2026-11-05 使用者：按星星要能決定進哪一張 → 點開選單勾選，在任何一張裡就是 ★
@@ -3220,7 +3222,7 @@ var PANEL = (function(){
         // 2026-11-10 使用者：資料來源統一放在頁面最下面
         '<div class="psrcall"><b>資料來源</b>公開資訊觀測站（每月營業收入、綜合損益表／資產負債表／現金流量表彙總表、財務報告 XBRL、重大訊息、法說會）、' +
           '證交所、櫃買中心（股價、三大法人、融資融券）、集保結算所（股權分散）、期交所</div>' +
-      '</div>' + sdHTML(id) + '</div></div>';
+      '</div>' + (sdOK() ? sdHTML(id) : '') + '</div></div>';
 
     document.body.style.overflow = 'hidden';
     document.getElementById('pclose').onclick = close;
