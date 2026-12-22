@@ -16680,6 +16680,9 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+  ['2026-12-22', [
+    '波段專用「強弱變化」：剛剛轉強只抓首次形成（前 10 個交易日沒出現過）、明顯轉強只抓由剛剛轉強首次轉變而成的；說明欄的期間順序改成跟表格一致（20日、10日、5日、當日）',
+  ]],
   ['2026-12-20', [
     'iPhone 上產業觀測、波段專用往下滑時，表頭與大盤列不再被左邊欄位的列蓋住',
     '手機左右滑動產業觀測、波段專用時，表頭標題、產業名稱不再被滑走，跟個股名稱一起固定在左邊，表頭格子不再變白',
@@ -17856,13 +17859,26 @@ function rotRows(){
 }
 // 波段專用II 的篩選（2026-12-15 使用者）：領先期數可多選（4/4 全面領先～0/4 全面落後）；強弱變化改用 1／5／10／20 日是否領先（O／X）定義
 var ROT_PF = [['a', '剛剛轉強', 'OOXX'], ['b', '明顯轉強', 'OOOX'], ['c', '全面轉強', 'OOOO'], ['d', '單日轉弱', 'XOOO'], ['e', '剛剛轉弱', 'XXOO']];
+// 2026-12-22 使用者：剛剛轉強只抓「首次」形成（前 10 個交易日沒出現過 OOXX）；明顯轉強只抓前一日是 OOXX、且前 10 個交易日沒出現過 OOOX 的（由剛剛轉強首次轉變而成）。美股名單那種自己的資料（usOn）不套用
+function rotSeen(nm, pat, n){
+  var ds = BUNDLE.dates, i = ds.indexOf(curDate);
+  for (var j = 1; j <= n && i - j >= 0; j++){ var o = trDay(i - j).s[nm]; if (o && o.pat === pat) return true; }
+  return false;
+}
+function rotPfHit(o, r){
+  if (rotPat(r) !== o[2]) return false;
+  if (usOn() || (o[0] !== 'a' && o[0] !== 'b')) return true;
+  var ds = BUNDLE.dates, i = ds.indexOf(curDate);
+  if (o[0] === 'b'){ var y = i >= 1 ? trDay(i - 1).s[r.name] : null; if (!y || y.pat !== 'OOXX') return false; }
+  return !rotSeen(r.name, o[2], 10);
+}
 var ROT_LF = [[4, '4/4 全面領先'], [3, '3/4 多數領先'], [2, '2/4 部分領先'], [1, '1/4 少數領先'], [0, '0/4 全面落後']];
 function rotPat(r){ var M = rotM(); return ['c1', 'c5', 'c10', 'c20'].map(function(k){ return r[k] != null && M[k] != null && r[k] > M[k] ? 'O' : 'X'; }).join(''); }
 function rotFltW(r){
   if (w2()){
     if (Object.keys(ROT.fm).length && !(r.wn === 4 && ROT.fm[r.w])) return false;
     var pf = Object.keys(ROT.pf);
-    return !pf.length || ROT_PF.some(function(o){ return ROT.pf[o[0]] && rotPat(r) === o[2]; });
+    return !pf.length || ROT_PF.some(function(o){ return ROT.pf[o[0]] && rotPfHit(o, r); });
   }
   return ROT.f < 0 || (r.wn === rotCols().length && r.w === ROT.f);
 }
@@ -18051,11 +18067,11 @@ function rotDblBtn(r){
 }
 function rotFPanel(all){
   var cnt = function(f){ return all.filter(function(r){ return (!ROT.g || r.gn === ROT.g) && r.wn === 4 && r.w === f; }).length; };
-  var cntp = function(p){ return all.filter(function(r){ return (!ROT.g || r.gn === ROT.g) && rotPat(r) === p; }).length; };
+  var cntp = function(o){ return all.filter(function(r){ return (!ROT.g || r.gn === ROT.g) && rotPfHit(o, r); }).length; };
   return '<span class="rtfmenu rtfpanel"><b class="rtfh rtfh1">強弱型態</b>' + ROT_LF.map(function(o){
       return '<label class="rtfg1' + (ROT.fm[o[0]] ? ' on' : '') + '"' + '><input type="checkbox" data-rtfm="' + o[0] + '"' + (ROT.fm[o[0]] ? ' checked' : '') + '><span>' + o[1] + '</span><em>' + cnt(o[0]) + '</em></label>'; }).join('') +
     '<hr><b class="rtfh rtfh2">強弱變化</b>' + ROT_PF.map(function(o){
-      return '<label class="rtfg2' + (ROT.pf[o[0]] ? ' on' : '') + '"' + '><input type="checkbox" data-rtfp="' + o[0] + '"' + (ROT.pf[o[0]] ? ' checked' : '') + '><span>' + o[1] + '</span><em>' + cntp(o[2]) + '</em></label>'; }).join('') +
+      return '<label class="rtfg2' + (ROT.pf[o[0]] ? ' on' : '') + '"' + '><input type="checkbox" data-rtfp="' + o[0] + '"' + (ROT.pf[o[0]] ? ' checked' : '') + '><span>' + o[1] + '</span><em>' + cntp(o) + '</em></label>'; }).join('') +
     '<span class="rtfbtns"><button type="button" class="rtfclr" data-rtfclr="1">清除條件</button><button type="button" class="rtfok" data-rtfok="1">確認</button></span></span>';
 }
 function rotPopHTML(){
@@ -18249,7 +18265,7 @@ function rotHelpHTML0(){
       '<div class="rthsw"><span class="rthsq rthsq2"></span><b>企業領先</b><span>個股同時 ＞ 產業與大盤</span></div>' +
       '<p class="rthsm">領先期數膠囊：子產業用藍色、公司用金色，顏色越深、領先越多期。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.funnel + '</span><b>篩選與排序</b></div>' +
-      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br>「強弱變化」用 1日、5日、10日、20日是否贏過大盤來判斷（O＝贏大盤，X＝輸大盤，依序是當日、5日、10日、20日）：<br>剛剛轉強＝OOXX、明顯轉強＝OOOX、全面轉強＝OOOO、單日轉弱＝XOOO、剛剛轉弱＝XXOO。' : '') + '</span></div>' +
+      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br>「強弱變化」用 1日、5日、10日、20日是否贏過大盤來判斷（O＝贏大盤，X＝輸大盤，依序是 20日、10日、5日、當日）：<br>剛剛轉強＝XXOO（只抓首次，前 10 個交易日沒出現過）、明顯轉強＝XOOO（只抓由剛剛轉強首次轉變而成）、全面轉強＝OOOO、單日轉弱＝OOOX、剛剛轉弱＝OOXX。' : '') + '</span></div>' +
       '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><span><em>1</em>預設依「領先期數」由多到少排。<br>' + (EXO ? '<em>2</em>期數相同時，依「平均領先幅度」由高到低排。<br><em>3</em>還是相同時，依「當日」漲跌幅由高到低排。<br><em>4</em>點欄名可改依那一欄排序；釘選的子產業固定在最上面。' : '<em>2</em>期數相同時，依「當日漲跌幅」由高到低排（只看有沒有贏大盤，不看子產業自己是漲是跌）。') + '</span></div></div>' +
   '</div>';
 }
@@ -18814,6 +18830,11 @@ function trDay(i){
   });
   return (_trC[key] = {M: M, s: o});
 }
+// 2026-12-22 使用者：剛剛轉強只抓首次（前 n 個交易日沒出現過同一型態）
+function trSeenPat(nm, i, pat, n){
+  for (var j = 1; j <= n && i - j >= 0; j++){ var o = trDay(i - j).s[nm]; if (o && o.pat === pat) return true; }
+  return false;
+}
 function trList(){
   var ds = BUNDLE.dates, i = ds.indexOf(curDate), key = 'L|' + curDate;
   if (key in _trC) return _trC[key];
@@ -18824,7 +18845,7 @@ function trList(){
   Object.keys(T.s).forEach(function(nm){
     var t = T.s[nm], y = Y.s[nm];
     if (!y) return;
-    TR_G.forEach(function(g){ if (t.pat === g.p && g.q.indexOf(y.pat) >= 0) out[g.k].push({name: nm, z: t.z, v: t.v, pat: t.pat, prev: y.pat}); });
+    TR_G.forEach(function(g){ if (t.pat === g.p && g.q.indexOf(y.pat) >= 0 && !(g.k === 'up1' && trSeenPat(nm, i, g.p, 10))) out[g.k].push({name: nm, z: t.z, v: t.v, pat: t.pat, prev: y.pat}); });
   });
   return (_trC[key] = out);
 }
