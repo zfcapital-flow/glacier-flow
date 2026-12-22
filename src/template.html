@@ -7663,10 +7663,9 @@ function bindFav(){
     g.onpointerdown = function(e){
       if (e.button != null && e.button > 0) return;
       e.preventDefault(); e.stopPropagation();
-      try { g.setPointerCapture(e.pointerId); } catch (er) {}
       tr.classList.add('favmoving');
       var moved = false;
-      g.onpointermove = function(ev){
+      var mv = function(ev){
         var rs = [].slice.call(tb.querySelectorAll('tr.stk'));
         for (var k = 0; k < rs.length; k++){
           var r = rs[k];
@@ -7683,11 +7682,11 @@ function bindFav(){
         if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
       };
       var done = function(){
-        g.onpointermove = g.onpointerup = g.onpointercancel = null;
+        document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', done); document.removeEventListener('pointercancel', done);
         tr.classList.remove('favmoving');
         if (moved) favSaveOrder(tb);
       };
-      g.onpointerup = done; g.onpointercancel = done;
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', done); document.addEventListener('pointercancel', done);
     };
   });
   [].forEach.call(document.querySelectorAll('#view [data-favrn]'), function(b){
