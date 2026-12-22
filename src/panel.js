@@ -1263,7 +1263,7 @@ var PANEL = (function(){
     var stick = document.getElementById('pstick');
     if (head && !stick){
       stick = document.createElement('div'); stick.className = 'pstick'; stick.id = 'pstick';
-      card.insertBefore(stick, head); stick.appendChild(head);
+      head.parentNode.insertBefore(stick, head); stick.appendChild(head);
     }
     var pinfo = document.getElementById('pinfo');
     if (stick && pinfo && pinfo.parentNode !== stick) stick.insertBefore(pinfo, head ? head.nextSibling : null);
@@ -1397,6 +1397,81 @@ var PANEL = (function(){
     var mem = (parMembers()[sec] || []).filter(function(i){ return inUniverse(i); });
     if (mem.indexOf(id) < 0) mem.push(id);
     return mem;
+  }
+  // ── 右側快速切換清單（2026-12-22 使用者：像 TradingView 右邊的清單，左邊形態圖、右邊自選清單／同族群，點一檔就切換）──
+  // 自選清單沿用自選頁那一份（favStore，順序＝自選頁拖曳調好的順序）；同族群沿用同業比較那一組（子產業或自訂族群）。
+  // 寬螢幕並排；窄螢幕收成抽屜（右邊「清單」鈕）。選的分頁、清單記在這台瀏覽器。
+  var _sdScroll = 0, _sdList = -1;
+  function sdTabGet(id){
+    var t = ''; try { t = localStorage.getItem('glacier_sd_tab') || ''; } catch (e) {}
+    return t === 'peer' ? 'peer' : 'fav';
+  }
+  function sdQ(i){
+    var lq = phLiveQ(i), y = byId[i] || {};
+    return lq ? {p: lq.p, c: lq.chg, nm: y.name} : {p: y.price, c: y.chg, nm: y.name};
+  }
+  function sdPack(id, tab){
+    if (tab === 'peer'){
+      var mine = peerMine(id), ids = (mine || peerDefault(id)).slice(), s = peerSrc(id), sec = secOfStock(id);
+      if (!mine) ids.sort(function(a, b){ var qa = sdQ(a).c, qb = sdQ(b).c; return (qb == null ? -1e9 : qb) - (qa == null ? -1e9 : qa); });
+      return {ids: ids, lab: (s ? '自訂：' + s : (sec && sec !== '未分類' ? '子產業：' + sec : '同族群')) + '（' + ids.length + '）'};
+    }
+    var o = favStore(), k = _sdList;
+    if (!(k >= 0 && k < o.lists.length)){
+      k = o.cur;
+      for (var j = 0; j < o.lists.length; j++) if (o.lists[j].ids.indexOf(id) >= 0){ k = j; break; }
+    }
+    return {ids: o.lists[k].ids.slice(), k: k, lists: o.lists};
+  }
+  function sdInner(id){
+    var tab = sdTabGet(id), P = sdPack(id, tab);
+    var sub = tab === 'peer'
+      ? '<div class="pssub"><b>' + esc(P.lab) + '</b></div>'
+      : '<div class="pssub"><select id="pssel" title="切換自選清單">' + P.lists.map(function(L, j){ return '<option value="' + j + '"' + (j === P.k ? ' selected' : '') + '>' + esc(L.n) + '（' + L.ids.length + '）</option>'; }).join('') + '</select></div>';
+    var rows = P.ids.map(function(i){
+      var q = sdQ(i);
+      return '<div class="psr' + (i === id ? ' on' : '') + '" data-psid="' + esc(i) + '" title="' + esc((q.nm || stockName(i)) + ' ' + i) + '"><span class="psn"><b>' + esc(q.nm || stockName(i)) + '</b><i>' + esc(i) + '</i></span>' +
+        '<span class="psp">' + (q.p == null ? DASH : esc(q.p)) + '</span><span class="psg ' + sgn(q.c) + '">' + (q.c == null ? DASH : n(q.c, 2) + '%') + '</span></div>';
+    }).join('');
+    return '<div class="pstabs"><button data-sdt="fav"' + (tab === 'fav' ? ' class="on"' : '') + '>自選清單</button><button data-sdt="peer"' + (tab === 'peer' ? ' class="on"' : '') + '>同族群</button>' +
+      '<button class="psx" data-sdclose="1" title="收起">&#10005;</button></div>' + sub +
+      '<div class="pshd"><span>股票</span><span>最新價</span><span>今日漲跌</span></div>' +
+      '<div class="psl" id="psl">' + (rows || '<div class="psempty">' + (tab === 'fav' ? '這張自選清單還沒有股票' : '沒有同族群的股票') + '</div>') + '</div>';
+  }
+  function sdHTML(id){
+    return '<aside class="pside" id="pside">' + sdInner(id) + '</aside><button class="psfab" id="psfab" title="自選清單／同族群">清單</button>';
+  }
+  function sdPaint(id){
+    var a = document.getElementById('pside'); if (!a) return;
+    a.innerHTML = sdInner(id);
+    var cur = a.querySelector('.psr.on'), l = document.getElementById('psl');
+    if (l){ if (_sdScroll) l.scrollTop = _sdScroll; if (cur && (cur.offsetTop < l.scrollTop || cur.offsetTop + cur.offsetHeight > l.scrollTop + l.clientHeight)) l.scrollTop = Math.max(0, cur.offsetTop - l.clientHeight / 2); }
+  }
+  function sdBind(id){
+    var card = document.getElementById('pcard'), a = document.getElementById('pside'), f = document.getElementById('psfab');
+    if (!card || !a) return;
+    sdPaint(id);
+    if (f) f.onclick = function(e){ e.stopPropagation(); card.classList.toggle('sdopen'); };
+    a.onclick = function(e){
+      var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose]') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-sdclose')){ card.classList.remove('sdopen'); return; }
+      if (t.hasAttribute('data-sdt')){ try { localStorage.setItem('glacier_sd_tab', t.getAttribute('data-sdt')); } catch (er) {} _sdScroll = 0; sdPaint(id); return; }
+      var to = t.getAttribute('data-psid'), l = document.getElementById('psl');
+      if (l) _sdScroll = l.scrollTop;
+      if (to && to !== id) open(to, false);
+    };
+    a.onchange = function(e){ if (e.target && e.target.id === 'pssel'){ _sdList = +e.target.value; _sdScroll = 0; sdPaint(id); } };
+  }
+  // Alt＋↑ ↓ 切換到清單裡的上一檔、下一檔
+  function sdStep(d){
+    var a = document.getElementById('pside'), cur = a && a.querySelector('.psr.on');
+    if (!cur) return false;
+    var nx = d > 0 ? cur.nextElementSibling : cur.previousElementSibling;
+    if (!nx || !nx.getAttribute('data-psid')) return false;
+    var l = document.getElementById('psl'); if (l) _sdScroll = l.scrollTop;
+    open(nx.getAttribute('data-psid'), false);
+    return true;
   }
   // 輸入股號或名稱 → 股號（有財報資料的才收：沒財報放進來也是空列）
   function peerFind(q){
@@ -3050,6 +3125,7 @@ var PANEL = (function(){
     }
 
     noteSave();                                   // 面板直接換到另一檔：上一檔的筆記先存
+    var _sl0 = document.getElementById('psl'); if (_sl0) _sdScroll = _sl0.scrollTop;   // 側欄清單捲動位置，換股票後接回去
     // 2026-11-05 使用者：個股頁由上而下 股名／價格列 → 產業類別｜訊號 → 分頁按鈕（pNav 把這一列放進置頂區、跳轉列前面）
     // 訊號：2026-10-27 使用者（6538 大戶 +2.55 卻沒標籤）：大戶／獲利上下修／報告調升降／趨勢這些跟在不在榜無關，一律顯示
     var pinfo = (function(){
@@ -3063,7 +3139,7 @@ var PANEL = (function(){
     })();
     document.getElementById('pmodal').innerHTML =
       // 2026-11-07 使用者：個股頁裡換日期會閃——重畫同一檔（jump===false）不要再跑一次淡入動畫
-      '<div class="pbg" id="pbg"><div class="pcard' + (jump === false ? ' noanim' : '') + '" id="pcard">'+
+      '<div class="pbg" id="pbg"><div class="pcard psd' + (jump === false ? ' noanim' : '') + '" id="pcard"><div class="pmain" id="pmain">'+
         '<div class="phead">'+
           '<div class="phl"><i class="phbar"></i><span class="pcode">'+esc(x.id)+'</span> <span class="pname">'+esc(x.name)+'</span>'+headPx+
             // 自選清單星號（2026-10-26）；2026-11-05 使用者：按星星要能決定進哪一張 → 點開選單勾選，在任何一張裡就是 ★
@@ -3144,7 +3220,7 @@ var PANEL = (function(){
         // 2026-11-10 使用者：資料來源統一放在頁面最下面
         '<div class="psrcall"><b>資料來源</b>公開資訊觀測站（每月營業收入、綜合損益表／資產負債表／現金流量表彙總表、財務報告 XBRL、重大訊息、法說會）、' +
           '證交所、櫃買中心（股價、三大法人、融資融券）、集保結算所（股權分散）、期交所</div>' +
-      '</div></div>';
+      '</div>' + sdHTML(id) + '</div></div>';
 
     document.body.style.overflow = 'hidden';
     document.getElementById('pclose').onclick = close;
@@ -3190,6 +3266,7 @@ var PANEL = (function(){
     bindHC();
     bindTdZoom();
     pNav();
+    sdBind(id);
     noteBind(id);
     if (typeof BUNDLE !== 'undefined' && BUNDLE.kline && BUNDLE.kline.base) kShow(id);
     // 跳到指定段落：K 線是非同步畫的，畫完上面高度會變，晚一點再對一次（使用者已經自己捲了就不動）
@@ -3501,7 +3578,7 @@ var PANEL = (function(){
     var off = kSec ? box.getBoundingClientRect().top - kSec.getBoundingClientRect().top + kSec.scrollTop : 0;
     if (kSec && document.fullscreenElement === kSec) return Math.max(240, Math.round(window.innerHeight - off - 28 - 11 - lgH));
     var st = document.getElementById('pstick');
-    return Math.round(Math.min(900, Math.max(320, window.innerHeight - (st ? st.offsetHeight : 0) - off - 11 - lgH - 24)));
+    return Math.round(Math.min(1600, Math.max(260, window.innerHeight - (st ? st.offsetHeight : 0) - off - 11 - lgH - 24)));
   }
   function kIsFull(sec){ return !!sec && document.fullscreenElement === sec; }
   function kFsToggle(sec){
@@ -5388,6 +5465,7 @@ var PANEL = (function(){
     if (!document.querySelector('.pcard')) return;          // 面板沒開就不攔
     if (_US) return;
     if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.altKey && !e.ctrlKey && !e.metaKey && sdStep(e.key === 'ArrowDown' ? 1 : -1)){ e.preventDefault(); return; }
     var di = (ctx.dates || []).indexOf(ctx.date);
     if (di < 0 || !ctx.goDate) return;
     var cur = document.querySelector('.pcode');
