@@ -18266,7 +18266,7 @@ function rotHelpHTML0(){
       '<div class="rthsw"><span class="rthsq rthsq2"></span><b>企業領先</b><span>個股同時 ＞ 產業與大盤</span></div>' +
       '<p class="rthsm">領先期數膠囊：子產業用藍色、公司用金色，顏色越深、領先越多期。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.funnel + '</span><b>篩選與排序</b></div>' +
-      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br>「強弱變化」用 1日、5日、10日、20日是否贏過大盤來判斷（O＝贏大盤，X＝輸大盤，依序是 20日、10日、5日、當日）：<br>剛剛轉強＝XXOO（只抓首次，前 10 個交易日沒出現過）、明顯轉強＝XOOO（只抓由剛剛轉強首次轉變而成）、全面轉強＝OOOO、單日轉弱＝OOOX、剛剛轉弱＝OOXX。' : '') + '</span></div>' +
+      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br><b>強弱變化</b><br>看 20日、10日、5日、當日是否贏過大盤（O＝贏大盤，X＝輸大盤），由左到右依序排列：<br>' + ['剛剛轉強＝XXOO（只抓首次，前 10 個交易日沒出現過）','明顯轉強＝XOOO（只抓由剛剛轉強首次轉變而成）','全面轉強＝OOOO','單日轉弱＝OOOX','剛剛轉弱＝OOXX'].join('<br>') : '') + '</span></div>' +
       '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><span><em>1</em>預設依「領先期數」由多到少排。<br>' + (EXO ? '<em>2</em>期數相同時，依「平均領先幅度」由高到低排。<br><em>3</em>還是相同時，依「當日」漲跌幅由高到低排。<br><em>4</em>點欄名可改依那一欄排序；釘選的子產業固定在最上面。' : '<em>2</em>期數相同時，依「當日漲跌幅」由高到低排（只看有沒有贏大盤，不看子產業自己是漲是跌）。') + '</span></div></div>' +
   '</div>';
 }
