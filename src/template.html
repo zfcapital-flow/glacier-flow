@@ -19579,7 +19579,7 @@ function renderRotT(){
   }).join('') + '</div>';
   trKSet(g);
   var GR = trGRk(g, rows);
-  var def = '<div class="trdef"><b>' + g.n + '</b>：前一交易日是 ' + g.q.map(trPat).join(' 或 ') + '，今天變成 ' + trPat(g.p) + '（依序是當日、5日、10日、20日，O＝子產業漲跌贏大盤）</div>';
+  var def = '<div class="trdef"><b>' + g.n + '</b>：' + (g.q ? '前一交易日是 ' + g.q.map(trPat).join(' 或 ') + '，今天變成 ' : '最近一次 ' + trPat('XXXX') + ' 之後，第一次出現 ') + trPat(g.p) + '（依序是 20日、10日、5日、當日，O＝子產業漲跌贏大盤）</div>';
   var h = (view === 'wave' ? waveHead() : '<div class="rtwrap"><table class="rottb trtb r2tb"><thead><tr><th class="l rtnmh"><i class="mkico trend"></i>' + r2Title() + '</th></tr></thead></table></div>') +
     trHelpHTML() + '<div class="trwrap">' + chips + def +
     trRkHTML(g, rows, GR) +
