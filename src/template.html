@@ -1795,7 +1795,7 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rfsum{display:grid;grid-template-columns:minmax(190px,1.1fr) repeat(3,1fr);gap:12px;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
 /* 2026-12-09 使用者：往下滑時買賣超摘要卡固定在展開那列下面（手機版太高、不固定） */
 @media(min-width:701px){.rottb.rftb tbody.rtgrp .rfsum{position:sticky;top:calc(var(--sth,0px) + var(--rth,48px) + var(--rmh,50px) + var(--rph,0px) + var(--roh,48px));z-index:1;box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}}
-.rottb.thjs tbody tr.rtsec.rtop td{position:relative;top:auto;z-index:2}.rottb.thjs tbody tr.rtsec.rtop td:first-child{position:sticky;left:0;z-index:3}.rottb.thjs tbody.rtgrp .rfsum{position:relative;top:auto;z-index:1}.rottb.thjs tbody.rtgrp .rfsum.rfsfl{box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}
+.rottb.thjs tbody tr.rtsec.rtop td{position:relative;top:auto;z-index:0}.rottb.thjs tbody tr.rtsec.rtop td:first-child{position:sticky;left:0;z-index:1}   /* 2026-12-22：層級低於釘選列（2）和表頭（3），被推走時從底下滑走 */.rottb.thjs tbody.rtgrp .rfsum{position:relative;top:auto;z-index:1}.rottb.thjs tbody.rtgrp .rfsum.rfsfl{box-shadow:0 -14px 0 #FBF8F3,0 8px 12px -8px rgba(4,41,62,.18)}
 .rfsumh{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--navy)}
 .rfcoin{display:inline-block;width:28px;height:28px;flex:none;background:no-repeat center/28px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97C2B' stroke-width='1.7' stroke-linecap='round'%3E%3Cellipse cx='12' cy='6' rx='7' ry='2.8'/%3E%3Cpath d='M5 6v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6'/%3E%3Cpath d='M5 10v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3Cpath d='M5 14v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4'/%3E%3C/svg%3E")}
 .rfppl{display:inline-block;width:22px;height:22px;flex:none;background:no-repeat center/22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E4E63' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5'/%3E%3Ccircle cx='17' cy='9' r='2.6'/%3E%3Cpath d='M16.5 14.2c2.7.2 4.5 1.9 5 5'/%3E%3C/svg%3E")}
@@ -20180,7 +20180,25 @@ function rtPinPh(){
 window.addEventListener('scroll', function(){ if (w2()) rtPinPh(); }, {passive: true});
 document.addEventListener('scroll', function(e){ var w = e.target; if (w && w.classList && w.classList.contains('rtwrap')) w.style.setProperty('--rtsx', w.scrollLeft + 'px'); }, true);   // 2026-12-22：外框左右捲多少，展開的個股名字就推回多少
 window.addEventListener('resize', function(){ if (w2()) rtPinStick(); });
+// 2026-12-22 Duke：窄視窗（thjs，表頭是程式推的）釘選列也要固定。原生 sticky 在這種表格沒作用，釘選列會被捲走，只剩表頭留著；
+// 這裡照表頭的做法：釘選列接在表頭（含大盤列）正下方，一列一列疊起來，捲多少就推多少；展開列接在最後一個釘選列下面（rotStickJs 讀 _rtPinB）
+function rtPinJs(){
+  window._rtPinB = 0;
+  var tbl = document.querySelector('#view .rottb.thjs');
+  if (!tbl || !tbl.tHead) return;
+  var rows = [].slice.call(tbl.querySelectorAll('tbody tr.rtpinned'));
+  rows.forEach(function(tr){ [].forEach.call(tr.cells, function(c){ c.style.transform = ''; }); });
+  if (!rows.length) return;
+  var hr = tbl.tHead.rows[tbl.tHead.rows.length - 1], acc = hr.cells[0].getBoundingClientRect().bottom, tb = tbl.getBoundingClientRect().bottom;
+  rows.forEach(function(tr){
+    var r = tr.getBoundingClientRect(), off = Math.max(0, Math.min(acc - r.top, tb - r.bottom));
+    if (off > 0) [].forEach.call(tr.cells, function(c){ c.style.transform = 'translateY(' + Math.round(off) + 'px)'; });
+    acc = Math.max(acc, r.top) + r.height;
+    window._rtPinB = r.bottom + off;
+  });
+}
 function rotStickPush(){
+  rtPinJs();
   if (!isRotV() && !isRfV()) return;   // 2026-12-09：資金觀測展開的那一組也一樣，捲過就推走
   [].forEach.call(document.querySelectorAll('#view .rottb tbody.rtgrp'), function(g){
     var tr = g.rows[0];
@@ -20206,6 +20224,7 @@ function rotStickJs(g, tr){
   if (sm) sm.style.transform = '';
   var T0 = stickTop0();
   var hb = Math.max(tbl.getBoundingClientRect().top, T0) + (tbl.tHead ? tbl.tHead.offsetHeight : 0);
+  if (window._rtPinB) hb = Math.max(hb, window._rtPinB);   // 2026-12-22：展開列接在釘選列下面
   var rr = tr.getBoundingClientRect(), gb = g.getBoundingClientRect().bottom;
   var ro = Math.max(0, Math.min(hb - rr.top, gb - rr.bottom));
   tds.forEach(function(c){ c.style.transform = ro ? 'translateY(' + Math.round(ro) + 'px)' : ''; });
