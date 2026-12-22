@@ -9051,7 +9051,8 @@ function cmpHTML(){
       var mb = function(k, lab){ return '<button class="cmpk cmpall' + (mode === k ? ' on' : '') + '" data-cmpall="' + k + '">' + lab + '</button>'; };
       return '<div class="cmplg">' + coS.map(chip).join('') + (bmS.length ? '<i class="cmpsep"></i>' + bmS.map(chip).join('') : '') + '<i class="cmpsep"></i>' +
         mb('co', G.multi ? '只有產業' : '只有公司') + mb('all', '全部') +
-        (CMP.rng !== 0 && VID_OK ? '<i class="cmpsep"></i><button class="cmpk cmpall cmpvidb" data-cmpvid="1" title="把比較圖做成影片：每段 20 個交易日往前滑，一天 1 秒；做好先在這裡播放，要檔案再下載">▶ 產生影片</button>' : '') +   // 2026-11-12 使用者：「主角＋平均＋加權／櫃買」那顆移除
+        '<i class="cmpsep"></i><button class="cmpk cmpall cmpimgb" data-cmpimg="1" title="把現在看到的這張比較圖存成圖片（PNG）">⤓ 下載圖片</button>' +   // 2026-12-22 使用者：「產生影片」左邊加下載圖片
+        (CMP.rng !== 0 && VID_OK ? '<button class="cmpk cmpall cmpvidb" data-cmpvid="1" title="把比較圖做成影片：每段 20 個交易日往前滑，一天 1 秒；做好先在這裡播放，要檔案再下載">▶ 產生影片</button>' : '') +   // 2026-11-12 使用者：「主角＋平均＋加權／櫃買」那顆移除
         (G.multi ? cmpAddOpts(G) + cmpStkIn() : '') +
         (cgn ? '<i class="cmpsep"></i>' + (ed
           ? '<input class="cmpedin" id="cmpedin" placeholder="輸入股號或名稱" maxlength="12"><button class="cmpk cmpall" data-cmpedadd="1">加入</button>' + (CMP.edMsg ? '<span class="cmpedmsg">' + esc(CMP.edMsg) + '</span>' : '') + '<button class="cmpk cmpall on" data-cmped="1">完成</button>'
@@ -9154,6 +9155,44 @@ document.addEventListener('mousemove', function(e){
   var left = px / D.W * r.width, w = tp.offsetWidth;
   tp.style.left = (left + 14 + w > r.width ? left - 14 - w : left + 14) + 'px';
 });
+// 2026-12-22 使用者：比較圖視窗「產生影片」左邊加「下載圖片」——把現在開著的這張圖（期間、漲幅／排名、圖例、浮水印）照畫面存成 PNG
+function cmpImgSave(btn){
+  var box = document.getElementById('cmpbox'); if (!box || btn.disabled) return;
+  var old = btn.textContent; btn.disabled = true; btn.textContent = '產生中…';
+  var done = function(m){ btn.disabled = false; btn.textContent = m || old; if (m) setTimeout(function(){ btn.textContent = old; }, 2500); };
+  try {
+    var r = box.getBoundingClientRect(), w = Math.ceil(r.width), h = Math.ceil(r.height), cl = box.cloneNode(true);
+    var oa = [box].concat([].slice.call(box.querySelectorAll('*'))), ca = [cl].concat([].slice.call(cl.querySelectorAll('*')));
+    oa.forEach(function(o, i){
+      var k = ca[i], cs = getComputedStyle(o), tx = '';
+      for (var j = 0; j < cs.length; j++) tx += cs[j] + ':' + cs.getPropertyValue(cs[j]) + ';';
+      k.setAttribute('style', tx);
+    });
+    [].forEach.call(cl.querySelectorAll('.cmpx,.cmpvidb,.cmpimgb,.cmptip,.cmpadd,.cmpsw,.cmpedin'), function(x){ x.remove(); });
+    [].forEach.call(cl.querySelectorAll('.cmphv'), function(x){ x.style.display = 'none'; });
+    cl.style.margin = '0'; cl.style.width = w + 'px'; cl.style.height = h + 'px';
+    var xml = new XMLSerializer().serializeToString(cl);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
+    var im = new Image(), sc = 2;
+    im.onload = function(){
+      try {
+        var cv = document.createElement('canvas'); cv.width = w * sc; cv.height = h * sc;
+        var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(sc, sc); c.drawImage(im, 0, 0);
+        cv.toBlob(function(b){
+          if (!b){ done('下載失敗'); return; }
+          var ti = (box.querySelector('.cmphd b') || {}).textContent || '比較圖', D = (typeof BUNDLE !== 'undefined' && BUNDLE.dates) || [], d = (D[D.length - 1] || '').replace(/-/g, '');
+          var a = document.createElement('a'); a.href = URL.createObjectURL(b);
+          a.download = ('比較圖_' + ti.replace(/[\\\/:*?"<>|\s]+/g, '') + (d ? '_' + d : '') + '.png');
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+          done();
+        }, 'image/png');
+      } catch (e) { done('下載失敗'); }
+    };
+    im.onerror = function(){ done('下載失敗'); };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  } catch (e) { done('下載失敗'); }
+}
 function cmpPaint(){ var b = document.getElementById('cmpbox'); if (b) b.innerHTML = cmpHTML(); }
 // ── 波段專用II：比較圖的「排名比較」（2026-12-15 使用者：把排行榜功能做進比較圖，右上角加「排名比較」；預設只看名次，右邊按鈕可顯示具體漲跌幅）──
 // 排名＝全部子產業（或全部企業）依該期間漲幅由高到低排，表格列出前 5／10 名，只有「勾進比較」的那幾個會亮出來，其他名次留空；大盤那一列照期間列出加權指數漲跌幅
@@ -9927,7 +9966,7 @@ function cmpLoadTs(){
     .catch(function(){ CMP.ts = {ts: {}}; cmpPaint(); });
 }
 document.addEventListener('click', function(e){
-  var t = e.target.closest && e.target.closest('[data-cmpvid],[data-cmpgrp],[data-cmpmulti],[data-cmpclose],[data-cmprng],[data-cmpoff],[data-cmpall],[data-cmpgo],[data-cmpclr],[data-cmped],[data-cmpedadd],[data-cmprm]');
+  var t = e.target.closest && e.target.closest('[data-cmpimg],[data-cmpvid],[data-cmpgrp],[data-cmpmulti],[data-cmpclose],[data-cmprng],[data-cmpoff],[data-cmpall],[data-cmpgo],[data-cmpclr],[data-cmped],[data-cmpedadd],[data-cmprm]');
   if (!t){ if (e.target.id === 'cmpmodal') cmpClose(); return; }
   if (t.hasAttribute('data-cmpgo')){
     var sel = cmpSelGroups();
@@ -9949,6 +9988,7 @@ document.addEventListener('click', function(e){
     return;
   }
   if (t.hasAttribute('data-cmpclose')){ cmpClose(); return; }
+  if (t.hasAttribute('data-cmpimg')){ cmpImgSave(t); return; }
   if (t.hasAttribute('data-cmpvid')){ cmpVidPanel(); return; }
   if (t.hasAttribute('data-cmprng')){ CMP.rng = +t.getAttribute('data-cmprng'); cmpPaint(); return; }   // -1＝自訂（cmpCustom）
   if (t.hasAttribute('data-cmpoff')){ var k = t.getAttribute('data-cmpoff'); CMP.off[k] = !CMP.off[k]; cmpPaint(); return; }
@@ -16725,6 +16765,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-22', [
+    '比較圖視窗在「產生影片」左邊加「下載圖片」，把目前這張圖存成 PNG',
     '強弱變化、強弱翻轉：剛剛轉強、明顯轉強、全面轉強只抓首次（該子產業最近一次四段都輸大盤之後，第一次出現該型態才算）；型態與說明欄由左到右改成 20日、10日、5日、當日',
   ]],
   ['2026-12-20', [
