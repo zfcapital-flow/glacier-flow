@@ -140,7 +140,7 @@ def _prices(c) -> int:
     for sid, d, o, h, lo, cl, v in c.execute(
             "SELECT stock_id, date, open_price, high_price, low_price, close_price, volume FROM daily_price WHERE date >= ?", (ds[0],)):
         if d in day and cl is not None:
-            day[d][sid] = [_n(o), _n(h), _n(lo), _n(cl), None if v is None else int(v) // 1000]
+            day[d][sid] = [_n(o), _n(h), _n(lo), _n(cl), None if v is None else _n(round(float(v) / 1000, 3))]   # 2026-12-22 使用者：保留小數（成交不到 1 張的股票原本被捨成 0，跟選股站不一致）
     tx = {d: _n(v) for d, v in c.execute("SELECT date, taiex FROM market_index WHERE date >= ? ORDER BY date", (ds[0],)) if v is not None}
     n = sum(_write(OUT / f"{d}.json", day[d]) for d in ds)
     _write(OUT / "taiex.json", tx)

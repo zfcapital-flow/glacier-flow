@@ -1578,7 +1578,7 @@ def _tech() -> dict:
             rows = [(o or {}).get(c) for o in odays]
         if sum(1 for r in rows if r) < 20:   # 2026-12-21 使用者：新上市股票（資料不足 60 天）選股站也會選，所以放寬到 20 天
             continue
-        s[c] = [[None if not r else r[k] for r in rows] for k in (3, 1, 2)] + [[None if not r or r[4] is None else int(r[4]) for r in rows]]
+        s[c] = [[None if not r else r[k] for r in rows] for k in (3, 1, 2)] + [[None if not r or r[4] is None else r[4] for r in rows]]   # 2026-12-22 成交量（張）保留小數
     log(f"  技術面股價：選股站 {ng} 檔，選股站到 {max(gfs) if gfs else '（沒有）'}，我們到 {max(ofs) if ofs else '（沒有）'}")
     try:
         gtx = json.loads((gd / "taiex.json").read_text(encoding="utf-8"))

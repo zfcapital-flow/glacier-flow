@@ -16259,7 +16259,7 @@ function zpTechCheck(id, c, date){
       // 選股站的 rolling 至少要一半左右的天數（55 日要 27 天）才算，新上市資料太少的不算
       a = mx(C, i - +P.w + 1, i - 1);
       var nv = 0; for (var x = Math.max(lo, i - +P.w + 1); x <= i; x++) if (C[x] != null) nv++;
-      ok = a != null && C[i] >= a && nv >= Math.ceil(+P.w * 27 / 55);
+      ok = a != null && C[i] >= a && nv >= +P.w   /* 2026-12-22 使用者：新上市股票資料不足 N 天不算（跟選股站一致，原本放寬到一半天數） */;
     }
     else if (R.f === 'volX'){   // 照原本的算法：往前數 N 個「有交易的日子」（不含當日）
       var s = 0, k = 0;
