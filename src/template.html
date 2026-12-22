@@ -16717,6 +16717,7 @@ var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，�
     '網站載入加速']],
   ['2026-12-04', [
     '個股頁法人買賣拆成外資、投信，可切換億元、張數']],
+    '波段專用「強弱變化」篩選的單日轉弱（前一日 OOOO）、剛剛轉弱（前一日 OOOO 或 OOOX）也改成要看前一日的轉變，跟強弱翻轉分頁一致',
   ['2026-12-03', [
     '加入追蹤可選擇加到哪一張清單',
     '修正手機個股頁畫面被切到']],
@@ -17862,8 +17863,12 @@ var ROT_PF = [['a', '剛剛轉強', 'OOXX'], ['b', '明顯轉強', 'OOOX'], ['c'
 // 2026-12-22 使用者：剛剛轉強、明顯轉強、全面轉強只抓「首次」：該子產業最近一次四段都輸大盤（XXXX）之後，第一次出現這個型態才算；再回到 XXXX 後重新計算。從沒出現過 XXXX 的不算
 function rotPfHit(o, r){
   if (rotPat(r) !== o[2]) return false;
-  if (usOn() || o[0] > 'c') return true;
-  return trFirst(r.name, BUNDLE.dates.indexOf(curDate), o[2]);
+  if (usOn()) return true;
+  var i = BUNDLE.dates.indexOf(curDate);
+  if (o[0] <= 'c') return trFirst(r.name, i, o[2]);
+  // 轉弱：單日轉弱＝前一日 OOOO、剛剛轉弱＝前一日 OOOO 或 OOOX（使用者序；程式內部是反過來存）
+  var y = i >= 1 ? trDay(i - 1).s[r.name] : null;
+  return !!y && (o[0] === 'd' ? y.pat === 'OOOO' : (y.pat === 'OOOO' || y.pat === 'XOOO'));
 }
 var ROT_LF = [[4, '4/4 全面領先'], [3, '3/4 多數領先'], [2, '2/4 部分領先'], [1, '1/4 少數領先'], [0, '0/4 全面落後']];
 function rotPat(r){ var M = rotM(); return ['c1', 'c5', 'c10', 'c20'].map(function(k){ return r[k] != null && M[k] != null && r[k] > M[k] ? 'O' : 'X'; }).join(''); }
@@ -18258,7 +18263,7 @@ function rotHelpHTML0(){
       '<div class="rthsw"><span class="rthsq rthsq2"></span><b>企業領先</b><span>個股同時 ＞ 產業與大盤</span></div>' +
       '<p class="rthsm">領先期數膠囊：子產業用藍色、公司用金色，顏色越深、領先越多期。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.funnel + '</span><b>篩選與排序</b></div>' +
-      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br><b>強弱變化</b><br>看 20日、10日、5日、當日是否贏過大盤（O＝贏大盤，X＝輸大盤），由左到右依序排列。轉強三種只抓首次：最近一次 XXXX（四段都輸大盤）之後，第一次出現該型態才算：<br>' + ['剛剛轉強＝XXOO','明顯轉強＝XOOO','全面轉強＝OOOO','單日轉弱＝OOOX','剛剛轉弱＝OOXX'].join('<br>') : '') + '</span></div>' +
+      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br><b>強弱變化</b><br>看 20日、10日、5日、當日是否贏過大盤（O＝贏大盤，X＝輸大盤），由左到右依序排列。轉強三種只抓首次：最近一次 XXXX（四段都輸大盤）之後，第一次出現該型態才算：<br>' + ['剛剛轉強＝XXOO','明顯轉強＝XOOO','全面轉強＝OOOO','單日轉弱＝OOOX（前一日 OOOO）','剛剛轉弱＝OOXX（前一日 OOOO 或 OOOX）'].join('<br>') : '') + '</span></div>' +
       '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><span><em>1</em>預設依「領先期數」由多到少排。<br>' + (EXO ? '<em>2</em>期數相同時，依「平均領先幅度」由高到低排。<br><em>3</em>還是相同時，依「當日」漲跌幅由高到低排。<br><em>4</em>點欄名可改依那一欄排序；釘選的子產業固定在最上面。' : '<em>2</em>期數相同時，依「當日漲跌幅」由高到低排（只看有沒有贏大盤，不看子產業自己是漲是跌）。') + '</span></div></div>' +
   '</div>';
 }
