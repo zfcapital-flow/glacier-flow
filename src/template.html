@@ -2461,6 +2461,10 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 @media(max-width:640px){.pcard{padding:18px 18px 24px}}
 @keyframes pin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .pcard.noanim{animation:none}
+/* 2026-12-23 Eddie（b0f04413）：個股頁彈出視窗鋪滿整個畫面（去掉四周留白和圓角） */
+.pbg{padding:0!important}
+.pcard,.pcard.psd{max-width:none!important;min-height:100%;border-radius:0!important;box-shadow:none}
+.pstick{border-radius:0}
 /* 個股頁右側快速切換清單（2026-12-22 使用者：像 TradingView，左邊形態圖、右邊自選清單／同族群）：寬螢幕並排；窄螢幕收成抽屜 */
 .pside{display:none}.psfab{display:none}
 .pside .pstabs{display:flex;align-items:center;gap:4px;padding:0 12px;min-height:50px;background:linear-gradient(100deg,var(--frame),var(--frame2));border-radius:12px 12px 0 0}
