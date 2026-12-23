@@ -3157,9 +3157,9 @@ var PANEL = (function(){
             // 自選清單星號（2026-10-26）；2026-11-05 使用者：按星星要能決定進哪一張 → 點開選單勾選，在任何一張裡就是 ★
             (typeof favMenuRows === 'function'
               ? '<span class="pfavw"><button class="pfav" id="pfav" title="加入自選清單（可選哪一張）">☆</button><div class="pfavm" id="pfavm" hidden></div></span>'
-              : '')+'</div>'+
+              : '')+'<button class="psfoldh" id="psfoldh" title="收起／展開右邊的清單">收合清單</button></div>'+
           '<div class="phbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div><i class="phsep"></i>'+
-          '<button class="psfoldh" id="psfoldh" title="收起／展開右邊的清單">收合清單</button><button class="pclose" id="pclose" title="關閉">&#10005;</button>'+
+          '<button class="pclose" id="pclose" title="關閉">&#10005;</button>'+
         '</div>'+
         pinfo +
         // 瘦身隱藏股（2026-10-20）：說明為什麼它不在任何族群裡
