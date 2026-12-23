@@ -1436,7 +1436,7 @@ var PANEL = (function(){
         '<span class="psp">' + (q.p == null ? DASH : esc(q.p)) + '</span><span class="psg ' + sgn(q.c) + '">' + (q.c == null ? DASH : n(q.c, 2) + '%') + '</span></div>';
     }).join('');
     return '<div class="pstabs"><button data-sdt="fav"' + (tab === 'fav' ? ' class="on"' : '') + '>自選清單</button><button data-sdt="peer"' + (tab === 'peer' ? ' class="on"' : '') + '>同族群</button>' +
-      '<button class="psx" data-sdclose="1" title="收起">&#10005;</button></div>' + sub +
+      '<button class="psfold" data-sdfold="1" title="收合右邊的清單（要再開，按上面標題列的「展開清單」）">收合</button><button class="psx" data-sdclose="1" title="收起">&#10005;</button></div>' + sub +
       '<div class="pshd"><span>股票</span><span>最新價</span><span>今日漲跌</span></div>' +
       '<div class="psl" id="psl">' + (rows || '<div class="psempty">' + (tab === 'fav' ? '這張自選清單還沒有股票' : '沒有同族群的股票') + '</div>') + '</div>';
   }
@@ -1457,19 +1457,15 @@ var PANEL = (function(){
     // 2026-12-23 Eddie（6c2cd0a9）：「收合清單」鈕放在最上面標題列右邊（✕ 旁），展開的清單從標題列下面開始、跟量價型態並排
     try { card.classList.toggle('sdoff', localStorage.getItem('glacier_sd_off') === '1'); } catch (er) {}
     var fh = document.getElementById('psfoldh');
-    var sdFit = function(){
-      var st = document.getElementById('pstick'), w = window.innerWidth >= 1100;
-      if (fh) fh.textContent = card.classList.contains('sdoff') ? '展開清單' : '收合清單';
-      if (!st || !w){ card.style.removeProperty('--pshm'); card.style.removeProperty('--psht'); return; }
-      var vis = Math.max(0, st.getBoundingClientRect().height - 14);   // 置頂區黏住時上緣貼視窗上緣（只藏卡片上內距，股名列完整看得到）
-      card.style.setProperty('--pshm', (st.offsetHeight - 28) + 'px'); card.style.setProperty('--psht', vis + 'px');
-    };
-    sdFit(); setTimeout(sdFit, 400); window.addEventListener('resize', sdFit);
-    if (fh) fh.onclick = function(){ var off = !card.classList.contains('sdoff'); card.classList.toggle('sdoff', off); try { localStorage.setItem('glacier_sd_off', off ? '1' : '0'); } catch (er) {} sdFit(); };
+    var sdFit = function(){ if (fh) fh.textContent = '展開清單'; };   // 2026-12-23 使用者：側欄對齊整張卡片頂端（跟股名同高），收合鈕在側欄標題條上，收起後才在最上面標題列出現「展開清單」
+    sdFit();
+    var sdFold = function(){ var off = !card.classList.contains('sdoff'); card.classList.toggle('sdoff', off); try { localStorage.setItem('glacier_sd_off', off ? '1' : '0'); } catch (er) {} };
+    if (fh) fh.onclick = sdFold;
     if (f) f.onclick = function(e){ e.stopPropagation(); card.classList.toggle('sdopen'); };
     a.onclick = function(e){
-      var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose]') : null;
+      var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose],[data-sdfold]') : null;
       if (!t) return;
+      if (t.hasAttribute('data-sdfold')){ sdFold(); return; }
       if (t.hasAttribute('data-sdclose')){ card.classList.remove('sdopen'); return; }
       if (t.hasAttribute('data-sdt')){ try { localStorage.setItem('glacier_sd_tab', t.getAttribute('data-sdt')); } catch (er) {} _sdScroll = 0; sdPaint(id); return; }
       var to = t.getAttribute('data-psid'), l = document.getElementById('psl');
