@@ -1461,8 +1461,8 @@ var PANEL = (function(){
       var st = document.getElementById('pstick'), w = window.innerWidth >= 1100;
       if (fh) fh.textContent = card.classList.contains('sdoff') ? '展開清單' : '收合清單';
       if (!st || !w){ card.style.removeProperty('--pshm'); card.style.removeProperty('--psht'); return; }
-      var vis = Math.max(0, st.getBoundingClientRect().height - 36);
-      card.style.setProperty('--pshm', (st.offsetHeight - 28 + 8) + 'px'); card.style.setProperty('--psht', (vis + 8) + 'px');
+      var vis = Math.max(0, st.getBoundingClientRect().height - 14);   // 置頂區黏住時上緣貼視窗上緣（只藏卡片上內距，股名列完整看得到）
+      card.style.setProperty('--pshm', (st.offsetHeight - 28) + 'px'); card.style.setProperty('--psht', vis + 'px');
     };
     sdFit(); setTimeout(sdFit, 400); window.addEventListener('resize', sdFit);
     if (fh) fh.onclick = function(){ var off = !card.classList.contains('sdoff'); card.classList.toggle('sdoff', off); try { localStorage.setItem('glacier_sd_off', off ? '1' : '0'); } catch (er) {} sdFit(); };
@@ -1478,10 +1478,10 @@ var PANEL = (function(){
     };
     a.onchange = function(e){ if (e.target && e.target.id === 'pssel'){ _sdList = +e.target.value; _sdScroll = 0; sdPaint(id); } };
   }
-  // Alt＋↑ ↓ 切換到清單裡的上一檔、下一檔
+  // ↑ ↓ 切換到清單裡的上一檔、下一檔（清單看得到時）
   function sdStep(d){
     var a = document.getElementById('pside'), cur = a && a.querySelector('.psr.on');
-    if (!cur) return false;
+    if (!cur || !a.offsetParent || a.getBoundingClientRect().right > window.innerWidth + 2 || a.getBoundingClientRect().left >= window.innerWidth - 2) return false;   // 清單收起來或抽屜沒打開時，上下鍵照常捲頁面
     var nx = d > 0 ? cur.nextElementSibling : cur.previousElementSibling;
     if (!nx || !nx.getAttribute('data-psid')) return false;
     var l = document.getElementById('psl'); if (l) _sdScroll = l.scrollTop;
@@ -5518,7 +5518,7 @@ var PANEL = (function(){
     if (!document.querySelector('.pcard')) return;          // 面板沒開就不攔
     if (_US) return;
     if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.altKey && !e.ctrlKey && !e.metaKey && sdStep(e.key === 'ArrowDown' ? 1 : -1)){ e.preventDefault(); return; }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.ctrlKey && !e.metaKey && sdStep(e.key === 'ArrowDown' ? 1 : -1)){ e.preventDefault(); return; }
     var di = (ctx.dates || []).indexOf(ctx.date);
     if (di < 0 || !ctx.goDate) return;
     var cur = document.querySelector('.pcode');
