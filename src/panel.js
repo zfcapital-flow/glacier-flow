@@ -3191,6 +3191,7 @@ var PANEL = (function(){
                 '<b>自選股</b>才會拿你畫的線判斷：盤中帶量往上穿過＝帶量突破趨勢線、帶量往下穿過＝帶量跌破趨勢線（會通知）；收盤穿過會在盤中觀測標「突破／跌破趨勢線」。',
                 '線跟著你的帳號存在雲端，換電腦、換瀏覽器都看得到自己畫的線。',
                 '<b>工具</b>：「測量」在圖上點兩點，看漲跌幅、幾根 K 棒、幾天；「基準100」把畫面最左邊那一根當 100，看漲了幾 %；「比較」輸入代號或名稱（最多 5 檔）把別檔疊上來比報酬率，會自動切成基準100（這時均線先藏起來）。',
+                '<b>刻度</b>：在右邊價格軸上的最新價（那個有顏色的框）按滑鼠右鍵，可以換成價格、百分比、基準100。',
                 '<b>K 棒高度</b>：滑鼠放在右邊價格軸上滾輪；只改 K 棒高度，時間軸不動。拉高後在 K 棒區按住上下拖曳，可以把 K 棒拖回畫面；按右下角「⟲ 復原」回到剛打開的樣子。',
                 ((typeof HANDOVER !== 'undefined' && HANDOVER) ? null : '成交量下面四排色塊＝那天選股站選到的條件：綠＝強勢、金＝新高、紫＝三線開花、橘＝量大強漲。'),   // 對外版不提選股站
                 '價格沒有還原權息，除權息日會有缺口。']) + '</div>'
@@ -4169,8 +4170,7 @@ var PANEL = (function(){
             '<input class="pkvman" id="pkvman" type="number" min="2" max="240" step="1" value="' + kVma.n + '" title="均量天數：摘要卡的「近 N 日均量」和量圖上的均量線一起換"><span class="pkvmu">' + unit + '</span></span>' +
           ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<label class="pkmal pkmall" title="量下面的色帶：選一組我的條件，看這一檔過去每天符合了哪些條件組"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>我的條件</label>' + (zb.names.length ? '<select id="pkzpl" class="pkzpl" title="選哪一組我的條件">' + zb.names.map(function(nm, q){ return '<option value="' + q + '"' + (q === zb.li ? ' selected' : '') + '>' + esc(nm) + '</option>'; }).join('') + '</select>' : '') : '') : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
           '<label class="pkmal pkmall pktril" title="帶量三盤過（紅▲）／三盤破（綠▼），條件照藏鋒乖離指標"><input type="checkbox" id="pktri"' + (kTriOn ? ' checked' : '') + '>三盤</label></span>' +
-        '<span class="pkseg pkscale"><span class="pkmal">刻度</span>' + [['price', '價格', '一般的股價'], ['pct', '百分比', '畫面最左邊那根＝0%，看漲跌了幾 %（比較股票時用）'], ['idx', '基準100', '畫面最左邊那根＝100，看漲了幾 %']].map(function(o){
-            return '<button class="pkmb' + (kScale === o[0] ? ' on' : '') + '" data-ks="' + o[0] + '" title="' + o[2] + '">' + o[1] + '</button>'; }).join('') + '</span>';   // 「恢復 5／20／60」鈕 2026-11-04 使用者拿掉
+        '';   // 2026-12-23 使用者（Eddie 4365e960）：「刻度」三顆鈕拿掉，改成對價格軸上的最新價（黃框）按右鍵換刻度（見 ksMenu）；「恢復 5／20／60」鈕 2026-11-04 使用者拿掉
       [].forEach.call(mb.querySelectorAll('[data-km]'), function(b){
         b.onclick = function(){
           kMode = b.getAttribute('data-km'); try { localStorage.setItem('glacier_kmode', kMode); } catch (e) {}
@@ -4702,9 +4702,27 @@ var PANEL = (function(){
       mkSet();
       var tl = document.querySelector('#pkvleg .pkvtri'); if (tl) tl.style.display = kTriOn ? '' : 'none';
     };
-    if (mb) [].forEach.call(mb.querySelectorAll('[data-ks]'), function(b){
-      b.onclick = function(){ kScale = b.getAttribute('data-ks'); kSaveScale(); applyIdx(); m1 = m2 = mHover = null; mDraw(); show(L); };
-    });
+    // 刻度（2026-12-23 使用者 Eddie 4365e960）：對價格軸上的最新價標籤（黃框）按右鍵，選價格／百分比／基準100
+    var ksSet = function(k){ kScale = k; kSaveScale(); applyIdx(); m1 = m2 = mHover = null; mDraw(); show(L); };
+    var ksClose = function(){ var o = document.getElementById('pkksmenu'); if (o) o.remove(); document.removeEventListener('mousedown', ksOut, true); document.removeEventListener('keydown', ksKey, true); window.removeEventListener('blur', ksClose); };
+    var ksOut = function(e){ var o = document.getElementById('pkksmenu'); if (!o || !o.contains(e.target)) ksClose(); };
+    var ksKey = function(e){ if (e.key === 'Escape') ksClose(); };
+    var ksOpts = [['price', '價格', '一般的股價'], ['pct', '百分比', '畫面最左邊那根＝0%，看漲跌了幾 %（比較股票時用）'], ['idx', '基準100', '畫面最左邊那根＝100，看漲了幾 %']];
+    var ksMenu = function(e){
+      var r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      var px = kLive ? kLive.r[4] : C[L], yy = cs.priceToCoordinate(px);
+      if (yy == null || x < box.clientWidth - ch.priceScale('right').width() || Math.abs(y - yy) > 12) return;   // 只有按在最新價標籤上才換刻度
+      e.preventDefault(); e.stopPropagation(); ksClose();
+      var m = document.createElement('div'); m.id = 'pkksmenu'; m.className = 'pkksmenu';
+      m.innerHTML = '<div class="pkksh">刻度</div>' + ksOpts.map(function(o){ return '<button type="button" data-ks="' + o[0] + '" title="' + o[2] + '"' + (kScale === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('');
+      document.body.appendChild(m);
+      m.style.left = Math.max(4, Math.min(e.clientX, innerWidth - m.offsetWidth - 4)) + 'px';
+      m.style.top = Math.max(4, Math.min(e.clientY, innerHeight - m.offsetHeight - 4)) + 'px';
+      [].forEach.call(m.querySelectorAll('[data-ks]'), function(b){ b.onclick = function(){ ksClose(); ksSet(b.getAttribute('data-ks')); }; });
+      document.addEventListener('mousedown', ksOut, true); document.addEventListener('keydown', ksKey, true); window.addEventListener('blur', ksClose);
+    };
+    if (box._kCtx) box.removeEventListener('contextmenu', box._kCtx, true);
+    box._kCtx = ksMenu; box.addEventListener('contextmenu', ksMenu, true);
 
     ulSetup(ch, cs, rows, id, box, rowsD, W, wOf, noScale);
     (function(){
