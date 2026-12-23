@@ -1472,7 +1472,7 @@ var PANEL = (function(){
       '<div class="psl" id="psl">' + (rows || '<div class="psempty">' + (tab === 'fav' ? '這張自選清單還沒有股票' : '沒有同族群的股票') + '</div>') + '</div>';
   }
   function sdHTML(id){
-    return '<aside class="pside" id="pside">' + sdInner(id) + '</aside><button class="psfab" id="psfab" title="自選清單／同族群">清單</button>';
+    return '<aside class="pside" id="pside">' + sdInner(id) + '</aside>';
   }
   function sdPaint(id){
     var a = document.getElementById('pside'); if (!a) return;
