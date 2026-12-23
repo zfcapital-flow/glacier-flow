@@ -3742,13 +3742,14 @@ var PANEL = (function(){
   }
   function kAxW(c){ try { return c ? c.priceScale('right').width() : KAXW; } catch (e) { return KAXW; } }
   function kFsBtn(box){
-    var sec = box && box.closest('.psec'), fnt = sec && sec.querySelector('.psech .fnt');
+    var sec = box && box.closest('.psec'), fnt = sec && sec.querySelector('.psech');
     if (!fnt) return;
+    // 2026-12-23 使用者（Eddie 7bf7b9aa）：全螢幕圖示移到標題列最右邊
     if (sec.requestFullscreen && !fnt.querySelector('.pkfsb')){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pkfsb';
       b.onclick = function(e){ e.stopPropagation(); kFsToggle(sec); };
-      fnt.insertBefore(b, fnt.querySelector('.pkset'));
+      fnt.appendChild(b);
     }
     kFsIco();
     box.ondblclick = function(e){
