@@ -1498,10 +1498,19 @@ var PANEL = (function(){
     var sdPR = function(){
       var pr = document.getElementById('pright'); if (!pr) return;
       var hd = document.querySelector('#pstick .phead'), nv = document.getElementById('pnav'), tp = pr.querySelector('.prtop');
-      var br = document.querySelector('#pcard .phbrand'), sp = document.querySelector('#pcard .phsep'), cl = document.getElementById('pclose'), fb = document.getElementById('psfoldh');
+      // 只在標題列（.phead）和 #pright 裡找：圖上的浮水印也叫 phbrand，不能抓到它（縮放視窗來回跨過 1200 時曾因此冒出兩個 LOGO）
+      var pick = function(sel){ return (hd && hd.querySelector(sel)) || (tp && tp.querySelector(sel)) || (nv && nv.querySelector(sel)) || pr.querySelector(sel); };
+      var br = pick('.phbrand'), sp = pick('.phsep'), cl = pick('.pclose'), fb = pick('.psfoldh');
       if (!hd || !br || !sp || !cl || !tp) return;
       if (window.innerWidth >= 1200){ tp.appendChild(br); tp.appendChild(sp); tp.appendChild(cl); if (fb) pr.appendChild(fb); }
-      else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); var t0 = nv && nv.querySelector('.pntop'); if (fb && nv) nv.appendChild(fb); }
+      else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); if (fb && nv) nv.appendChild(fb); }
+      // 「展開／收合清單」鈕對齊頁籤列（量價型態、法人買賣那一列）的正中間，不壓到下面的分隔線
+      if (fb && window.innerWidth >= 1200) requestAnimationFrame(function(){
+        var tb = nv && nv.querySelector('.pnr2 button, .pnr2 a, .pnr2 span'), pr2 = document.getElementById('pright');
+        if (!tb || !pr2 || !fb.parentNode || fb.parentNode !== pr2) return;
+        var a = tb.getBoundingClientRect(), b = pr2.getBoundingClientRect();
+        if (a.height) fb.style.top = Math.round(a.top + a.height / 2 - fb.offsetHeight / 2 - b.top) + 'px';
+      });
     };
     var tp0 = document.querySelector('#pnav .pntop'); if (fh) fh.classList.add('pnfoldh');
     sdPR(); window.addEventListener('resize', sdPR);

@@ -2618,11 +2618,21 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
   .pcard.psd .pright .phbrand{margin-left:0}
   .pcard.psd .pright .psfoldh{position:absolute;right:0;top:64px;margin:0;display:inline-block}
 }
-/* 2026-12-23 使用者：較小螢幕展開／收合右邊清單時摘要卡不要跑版——1600 以下一律固定兩排（價格＋成交量一排、季線乖離一排），不隨清單展開變動 */
-@media(min-width:1100px) and (max-width:1599px){
+@media(min-width:1100px) and (max-width:1365px){
   .pcard.psd .pklg3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .pcard.psd .pklg3 .pkcv,.pcard.psd .pklg3 .pkcs{flex-wrap:wrap;white-space:normal}
   .pcard.psd .pklg3 .pkc:nth-child(3){grid-column:1 / -1;border-left:0;border-top:1px solid rgba(168,131,47,.35);padding:10px 4px 0;margin-top:10px}
+}
+/* 2026-12-23 使用者：小螢幕摘要卡不要變兩行、展開／收合清單也不跑版——三張卡永遠一排，卡裡的設定列縮緊成單行 */
+@media(min-width:1366px) and (max-width:1699px){
+  .pcard.psd .pklg3 .pkcs{flex-wrap:nowrap;white-space:nowrap;gap:3px 6px}
+  #pklg .pkcs .pkxc,#pklg .pkcs .pkvmw{padding:0 2px 0 0;gap:2px;font-size:13px}
+  #pklg .pkcs .pkxu{display:none}
+  #pklg .pkxc input[data-n],#pklg .pkvman{width:36px;font-size:13px;padding:1px 3px;text-align:center}
+  #pklg .pkxm .pkmall{margin-right:0;font-size:13px}
+  #pklg .pkxm .kddrst{padding:1px 6px;font-size:12px}
+  #pklg .pkxc .pkmac{font-size:12px}
+  .pcard.psd .pklg3 .pkc{padding:0 12px}
 }
 .pcard.psd .psech .kdd .kddb{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:36px;height:32px;padding:0 8px;border-radius:10px;font-size:13px}
 .pcard.psd .psech .kdd .kddb svg{display:block}.pcard.psd .psech .kdd .kddb .kcn{font-size:12px}
