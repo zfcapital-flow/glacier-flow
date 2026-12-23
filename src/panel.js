@@ -1488,7 +1488,19 @@ var PANEL = (function(){
     try { card.classList.toggle('sdoff', localStorage.getItem('glacier_sd_off') === '1'); } catch (er) {}
     var fh = document.getElementById('psfoldh');
     // 2026-12-23 使用者：「展開清單」鈕複製「↑ 頂端」的膠囊樣式，靠在它右邊（沒有頂端鈕時留在標題列）
-    var tp0 = document.querySelector('#pnav .pntop'); if (fh && tp0){ fh.classList.add('pnfoldh'); tp0.parentNode.insertBefore(fh, tp0.nextSibling); }
+    // 2026-12-23 使用者：藏鋒資本 LOGO、關閉、收合清單固定在視窗右上角（寬螢幕時放進 #pright，窄螢幕放回原位）
+    var pr = document.getElementById('pright');
+    if (!pr){ pr = document.createElement('div'); pr.id = 'pright'; pr.className = 'pright'; pr.innerHTML = '<div class="prtop"></div>'; card.appendChild(pr); }
+    var sdPR = function(){
+      var pr = document.getElementById('pright'); if (!pr) return;
+      var hd = document.querySelector('#pstick .phead'), nv = document.getElementById('pnav'), tp = pr.querySelector('.prtop');
+      var br = document.querySelector('#pcard .phbrand'), sp = document.querySelector('#pcard .phsep'), cl = document.getElementById('pclose'), fb = document.getElementById('psfoldh');
+      if (!hd || !br || !sp || !cl || !tp) return;
+      if (window.innerWidth >= 1100){ tp.appendChild(br); tp.appendChild(sp); tp.appendChild(cl); if (fb) pr.appendChild(fb); }
+      else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); var t0 = nv && nv.querySelector('.pntop'); if (fb && nv) nv.appendChild(fb); }
+    };
+    var tp0 = document.querySelector('#pnav .pntop'); if (fh) fh.classList.add('pnfoldh');
+    sdPR(); window.addEventListener('resize', sdPR);
     // 2026-12-23 使用者：所屬產業可折疊，折疊鈕放在星號旁邊（記在這台瀏覽器）
     var fw = document.querySelector('#pcard .pfavw'), pib = document.getElementById('pifold');
     if (fw && !pib){
@@ -1499,10 +1511,10 @@ var PANEL = (function(){
       var piSet = function(off){ card.classList.toggle('pioff', off); pib.textContent = off ? '所屬產業 ▾' : '所屬產業 ▴'; };
       // 2026-12-23 使用者：所屬產業預設收起；展開後產業內容放在按鈕後方（同一列）
       var pin = document.getElementById('pinfo'); if (pin) pib.parentNode.insertBefore(pin, pib.nextSibling);
-      try { piSet(localStorage.getItem('glacier_pi_off') !== '0'); } catch (er) { piSet(true); }
+      try { piSet(localStorage.getItem('glacier_pi_on') !== '1'); } catch (er) { piSet(true); }
       pib.onclick = function(e){
         e.stopPropagation(); var off = !card.classList.contains('pioff'); piSet(off);
-        try { localStorage.setItem('glacier_pi_off', off ? '1' : '0'); } catch (er) {}
+        try { localStorage.setItem('glacier_pi_on', off ? '0' : '1'); } catch (er) {}
         try { window.dispatchEvent(new Event('resize')); } catch (er) {}
         sdPsh();
       };
@@ -3657,27 +3669,26 @@ var PANEL = (function(){
   function kBrand(box){ if (box && !box.querySelector('.pkbrand')) box.insertAdjacentHTML('beforeend', '<div class="phbrand pkbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div>'); }
   // 2026-12-23 使用者（只限名單內、寬螢幕）：量價型態的工具位子重排——分時／日K／週K／月K 進深藍標題列；趨勢線、水平線、測量、磁鐵、清除 變成圖左邊的直排工具列；
   // 「時機」下拉、「三盤」勾選搬到圖下面的圖例列；原本那排工具列就空了，整排拿掉
-  function sdKeepMx(lg){ var h = document.getElementById('pkmx'); if (h && lg) [].forEach.call(lg.querySelectorAll('.pkxv, .pkxm'), function(x){ h.appendChild(x); }); }
+  function sdKeepMx(lg){ var h = document.getElementById('pkmx'); if (h && lg){ [].forEach.call(lg.querySelectorAll('.pkxval'), function(x){ x.parentNode.removeChild(x); }); [].forEach.call(lg.querySelectorAll('.pkxv, .pkxm'), function(x){ h.appendChild(x); }); } }
   function sdPlaceMx(lg){
+    // 2026-12-23 使用者：均線／均量的「設定」跟「數值」合成一個——勾選、天數、算出來的數值在同一顆膠囊裡，不再設定一排、數值另一排
     var h = document.getElementById('pkmx'); if (!h || !lg) return;
     var cs = lg.querySelectorAll('.pkc'), v = h.querySelector('.pkxv'), m = h.querySelector('.pkxm');
-    if (v && cs[1]) cs[1].appendChild(v); if (m && cs[2]) cs[2].appendChild(m);
+    var p2 = cs[1] && cs[1].querySelector('.pkcs'), p3 = cs[2] && cs[2].querySelector('.pkcs');
+    if (v && p2){
+      var vi = p2.querySelector('.pklgi'), vb = vi && vi.querySelector('b'), vw = v.querySelector('.pkvmw');
+      if (vw && vb){ var q = document.createElement('b'); q.className = 'pkxval'; q.textContent = vb.textContent; vw.appendChild(q); }
+      if (vi) p2.removeChild(vi);
+      p2.insertBefore(v, p2.firstChild);
+    }
+    if (m && p3){
+      var vals = [].map.call(p3.querySelectorAll('.pklgi b'), function(b){ return b.textContent; });
+      [].forEach.call(m.querySelectorAll('.pkxc'), function(c, k){ var q = document.createElement('b'); q.className = 'pkxval'; q.textContent = vals[k] || '—'; c.appendChild(q); });
+      p3.innerHTML = ''; p3.appendChild(m);
+    }
   }
   function sdWideOK(){ return sdOK() && window.innerWidth >= 1100; }
-  function sdRailWrap(box){
-    if (!sdWideOK() || !box || !box.parentNode || box.parentNode.classList.contains('pkrmain')) return;
-    var w = document.createElement('div'); w.className = 'pkrw';
-    var r = document.createElement('div'); r.className = 'pkrail'; r.id = 'pkrail';
-    var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'pkrtog'; tg.id = 'pkrtog'; tg.title = '繪圖面板（開／關畫線工具列）';
-    tg.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg><i class="pkrsw"></i>';
-    var tl = document.createElement('div'); tl.className = 'pkrtools'; tl.id = 'pkrtools';
-    var rOff = false; try { rOff = localStorage.getItem('glacier_rail_off') === '1'; } catch (er) {}
-    r.classList.toggle('off', rOff);
-    tg.onclick = function(){ var off = !r.classList.contains('off'); r.classList.toggle('off', off); try { localStorage.setItem('glacier_rail_off', off ? '1' : '0'); } catch (er) {} try { window.dispatchEvent(new Event('resize')); } catch (er) {} };
-    r.appendChild(tg); r.appendChild(tl);
-    var m = document.createElement('div'); m.className = 'pkrmain';
-    box.parentNode.insertBefore(w, box); w.appendChild(r); w.appendChild(m); m.appendChild(box);
-  }
+  function sdRailWrap(box){ return; }   // 2026-12-23 使用者：畫線工具圖示搬回量價型態藍 BAR（不再有左側直排）
   function sdWide(mb, full){
     if (!sdWideOK() || !mb) return;
     var sec = mb.closest ? mb.closest('.psec') : null, bar = sec && sec.querySelector('.psech'), ub = document.getElementById('ulbar');
@@ -3687,18 +3698,18 @@ var PANEL = (function(){
     var rail = document.getElementById('pkrtools'); if (rail) rail.innerHTML = '';
     if (!full) return;
     var SV = function(d){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
-    if (rail && ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="meas"], .ulsnl, .ulclr'), function(e){
-      rail.appendChild(e);
+    if (ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="meas"], [data-kt="bench"], .ulsnl, .ulclr'), function(e){
       if (e.classList.contains('ulb')){ var hl = e.getAttribute('data-ult') === 'hl'; e.title = hl ? '水平線：點一下畫一條那個價位的水平線' : '趨勢線：點第一點、再點第二點'; e.setAttribute('aria-label', hl ? '水平線' : '趨勢線'); e.innerHTML = hl ? SV('<path d="M3 12h18"/><circle cx="6" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>') : SV('<path d="M4 19L20 5"/><circle cx="4.5" cy="18.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/>'); }
       else if (e.getAttribute('data-kt') === 'meas'){ e.title = '測量：在 K 線圖上拖一個框看漲跌幅、天數、成交量'; e.setAttribute('aria-label', '測量'); e.innerHTML = SV('<rect x="2.5" y="8" width="19" height="8" rx="1.5" transform="rotate(-35 12 12)"/><path d="M8 11.5l1.6 1.2M11 9.4l1.6 1.2M14 7.3l1.6 1.2" transform="rotate(0)"/>'); }
       else if (e.classList.contains('ulsnl')){ var ck = e.querySelector('input'); e.innerHTML = ''; if (ck) e.appendChild(ck); e.insertAdjacentHTML('beforeend', SV('<path d="M5 3v8a7 7 0 0 0 14 0V3h-4v8a3 3 0 0 1-6 0V3z"/><path d="M5 7h4M15 7h4"/>')); e.title = '磁鐵：靠近 K 棒的開高低收時吸到那個價'; e.setAttribute('aria-label', '磁鐵'); }
-      else if (e.classList.contains('ulclr')){ e.title = '清除這檔全部線圖'; }
+      else if (e.getAttribute('data-kt') === 'bench'){ e.setAttribute('aria-label', '大盤族群比較'); e.innerHTML = SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'); }
+      else if (e.classList.contains('ulclr')){ e.title = '清除這檔全部線圖'; e.setAttribute('aria-label', '清除'); }
     });
     var lg = document.getElementById('pkvleg'), sel = document.getElementById('pkzpl'), tri = mb.querySelector('.pktril');
     if (lg){
       var pv = lg.querySelector('.pkvtri'), pk = lg.querySelector('.pkvpk');
       if (tri) lg.insertBefore(tri, pv || null);
-      if (sel){ var sw = document.createElement('span'); sw.className = 'pkvsel'; sw.appendChild(sel); lg.insertBefore(sw, pk || lg.firstChild); }
+      if (sel){ var sw = document.createElement('span'); sw.className = 'pkvsel'; var cp = document.createElement('span'); cp.className = 'pkvcap'; cp.textContent = '我的條件'; sw.appendChild(cp); sw.appendChild(sel); lg.insertBefore(sw, pk || lg.firstChild); }
     }
     mb.classList.add('pkmaw');
   }
@@ -4273,7 +4284,7 @@ var PANEL = (function(){
           // 2026-11-06 使用者：均量線開關＋天數從摘要卡搬到這裡（三盤前面）；摘要卡只留「近 N 日均量」的數字
           '<span class="pkvmw"><label class="pkmal pkmall" title="量的圖上畫均量線"><input type="checkbox" id="pkvmon"' + (kVma.on ? ' checked' : '') + '><s class="pkvms"></s>均量</label>' +
             '<input class="pkvman" id="pkvman" type="number" min="2" max="240" step="1" value="' + kVma.n + '" title="均量天數：摘要卡的「近 N 日均量」和量圖上的均量線一起換"><span class="pkvmu">' + unit + '</span></span>' +
-          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<label class="pkmal pkmall" title="量下面的色帶：選一組我的條件，看這一檔過去每天符合了哪些條件組"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>我的條件</label>' + (zb.names.length ? '<select id="pkzpl" class="pkzpl" title="選哪一組我的條件">' + zb.names.map(function(nm, q){ return '<option value="' + q + '"' + (q === zb.li ? ' selected' : '') + '>' + esc(nm) + '</option>'; }).join('') + '</select>' : '') : '') : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
+          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<label class="pkmal pkmall" title="量下面的色帶：選一組我的條件，看這一檔過去每天符合了哪些條件組"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>我的條件</label>' + (zb.names.length ? '<select id="pkzpl" class="pkzpl" title="選哪一組我的條件">' + zb.names.map(function(nm, q){ return '<option value="' + q + '"' + (q === zb.li && !(sdOK() && !kPickOn) ? ' selected' : '') + '>' + esc(nm) + '</option>'; }).join('') + (sdOK() ? '<option value="-1"' + (kPickOn ? '' : ' selected') + '>不顯示</option>' : '') + '</select>' : '') : '') : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
           '<label class="pkmal pkmall pktril" title="帶量三盤過（紅▲）／三盤破（綠▼），條件照藏鋒乖離指標"><input type="checkbox" id="pktri"' + (kTriOn ? ' checked' : '') + '>三盤</label></span>' +
         (sdOK() ? '<span class="pkseg pkscale"><span class="pkmal">刻度</span>' + [['price', '價格', '一般的股價'], ['pct', '百分比', '畫面最左邊那根＝0%，看漲跌了幾 %（比較股票時用）'], ['idx', '基準100', '畫面最左邊那根＝100，看漲了幾 %']].map(function(o){
             return '<button class="pkmb' + (kScale === o[0] ? ' on' : '') + '" data-ks="' + o[0] + '" title="' + o[2] + '">' + o[1] + '</button>'; }).join('') + '</span>' : '') +
@@ -4826,7 +4837,12 @@ var PANEL = (function(){
       var pl = document.querySelector('#pkvleg .pkvpk'); if (pl) pl.style.display = pkOn() ? '' : 'none';
     };
     var zplSel = document.getElementById('pkzpl');
-    if (zplSel) zplSel.onchange = function(){ try { localStorage.setItem('glacier_kzp_l', zplSel.value); } catch (e) {} kDraw(box, rowsD, id); };
+    if (zplSel) zplSel.onchange = function(){
+      // 2026-12-23 使用者：選單加「不顯示」——選了就把量下面的色帶收掉，成交量圖下面直接接日期
+      if (zplSel.value === '-1'){ if (pickCb){ pickCb.checked = false; pickCb.onchange(); } return; }
+      if (!kPickOn){ kPickOn = true; try { localStorage.setItem('glacier_kpick', '1'); } catch (e) {} }
+      try { localStorage.setItem('glacier_kzp_l', zplSel.value); } catch (e) {} kDraw(box, rowsD, id);
+    };
     var triCb = document.getElementById('pktri');
     if (triCb) triCb.onchange = function(){
       kTriOn = triCb.checked; try { localStorage.setItem('glacier_ktri', kTriOn ? '1' : '0'); } catch (e) {}
@@ -4868,7 +4884,7 @@ var PANEL = (function(){
       if (cp){
         var w = document.createElement('span');
         w.className = 'kdd cmpdd';
-        w.innerHTML = '<button class="kddb ulx" type="button" title="比較：把別檔的走勢疊到同一張圖（最多 5 檔）">⇄ 比較' + (kCmp.length ? '（' + kCmp.length + '）' : '') + '</button><div class="kddm"></div>';
+        w.innerHTML = '<button class="kddb ulx" type="button" title="比較：把別檔的走勢疊到同一張圖（最多 5 檔）' + (kCmp.length ? '，目前疊了 ' + kCmp.length + ' 檔' : '') + '">' + (sdOK() ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>' + (kCmp.length ? '<b class="kcn">' + kCmp.length + '</b>' : '') : '⇄ 比較' + (kCmp.length ? '（' + kCmp.length + '）' : '')) + '</button><div class="kddm"></div>';
         w.querySelector('.kddm').appendChild(cp);
         um.appendChild(w);
       }
