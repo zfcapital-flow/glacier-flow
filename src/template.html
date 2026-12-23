@@ -18085,7 +18085,7 @@ function rotWinStk(s, sec, M, solo){
   rotCols().forEach(function(c){ var v = s[c[0]], a = sec[c[0]], m = M[c[0]]; if (v != null && m != null && (solo || a != null)){ s.wn++; if ((solo || v > a) && v > m) s.w++; } });
   return s;
 }
-function rotExOn(){ return view === 'wave' && R2.m === 'ex' && trOk(); }   // 2026-12-11 使用者：「平均領先幅度」先另外做一個分頁，只開給美股名單（跟轉強轉弱同一份名單）；相對強弱維持原樣
+function rotExOn(){ return view === 'wave' && R2.m === 'ex' && (trOk() || WV2); }   // 2026-12-11 使用者：「平均領先幅度」先另外做一個分頁，只開給美股名單（跟轉強轉弱同一份名單）；相對強弱維持原樣
 function rotExTd(r){ return r.ex == null ? '<td class="zero rtexc">—</td>' : '<td class="rtexc ' + cls(r.ex) + '" title="跟大盤的差距（子產業 − 大盤）：' + r.exd.join('、') + ' → 平均 ' + (r.ex > 0 ? '+' : '') + r.ex.toFixed(2) + ' 個百分點">' + (r.ex > 0 ? '+' : '') + r.ex.toFixed(2) + '</td>'; }
 function rotWTd(r, stk){ return r.wn ? '<td class="rtwc"><span class="rtw rtw' + r.w + (stk ? ' rtwk' : '') + '">' + r.w + '/' + r.wn + '</span></td>' : '<td class="zero rtwc">—</td>'; }
 function rotStk(x){
@@ -19332,7 +19332,7 @@ function waveHelp(){
 }
 function renderWave(){
   var host = document.getElementById('view');
-  if (!trOk()){ host.innerHTML = ''; return; }
+  if (!trOk() && !WV2){ host.innerHTML = ''; return; }   // 2026-12-23：產業觀測（WV2）開放所有人，不再依美股名單擋
   if (WV2 && (WV.m === 'rk' || WV.m === 'tr')) WV.m = 'px';
   if (WV.keep == null) WV.keep = R2.m;
   R2.m = WV_R2[WV.m] || 'ex';
