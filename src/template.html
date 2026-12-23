@@ -2620,13 +2620,13 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
   .pcard.psd .pright .phbrand{margin-left:0}
   .pcard.psd .pright .psfoldh{position:absolute;right:0;top:64px;margin:0;display:inline-block}
 }
-@media(min-width:1100px) and (max-width:1365px){
+@media(min-width:1100px) and (max-width:1399px){
   .pcard.psd .pklg3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .pcard.psd .pklg3 .pkcv,.pcard.psd .pklg3 .pkcs{flex-wrap:wrap;white-space:normal}
   .pcard.psd .pklg3 .pkc:nth-child(3){grid-column:1 / -1;border-left:0;border-top:1px solid rgba(168,131,47,.35);padding:10px 4px 0;margin-top:10px}
 }
 /* 2026-12-23 使用者：小螢幕摘要卡不要變兩行、展開／收合清單也不跑版——三張卡永遠一排，卡裡的設定列縮緊成單行 */
-@media(min-width:1366px) and (max-width:1699px){
+@media(min-width:1400px) and (max-width:1699px){
   .pcard.psd .pklg3 .pkcs{flex-wrap:nowrap;white-space:nowrap;gap:3px 6px}
   #pklg .pkcs .pkxc,#pklg .pkcs .pkvmw{padding:0 2px 0 0;gap:2px;font-size:13px}
   #pklg .pkcs .pkxu{display:none}
@@ -2639,6 +2639,19 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .pcard.psd .psech .kdd .kddb{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:36px;height:32px;padding:0 8px;border-radius:10px;font-size:13px}
 .pcard.psd .psech .kdd .kddb svg{display:block}.pcard.psd .psech .kdd .kddb .kcn{font-size:12px}
 .pcard.psd .fntb td.tdv{font-size:16px;font-weight:700;color:#16253B}
+/* 2026-12-23 使用者參考圖：均線列＝圓形勾選＋「均線」＋（顏色短線、圓角天數框、日、數值）；每條線點顏色短線開／關 */
+#pklg .pkmac b[data-kn]{display:none}
+#pklg .pkmac input{display:none}
+#pklg .pkmac i{display:inline-block;width:20px;height:4px;border-radius:2px;cursor:pointer}
+#pklg .pkmac.off i{opacity:.35}
+#pklg .pkxc input[data-n],#pklg .pkvman{box-sizing:border-box;width:48px;height:26px;border:1px solid #CFC8BB;border-radius:999px;background:#fff;font-size:14px;text-align:center;padding:0 4px}
+#pklg .pkxc{gap:5px}
+#pklg .pkxval{font-size:15px}
+#pklg .pkxm,#pklg .pkxv{gap:6px 12px}
+#pklg #pkmaall,#pklg #pkvmon{-webkit-appearance:none;appearance:none;display:inline-block;vertical-align:middle;width:20px;height:20px;margin:0 6px 0 0;border:1.5px solid #9A9384;border-radius:50%;background:#fff;cursor:pointer}
+#pklg #pkmaall:checked,#pklg #pkvmon:checked{background:#1F2A33 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/100% 100% no-repeat;border-color:#1F2A33}
+#pklg .pkmall{display:inline-flex;align-items:center;font-weight:700}
+@media(min-width:1400px) and (max-width:1699px){#pklg .pkxc input[data-n],#pklg .pkvman{width:34px;height:22px;font-size:12.5px;padding:0 2px}#pklg .pkxval{font-size:13.5px}#pklg #pkmaall,#pklg #pkvmon{width:16px;height:16px;margin-right:3px}#pklg .pkmac i{width:12px}#pklg .pkxm,#pklg .pkxv{gap:3px 6px;flex-wrap:nowrap}#pklg .pkxc{gap:3px}#pklg .pkxm .kddrst{padding:0 4px}}
 .pcard.psd .pkpeerdd{display:none}
 @media(min-width:1100px){.pcard.psd .pkscale{display:none}}
 
