@@ -958,7 +958,7 @@ var PANEL = (function(){
       ser.forEach(function(s){ if (axOf(s.x) === key) s.v.forEach(function(y){ if (y != null) all.push(y); }); });
       if (!all.length) return null;
       var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.01 || 1;
-      if (sdOK() && (key === 'L' || key === 'P')) return niceTicks(0, hi * 1.05, 4);   // 參考圖：人數、持有率都從 0 起
+      if (sdOK() && (key === 'L' || key === 'P')) return niceTicks(0, hi * (key === 'P' ? 1.2 : 1.05), 4);   // 持有率上面多留空間給標籤；參考圖：人數、持有率都從 0 起
       return niceTicks(lo - pad, hi + pad, 4);
     };
     var TK = {L: tick('L')};
@@ -1021,7 +1021,7 @@ var PANEL = (function(){
         var yy = Y(axOf(s.x), s.v[kk]);
         var up = yy > PT + 30;
         // 2026-12-23 使用者（只限名單內）：兩條持有率線靠得近時，數值標籤擠在一起——高的那條標在點上方、低的那條標在點下方
-        if (sdOK() && s.x.pr){ var ysk = ser.filter(function(r){ return r.x.pr && r.v[kk] != null; }).map(function(r){ return Y(axOf(r.x), r.v[kk]); }); up = yy <= Math.min.apply(null, ysk) && yy > PT + 30; }
+        if (sdOK() && s.x.pr){ var ysk = ser.filter(function(r){ return r.x.pr && r.v[kk] != null; }).map(function(r){ return Y(axOf(r.x), r.v[kk]); }); up = yy <= Math.min.apply(null, ysk); }
         g += labTag(X(kk), yy, s.x.fmt(s.v[kk]), s.x.col, up, false, PL, W - PR);
       });
     }
