@@ -1468,7 +1468,23 @@ var PANEL = (function(){
     // 2026-12-23 Eddie（6c2cd0a9）：「收合清單」鈕放在最上面標題列右邊（✕ 旁），展開的清單從標題列下面開始、跟量價型態並排
     try { card.classList.toggle('sdoff', localStorage.getItem('glacier_sd_off') === '1'); } catch (er) {}
     var fh = document.getElementById('psfoldh');
-    var pi0 = document.getElementById('pinfo'); if (fh && pi0) pi0.appendChild(fh);   // 20d85a82 Eddie：「展開清單」鈕移到頂端產業膠囊的旁邊（沒有膠囊列時留在標題列）
+    // 2026-12-23 使用者：「展開清單」鈕複製「↑ 頂端」的膠囊樣式，靠在它右邊（沒有頂端鈕時留在標題列）
+    var tp0 = document.querySelector('#pnav .pntop'); if (fh && tp0){ fh.classList.add('pnfoldh'); tp0.parentNode.insertBefore(fh, tp0.nextSibling); }
+    // 2026-12-23 使用者：所屬產業可折疊，折疊鈕放在星號旁邊（記在這台瀏覽器）
+    var fw = document.querySelector('#pcard .pfavw'), pib = document.getElementById('pifold');
+    if (fw && !pib){
+      pib = document.createElement('button'); pib.type = 'button'; pib.id = 'pifold'; pib.className = 'pifold'; pib.title = '收起／展開所屬產業';
+      fw.parentNode.insertBefore(pib, fw.nextSibling);
+    }
+    if (pib){
+      var piSet = function(off){ card.classList.toggle('pioff', off); pib.textContent = off ? '所屬產業 ▾' : '所屬產業 ▴'; };
+      try { piSet(localStorage.getItem('glacier_pi_off') === '1'); } catch (er) { piSet(false); }
+      pib.onclick = function(e){
+        e.stopPropagation(); var off = !card.classList.contains('pioff'); piSet(off);
+        try { localStorage.setItem('glacier_pi_off', off ? '1' : '0'); } catch (er) {}
+        try { window.dispatchEvent(new Event('resize')); } catch (er) {}
+      };
+    }
     var sdNarrow = function(){ return window.innerWidth < 1200; };
     var sdFit = function(){ if (fh) fh.textContent = sdNarrow() ? '自選清單' : '展開清單'; };   // 2026-12-23 Eddie（9aee7117）：頂端右側的鈕，窄螢幕叫「自選清單」開抽屜   // 2026-12-23 使用者：側欄對齊整張卡片頂端（跟股名同高），收合鈕在側欄標題條上，收起後才在最上面標題列出現「展開清單」
     sdFit();
@@ -4182,7 +4198,29 @@ var PANEL = (function(){
             '<input class="pkvman" id="pkvman" type="number" min="2" max="240" step="1" value="' + kVma.n + '" title="均量天數：摘要卡的「近 N 日均量」和量圖上的均量線一起換"><span class="pkvmu">' + unit + '</span></span>' +
           ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<label class="pkmal pkmall" title="量下面的色帶：選一組我的條件，看這一檔過去每天符合了哪些條件組"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>我的條件</label>' + (zb.names.length ? '<select id="pkzpl" class="pkzpl" title="選哪一組我的條件">' + zb.names.map(function(nm, q){ return '<option value="' + q + '"' + (q === zb.li ? ' selected' : '') + '>' + esc(nm) + '</option>'; }).join('') + '</select>' : '') : '') : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
           '<label class="pkmal pkmall pktril" title="帶量三盤過（紅▲）／三盤破（綠▼），條件照藏鋒乖離指標"><input type="checkbox" id="pktri"' + (kTriOn ? ' checked' : '') + '>三盤</label></span>' +
+        (sdOK() ? '<span class="pkseg pkscale"><span class="pkmal">刻度</span>' + [['price', '價格', '一般的股價'], ['pct', '百分比', '畫面最左邊那根＝0%，看漲跌了幾 %（比較股票時用）'], ['idx', '基準100', '畫面最左邊那根＝100，看漲了幾 %']].map(function(o){
+            return '<button class="pkmb' + (kScale === o[0] ? ' on' : '') + '" data-ks="' + o[0] + '" title="' + o[2] + '">' + o[1] + '</button>'; }).join('') + '</span>' : '') +
         '';   // 2026-12-23 使用者（Eddie 4365e960）：「刻度」三顆鈕拿掉，改成對價格軸上的最新價（黃框）按右鍵換刻度（見 ksMenu）；「恢復 5／20／60」鈕 2026-11-04 使用者拿掉
+      // 2026-12-23 使用者：均線（含天數）、均量搬到摘要卡下面——一顆膠囊同時「勾選＝顯示」＋「改天數」；均量在成交量卡下方、均線在季線乖離卡下方
+      var mx0 = document.getElementById('pkmx'); if (mx0) mx0.parentNode.removeChild(mx0);
+      var mx = null, mlg = document.getElementById('pklg');
+      if (sdOK() && mlg){
+        mx = document.createElement('div'); mx.id = 'pkmx'; mx.className = 'pkmx';
+        var c1 = document.createElement('div'), c2 = document.createElement('div'), c3 = document.createElement('div');
+        c2.className = 'pkxv'; c3.className = 'pkxm';
+        var vw = mb.querySelector('.pkvmw'); if (vw) c2.appendChild(vw);
+        var all0 = document.getElementById('pkmaall'); if (all0 && all0.parentNode) c3.appendChild(all0.parentNode);
+        [].forEach.call(mb.querySelectorAll('.pkmac'), function(lb){
+          var k = lb.querySelector('input[data-k]').getAttribute('data-k'), w = document.createElement('span'); w.className = 'pkxc';
+          var inp = mb.querySelector('input[data-n="' + k + '"]'), u = document.createElement('span'); u.className = 'pkxu'; u.textContent = unit;
+          w.appendChild(lb); if (inp) w.appendChild(inp); w.appendChild(u); c3.appendChild(w);
+        });
+        var rst0 = document.getElementById('pkmarst'); if (rst0) c3.appendChild(rst0);
+        var dd0 = mb.querySelector('.pkset2'); if (dd0) dd0.parentNode.removeChild(dd0);
+        mx.appendChild(c1); mx.appendChild(c2); mx.appendChild(c3);
+        mlg.parentNode.insertBefore(mx, mlg.nextSibling);
+      }
+      var mq = mx || mb;
       [].forEach.call(mb.querySelectorAll('[data-km]'), function(b){
         b.onclick = function(){
           kMode = b.getAttribute('data-km'); try { localStorage.setItem('glacier_kmode', kMode); } catch (e) {}
@@ -4239,12 +4277,12 @@ var PANEL = (function(){
       };
       if (window.pkWrapFix) pkWrapFix();
       var maAll = document.getElementById('pkmaall');
-      [].forEach.call(mb.querySelectorAll('input[data-k]'), function(cb){
+      [].forEach.call(mq.querySelectorAll('input[data-k]'), function(cb){
         cb.onchange = function(){ kMA[+cb.getAttribute('data-k')].on = cb.checked; kSaveMA(); maDraw(); show(L); if (maAll) maAll.checked = kMA.some(function(m){ return m.on; }); cb.parentNode.classList.toggle('off', !cb.checked); };
       });
       if (maAll) maAll.onchange = function(){
         kMA.forEach(function(m){ m.on = maAll.checked; });
-        [].forEach.call(mb.querySelectorAll('input[data-k]'), function(cb){ cb.checked = maAll.checked; cb.parentNode.classList.toggle('off', !maAll.checked); });
+        [].forEach.call(mq.querySelectorAll('input[data-k]'), function(cb){ cb.checked = maAll.checked; cb.parentNode.classList.toggle('off', !maAll.checked); });
         kSaveMA(); maDraw(); show(L);
       };
       var maRst = document.getElementById('pkmarst');
@@ -4252,17 +4290,17 @@ var PANEL = (function(){
         var D = KMA_DEF();
         kMA.forEach(function(m, k){
           m.n = D[k].n;
-          var inp = mb.querySelector('input[data-n="' + k + '"]'); if (inp) inp.value = m.n;
-          var kn = mb.querySelector('[data-kn="' + k + '"]'); if (kn) kn.textContent = 'MA' + m.n;
+          var inp = mq.querySelector('input[data-n="' + k + '"]'); if (inp) inp.value = m.n;
+          var kn = mq.querySelector('[data-kn="' + k + '"]'); if (kn) kn.textContent = 'MA' + m.n;
         });
         kSaveMA(); maDraw(); show(L);
       };
-      [].forEach.call(mb.querySelectorAll('input[data-n]'), function(inp){
+      [].forEach.call(mq.querySelectorAll('input[data-n]'), function(inp){
         inp.onchange = function(){
           var v = Math.round(+inp.value);
           if (!(v >= 2 && v <= 240)){ inp.value = kMA[+inp.getAttribute('data-n')].n; return; }
           kMA[+inp.getAttribute('data-n')].n = v; kSaveMA(); maDraw(); show(L);
-          var kn = mb.querySelector('[data-kn="' + inp.getAttribute('data-n') + '"]'); if (kn) kn.textContent = 'MA' + v;
+          var kn = mq.querySelector('[data-kn="' + inp.getAttribute('data-n') + '"]'); if (kn) kn.textContent = 'MA' + v;
         };
       });
     }
@@ -4444,6 +4482,8 @@ var PANEL = (function(){
       for (var k = 0; k < 2; k++) lgW[k] = Math.max(lgW[k], Math.ceil(g.children[k].scrollWidth));
       if (!lgW[0] || !lgW[1]) return;                          // 還沒顯示在畫面上（量不到寬度）就先照內容排
       g.style.gridTemplateColumns = lgW[0] + 'px ' + lgW[1] + 'px minmax(0,1fr)';
+      var mxg = document.getElementById('pkmx'), zz = parseFloat(getComputedStyle(lg).zoom) || 1; if (mxg) mxg.style.gridTemplateColumns = Math.round(lgW[0] * zz) + 'px ' + Math.round(lgW[1] * zz) + 'px minmax(0,1fr)';   // 摘要卡有縮小（zoom），膠囊列的欄寬跟著縮
+      if (mxg){ mxg.classList.remove('flat'); var xm = mxg.lastChild; if (xm && xm.scrollWidth > xm.clientWidth + 1) mxg.classList.add('flat'); }   // 放不下（螢幕窄）就改成一整排接著排
     };
     var lgWarm = function(){
       if (!rows.length) return;
@@ -4719,11 +4759,13 @@ var PANEL = (function(){
     var ksClose = function(){ var o = document.getElementById('pkksmenu'); if (o) o.remove(); document.removeEventListener('mousedown', ksOut, true); document.removeEventListener('keydown', ksKey, true); window.removeEventListener('blur', ksClose); };
     var ksOut = function(e){ var o = document.getElementById('pkksmenu'); if (!o || !o.contains(e.target)) ksClose(); };
     var ksKey = function(e){ if (e.key === 'Escape') ksClose(); };
+    if (mb) [].forEach.call(mb.querySelectorAll('[data-ks]'), function(b){ b.onclick = function(){ ksSet(b.getAttribute('data-ks')); [].forEach.call(mb.querySelectorAll('[data-ks]'), function(x){ x.classList.toggle('on', x === b); }); }; });
     var ksOpts = [['price', '價格', '一般的股價'], ['pct', '百分比', '畫面最左邊那根＝0%，看漲跌了幾 %（比較股票時用）'], ['idx', '基準100', '畫面最左邊那根＝100，看漲了幾 %']];
     var ksMenu = function(e){
       var r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       var px = kLive ? kLive.r[4] : C[L], yy = cs.priceToCoordinate(px);
-      if (yy == null || x < box.clientWidth - ch.priceScale('right').width() || Math.abs(y - yy) > 12) return;   // 只有按在最新價標籤上才換刻度
+      // 2026-12-23 使用者：名單內的人，價格軸任何位置按右鍵都能換刻度（原本要剛好按在最新價標籤上，按偏了會跳出瀏覽器的右鍵選單）
+      if (x < box.clientWidth - ch.priceScale('right').width() || (!sdOK() && (yy == null || Math.abs(y - yy) > 12))) return;
       e.preventDefault(); e.stopPropagation(); ksClose();
       var m = document.createElement('div'); m.id = 'pkksmenu'; m.className = 'pkksmenu';
       m.innerHTML = '<div class="pkksh">刻度</div>' + ksOpts.map(function(o){ return '<button type="button" data-ks="' + o[0] + '" title="' + o[2] + '"' + (kScale === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('');
