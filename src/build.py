@@ -408,11 +408,34 @@ if os.environ.get("FLOW_RELEASE") == "1" and (RELEASE_DIR / "template.html").exi
     PANEL_PATH = RELEASE_DIR / "panel.js"
 
 
+def _trim_single(bundle: dict) -> dict:
+    """單檔版（output/ 雙擊開啟用）只留最近 N 天的逐日資料（2026-12-23 使用者）。
+    N 由環境變數 FLOW_SINGLE_DAYS 決定，預設 30；設 0 表示不裁（完整版）。
+    只裁 dates／days／trend／gwrd 這幾個以日期為鍵的項目；上線的 web/ 是另一條建置，不經過這裡，完全不受影響。
+    回傳新字典，不改動傳進來的 bundle（last_bundle.json 仍是完整版）。"""
+    try:
+        n = int(os.environ.get("FLOW_SINGLE_DAYS", "30"))
+    except ValueError:
+        n = 30
+    dates = bundle.get("dates") or []
+    if n <= 0 or len(dates) <= n:
+        return bundle
+    keep = set(dates[-n:])
+    out = dict(bundle)
+    out["dates"] = dates[-n:]
+    for k in ("days", "trend", "gwrd"):
+        v = bundle.get(k)
+        if isinstance(v, dict):
+            out[k] = {d: x for d, x in v.items() if d in keep}
+    return out
+
+
 def render(bundle: dict) -> str:
     """把模板、泡泡圖程式與多日資料打包成單一自足 HTML。
 
     刻意內嵌而非外部引用 chart.js：成品要能雙擊開啟、複製到任何地方都不會壞。
     """
+    bundle = _trim_single(bundle)
     tpl = TEMPLATE_PATH.read_text(encoding="utf-8")
     tpl = tpl.replace("__CHART_JS__", CHART_PATH.read_text(encoding="utf-8"))
     tpl = tpl.replace("__PANEL_JS__", PANEL_PATH.read_text(encoding="utf-8"))
