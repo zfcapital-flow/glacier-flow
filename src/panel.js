@@ -1019,7 +1019,10 @@ var PANEL = (function(){
       ser.forEach(function(s){
         if (s.x.ax !== 'R' || s.v[kk] == null || !labOn(LO, TDN[s.x.k], kk, n, sp)) return;
         var yy = Y(axOf(s.x), s.v[kk]);
-        g += labTag(X(kk), yy, s.x.fmt(s.v[kk]), s.x.col, yy > PT + 30, false, PL, W - PR);
+        var up = yy > PT + 30;
+        // 2026-12-23 使用者（只限名單內）：兩條持有率線靠得近時，數值標籤擠在一起——高的那條標在點上方、低的那條標在點下方
+        if (sdOK() && s.x.pr){ var ysk = ser.filter(function(r){ return r.x.pr && r.v[kk] != null; }).map(function(r){ return Y(axOf(r.x), r.v[kk]); }); up = yy <= Math.min.apply(null, ysk) && yy > PT + 30; }
+        g += labTag(X(kk), yy, s.x.fmt(s.v[kk]), s.x.col, up, false, PL, W - PR);
       });
     }
     return hcChart(W, H, PT, PB, dd.map(function(d, k){ return X(k); }), g, function(k){
