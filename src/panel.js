@@ -945,7 +945,7 @@ var PANEL = (function(){
     if (!S.length) return '<div class="pempty">三個都關掉了，勾上面的開關看走勢。</div>';
     var n = dates.length, dd = dates.slice().reverse();
     var ser = S.map(function(x){ return {x: x, v: x.v.slice().reverse()}; });
-    var W = _pw || 760, H = 250, PT = 26, PB = 30, hasL = S.some(function(x){ return x.ax === 'L'; });
+    var W = _pw || 760, H = sdOK() ? 340 : 250, PT = 26, PB = 30, hasL = S.some(function(x){ return x.ax === 'L'; });
     // 右軸（2026-11-06 加集保總張數）：每一條右軸的線各自一套刻度（張、人單位不同），刻度並排在右邊、字用那條線的顏色
     var RK = [];
     S.forEach(function(x){ if (x.ax === 'R'){ var a0 = x.pr ? 'P' : x.k; if (RK.indexOf(a0) < 0) RK.push(a0); } });
@@ -958,16 +958,20 @@ var PANEL = (function(){
       ser.forEach(function(s){ if (axOf(s.x) === key) s.v.forEach(function(y){ if (y != null) all.push(y); }); });
       if (!all.length) return null;
       var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.01 || 1;
-      if (sdOK() && (key === 'L' || key === 'P')) return niceTicks(0, hi * (key === 'P' ? 1.2 : 1.05), 4);   // 持有率上面多留空間給標籤；參考圖：人數、持有率都從 0 起
+      if (sdOK() && key === 'L') return niceTicks(0, hi * 1.05, 4);   // 人數長條從 0 起
+      if (sdOK() && key === 'P') return niceTicks(Math.max(0, lo - pad), hi + pad, 4);   // 2026-12-23 使用者：持有率拆成上面一張小圖、座標貼著實際範圍，兩條線才拉得開
       return niceTicks(lo - pad, hi + pad, 4);
     };
     var TK = {L: tick('L')};
     RK.forEach(function(k){ TK[k] = tick(k); });
-    var Y = function(key, y){ var tk = TK[key]; return H - PB - (y - tk[0]) / (tk[1] - tk[0]) * (H - PT - PB); };
+    // 名單內：上半張＝大股東持有率兩條線，下半張＝總股東人數長條，共用下面的日期軸
+    var pA = [PT + 6, PT + 160], pB = [PT + 204, H - PB], BB = sdOK() ? pB[1] : H - PB;
+    var Y = function(key, y){ var tk = TK[key]; if (sdOK() && (key === 'P' || key === 'L')){ var rg = key === 'P' ? pA : pB; return rg[1] - (y - tk[0]) / (tk[1] - tk[0]) * (rg[1] - rg[0]); } return H - PB - (y - tk[0]) / (tk[1] - tk[0]) * (H - PT - PB); };
     var g = '', y, i;
     var base = TK.L ? 'L' : RK[0], tb = TK[base];
-    for (y = tb[0]; y <= tb[1] + tb[2] / 2; y += tb[2])
-      g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(base, y).toFixed(1) + '" y2="' + Y(base, y).toFixed(1) + '" class="ryg"/>';
+    (sdOK() ? ['L', 'P'] : [base]).forEach(function(gk){ var gt = TK[gk]; if (!gt) return;
+      for (y = gt[0]; y <= gt[1] + gt[2] / 2; y += gt[2])
+        g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(gk, y).toFixed(1) + '" y2="' + Y(gk, y).toFixed(1) + '" class="ryg"/>'; });
     ['L'].concat(RK).forEach(function(key, j){
       var tk = TK[key]; if (!tk) return;
       var sx = S.filter(function(x){ return axOf(x) === key; })[0], xa = key === 'L' ? PL - 8 : W - PR + 8 + 58 * (j - 1);
@@ -975,7 +979,7 @@ var PANEL = (function(){
         g += '<text x="' + xa + '" y="' + (Y(key, y) + 4).toFixed(1) + '" class="rya"' + (key === 'L' || sdOK() ? '' : ' style="fill:' + sx.col + '"') + ' text-anchor="' + (key === 'L' ? 'end' : 'start') + '">' + sx.fmt(y, true) + '</text>';
     });
     if (sdOK()){
-      if (TK.L) g += '<text x="' + (PL - 8) + '" y="' + (PT - 10) + '" class="rya" text-anchor="end">人數</text>';
+      if (TK.L) g += '<text x="' + (PL - 8) + '" y="' + (pB[0] - 12) + '" class="rya" text-anchor="end">人數</text>';
       if (TK.P) g += '<text x="' + (W - PR + 8) + '" y="' + (PT - 10) + '" class="rya" text-anchor="start">持有率</text>';
     }
     var step = axStep(n, W - PL - PR);
@@ -999,7 +1003,7 @@ var PANEL = (function(){
       s.v.forEach(function(y, k){
         if (y == null) return;
         var yy = Y(axOf(s.x), y);
-        g += '<rect x="' + (X(k) - bw / 2).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, H - PB - yy).toFixed(1) + '" fill="' + s.x.col + '"' + (sdOK() ? ' stroke="#9FB3BD" stroke-width=".8"' : ' fill-opacity=".7"') + '/>';
+        g += '<rect x="' + (X(k) - bw / 2).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, BB - yy).toFixed(1) + '" fill="' + s.x.col + '"' + (sdOK() ? ' stroke="#9FB3BD" stroke-width=".8"' : ' fill-opacity=".7"') + '/>';
       });
     });
     ser.forEach(function(s){
