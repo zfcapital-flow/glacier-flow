@@ -3958,7 +3958,13 @@ var PANEL = (function(){
       var h = kSec && kSec.querySelector('.psech'), st = document.getElementById('pstick');
       if (!h) return true;
       var r = h.getBoundingClientRect(), top = st ? st.getBoundingClientRect().bottom : 0, vh = window.innerHeight || document.documentElement.clientHeight;
-      return r.top >= top - 4 && r.top < vh - 40;
+      if (r.top >= top - 4 && r.top < vh - 40) return true;
+      // 2026-12-23 Eddie（20880b43）：展開右側清單時主欄變窄、標題列換行，K 線被擠到畫面下方，一捲動標題框就被蓋住 → 滾輪不縮放（要收合清單才正常）。
+      // 只要 K 線圖本身的上緣在畫面裡（沒被標題列蓋住、也沒掉到畫面外），就算看得到圖，滾輪照樣縮放
+      var kb = document.getElementById('pkchart');
+      if (!kb) return false;
+      var a = kb.getBoundingClientRect();
+      return a.top >= top - 4 && a.top < vh - 40;
     };
     box._kWheel = function(e){
       if (!kWheelOK()){ e.stopPropagation(); return; }
