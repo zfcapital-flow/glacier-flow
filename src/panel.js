@@ -4537,7 +4537,7 @@ var PANEL = (function(){
       // 第二排一張淺色內卡：開｜高｜低｜成交量，後面「均線」小標＋各條均線值（沒開均線就只有開高低量）
       var bias = lv ? (kLive.w ? null : biasAt(kLive.r[0] === rows[L][0] ? L : L + 1, r[4])) : biasAt(i, r[4]);
       var st = lv ? (typeof rtMarket === 'function' && rtMarket() ? '盤中 ' + kLive.t : '收盤') : '';
-      var dTxt = MO ? r[0].slice(0, 7).replace('-', '/') + ' 月' : W ? '週 ' + mdN(r[0]) + '～' + mdN(r[6]) : r[0].replace(/-/g, '/') + ' 週' + '日一二三四五六'.charAt(new Date(r[0] + 'T00:00:00').getDay());   // 2026-11-06 使用者：日期後面加禮拜幾
+      var dTxt = MO ? r[0].slice(0, 7).replace('-', '/') + ' 月' : W ? '週 ' + mdN(r[0]) + '～' + mdN(r[6]) : r[0].replace(/-/g, '/') + (sdOK() ? ' (' + '日一二三四五六'.charAt(new Date(r[0] + 'T00:00:00').getDay()) + ')' : ' 週' + '日一二三四五六'.charAt(new Date(r[0] + 'T00:00:00').getDay()));   // 2026-11-06 使用者：日期後面加禮拜幾
       // 2026-11-06 使用者：改三等份——左＝價格（收盤、漲跌、開高低）｜中＝成交量（＋近 N 日均量，N 可改、量圖上同一條均量線可開關）｜右＝季線乖離（＋三條均線的值）
       var cc = lv ? (kLive.w ? C.slice(0, L) : C).concat([r[4]]) : C.slice(0, i + 1);
       var vv = (lv ? (kLive.w ? rows.slice(0, L) : rows).concat([r]) : rows.slice(0, i + 1)).map(function(x){ return x[5] || 0; });

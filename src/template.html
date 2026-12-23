@@ -2662,6 +2662,13 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 }
 .pcard.psd .pnavbar.two{margin-right:0;padding-right:0}
 .pcard.psd .pnavbar .psfoldh{margin-left:auto;margin-right:0;flex:none}
+/* 2026-12-23 使用者：摘要卡大字列（價格、成交量、季線乖離）往上跟小標同一列，省下一排高度 */
+@media(min-width:1100px) and (max-width:1399px), (min-width:1600px){
+  .pcard.psd .pklg3 .pkc{display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:start;align-items:center;column-gap:12px}
+  .pcard.psd .pklg3 .pkc>.pkch{grid-column:1;margin:0;white-space:nowrap}
+  .pcard.psd .pklg3 .pkc>.pkcv{grid-column:2;margin:0;flex-wrap:nowrap}
+  .pcard.psd .pklg3 .pkc>.pkcs{grid-column:1 / -1}
+}
 .pcard.psd .pkpeerdd{display:none}
 @media(min-width:1100px){.pcard.psd .pkscale{display:none}}
 
