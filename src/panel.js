@@ -1502,7 +1502,8 @@ var PANEL = (function(){
       // 2026-12-23 使用者：「展開／收合清單」鈕右邊切齊量價型態藍色 BAR → 一律放在頁籤列最右邊（頁籤列右緣＝藍條右緣）
       if (window.innerWidth >= 1200){ tp.appendChild(br); tp.appendChild(sp); tp.appendChild(cl); }
       else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); }
-      if (fb && nv){ nv.appendChild(fb); fb.style.top = ''; }
+      // bb7545aa Eddie：寬螢幕「收合／展開清單」鈕移到最右邊（右側清單上方、右緣對齊清單），窄螢幕維持放在頁籤列
+      if (fb){ if (window.innerWidth >= 1200) pr.appendChild(fb); else if (nv) nv.appendChild(fb); fb.style.top = ''; }
     };
     var tp0 = document.querySelector('#pnav .pntop'); if (fh) fh.classList.add('pnfoldh');
     sdPR(); window.addEventListener('resize', sdPR);
