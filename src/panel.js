@@ -1499,16 +1499,10 @@ var PANEL = (function(){
       var pick = function(sel){ return (hd && hd.querySelector(sel)) || (tp && tp.querySelector(sel)) || (nv && nv.querySelector(sel)) || pr.querySelector(sel); };
       var br = pick('.phbrand'), sp = pick('.phsep'), cl = pick('.pclose'), fb = pick('.psfoldh');
       if (!hd || !br || !sp || !cl || !tp) return;
-      var one = window.innerWidth >= 1600;   // 寬螢幕標題與頁籤併成一列，收合清單鈕改排在 LOGO 左邊（下面沒有第二列可對齊）
-      if (window.innerWidth >= 1200){ tp.appendChild(br); tp.appendChild(sp); tp.appendChild(cl); if (fb){ if (one){ tp.insertBefore(fb, br); fb.style.top = ''; } else pr.appendChild(fb); } }
-      else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); if (fb && nv) nv.appendChild(fb); }
-      // 「展開／收合清單」鈕對齊頁籤列（量價型態、法人買賣那一列）的正中間，不壓到下面的分隔線
-      if (fb && window.innerWidth >= 1200 && window.innerWidth < 1600) requestAnimationFrame(function(){
-        var tb = nv && nv.querySelector('.pnr2 button, .pnr2 a, .pnr2 span'), pr2 = document.getElementById('pright');
-        if (!tb || !pr2 || !fb.parentNode || fb.parentNode !== pr2) return;
-        var a = tb.getBoundingClientRect(), b = pr2.getBoundingClientRect();
-        if (a.height) fb.style.top = Math.round(a.top + a.height / 2 - fb.offsetHeight / 2 - b.top) + 'px';
-      });
+      // 2026-12-23 使用者：「展開／收合清單」鈕右邊切齊量價型態藍色 BAR → 一律放在頁籤列最右邊（頁籤列右緣＝藍條右緣）
+      if (window.innerWidth >= 1200){ tp.appendChild(br); tp.appendChild(sp); tp.appendChild(cl); }
+      else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); }
+      if (fb && nv){ nv.appendChild(fb); fb.style.top = ''; }
     };
     var tp0 = document.querySelector('#pnav .pntop'); if (fh) fh.classList.add('pnfoldh');
     sdPR(); window.addEventListener('resize', sdPR);
