@@ -2444,7 +2444,8 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
   paint-order:stroke;stroke:var(--surface);stroke-width:3px}
 .bubchart .bll{stroke:var(--text-dim);stroke-width:.8;opacity:.45;pointer-events:none}
 .bubchart .bub{cursor:crosshair}
-.bubchart .bub:hover circle{fill-opacity:.55}
+/* 縮放／拖曳中每影格都重畫，游標底下的泡泡會一下亮一下暗（顏色跑掉）→ 動畫期間（.moving）不套 hover 加深 */
+.chartwrap:not(.moving) .bubchart .bub:hover circle{fill-opacity:.55}
 .tip{display:none;position:absolute;z-index:9;background:var(--navy);color:#fff;font-size:14.5px;
   line-height:1.65;padding:8px 11px;border-radius:8px;pointer-events:none;white-space:nowrap;
   box-shadow:0 8px 24px rgba(12,36,67,.28)}

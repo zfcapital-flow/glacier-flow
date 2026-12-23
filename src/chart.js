@@ -357,7 +357,7 @@ var CHART = (function(){
 
     var zoomed = (V.x1 - V.x0) < (B.x1 - B.x0) - 1e-9 || (V.y1 - V.y0) < (B.y1 - B.y0) - 1e-9;
     host.innerHTML =
-      '<div class="chartwrap'+(zoomed?' zoomed':'')+'"><svg viewBox="0 0 '+W+' '+H+'" class="bubchart">'+s.join('')+'</svg>'+
+      '<div class="chartwrap'+(zoomed?' zoomed':'')+(quick?' moving':'')+'"><svg viewBox="0 0 '+W+' '+H+'" class="bubchart">'+s.join('')+'</svg>'+
       '<div class="zctl">'+
         '<button type="button" data-z="in" title="放大">＋</button>'+
         '<button type="button" data-z="out" title="縮小">－</button>'+
