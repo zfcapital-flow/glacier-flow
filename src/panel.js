@@ -1496,7 +1496,7 @@ var PANEL = (function(){
       var hd = document.querySelector('#pstick .phead'), nv = document.getElementById('pnav'), tp = pr.querySelector('.prtop');
       var br = document.querySelector('#pcard .phbrand'), sp = document.querySelector('#pcard .phsep'), cl = document.getElementById('pclose'), fb = document.getElementById('psfoldh');
       if (!hd || !br || !sp || !cl || !tp) return;
-      if (window.innerWidth >= 1100){ tp.appendChild(br); tp.appendChild(sp); tp.appendChild(cl); if (fb) pr.appendChild(fb); }
+      if (window.innerWidth >= 1200){ tp.appendChild(br); tp.appendChild(sp); tp.appendChild(cl); if (fb) pr.appendChild(fb); }
       else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); var t0 = nv && nv.querySelector('.pntop'); if (fb && nv) nv.appendChild(fb); }
     };
     var tp0 = document.querySelector('#pnav .pntop'); if (fh) fh.classList.add('pnfoldh');
