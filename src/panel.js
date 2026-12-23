@@ -463,7 +463,7 @@ var PANEL = (function(){
       // 2026-11-06 使用者：表格由上到下 >400 張(%)、>1000 張(%)、總股東人數、集保總張數（同日第二次改），比例的格子不寫 %
       fnTbl(dts.slice().reverse().map(mmdd), ['p400', 'p1000', 'holders', 'lots'].map(function(kk){
         var x = TDS.filter(function(s){ return s.k === kk; })[0];
-        return {n: kk === 'p400' ? '>400 張(%)' : kk === 'p1000' ? '>1000 張(%)' : x.lab, v: x.v.slice().reverse(), f: kk === 'lots' || kk === 'holders' ? 'int' : 'num2', dqk: kk === 'lots' || kk === 'holders' ? 'rate' : 'diff2', dqn: kk === 'lots' || kk === 'holders' ? null : '週增減'};
+        return {n: sdOK() ? (kk === 'p400' ? '>400 張 %' : kk === 'p1000' ? '>1000 張 %' : kk === 'holders' ? '總股東人數' : '集保總張數') : kk === 'p400' ? '>400 張(%)' : kk === 'p1000' ? '>1000 張(%)' : x.lab, v: x.v.slice().reverse(), f: sdOK() ? (kk === 'lots' || kk === 'holders' ? 'hn' : 'p2') : kk === 'lots' || kk === 'holders' ? 'int' : 'num2', dqk: kk === 'lots' || kk === 'holders' ? 'rate' : 'diff2', dqn: kk === 'lots' || kk === 'holders' ? null : '週增減'};
       }), '週增率', TDS.some(function(x){ return show[x.k]; }) && _tdGeo && (_tdGeo.W - _tdGeo.PL - _tdGeo.PR) / dts.length >= 84 ? _tdGeo : null) +
       '<div class="fzhint">滾輪放大縮小、按住拖曳左右移動　·　滑鼠移到圖上看每週數字<button class="zreset" data-tzreset title="回到預設：近 2 個月、最新一週在最右邊">⟲ 復原</button></div>';
   }
@@ -945,7 +945,7 @@ var PANEL = (function(){
     if (!S.length) return '<div class="pempty">三個都關掉了，勾上面的開關看走勢。</div>';
     var n = dates.length, dd = dates.slice().reverse();
     var ser = S.map(function(x){ return {x: x, v: x.v.slice().reverse()}; });
-    var W = _pw || 760, H = sdOK() ? 340 : 250, PT = 26, PB = 30, hasL = S.some(function(x){ return x.ax === 'L'; });
+    var W = _pw || 760, H = 250, PT = 26, PB = 30, hasL = S.some(function(x){ return x.ax === 'L'; });
     // 右軸（2026-11-06 加集保總張數）：每一條右軸的線各自一套刻度（張、人單位不同），刻度並排在右邊、字用那條線的顏色
     var RK = [];
     S.forEach(function(x){ if (x.ax === 'R'){ var a0 = x.pr ? 'P' : x.k; if (RK.indexOf(a0) < 0) RK.push(a0); } });
@@ -958,20 +958,17 @@ var PANEL = (function(){
       ser.forEach(function(s){ if (axOf(s.x) === key) s.v.forEach(function(y){ if (y != null) all.push(y); }); });
       if (!all.length) return null;
       var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.01 || 1;
-      if (sdOK() && key === 'L') return niceTicks(0, hi * 1.05, 4);   // 人數長條從 0 起
-      if (sdOK() && key === 'P') return niceTicks(Math.max(0, lo - pad), hi + pad, 4);   // 2026-12-23 使用者：持有率拆成上面一張小圖、座標貼著實際範圍，兩條線才拉得開
+      if (sdOK() && (key === 'L' || key === 'P')) return niceTicks(0, hi * 1.05, 4);   // 人數、持有率都從 0 起
       return niceTicks(lo - pad, hi + pad, 4);
     };
     var TK = {L: tick('L')};
     RK.forEach(function(k){ TK[k] = tick(k); });
-    // 名單內：上半張＝大股東持有率兩條線，下半張＝總股東人數長條，共用下面的日期軸
-    var pA = [PT + 6, PT + 160], pB = [PT + 204, H - PB], BB = sdOK() ? pB[1] : H - PB;
-    var Y = function(key, y){ var tk = TK[key]; if (sdOK() && (key === 'P' || key === 'L')){ var rg = key === 'P' ? pA : pB; return rg[1] - (y - tk[0]) / (tk[1] - tk[0]) * (rg[1] - rg[0]); } return H - PB - (y - tk[0]) / (tk[1] - tk[0]) * (H - PT - PB); };
+    var Y = function(key, y){ var tk = TK[key]; return H - PB - (y - tk[0]) / (tk[1] - tk[0]) * (H - PT - PB); };
+    var BB = H - PB;
     var g = '', y, i;
     var base = TK.L ? 'L' : RK[0], tb = TK[base];
-    (sdOK() ? ['L', 'P'] : [base]).forEach(function(gk){ var gt = TK[gk]; if (!gt) return;
-      for (y = gt[0]; y <= gt[1] + gt[2] / 2; y += gt[2])
-        g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(gk, y).toFixed(1) + '" y2="' + Y(gk, y).toFixed(1) + '" class="ryg"/>'; });
+    for (y = tb[0]; y <= tb[1] + tb[2] / 2; y += tb[2])
+      g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(base, y).toFixed(1) + '" y2="' + Y(base, y).toFixed(1) + '" class="ryg"/>';
     ['L'].concat(RK).forEach(function(key, j){
       var tk = TK[key]; if (!tk) return;
       var sx = S.filter(function(x){ return axOf(x) === key; })[0], xa = key === 'L' ? PL - 8 : W - PR + 8 + 58 * (j - 1);
@@ -979,7 +976,7 @@ var PANEL = (function(){
         g += '<text x="' + xa + '" y="' + (Y(key, y) + 4).toFixed(1) + '" class="rya"' + (key === 'L' || sdOK() ? '' : ' style="fill:' + sx.col + '"') + ' text-anchor="' + (key === 'L' ? 'end' : 'start') + '">' + sx.fmt(y, true) + '</text>';
     });
     if (sdOK()){
-      if (TK.L) g += '<text x="' + (PL - 8) + '" y="' + (pB[0] - 12) + '" class="rya" text-anchor="end">人數</text>';
+      if (TK.L) g += '<text x="' + (PL - 8) + '" y="' + (PT - 10) + '" class="rya" text-anchor="end">人數</text>';
       if (TK.P) g += '<text x="' + (W - PR + 8) + '" y="' + (PT - 10) + '" class="rya" text-anchor="start">持有率</text>';
     }
     var step = axStep(n, W - PL - PR);
@@ -1017,7 +1014,7 @@ var PANEL = (function(){
     });
     // 點上的數值（2026-11-06 使用者參考圖）：有勾的數列標最近 N 週（labGet('td')）；同一週比例線最高那條標在點上方、其他標下方，右軸的線用空心框
     var LO = labGet('td', TD_OFF), sp = n > 1 ? (W - PL - PR) / (n - 1) : 999;
-    for (var kk = n - 1; kk >= 0; kk--){
+    for (var kk = n - 1; kk >= 0 && !sdOK(); kk--){
       g += labStack(X(kk), ser.filter(function(s){ return s.x.ax === 'L' && s.v[kk] != null && labOn(LO, TDN[s.x.k], kk, n, sp); })
         .map(function(s){ return {y: Y('L', s.v[kk]), txt: s.x.fmt(s.v[kk]), col: s.x.col}; }), PL, W - PR);
       ser.forEach(function(s){
@@ -5420,6 +5417,8 @@ var PANEL = (function(){
   function fnTbl(labs, rows, dq, al){
     var fm = function(v, f){
       if (v == null || isNaN(v)) return '<td>—</td>';
+      if (f === 'p2') return '<td class="tdv">' + v.toFixed(2) + '%</td>';
+      if (f === 'hn') return '<td class="tdv">' + Math.round(v).toLocaleString('en-US') + '</td>';
       var sg = function(x){ return x > 0 ? '+' : ''; }, cl = function(x){ return x > 0 ? 'up' : x < 0 ? 'down' : ''; };
       // 2026-11-10 使用者：負值用紅色、不顯示負號（金額、比例；季增減／年增減那種變化列照舊帶正負號）
       var ng = function(s){ return v < 0 ? '<td class="fnng">' + s.replace(/^-/, '') + '</td>' : '<td>' + s + '</td>'; };
