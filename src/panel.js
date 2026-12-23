@@ -1494,13 +1494,21 @@ var PANEL = (function(){
     }
     if (pib){
       var piSet = function(off){ card.classList.toggle('pioff', off); pib.textContent = off ? '所屬產業 ▾' : '所屬產業 ▴'; };
-      try { piSet(localStorage.getItem('glacier_pi_off') === '1'); } catch (er) { piSet(false); }
+      // 2026-12-23 使用者：所屬產業預設收起；展開後產業內容放在按鈕後方（同一列）
+      var pin = document.getElementById('pinfo'); if (pin) pib.parentNode.insertBefore(pin, pib.nextSibling);
+      try { piSet(localStorage.getItem('glacier_pi_off') !== '0'); } catch (er) { piSet(true); }
       pib.onclick = function(e){
         e.stopPropagation(); var off = !card.classList.contains('pioff'); piSet(off);
         try { localStorage.setItem('glacier_pi_off', off ? '1' : '0'); } catch (er) {}
         try { window.dispatchEvent(new Event('resize')); } catch (er) {}
+        sdPsh();
       };
     }
+    // 2026-12-23 使用者：右邊清單的表頭對齊左邊「量價型態」那條藍條——側欄從頂端表頭的下緣開始（高度隨所屬產業展開／收起、視窗寬度變）
+    var sdPsh = function(){ var st = document.getElementById('pstick'); if (st) card.style.setProperty('--psh', st.offsetHeight + 'px'); };
+    sdPsh(); setTimeout(sdPsh, 300);
+    window.addEventListener('resize', sdPsh);
+    try { var stk = document.getElementById('pstick'); if (stk && window.ResizeObserver) new ResizeObserver(sdPsh).observe(stk); } catch (er) {}
     var sdNarrow = function(){ return window.innerWidth < 1200; };
     var sdFit = function(){ if (fh) fh.textContent = sdNarrow() ? '自選清單' : card.classList.contains('sdoff') ? '展開清單' : '收合清單'; };   // 2026-12-23 使用者：展開、收合都在頂端右邊同一顆鈕   // 2026-12-23 Eddie（9aee7117）：頂端右側的鈕，窄螢幕叫「自選清單」開抽屜   // 2026-12-23 使用者：側欄對齊整張卡片頂端（跟股名同高），收合鈕在側欄標題條上，收起後才在最上面標題列出現「展開清單」
     sdFit();
@@ -3646,11 +3654,24 @@ var PANEL = (function(){
   function kBrand(box){ if (box && !box.querySelector('.pkbrand')) box.insertAdjacentHTML('beforeend', '<div class="phbrand pkbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div>'); }
   // 2026-12-23 使用者（只限名單內、寬螢幕）：量價型態的工具位子重排——分時／日K／週K／月K 進深藍標題列；趨勢線、水平線、測量、磁鐵、清除 變成圖左邊的直排工具列；
   // 「時機」下拉、「三盤」勾選搬到圖下面的圖例列；原本那排工具列就空了，整排拿掉
+  function sdKeepMx(lg){ var h = document.getElementById('pkmx'); if (h && lg) [].forEach.call(lg.querySelectorAll('.pkxv, .pkxm'), function(x){ h.appendChild(x); }); }
+  function sdPlaceMx(lg){
+    var h = document.getElementById('pkmx'); if (!h || !lg) return;
+    var cs = lg.querySelectorAll('.pkc'), v = h.querySelector('.pkxv'), m = h.querySelector('.pkxm');
+    if (v && cs[1]) cs[1].appendChild(v); if (m && cs[2]) cs[2].appendChild(m);
+  }
   function sdWideOK(){ return sdOK() && window.innerWidth >= 1100; }
   function sdRailWrap(box){
     if (!sdWideOK() || !box || !box.parentNode || box.parentNode.classList.contains('pkrmain')) return;
     var w = document.createElement('div'); w.className = 'pkrw';
     var r = document.createElement('div'); r.className = 'pkrail'; r.id = 'pkrail';
+    var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'pkrtog'; tg.id = 'pkrtog'; tg.title = '繪圖面板（開／關畫線工具列）';
+    tg.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg><i class="pkrsw"></i>';
+    var tl = document.createElement('div'); tl.className = 'pkrtools'; tl.id = 'pkrtools';
+    var rOff = false; try { rOff = localStorage.getItem('glacier_rail_off') === '1'; } catch (er) {}
+    r.classList.toggle('off', rOff);
+    tg.onclick = function(){ var off = !r.classList.contains('off'); r.classList.toggle('off', off); try { localStorage.setItem('glacier_rail_off', off ? '1' : '0'); } catch (er) {} try { window.dispatchEvent(new Event('resize')); } catch (er) {} };
+    r.appendChild(tg); r.appendChild(tl);
     var m = document.createElement('div'); m.className = 'pkrmain';
     box.parentNode.insertBefore(w, box); w.appendChild(r); w.appendChild(m); m.appendChild(box);
   }
@@ -3660,9 +3681,16 @@ var PANEL = (function(){
     var old = bar && bar.querySelector('.pkmodesbar'); if (old) old.parentNode.removeChild(old);
     var md = mb.querySelector('.pkmodes');
     if (bar && md){ md.classList.add('pkmodesbar'); bar.insertBefore(md, ub || null); }
-    var rail = document.getElementById('pkrail'); if (rail) rail.innerHTML = '';
+    var rail = document.getElementById('pkrtools'); if (rail) rail.innerHTML = '';
     if (!full) return;
-    if (rail && ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="meas"], .ulsnl, .ulclr'), function(e){ rail.appendChild(e); });
+    var SV = function(d){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    if (rail && ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="meas"], .ulsnl, .ulclr'), function(e){
+      rail.appendChild(e);
+      if (e.classList.contains('ulb')){ var hl = e.getAttribute('data-ult') === 'hl'; e.title = hl ? '水平線：點一下畫一條那個價位的水平線' : '趨勢線：點第一點、再點第二點'; e.setAttribute('aria-label', hl ? '水平線' : '趨勢線'); e.innerHTML = hl ? SV('<path d="M3 12h18"/><circle cx="6" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>') : SV('<path d="M4 19L20 5"/><circle cx="4.5" cy="18.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/>'); }
+      else if (e.getAttribute('data-kt') === 'meas'){ e.title = '測量：在 K 線圖上拖一個框看漲跌幅、天數、成交量'; e.setAttribute('aria-label', '測量'); e.innerHTML = SV('<rect x="2.5" y="8" width="19" height="8" rx="1.5" transform="rotate(-35 12 12)"/><path d="M8 11.5l1.6 1.2M11 9.4l1.6 1.2M14 7.3l1.6 1.2" transform="rotate(0)"/>'); }
+      else if (e.classList.contains('ulsnl')){ var ck = e.querySelector('input'); e.innerHTML = ''; if (ck) e.appendChild(ck); e.insertAdjacentHTML('beforeend', SV('<path d="M5 3v8a7 7 0 0 0 14 0V3h-4v8a3 3 0 0 1-6 0V3z"/><path d="M5 7h4M15 7h4"/>')); e.title = '磁鐵：靠近 K 棒的開高低收時吸到那個價'; e.setAttribute('aria-label', '磁鐵'); }
+      else if (e.classList.contains('ulclr')){ e.title = '清除這檔全部線圖'; }
+    });
     var lg = document.getElementById('pkvleg'), sel = document.getElementById('pkzpl'), tri = mb.querySelector('.pktril');
     if (lg){
       var pv = lg.querySelector('.pkvtri'), pk = lg.querySelector('.pkvpk');
@@ -4251,8 +4279,10 @@ var PANEL = (function(){
       var mx0 = document.getElementById('pkmx'); if (mx0) mx0.parentNode.removeChild(mx0);
       var mx = null, mlg = document.getElementById('pklg');
       if (sdOK() && mlg){
-        mx = document.createElement('div'); mx.id = 'pkmx'; mx.className = 'pkmx';
-        var c1 = document.createElement('div'), c2 = document.createElement('div'), c3 = document.createElement('div');
+        // 2026-12-23 使用者（第二次調整）：均量線、均線的設定放在「成交量」「季線乖離」卡片內容的下方，不放額外的位置；
+        // 先收在看不見的暫存區 #pkmx，摘要卡每次重畫完（sdPlaceMx）再放進卡片裡
+        mx = document.createElement('div'); mx.id = 'pkmx'; mx.className = 'pkmxh';
+        var c2 = document.createElement('div'), c3 = document.createElement('div');
         c2.className = 'pkxv'; c3.className = 'pkxm';
         var vw = mb.querySelector('.pkvmw'); if (vw) c2.appendChild(vw);
         var all0 = document.getElementById('pkmaall'); if (all0 && all0.parentNode) c3.appendChild(all0.parentNode);
@@ -4263,10 +4293,10 @@ var PANEL = (function(){
         });
         var rst0 = document.getElementById('pkmarst'); if (rst0) c3.appendChild(rst0);
         var dd0 = mb.querySelector('.pkset2'); if (dd0) dd0.parentNode.removeChild(dd0);
-        mx.appendChild(c1); mx.appendChild(c2); mx.appendChild(c3);
+        mx.appendChild(c2); mx.appendChild(c3);
         mlg.parentNode.insertBefore(mx, mlg.nextSibling);
       }
-      var mq = mx || mb;
+      var mqa = function(sel){ return sdOK() ? document.querySelectorAll('#pkmx ' + sel + ', #pklg ' + sel) : mb.querySelectorAll(sel); };
       [].forEach.call(mb.querySelectorAll('[data-km]'), function(b){
         b.onclick = function(){
           kMode = b.getAttribute('data-km'); try { localStorage.setItem('glacier_kmode', kMode); } catch (e) {}
@@ -4323,12 +4353,12 @@ var PANEL = (function(){
       };
       if (window.pkWrapFix) pkWrapFix();
       var maAll = document.getElementById('pkmaall');
-      [].forEach.call(mq.querySelectorAll('input[data-k]'), function(cb){
+      [].forEach.call(mqa('input[data-k]'), function(cb){
         cb.onchange = function(){ kMA[+cb.getAttribute('data-k')].on = cb.checked; kSaveMA(); maDraw(); show(L); if (maAll) maAll.checked = kMA.some(function(m){ return m.on; }); cb.parentNode.classList.toggle('off', !cb.checked); };
       });
       if (maAll) maAll.onchange = function(){
         kMA.forEach(function(m){ m.on = maAll.checked; });
-        [].forEach.call(mq.querySelectorAll('input[data-k]'), function(cb){ cb.checked = maAll.checked; cb.parentNode.classList.toggle('off', !maAll.checked); });
+        [].forEach.call(mqa('input[data-k]'), function(cb){ cb.checked = maAll.checked; cb.parentNode.classList.toggle('off', !maAll.checked); });
         kSaveMA(); maDraw(); show(L);
       };
       var maRst = document.getElementById('pkmarst');
@@ -4336,17 +4366,17 @@ var PANEL = (function(){
         var D = KMA_DEF();
         kMA.forEach(function(m, k){
           m.n = D[k].n;
-          var inp = mq.querySelector('input[data-n="' + k + '"]'); if (inp) inp.value = m.n;
-          var kn = mq.querySelector('[data-kn="' + k + '"]'); if (kn) kn.textContent = 'MA' + m.n;
+          var inp = mqa('input[data-n="' + k + '"]')[0]; if (inp) inp.value = m.n;
+          var kn = mqa('[data-kn="' + k + '"]')[0]; if (kn) kn.textContent = 'MA' + m.n;
         });
         kSaveMA(); maDraw(); show(L);
       };
-      [].forEach.call(mq.querySelectorAll('input[data-n]'), function(inp){
+      [].forEach.call(mqa('input[data-n]'), function(inp){
         inp.onchange = function(){
           var v = Math.round(+inp.value);
           if (!(v >= 2 && v <= 240)){ inp.value = kMA[+inp.getAttribute('data-n')].n; return; }
           kMA[+inp.getAttribute('data-n')].n = v; kSaveMA(); maDraw(); show(L);
-          var kn = mq.querySelector('[data-kn="' + inp.getAttribute('data-n') + '"]'); if (kn) kn.textContent = 'MA' + v;
+          var kn = mqa('[data-kn="' + inp.getAttribute('data-n') + '"]')[0]; if (kn) kn.textContent = 'MA' + v;
         };
       });
     }
@@ -4504,6 +4534,7 @@ var PANEL = (function(){
         // 2026-11-06 使用者：均線價格寫整數；低價股（100 元以下，例如 8.65、7.69）寫到小數點後一位
         return '<span class="pklgi"><s class="pklgms" style="background:' + KMA_COL[k] + '"></s><i>MA' + m.n + '</i><b>' + (s == null ? '—' : s.toFixed(s >= 100 ? 0 : 1)) + '</b></span>';
       }).join('');
+      sdKeepMx(lg);
       lg.innerHTML = '<div class="pklg3">' +
         '<div class="pkc"><div class="pkch"><b class="pklgd">' + dTxt + '</b>' + (st ? '<span class="pklgst' + (st !== '收盤' ? ' live' : '') + '">・' + st + '</span>' : '') + '</div>' +
           '<div class="pkcv"><b class="pklgpx">' + fp(r[4]) + '</b>' +
@@ -4518,6 +4549,7 @@ var PANEL = (function(){
           '<div class="pkcv"><b class="pklgpx" style="color:' + (bias == null ? 'var(--text-dim)' : bias >= 0 ? '#1E9E5A' : '#E35252') + '">' + (bias == null ? '—' : bias.toFixed(2) + '%') + '</b></div>' +
           '<div class="pkcs">' + mas + '</div></div>' +
       '</div>';
+      sdPlaceMx(lg);
       lgFix();
     };
     // 2026-11-06 使用者：滑鼠移動時左、中兩格寬度一直跳 → 寬度固定：只會變寬不會變窄（記住這檔看過最寬的），一打開就先用最寬的幾根量好
@@ -4528,8 +4560,6 @@ var PANEL = (function(){
       for (var k = 0; k < 2; k++) lgW[k] = Math.max(lgW[k], Math.ceil(g.children[k].scrollWidth));
       if (!lgW[0] || !lgW[1]) return;                          // 還沒顯示在畫面上（量不到寬度）就先照內容排
       g.style.gridTemplateColumns = lgW[0] + 'px ' + lgW[1] + 'px minmax(0,1fr)';
-      var mxg = document.getElementById('pkmx'), zz = parseFloat(getComputedStyle(lg).zoom) || 1; if (mxg) mxg.style.gridTemplateColumns = Math.round(lgW[0] * zz) + 'px ' + Math.round(lgW[1] * zz) + 'px minmax(0,1fr)';   // 摘要卡有縮小（zoom），膠囊列的欄寬跟著縮
-      if (mxg){ mxg.classList.remove('flat'); var xm = mxg.lastChild; if (xm && xm.scrollWidth > xm.clientWidth + 1) mxg.classList.add('flat'); }   // 放不下（螢幕窄）就改成一整排接著排
     };
     var lgWarm = function(){
       if (!rows.length) return;

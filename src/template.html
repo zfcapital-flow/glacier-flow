@@ -2528,12 +2528,6 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .pnavbar .pnfoldh{margin-left:8px;padding:5px 16px;border:1px solid #E6E1D8;border-radius:999px;background:#fff;color:var(--gold-deep);font-size:13.5px;font-weight:400}
 .pifold{font:inherit;font-size:13px;padding:3px 10px;margin-left:6px;vertical-align:middle;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text-mid);cursor:pointer;white-space:nowrap}.pifold:hover{background:var(--row-alt)}
 .pcard.pioff #pinfo{display:none}
-.pkmx{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);margin:0 0 6px}
-.pkmx>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:4px 20px}
-.pkmx .pkxc,.pkmx .pkvmw{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;white-space:nowrap;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:13.5px}
-.pkmx .pkxc input[data-n],.pkmx .pkvman{width:52px;font:inherit;font-size:14px;padding:1px 4px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text)}
-.pkmx .pkxc .pkmac{padding:0}.pkmx .pkxu{color:var(--text-mid)}
-.pkmx .pkmall{margin-right:2px;font-weight:700}
 
 /* 2026-12-23 使用者（只限名單內）：右側清單、大戶持股圖改成參考圖樣式 */
 .pcard.psd .pside,.pcard.psd .tzwrap .rya{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
@@ -2574,10 +2568,37 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .pkvleg .pkvsel{display:inline-flex;align-items:center;margin-right:10px}
 .pkvleg .pktril{margin-right:6px}
 @media(min-width:1200px){.pcard.psd .pnavbar .psfoldh{display:inline-block}.pcard.psd .pside .pstabs .psfold{display:none}}
+/* 2026-12-23 使用者（第二次調整，只限名單內）：均線均量設定放進摘要卡下方、畫線工具縮圖＋開關、所屬產業預設收起且內容接在按鈕後、頂端鈕拿掉、側欄表頭對齊量價型態 */
+.pkmxh{display:none}
+#pklg .pkxv,#pklg .pkxm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0 0;font-size:15px}
+#pklg .pkxc,#pklg .pkvmw{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;white-space:nowrap;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:15px}
+#pklg .pkxc input[data-n],#pklg .pkvman{width:52px;font:inherit;font-size:15px;padding:1px 4px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text)}
+#pklg .pkxc .pkmac{padding:0}#pklg .pkxu{color:var(--text-mid)}
+#pklg .pkmall{margin-right:2px;font-weight:700}
+#pklg .kddrst{margin-left:2px}
+.pkrail{flex:0 0 46px!important}
+.pkrail .pkrtools{display:flex;flex-direction:column;gap:6px}
+.pkrail.off .pkrtools{display:none}
+.pkrail .pkrtog{box-sizing:border-box;width:46px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 8px;border:1px solid #E6E1D8;border-radius:12px;background:#fff;color:#0C2443;cursor:pointer;margin-bottom:8px}
+.pkrail .pkrsw{position:relative;width:26px;height:14px;border-radius:999px;background:#C9C2B6;transition:background .15s}
+.pkrail .pkrsw::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .15s}
+.pkrail:not(.off) .pkrsw{background:#1F2A33}.pkrail:not(.off) .pkrsw::after{left:14px}
+.pkrail .ulb,.pkrail .ulx{width:46px!important;min-height:0!important;height:42px;padding:0!important;border-radius:10px!important;font-size:0!important;gap:0!important;align-items:center;justify-content:center}
+.pkrail .ulb::before{content:none!important}
+.pkrail .ulsnl{position:relative}.pkrail .ulsnl input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pkrail .ulsnl:has(input:checked){background:#1F2A33;border-color:#1F2A33;color:#fff}
+.pcard.psd .pntop{display:none}
+.pcard.psd .pnavbar .psfoldh{margin-left:auto}
+.pcard.psd .phl{flex-wrap:wrap;row-gap:6px}
+.pcard.psd .phl .pinfo{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 0 8px;padding:0;border:0;background:none}
+.pcard.psd .phl .pinfo .pilab{display:none}
+@media(min-width:1100px){
+  .pcard.psd .pside{margin-top:calc(var(--psh,180px) - 28px);top:calc(var(--psh,180px) - 14px);height:calc(100vh - var(--psh,180px) - 6px)}
+  .pcard.psd .pside .pstabs{min-height:52px;height:52px}
+  .pcard.psd .pside .pstabs button{padding:0 12px;height:52px}
+}
 .pcard.psd .pkpeerdd{display:none}
-.pkmx .kddrst{margin-left:2px}.pkmx>.pkxm{flex-wrap:nowrap}.pkmx.flat{display:flex;flex-wrap:wrap}.pkmx.flat>div:first-child{display:none}.pkmx.flat>.pkxm{flex-wrap:wrap}.pkmx.flat>div{padding:4px 4px}
 @media(min-width:1100px){.pcard.psd .pkscale{display:none}}
-@media(max-width:900px){.pkmx{display:flex;flex-wrap:wrap}.pkmx>div:first-child{display:none}.pkmx>div{padding:4px 4px}}
 
 @media(min-width:1200px){.pcard.psd.sdoff .psfoldh{display:inline-block}}
 .pclose:hover{background:var(--surface-strong);color:var(--navy)}
