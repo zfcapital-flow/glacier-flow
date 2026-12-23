@@ -3644,6 +3644,33 @@ var PANEL = (function(){
   // 圖的總高：一般畫面＝整段量價型態（含下面的成交量、圖例）剛好放進視窗；全螢幕＝吃滿螢幕
   // 價格圖左下角的品牌標示（2026-12-15 使用者）：價格軸下方已留空白帶，K 棒不會壓到；box 被清掉重畫時補回
   function kBrand(box){ if (box && !box.querySelector('.pkbrand')) box.insertAdjacentHTML('beforeend', '<div class="phbrand pkbrand" aria-hidden="true"><i class="phbm"></i><span class="phbt"><b>藏鋒資本</b><em>GLACIER CAPITAL</em></span></div>'); }
+  // 2026-12-23 使用者（只限名單內、寬螢幕）：量價型態的工具位子重排——分時／日K／週K／月K 進深藍標題列；趨勢線、水平線、測量、磁鐵、清除 變成圖左邊的直排工具列；
+  // 「時機」下拉、「三盤」勾選搬到圖下面的圖例列；原本那排工具列就空了，整排拿掉
+  function sdWideOK(){ return sdOK() && window.innerWidth >= 1100; }
+  function sdRailWrap(box){
+    if (!sdWideOK() || !box || !box.parentNode || box.parentNode.classList.contains('pkrmain')) return;
+    var w = document.createElement('div'); w.className = 'pkrw';
+    var r = document.createElement('div'); r.className = 'pkrail'; r.id = 'pkrail';
+    var m = document.createElement('div'); m.className = 'pkrmain';
+    box.parentNode.insertBefore(w, box); w.appendChild(r); w.appendChild(m); m.appendChild(box);
+  }
+  function sdWide(mb, full){
+    if (!sdWideOK() || !mb) return;
+    var sec = mb.closest ? mb.closest('.psec') : null, bar = sec && sec.querySelector('.psech'), ub = document.getElementById('ulbar');
+    var old = bar && bar.querySelector('.pkmodesbar'); if (old) old.parentNode.removeChild(old);
+    var md = mb.querySelector('.pkmodes');
+    if (bar && md){ md.classList.add('pkmodesbar'); bar.insertBefore(md, ub || null); }
+    var rail = document.getElementById('pkrail'); if (rail) rail.innerHTML = '';
+    if (!full) return;
+    if (rail && ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="meas"], .ulsnl, .ulclr'), function(e){ rail.appendChild(e); });
+    var lg = document.getElementById('pkvleg'), sel = document.getElementById('pkzpl'), tri = mb.querySelector('.pktril');
+    if (lg){
+      var pv = lg.querySelector('.pkvtri'), pk = lg.querySelector('.pkvpk');
+      if (tri) lg.insertBefore(tri, pv || null);
+      if (sel){ var sw = document.createElement('span'); sw.className = 'pkvsel'; sw.appendChild(sel); lg.insertBefore(sw, pk || lg.firstChild); }
+    }
+    mb.classList.add('pkmaw');
+  }
   function kFitH(box, kSec){
     var lgE = document.getElementById('pkvleg'), lgH = lgE ? lgE.offsetHeight : 40;
     var off = kSec ? box.getBoundingClientRect().top - kSec.getBoundingClientRect().top + kSec.scrollTop : 0;
@@ -3798,6 +3825,7 @@ var PANEL = (function(){
     var LC = window.LightweightCharts, css = getComputedStyle(document.documentElement);
     var txt = (css.getPropertyValue('--text-mid') || '#555').trim(), grd = (css.getPropertyValue('--border') || '#eee').trim();
     var mb = document.getElementById('pkma'), lg = document.getElementById('pklg');
+    sdRailWrap(box);
     ['ulbar', 'ulhint', 'ullist'].forEach(function(k){ var e = document.getElementById(k); if (e) e.innerHTML = ''; });   // 分時不能畫線
     if (mb){
       // 2026-11-09 使用者：分時移到最左邊（分時｜日K｜週K｜月K）
@@ -3812,6 +3840,7 @@ var PANEL = (function(){
         };
       });
     }
+    if (mb){ mb.classList.remove('pkmaw'); sdWide(mb, false); }
     var url = (typeof RT_URL === 'string' && !(typeof NO_LIVE !== 'undefined' && NO_LIVE)) ? RT_URL.replace('/q?ids=', '/ts?ids=') + encodeURIComponent(id) + (typeof dq === 'function' ? dq('&') : '') : null;   // dq：看頁首那天（2026-11-07）
     if (!url){ box.innerHTML = '<div class="pempty">分時走勢要有盤中報價（電腦上的本機版，或有開盤中即時的帳號）。</div>'; if (lg) lg.innerHTML = ''; return; }
     box.innerHTML = '<div class="pempty">分時走勢載入中…</div>';
@@ -3923,6 +3952,7 @@ var PANEL = (function(){
     if (typeof rtMarket === 'function' && rtMarket()) window._kLiveT = setInterval(load, 10000);
   }
   function kDraw(box, rowsD, id){
+    sdRailWrap(box);
     if (_kRO){ _kRO.disconnect(); _kRO = null; }
     if (_kChart){ try { _kChart.remove(); } catch (e) {} _kChart = null; }
     kVolKill();
@@ -4826,6 +4856,7 @@ var PANEL = (function(){
         um.appendChild(pw);
       }
     })();
+    if (mb) sdWide(mb, true);
     kRelayAll();
     requestAnimationFrame(kRelayAll);
     if (window.ResizeObserver){
@@ -5211,7 +5242,7 @@ var PANEL = (function(){
         var arrH = ulRW(id); arrH.push(mkH(P[1])); ulSet(id, arrH);
         selI = arrH.length - 1;
         _ulMode = null; box.classList.remove('drawing');
-        var bb = document.getElementById('ulbar'); if (bb) [].forEach.call(bb.querySelectorAll('[data-ult]'), function(o){ o.classList.remove('on'); });
+        [].forEach.call(document.querySelectorAll('#ulbar [data-ult], #pkrail [data-ult]'), function(o){ o.classList.remove('on'); });
         hint('已畫水平線 ' + P[1] + '：按住線上下拖可以移動，點一下可以改數字');
         list(); redraw();
         return;

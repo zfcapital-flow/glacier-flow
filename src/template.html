@@ -2555,6 +2555,24 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .pcard.psd .pside .psg{font-size:15px;font-weight:500}
 .pcard.psd .pside .psg.zero{color:#8C8C8C}
 .pcard.psd .hcsvg circle.hcpt:not(.rvd){opacity:1}.pcard.psd .hcsvg circle.hcpt.last,.pcard.psd .hcsvg circle.hcpt.on{stroke:inherit}
+/* 2026-12-23 使用者（只限名單內、寬螢幕）：K 線頁籤進標題列、畫線工具直排在圖左邊、時機／三盤進圖例列 */
+.pkrw{display:flex;gap:10px;align-items:flex-start}
+.pkrmain{flex:1 1 auto;min-width:0}
+.pkrail{flex:0 0 66px;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.pkrail .ulb,.pkrail .ulx{box-sizing:border-box;width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px;border:1px solid #E6E1D8;border-radius:12px;background:#fff;color:#0C2443;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap}
+.pkrail .ulb,.pkrail .ulx{min-height:62px}
+.pkrail .ulb::before{content:'\270E';font-size:17px;font-weight:400}
+.pkrail .ulb[data-ult="hl"]::before{content:'\2014'}
+.pkrail .ulb:hover,.pkrail .ulx:hover{border-color:#C9A048}
+.pkrail .ulb.on,.pkrail .ulx.on{background:var(--frame2);border-color:var(--frame2);color:#fff!important}
+.pkrail .ulsnl input{margin:0;width:16px;height:16px;accent-color:var(--navy)}
+.pkrail .ulclr svg{display:block}
+.fnsec[data-fk="kline"] > .psech .pkmodesbar{display:inline-flex;align-items:center;gap:2px;order:0;margin:0 auto 0 18px;padding:3px;border:0;border-radius:999px;background:rgba(255,255,255,.14)}
+.fnsec[data-fk="kline"] > .psech .pkmodesbar .pkmb{border:0!important;background:transparent!important;color:#fff!important;font:inherit;font-size:14px;font-weight:700;padding:4px 14px;border-radius:999px;cursor:pointer}
+.fnsec[data-fk="kline"] > .psech .pkmodesbar .pkmb.on{background:#fff!important;color:var(--frame2)!important}
+.pkma.pkmaw{display:none}
+.pkvleg .pkvsel{display:inline-flex;align-items:center;margin-right:10px}
+.pkvleg .pktril{margin-right:6px}
 .pkmx .kddrst{margin-left:2px}.pkmx>.pkxm{flex-wrap:nowrap}.pkmx.flat{display:flex;flex-wrap:wrap}.pkmx.flat>div:first-child{display:none}.pkmx.flat>.pkxm{flex-wrap:wrap}.pkmx.flat>div{padding:4px 4px}
 @media(min-width:1100px){.pcard.psd .pkscale{display:none}}
 @media(max-width:900px){.pkmx{display:flex;flex-wrap:wrap}.pkmx>div:first-child{display:none}.pkmx>div{padding:4px 4px}}
@@ -16903,7 +16921,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
   ['2026-12-23', [
-    '產業觀測改版：原本三個產業頁合成一頁，統一叫「產業觀測」',
+    '介面優化：產業觀測整合成一頁，相對強弱與資金流向一起看',
   ]],
   ['2026-12-22', [
     '強弱變化、強弱翻轉：剛剛轉強、明顯轉強、全面轉強只抓首次（該子產業最近一次四段都輸大盤之後，第一次出現該型態才算）；型態與說明欄由左到右改成 20日、10日、5日、當日',
