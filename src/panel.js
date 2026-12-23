@@ -1457,10 +1457,11 @@ var PANEL = (function(){
     // 2026-12-23 Eddie（6c2cd0a9）：「收合清單」鈕放在最上面標題列右邊（✕ 旁），展開的清單從標題列下面開始、跟量價型態並排
     try { card.classList.toggle('sdoff', localStorage.getItem('glacier_sd_off') === '1'); } catch (er) {}
     var fh = document.getElementById('psfoldh');
-    var sdFit = function(){ if (fh) fh.textContent = '展開清單'; };   // 2026-12-23 使用者：側欄對齊整張卡片頂端（跟股名同高），收合鈕在側欄標題條上，收起後才在最上面標題列出現「展開清單」
+    var sdNarrow = function(){ return window.innerWidth < 1100; };
+    var sdFit = function(){ if (fh) fh.textContent = sdNarrow() ? '自選清單' : '展開清單'; };   // 2026-12-23 Eddie（9aee7117）：頂端右側的鈕，窄螢幕叫「自選清單」開抽屜   // 2026-12-23 使用者：側欄對齊整張卡片頂端（跟股名同高），收合鈕在側欄標題條上，收起後才在最上面標題列出現「展開清單」
     sdFit();
     var sdFold = function(){ var off = !card.classList.contains('sdoff'); card.classList.toggle('sdoff', off); try { localStorage.setItem('glacier_sd_off', off ? '1' : '0'); } catch (er) {} };
-    if (fh) fh.onclick = sdFold;
+    if (fh) fh.onclick = function(e){ if (sdNarrow()){ e.stopPropagation(); card.classList.toggle('sdopen'); } else sdFold(); };
     if (f) f.onclick = function(e){ e.stopPropagation(); card.classList.toggle('sdopen'); };
     a.onclick = function(e){
       var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose],[data-sdfold]') : null;
