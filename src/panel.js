@@ -1436,7 +1436,7 @@ var PANEL = (function(){
         '<span class="psp">' + (q.p == null ? DASH : esc(q.p)) + '</span><span class="psg ' + sgn(q.c) + '">' + (q.c == null ? DASH : n(q.c, 2) + '%') + '</span></div>';
     }).join('');
     return '<div class="pstabs"><button data-sdt="fav"' + (tab === 'fav' ? ' class="on"' : '') + '>自選清單</button><button data-sdt="peer"' + (tab === 'peer' ? ' class="on"' : '') + '>同族群</button>' +
-      '<button class="psx" data-sdclose="1" title="收起">&#10005;</button></div>' + sub +
+      '<button class="psfold" data-sdfold="1" title="把右邊的清單收起來，K 線放大">收合清單</button><button class="psx" data-sdclose="1" title="收起">&#10005;</button></div>' + sub +
       '<div class="pshd"><span>股票</span><span>最新價</span><span>今日漲跌</span></div>' +
       '<div class="psl" id="psl">' + (rows || '<div class="psempty">' + (tab === 'fav' ? '這張自選清單還沒有股票' : '沒有同族群的股票') + '</div>') + '</div>';
   }
@@ -1453,10 +1453,13 @@ var PANEL = (function(){
     var card = document.getElementById('pcard'), a = document.getElementById('pside'), f = document.getElementById('psfab');
     if (!card || !a) return;
     sdPaint(id);
-    if (f) f.onclick = function(e){ e.stopPropagation(); card.classList.toggle('sdopen'); };
+    // 2026-12-23 Eddie（08a3b423）：寬螢幕也能把右邊清單「收合清單」，圖放大；收起後右邊出現「清單」鈕可再展開（記在這台瀏覽器）
+    try { card.classList.toggle('sdoff', localStorage.getItem('glacier_sd_off') === '1'); } catch (er) {}
+    if (f) f.onclick = function(e){ e.stopPropagation(); if (card.classList.contains('sdoff') && window.innerWidth >= 1100){ card.classList.remove('sdoff'); try { localStorage.setItem('glacier_sd_off', '0'); } catch (er) {} } else card.classList.toggle('sdopen'); };
     a.onclick = function(e){
-      var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose]') : null;
+      var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose],[data-sdfold]') : null;
       if (!t) return;
+      if (t.hasAttribute('data-sdfold')){ card.classList.add('sdoff'); try { localStorage.setItem('glacier_sd_off', '1'); } catch (er) {} return; }
       if (t.hasAttribute('data-sdclose')){ card.classList.remove('sdopen'); return; }
       if (t.hasAttribute('data-sdt')){ try { localStorage.setItem('glacier_sd_tab', t.getAttribute('data-sdt')); } catch (er) {} _sdScroll = 0; sdPaint(id); return; }
       var to = t.getAttribute('data-psid'), l = document.getElementById('psl');
@@ -2704,7 +2707,7 @@ var PANEL = (function(){
 
     // 條件符合紀錄（2026-12-05 使用者）：照選股條件歷史那張卡的樣子，條件換成使用者自己在指標篩選存的組合（template zpStockHist）
     var zph = '';
-    var ZH = ctx.zpHist ? ctx.zpHist(id) : null;
+    var ZH = null;   // 2026-12-23 Eddie（4507abac）：移除「條件符合紀錄」功能（個股頁不再顯示這一段和分頁）
     if (ZH){
       var zHelp = helpBox(['用你在「指標篩選」存成「我的條件」的每一組，逐日重算這一檔；條件只存在這台電腦的瀏覽器。',
         '技術面用最近 300 個交易日的股價計算；籌碼面用本站每天存下的資料。',
@@ -3537,9 +3540,24 @@ var PANEL = (function(){
   var kTriOn = true;   // 三盤訊號開關（2026-11-04），預設開，記在這台瀏覽器
   // 均量線（2026-11-06 使用者）：摘要卡中間「近 N 日均量」的 N 可以改，量的圖上畫同一條均量線，可以開關；記在這台電腦
   var kVma = (function(){ try { var o = JSON.parse(localStorage.getItem('glacier_kvma') || 'null'); if (o && o.n >= 2) return {n: Math.min(240, Math.round(o.n)), on: o.on !== false}; } catch (e) {} return {n: 20, on: true}; })();
-  var kPickOn = (typeof HANDOVER !== 'undefined' && HANDOVER) ? false : (function(){ try { return localStorage.getItem('glacier_kpick') !== '0'; } catch (e) { return true; } })();   // 交接版：量價型態不含選股條件色帶   // 選股條件色帶開關（2026-11-06 使用者，同三盤）
+  var kPickOn = (function(){ try { return localStorage.getItem('glacier_kpick') !== '0'; } catch (e) { return true; } })();   // 交接版：量價型態不含選股條件色帶   // 選股條件色帶開關（2026-11-06 使用者，同三盤）
   try { kTriOn = localStorage.getItem('glacier_ktri') !== '0'; } catch (e) {}
   var kScale = (function(){ try { var v = localStorage.getItem('glacier_kscale'); return v === 'pct' || v === 'idx' ? v : 'price'; } catch (e) { return 'price'; } })();
+  // 2026-12-23 Eddie（4f139989）：量價型態下面的色帶＝這一檔在「我的條件」每個已存清單的歷史符合紀錄（最多前 4 個清單，每排一個）；
+  // 深色＝當日新進（前一個交易日不符合），淺色＝持續符合
+  var _kzpC = null;
+  var KZP_PAL = ['#1C8C4E', '#C29437', '#7A55B0', '#D06A1E'];
+  function kZpBand(id){
+    if (!(typeof HANDOVER !== 'undefined' && HANDOVER) || !ctx.zpHist) return null;
+    var ZH = null, ck = id + '|' + (typeof ZP2 !== 'undefined' && ZP2.mine ? JSON.stringify(ZP2.mine.lists) : '');
+    if (_kzpC && _kzpC.k === ck) ZH = _kzpC.v;
+    else { try { ZH = ctx.zpHist(id); } catch (e) { return null; } if (ZH && ZH.ok) _kzpC = {k: ck, v: ZH}; }   // 逐日重算很重，同一檔同一組條件只算一次
+    if (!ZH || ZH.wait || !ZH.ok || !ZH.lists || !ZH.lists.length) return null;
+    var idx = [];
+    ZH.lists.forEach(function(L, j){ if (L.c && L.c.length && idx.length < 4) idx.push(j); });
+    if (!idx.length) return null;
+    return {ZH: ZH, idx: idx, names: idx.map(function(j){ return ZH.lists[j].n; })};
+  }
   function kSaveScale(){ try { localStorage.setItem('glacier_kscale', kScale); } catch (e) {} }
   var kCmpHide = (function(){ try { var v = JSON.parse(localStorage.getItem('glacier_kcmphide') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
   function kSaveHide(){ try { localStorage.setItem('glacier_kcmphide', JSON.stringify(kCmpHide)); } catch (e) {} }
@@ -3863,6 +3881,7 @@ var PANEL = (function(){
     var wOf = {};                                               // 日期 → 第幾根（週K：那天所在的週）
     if (W){ var wi0 = 0; rowsD.forEach(function(r){ while (wi0 < rows.length - 1 && r[0] > rows[wi0][6]) wi0++; wOf[r[0]] = wi0; }); }
     else rows.forEach(function(r, i){ wOf[r[0]] = i; });
+    var zb = kZpBand(id), pkOK = !(typeof HANDOVER !== 'undefined' && HANDOVER) || !!zb, pkOn = function(){ return kPickOn && pkOK; };
     var LC = window.LightweightCharts;
     var css = getComputedStyle(document.documentElement);
     var txt = (css.getPropertyValue('--text-mid') || '#555').trim(), grd = (css.getPropertyValue('--border') || '#eee').trim();
@@ -3926,7 +3945,14 @@ var PANEL = (function(){
       var span = r.to - r.from, ns = Math.min(rows.length + 40, Math.max(12, span * (dy < 0 ? 1 / 1.12 : 1.12)));
       tsx.setVisibleLogicalRange({from: r.to - ns, to: r.to});
     };
+    // 2026-12-23 Eddie（4843fe93）：整段量價型態（從上面工具列到下面成交量）完整在畫面裡，滾輪才縮放 K 線和成交量；沒完整看到就照一般捲頁
+    var kWheelOK = function(){
+      if (kIsFull(kSec)) return true;
+      var r = kSec && kSec.getBoundingClientRect();
+      return !r || (r.top >= -4 && r.bottom <= (window.innerHeight || document.documentElement.clientHeight) + 4);
+    };
     box._kWheel = function(e){
+      if (!kWheelOK()){ e.stopPropagation(); return; }
       var x = e.clientX - box.getBoundingClientRect().left;
       if (x < kPaneW()){
         if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
@@ -3980,7 +4006,7 @@ var PANEL = (function(){
       return {priceRange: {minValue: r.priceRange.minValue, maxValue: r.priceRange.maxValue / vZoom}, margins: r.margins};
     };
     var vs = vch.addHistogramSeries({priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false, autoscaleInfoProvider: volScale});
-    vch.priceScale('right').applyOptions({scaleMargins: {top: 0.08, bottom: kPickOn ? 0.42 : 0.04}});   // 下面 42% 留給四排條件色帶（色帶關掉時量柱吃滿）
+    vch.priceScale('right').applyOptions({scaleMargins: {top: 0.08, bottom: pkOn() ? 0.42 : 0.04}});   // 下面 42% 留給四排條件色帶（色帶關掉時量柱吃滿）
     var vSetZoom = function(z){
       vZoom = Math.abs(z - 1) < 0.02 ? 1 : Math.min(10, Math.max(0.5, z));
       vs.applyOptions({autoscaleInfoProvider: function(o){ return volScale(o); }});
@@ -3988,6 +4014,7 @@ var PANEL = (function(){
     };
     if (VB.el._kWheel) VB.el.removeEventListener('wheel', VB.el._kWheel, true);
     VB.el._kWheel = function(e){
+      if (!kWheelOK()){ e.stopPropagation(); return; }
       if (e.clientX - VB.el.getBoundingClientRect().left < VB.el.clientWidth - vch.priceScale('right').width()){
         if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
         e.preventDefault(); e.stopPropagation();
@@ -4031,7 +4058,18 @@ var PANEL = (function(){
       var H = (typeof BUNDLE !== 'undefined' && BUNDLE.hist) || {}, pk = (H.picks || {})[id] || [], ds = H.dates || [];
       var css2 = getComputedStyle(document.documentElement);
       var TG = [[1, '--tag-strong', '#1C8C4E'], [2, '--tag-newhigh', '#C29437'], [4, '--tag-sx', '#7A55B0'], [8, '--tag-vol', '#D06A1E']];
-      var on = TG.map(function(){ return {}; });
+      var on = TG.map(function(){ return {}; }), onNew = TG.map(function(){ return {}; });
+      if (zb){   // 對外版：色帶＝我的條件各清單的歷史符合紀錄
+        TG = zb.idx.map(function(j, q){ return [0, '--zpband' + q, KZP_PAL[q]]; });
+        on = TG.map(function(){ return {}; }); onNew = TG.map(function(){ return {}; });
+        var BD = BUNDLE.dates || [];
+        BD.forEach(function(d, di){
+          var okd = zb.ZH.ok[d], okp = di > 0 ? zb.ZH.ok[BD[di - 1]] : null, k = wOf[d];
+          if (!okd || k == null) return;
+          zb.idx.forEach(function(j, q){ if (okd[j]){ on[q][k] = 1; if (!(okp && okp[j])) onNew[q][k] = 1; } });
+        });
+        pk = [];
+      }
       pk.forEach(function(pr){
         var k = wOf[ds[pr[0]]], b = pr[1] || 1;
         if (k == null) return;
@@ -4040,10 +4078,10 @@ var PANEL = (function(){
       TG.forEach(function(t, j){
         // 2026-11-04 使用者：色帶不夠清楚 → 每排高 8%（原本 5%），從 60% 往下排
         var col = (css2.getPropertyValue(t[1]) || t[2]).trim(), sid = 'pick' + j, top = 0.6 + j * 0.1;
-        var sr = vch.addHistogramSeries({priceScaleId: sid, color: col, lastValueVisible: false, priceLineVisible: false, base: 0, visible: kPickOn,
+        var sr = vch.addHistogramSeries({priceScaleId: sid, color: col, lastValueVisible: false, priceLineVisible: false, base: 0, visible: pkOn(),
                                          autoscaleInfoProvider: function(){ return {priceRange: {minValue: 0, maxValue: 1}}; }});
         vch.priceScale(sid).applyOptions({scaleMargins: {top: top, bottom: Math.max(0, 1 - top - 0.08)}});
-        sr.setData(rows.map(function(r, i){ return on[j][i] ? {time: r[0], value: 1} : {time: r[0]}; }));
+        sr.setData(rows.map(function(r, i){ return on[j][i] ? (zb && !onNew[j][i] ? {time: r[0], value: 1, color: col + '66'} : {time: r[0], value: 1}) : {time: r[0]}; }));
         pkS.push(sr);
       });
       // 圖例（2026-11-04 使用者：K 棒圖下方標清楚哪個顏色對應哪個條件）：成交量下面一行，色帶照由上到下的順序排，三盤記號也一起列
@@ -4053,7 +4091,7 @@ var PANEL = (function(){
       };
       var lg = document.createElement('div');
       lg.id = 'pkvleg'; lg.className = 'pkvleg';
-      lg.innerHTML = ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
+      lg.innerHTML = ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<span class="pkvpk"' + (pkOn() ? '' : ' style="display:none"') + '><span class="pkvlt" title="這一檔在我的條件每個清單的歷史符合紀錄；深色＝當日新進，淺色＝持續符合">我的條件色帶（由上到下，深色＝當日新進）</span>' + zb.names.map(function(nm, q){ return '<span class="pkvli"><i style="background:' + KZP_PAL[q] + '"></i>' + esc(nm) + '</span>'; }).join('') + '</span>' : '') : '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
         [['--tag-strong', '強勢'], ['--tag-newhigh', '新高'], ['--tag-sx', '三線開花'], ['--tag-vol', '量大強漲']].map(function(c){
           return '<span class="pkvli"><i style="background:var(' + c[0] + ')"></i>' + c[1] + '</span>'; }).join('') + '</span>') +
         // 2026-11-05 使用者：圖例的記號要跟 K 棒上的一樣；同日稍晚改成兩邊都用三角形（圖上是 triDraw 畫的）
@@ -4115,7 +4153,7 @@ var PANEL = (function(){
           // 2026-11-06 使用者：均量線開關＋天數從摘要卡搬到這裡（三盤前面）；摘要卡只留「近 N 日均量」的數字
           '<span class="pkvmw"><label class="pkmal pkmall" title="量的圖上畫均量線"><input type="checkbox" id="pkvmon"' + (kVma.on ? ' checked' : '') + '><s class="pkvms"></s>均量</label>' +
             '<input class="pkvman" id="pkvman" type="number" min="2" max="240" step="1" value="' + kVma.n + '" title="均量天數：摘要卡的「近 N 日均量」和量圖上的均量線一起換"><span class="pkvmu">' + unit + '</span></span>' +
-          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? '' : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
+          ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<label class="pkmal pkmall" title="量下面的色帶：這一檔在我的條件每個清單的歷史符合紀錄"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>我的條件</label>' : '') : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
           '<label class="pkmal pkmall pktril" title="帶量三盤過（紅▲）／三盤破（綠▼），條件照藏鋒乖離指標"><input type="checkbox" id="pktri"' + (kTriOn ? ' checked' : '') + '>三盤</label></span>' +
         '<span class="pkseg pkscale"><span class="pkmal">刻度</span>' + [['price', '價格', '一般的股價'], ['pct', '百分比', '畫面最左邊那根＝0%，看漲跌了幾 %（比較股票時用）'], ['idx', '基準100', '畫面最左邊那根＝100，看漲了幾 %']].map(function(o){
             return '<button class="pkmb' + (kScale === o[0] ? ' on' : '') + '" data-ks="' + o[0] + '" title="' + o[2] + '">' + o[1] + '</button>'; }).join('') + '</span>';   // 「恢復 5／20／60」鈕 2026-11-04 使用者拿掉
@@ -4638,9 +4676,9 @@ var PANEL = (function(){
     var pickCb = document.getElementById('pkpick');
     if (pickCb) pickCb.onchange = function(){
       kPickOn = pickCb.checked; try { localStorage.setItem('glacier_kpick', kPickOn ? '1' : '0'); } catch (e) {}
-      pkS.forEach(function(s){ s.applyOptions({visible: kPickOn}); });
-      vch.priceScale('right').applyOptions({scaleMargins: {top: 0.08, bottom: kPickOn ? 0.42 : 0.04}});
-      var pl = document.querySelector('#pkvleg .pkvpk'); if (pl) pl.style.display = kPickOn ? '' : 'none';
+      pkS.forEach(function(s){ s.applyOptions({visible: pkOn()}); });
+      vch.priceScale('right').applyOptions({scaleMargins: {top: 0.08, bottom: pkOn() ? 0.42 : 0.04}});
+      var pl = document.querySelector('#pkvleg .pkvpk'); if (pl) pl.style.display = pkOn() ? '' : 'none';
     };
     var triCb = document.getElementById('pktri');
     if (triCb) triCb.onchange = function(){

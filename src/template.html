@@ -2466,6 +2466,7 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .pside .pstabs button{font:inherit;font-size:14.5px;font-weight:600;padding:7px 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-mid);cursor:pointer;margin-bottom:-1px}
 .pside .pstabs button.on{color:var(--gold-deep);border-bottom-color:var(--gold-deep)}
 .pside .pstabs .psx{margin-left:auto;display:none;font-size:15px;color:var(--text-dim)}
+.pside .pstabs .psfold{margin-left:auto;font-size:13px!important;font-weight:600;padding:5px 10px!important;border:1px solid var(--border)!important;border-radius:8px;border-bottom:1px solid var(--border)!important;color:var(--text-mid)}.pside .pstabs .psfold:hover{background:var(--row-alt)}.pside .pstabs .psfold+.psx{margin-left:6px}
 .pside .pssub{padding:9px 12px 6px;font-size:14px;color:var(--text-mid)}
 .pside .pssub select{width:100%;font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
 .pside .pshd{display:grid;grid-template-columns:minmax(0,1fr) 62px 68px;gap:6px;padding:6px 12px;font-size:12.5px;color:var(--text-dim);border-bottom:1px solid var(--border)}
@@ -2495,12 +2496,16 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
   .pcard.psd .psec[data-fk="kline"] > .psech{padding-top:8px;padding-bottom:8px;min-height:0}
   .pcard.psd .pkma{margin:6px 0 4px;padding:0}
   .pcard.psd .pklg{zoom:.8;margin:0 0 4px}
+  .pcard.psd.sdoff .pside{display:none}
+  .pcard.psd.sdoff .psfab{display:block;position:fixed;right:0;top:46%;z-index:59;font:inherit;font-size:14px;font-weight:700;padding:10px 8px;border:1px solid var(--border);border-right:0;border-radius:10px 0 0 10px;background:var(--navy);color:#fff;writing-mode:vertical-rl;cursor:pointer}
   .pcard.psd .pside{display:flex;flex-direction:column;flex:0 0 340px;position:sticky;top:14px;margin-top:-14px;height:calc(100vh - 28px);background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 }
 @media(max-width:1099px){
   .pcard.psd .pside{position:fixed;top:0;right:0;bottom:0;width:min(340px,88vw);z-index:60;flex-direction:column;background:var(--surface);box-shadow:-10px 0 30px rgba(12,36,67,.28);transform:translateX(105%);transition:transform .18s ease-out;display:flex}
   .pcard.psd.sdopen .pside{transform:none}
   .pcard.psd .pside .pstabs .psx{display:inline-block}
+  .pcard.psd .pside .pstabs .psfold{display:none}
+  .pcard.psd.sdoff .pside{display:flex}
   .pcard.psd .psfab{display:block;position:fixed;right:0;top:46%;z-index:59;font:inherit;font-size:14px;font-weight:700;padding:10px 8px;border:1px solid var(--border);border-right:0;border-radius:10px 0 0 10px;background:var(--navy);color:#fff;writing-mode:vertical-rl;letter-spacing:.15em;cursor:pointer;box-shadow:-3px 2px 10px rgba(12,36,67,.2)}
   .pcard.psd.sdopen .psfab{display:none}
 }
@@ -9430,6 +9435,24 @@ function cmpNavHTML(G, W, PL, PR){
   document.addEventListener('pointercancel', done);
 })();
 
+// 2026-12-23 Eddie（76b35824）：比較圖開著時，按鍵盤左右方向鍵，下方時間範圍整段往前／往後一個交易日（加 Shift 一次 5 天）
+document.addEventListener('keydown', function(e){
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
+  var tg = e.target && e.target.tagName;
+  if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+  if (!document.getElementById('cmpmodal') || !document.querySelector('#cmpmodal .cmpnav')) return;
+  var DS = BUNDLE.dates, N = DS.length, days = cmpDays();
+  if (!days || days.length < 2) return;
+  var ia = DS.indexOf(days[0]), ib = DS.indexOf(days[days.length - 1]);
+  if (ia < 0 || ib < 0) return;
+  var st = (e.shiftKey ? 5 : 1) * (e.key === 'ArrowLeft' ? -1 : 1);
+  st = Math.max(-ia, Math.min(N - 1 - ib, st));
+  e.preventDefault();
+  if (!st) return;
+  CMP_C = {a: DS[ia + st], b: DS[ib + st]}; CMP.rng = -1;
+  try { localStorage.setItem('glacier_cmp_c', JSON.stringify(CMP_C)); } catch (er) {}
+  cmpPaint();
+});
 document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target && e.target.id === 'cmpedin'){ e.preventDefault(); var b = document.querySelector('#cmpmodal [data-cmpedadd]'); if (b) b.click(); } });
 // 產業輪動每組的「比較圖」：跳出視窗（點外面、✕、Esc 關）。ENTRY_GRPS 由 renderEntry 每次重畫時填
 var ENTRY_GRPS = [];
