@@ -924,7 +924,7 @@ var PANEL = (function(){
   function tdShow(){
     var o = null; try { o = JSON.parse(localStorage.getItem('glacier_tdshow') || 'null'); } catch (e) {}
     // 2026-11-06 使用者：預設只開 >400 張、>1000 張（總張數、股東人數要看自己勾）
-    return o && typeof o === 'object' ? {lots: o.lots === true, p1000: o.p1000 !== false, p400: o.p400 !== false, holders: o.holders === true} : {lots: false, p1000: true, p400: true, holders: false};
+    return o && typeof o === 'object' ? {lots: o.lots === true, p1000: o.p1000 !== false, p400: o.p400 !== false, holders: o.holders !== false} : {lots: false, p1000: true, p400: true, holders: true};
   }
   // 點上標數值（2026-11-06 使用者：預設顯示數值，可以選要標哪一段——太早的沒意義）：0＝不標、N＝最近 N 週、99＝畫面全部；記在這台瀏覽器
   var TDN = {lots: '集保總張數', p1000: '>1000 張', p400: '>400 張', holders: '總股東人數'}, TD_OFF = {'集保總張數': 1, '總股東人數': 1};   // 預設只標兩條比例線
@@ -976,9 +976,20 @@ var PANEL = (function(){
       g += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + s.x.col + '" stop-opacity=".22"/><stop offset="1" stop-color="' + s.x.col + '" stop-opacity=".02"/></linearGradient></defs>' +
         '<path d="' + smoothD(P) + ' L' + P[P.length - 1][0].toFixed(1) + ' ' + (H - PB) + ' L' + P[0][0].toFixed(1) + ' ' + (H - PB) + ' Z" fill="url(#' + gid + ')" stroke="none"/>';
     });
+    // 2026-12-23 使用者（Eddie）：總股東人數改柱狀圖、透明度提高 30%（不透明度 .7），先畫在最底，折線疊在上面
+    var bw = Math.max(3, Math.min(28, (W - PL - PR) / Math.max(1, n) * 0.6));
+    ser.forEach(function(s){
+      if (s.x.k !== 'holders') return;
+      s.v.forEach(function(y, k){
+        if (y == null) return;
+        var yy = Y(axOf(s.x), y);
+        g += '<rect x="' + (X(k) - bw / 2).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, H - PB - yy).toFixed(1) + '" fill="' + s.x.col + '" fill-opacity=".7"/>';
+      });
+    });
     ser.forEach(function(s){
       var P = [];
       s.v.forEach(function(y, k){ if (y != null) P.push([X(k), Y(axOf(s.x), y)]); });
+      if (s.x.k === 'holders') return;
       if (P.length > 1) g += '<path d="' + smoothD(P) + '" fill="none" stroke="' + s.x.col + '" stroke-width="' + (s.x.w || 2.2) + '" stroke-linejoin="round"' + (s.x.ax === 'R' ? ' stroke-dasharray="6 3"' : '') + '/>';
       s.v.forEach(function(y, k){
         if (y != null) g += '<circle class="hcpt' + (k === n - 1 ? ' last' : '') + '" data-k="' + k + '" cx="' + X(k).toFixed(1) + '" cy="' + Y(axOf(s.x), y).toFixed(1) + '" r="' + (s.x.w ? (s.x.w * 0.6 + 2).toFixed(1) : 3.5) + '" fill="' + s.x.col + '"/>';
