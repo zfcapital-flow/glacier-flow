@@ -2604,7 +2604,7 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
   .pcard.psd .pside .pstabs{min-height:52px;height:52px}
   .pcard.psd .pside .pstabs button{padding:0 12px;height:52px}
 }
-.pcard.psd .pklg3 .pkcv .pklgpx{font-size:28.8px}
+.pcard.psd .pklg3 .pkcv .pklgpx{font-size:25.9px}
 .pcard.psd .pkvleg .pkvlt{display:none}
 /* 2026-12-23 使用者（第三次調整，只限名單內）：畫線工具圖示回到藍 BAR、均線均量設定與數值合一、我的條件膠囊、LOGO／收合清單固定右上角 */
 #pklg .pkxv{padding:0}#pklg .pkxm{padding:0;gap:5px 6px}
@@ -2667,13 +2667,7 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 }
 .pcard.psd .pnavbar.two{margin-right:0;padding-right:0}
 .pcard.psd .pnavbar .psfoldh{margin-left:auto;margin-right:0;flex:none}
-/* 2026-12-23 使用者：摘要卡大字列（價格、成交量、季線乖離）往上跟小標同一列，省下一排高度 */
-@media(min-width:1100px) and (max-width:1399px), (min-width:1600px){
-  .pcard.psd .pklg3 .pkc{display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:start;align-items:center;column-gap:12px}
-  .pcard.psd .pklg3 .pkc>.pkch{grid-column:1;margin:0;white-space:nowrap}
-  .pcard.psd .pklg3 .pkc>.pkcv{grid-column:2;margin:0;flex-wrap:nowrap}
-  .pcard.psd .pklg3 .pkc>.pkcs{grid-column:1 / -1}
-}
+/* 2026-12-23 Eddie（4808470f）：大字（股價、成交量、季線乖離）放回小標下面，大小縮小 10% */
 .pcard.psd .pkpeerdd{display:none}
 @media(min-width:1100px){.pcard.psd .pkscale{display:none}}
 
