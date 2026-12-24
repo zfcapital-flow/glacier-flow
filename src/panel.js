@@ -4284,8 +4284,7 @@ var PANEL = (function(){
           '<span class="kdd pkset2"><button class="kddb pkmb" type="button" title="均線天數">設定 ▾</button><div class="kddm">' +
             '<div class="kddh">均線天數（' + unit + '）</div>' + kMA.map(function(m, k){
               return '<label class="kddr"><i style="background:' + KMA_COL[k] + '"></i><input type="number" min="2" max="240" step="1" value="' + m.n + '" data-n="' + k + '"> ' + unit + '</label>'; }).join('') +
-            // 2026-11-07 使用者：最右邊加「還原」→ 天數回到預設 8／21／55（開關不動）
-            '<button class="pkmb kddrst" type="button" id="pkmarst" title="天數還原成 ' + KMA_DEF().map(function(m){ return m.n; }).join('／') + '">還原</button>' +
+            // 2026-12-24 Eddie（862d29da）：拿掉均線列最右邊的「還原」鈕
           '</div></span>' +
           // 2026-11-06 使用者：三盤、基準100 從「設定」下拉搬出來放一般畫面（三盤＝均線旁邊的勾選、基準100＝刻度第三顆）
           // 2026-11-06 使用者：均量線開關＋天數從摘要卡搬到這裡（三盤前面）；摘要卡只留「近 N 日均量」的數字
