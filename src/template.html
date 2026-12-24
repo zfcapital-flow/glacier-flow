@@ -2492,6 +2492,78 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .pside .psg{font-size:14px;font-weight:700}
 .pside .psg.up{color:var(--rise)}.pside .psg.down{color:var(--fall)}
 .pside .psempty{padding:22px 14px;color:var(--text-dim);font-size:14px}
+/* 2026-12-24 使用者：自選清單板塊（可折疊、拖拉）、子產業下拉與搜尋、加入股票視窗、右鍵選單 */
+.pside .pstabs .pssb{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0!important;border:1px solid transparent!important;border-radius:8px;color:#8A7D63!important;background:transparent}
+.pside .pstabs .pssb:hover{background:rgba(0,0,0,.05)}
+.pside .pstabs .pssb+.psfold{margin-left:6px}
+.pside .pssub{display:flex;gap:6px;align-items:center}
+.pside .pssub select,.pside .pssub .pssec{flex:1 1 auto;min-width:0;width:100%;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.pside .psall{flex:0 0 auto;width:34px;height:34px;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-mid);font-size:16px;cursor:pointer}
+.pside .psall:hover{background:var(--row-alt)}
+.pside .pshd:has(span:nth-child(4)){grid-template-columns:minmax(0,1fr) 62px 68px 30px}
+.pside .psr.pspr{grid-template-columns:minmax(0,1fr) 62px 68px 30px}
+.pcard.psd .pside .psr.pspr{grid-template-columns:minmax(0,1fr) 62px 62px 30px;padding-right:12px}
+.pcard.psd .pside .pshd:has(span:nth-child(4)){grid-template-columns:minmax(0,1fr) 62px 62px 30px;padding-right:12px}
+.pside .psr.hi{background:#F4ECDD}
+.pside .psr .pscol{position:absolute;left:0;top:0;bottom:0;width:4px}
+.pside .psr{position:relative}
+.pside .psrx{display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border:0;border-radius:6px;background:var(--row-alt);color:var(--text-mid);font-size:13px;cursor:pointer}
+.pside .psr:hover .psrx{display:block}
+.pside .psr:hover .psg{visibility:hidden}
+.pside .psad{width:26px;height:26px;padding:0;border:1.5px solid var(--navy);border-radius:50%;background:transparent;color:var(--navy);font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
+.pside .psad.on{background:#2E9B6B;border-color:#2E9B6B;color:#fff;font-size:13px}
+.pside .psbw{border-bottom:1px solid rgba(0,0,0,.08)}
+.pside .psb{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#F6F3EC;cursor:pointer;font-size:13.5px;color:var(--text-mid);user-select:none}
+.pside .psb .psbar{width:14px;color:#8A7D63;font-size:12px}
+.pside .psb .psbn{font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pside .psb .psbc{margin-left:auto;font-size:12.5px;color:var(--text-dim);white-space:nowrap}
+.pside .psb .psbc em{font-style:normal;font-weight:700}
+.pside .psb .psbc em.up{color:var(--rise)}.pside .psb .psbc em.down{color:var(--fall)}
+.pside .psb button{width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:#8A7D63;font-size:14px;cursor:pointer;font-family:inherit}
+.pside .psb button:hover{background:rgba(0,0,0,.07)}
+.pside .psb .psbe,.pside .psb .psbd{display:none}
+.pside .psb:hover .psbe,.pside .psb:hover .psbd{display:inline-block}
+.pside .psb .psba{font-size:18px;color:var(--navy)}
+.pside .psbin{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;font-weight:700;padding:3px 6px;border:1px solid var(--gold-deep);border-radius:6px;background:#fff;color:var(--navy)}
+.pside .psbempty{padding:14px;text-align:center;border:1.5px dashed var(--border);border-radius:8px;margin:8px 12px;color:var(--text-dim);font-size:13px}
+.pside .psbnew{display:block;width:calc(100% - 24px);margin:10px 12px;padding:9px;border:1.5px dashed var(--border);border-radius:8px;background:transparent;color:var(--text-mid);font:inherit;font-size:13.5px;cursor:pointer}
+.pside .psbnew:hover{background:var(--row-alt)}
+.pside .dtop{box-shadow:inset 0 3px 0 #B8975F}.pside .dbot{box-shadow:inset 0 -3px 0 #B8975F}.pside .dinto{background:#F4ECDD}
+.pside .pssq{position:relative;padding:8px 14px 0}
+.pside .pssq input{width:100%;font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--gold-deep);border-radius:8px;background:#fff;color:var(--text)}
+.pside .pssres{position:absolute;left:14px;right:14px;top:100%;z-index:30;max-height:340px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(12,36,67,.2)}
+.pside .pssres:empty{display:none}
+.pside .pssri,.psaddbox .psari{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 12px;cursor:pointer;border-bottom:1px solid rgba(0,0,0,.05)}
+.pside .pssri:hover,.pside .pssri.act,.psaddbox .psari:hover,.psaddbox .psari.act{background:#F4ECDD}
+.pside .pssrn,.psaddbox .psarn{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.pside .pssrn b,.psaddbox .psarn b{font-size:14px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pside .pssrn b u{text-decoration:none;font-weight:400;font-size:12px;color:var(--text-dim)}
+.pside .pssrn i,.psaddbox .psarn i{font-style:normal;font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pside .pssrc{font-size:12.5px;color:var(--text-dim)}
+.psaddbg{position:fixed;inset:0;z-index:200;background:rgba(12,36,67,.4);display:flex;align-items:flex-start;justify-content:center;padding-top:10vh}
+.psaddbox{width:min(440px,92vw);max-height:78vh;display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(12,36,67,.35);overflow:hidden;font-family:'Noto Serif TC','Source Han Serif TC','Songti TC','PMingLiU',serif}
+.psaddbox .psaddh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(100deg,var(--frame),var(--frame2));color:#fff;font-size:16px}
+.psaddbox .psaddx{border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.psaddbox .psaddr{display:flex;align-items:center;gap:10px;padding:12px 18px 4px;font-size:14px;color:var(--text-mid)}
+.psaddbox .psaddr select{flex:1;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.psaddbox #psaddq{margin:10px 18px;font:inherit;font-size:16px;padding:10px 14px;border:1px solid #E3DCCD;border-radius:10px;color:var(--text)}
+.psaddbox .psaddl{overflow-y:auto;min-height:60px;border-top:1px solid rgba(0,0,0,.06)}
+.psaddbox .psari{grid-template-columns:minmax(0,1fr) auto 30px;padding:10px 18px}
+.psaddbox .psad{width:28px;height:28px;padding:0;border:1.5px solid var(--navy);border-radius:50%;background:transparent;color:var(--navy);font-size:17px;line-height:1;cursor:pointer}
+.psaddbox .psad.on{background:#2E9B6B;border-color:#2E9B6B;color:#fff;font-size:14px}
+.psaddbox .psg{font-size:13.5px;font-weight:700}
+.psaddbox .psg.up{color:var(--rise)}.psaddbox .psg.down{color:var(--fall)}
+.psmenu{position:fixed;z-index:210;width:230px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(12,36,67,.28);padding:6px 0;font-size:14px;font-family:'Noto Serif TC','Source Han Serif TC','Songti TC','PMingLiU',serif}
+.psmenu .psmh{padding:7px 14px;font-weight:700;color:var(--navy);font-size:13.5px}
+.psmenu .psmh2{color:var(--text-dim);font-weight:500;font-size:12.5px;padding-top:9px;border-top:1px solid rgba(0,0,0,.07);margin-top:4px}
+.psmenu .psmi{display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;border:0;background:transparent;font:inherit;font-size:14px;color:var(--text);text-align:left;cursor:pointer}
+.psmenu .psmi:hover{background:#F4ECDD}
+.psmenu .psmi span{width:14px;color:#2E9B6B;font-weight:700}
+.psmenu .psmi i{margin-left:auto;font-style:normal;color:var(--text-dim);font-size:12.5px}
+.psmenu .psmrm{color:#B3402F;border-top:1px solid rgba(0,0,0,.07);margin-top:4px}
+.psmenu .psctxc{display:flex;gap:8px;padding:4px 14px 8px}
+.psmenu .psctxs{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+.psmenu .psctxs.on{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset}
 @media(min-width:1200px){
   .pbg{padding:14px 14px;overflow-anchor:none}   /* 往下捲再捲回來時，不讓瀏覽器的捲動錨點把量價型態標題位置推走 */
   .pcard.psd{max-width:1880px;display:flex;align-items:flex-start;gap:18px;padding:28px 14px 28px 40px}

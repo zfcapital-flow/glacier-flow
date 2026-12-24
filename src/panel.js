@@ -1443,42 +1443,301 @@ var PANEL = (function(){
     var lq = phLiveQ(i), y = byId[i] || {};
     return lq ? {p: lq.p, c: lq.chg, nm: y.name} : {p: y.price, c: y.chg, nm: y.name};
   }
-  function sdPack(id, tab){
-    if (tab === 'peer'){
-      var mine = peerMine(id), ids = (mine || peerDefault(id)).slice(), s = peerSrc(id), sec = secOfStock(id);
-      if (!mine) ids.sort(function(a, b){ var qa = sdQ(a).c, qb = sdQ(b).c; return (qb == null ? -1e9 : qb) - (qa == null ? -1e9 : qa); });
-      return {ids: ids, lab: (s ? '自訂：' + s : (sec && sec !== '未分類' ? '子產業：' + sec : '同族群')) + '（' + ids.length + '）'};
-    }
-    var o = favStore(), k = _sdList;
+  // ── 自選清單板塊（2026-12-24 使用者：像 TradingView，一張清單分成幾個可折疊的板塊）──
+  // 存法：同一張清單 L 多一個 bl＝[{n: 名稱, ids: [...], off: 折疊}]、col＝{股號: 顏色編號}；L.ids 仍是全部股票（板塊順序接起來），
+  // 舊版、自選頁、官網會員同步都只認 ids，所以舊資料沒有 bl 就自動變成單一板塊，新資料舊版也讀得到。
+  var SD_COL = ['#E0524E', '#E8903C', '#D9B93A', '#4FA36B', '#3E8FC4', '#7A64C8', '#B0668F'];
+  var _sdSub = null, _sdSubFor = '', _sdHi = '', _sdQ = false, _sdAct = 0, _sdRen = -1, _sdAddBl = 0, _sdDrag = null, _sdFoldT = 0;
+  function sdListK(o, id){
+    var k = _sdList;
     if (!(k >= 0 && k < o.lists.length)){
       k = o.cur;
-      for (var j = 0; j < o.lists.length; j++) if (o.lists[j].ids.indexOf(id) >= 0){ k = j; break; }
+      if (id) for (var j = 0; j < o.lists.length; j++) if (o.lists[j].ids.indexOf(id) >= 0){ k = j; break; }
     }
-    return {ids: o.lists[k].ids.slice(), k: k, lists: o.lists};
+    return k;
+  }
+  function sdBl(o, k){
+    var L = o.lists[k], inL = {}, seen = {}, lost = [];
+    L.ids.forEach(function(i){ inL[i] = 1; });
+    var bl = (Array.isArray(L.bl) ? L.bl : []).filter(function(b){ return b && Array.isArray(b.ids); }).map(function(b){
+      return {n: String(b.n || '板塊'), off: !!b.off, ids: b.ids.filter(function(i){ if (!inL[i] || seen[i]) return false; seen[i] = 1; return true; })};
+    });
+    L.ids.forEach(function(i){ if (!seen[i]){ seen[i] = 1; lost.push(i); } });
+    if (!bl.length) bl = [{n: '板塊 1', off: false, ids: []}];
+    if (lost.length) bl[0].ids = lost.concat(bl[0].ids);
+    L.bl = bl;
+    return bl;
+  }
+  function sdSave(o, k){
+    var L = o.lists[k];
+    if (Array.isArray(L.bl)) L.ids = [].concat.apply([], L.bl.map(function(b){ return b.ids; }));
+    favPut(o);
+    if (typeof view !== 'undefined' && view === 'fav' && typeof renderFav === 'function') renderFav();
+  }
+  function sdChg(ids){
+    var s = 0, c = 0;
+    ids.forEach(function(i){ var v = sdQ(i).c; if (v != null){ s += v; c++; } });
+    return c ? s / c : null;
+  }
+  function sdSecOf(i){
+    var sec = secOfStock(i);
+    if (!sec || sec === '未分類'){ var hd = (typeof BUNDLE !== 'undefined' && BUNDLE.hidden) || {}; sec = (hd[i] || [])[2] || ''; }
+    return sec;
+  }
+  function sdSecs(){ return (D.sectors || []).map(function(s){ return s.name; }); }
+  function sdMembers(sec){
+    var mem = ((parMembers()[sec]) || []).filter(function(i){ return inUniverse(i); });
+    mem.sort(function(a, b){ var qa = sdQ(a).c, qb = sdQ(b).c; return (qb == null ? -1e9 : qb) - (qa == null ? -1e9 : qa); });
+    return mem;
+  }
+  function sdRow(i, id, L, tab){
+    var q = sdQ(i), cl = L && L.col && L.col[i] ? SD_COL[L.col[i] - 1] : '', inl = L ? L.ids.indexOf(i) >= 0 : false;
+    return '<div class="psr' + (i === id ? ' on' : '') + (i === _sdHi ? ' hi' : '') + (tab === 'peer' ? ' pspr' : '') + '" draggable="' + (tab === 'fav' ? 'true' : 'false') + '" data-psid="' + esc(i) + '" title="' + esc((q.nm || stockName(i)) + ' ' + i) + '">' +
+      (cl ? '<span class="pscol" style="background:' + cl + '"></span>' : '') +
+      '<span class="psn"><b>' + esc(q.nm || stockName(i)) + '</b><i>' + esc(i) + '</i></span>' +
+      '<span class="psp">' + (q.p == null ? DASH : esc(q.p)) + '</span><span class="psg ' + sgn(q.c) + '">' + (q.c == null ? DASH : n(q.c, 2) + '%') + '</span>' +
+      (tab === 'fav' ? '<button class="psrx" data-sdrx="' + esc(i) + '" title="從清單移除">&#10005;</button>' :
+        '<button class="psad' + (inl ? ' on' : '') + '" data-sdadd="' + esc(i) + '" title="' + (inl ? '已在自選清單，點選可調整板塊' : '加入自選清單') + '">' + (inl ? '&#10003;' : '+') + '</button>') + '</div>';
+  }
+  function sdFavBody(id, o, k){
+    var bl = sdBl(o, k), L = o.lists[k];
+    return bl.map(function(b, bi){
+      var av = sdChg(b.ids);
+      var hd = '<div class="psb" draggable="true" data-bi="' + bi + '"><span class="psbar">' + (b.off ? '&#9656;' : '&#9662;') + '</span>' +
+        (_sdRen === bi ? '<input class="psbin" id="psbin" value="' + esc(b.n) + '" maxlength="20">' : '<span class="psbn" title="雙擊改名">' + esc(b.n) + '</span><button class="psbe" data-sdbe="' + bi + '" title="改名">&#9998;</button>') +
+        '<span class="psbc">' + b.ids.length + ' 檔' + (av == null ? '' : '　<em class="' + sgn(av) + '">' + n(av, 2) + '%</em>') + '</span>' +
+        '<button class="psba" data-sdba="' + bi + '" title="加入股票到這個板塊">+</button>' +
+        (bl.length > 1 ? '<button class="psbd" data-sdbd="' + bi + '" title="刪除這個板塊">&#10005;</button>' : '') + '</div>';
+      var body = b.off ? '' : '<div class="psbb" data-bi="' + bi + '">' + (b.ids.length ? b.ids.map(function(i){ return sdRow(i, id, L, 'fav'); }).join('') : '<div class="psbempty">拖曳股票放到這裡</div>') + '</div>';
+      return '<div class="psbw" data-bw="' + bi + '">' + hd + body + '</div>';
+    }).join('') + '<button class="psbnew" data-sdbnew="1">+ 新增板塊</button>';
   }
   function sdInner(id){
-    var tab = sdTabGet(id), P = sdPack(id, tab);
-    var sub = tab === 'peer'
-      ? '<div class="pssub"><b>' + esc(P.lab) + '</b></div>'
-      : '<div class="pssub"><select id="pssel" title="切換自選清單">' + P.lists.map(function(L, j){ return '<option value="' + j + '"' + (j === P.k ? ' selected' : '') + '>' + esc(L.n) + '（' + L.ids.length + '）</option>'; }).join('') + '</select></div>';
-    var rows = P.ids.map(function(i){
-      var q = sdQ(i);
-      return '<div class="psr' + (i === id ? ' on' : '') + '" data-psid="' + esc(i) + '" title="' + esc((q.nm || stockName(i)) + ' ' + i) + '"><span class="psn"><b>' + esc(q.nm || stockName(i)) + '</b><i>' + esc(i) + '</i></span>' +
-        '<span class="psp">' + (q.p == null ? DASH : esc(q.p)) + '</span><span class="psg ' + sgn(q.c) + '">' + (q.c == null ? DASH : n(q.c, 2) + '%') + '</span></div>';
-    }).join('');
-    return '<div class="pstabs"><button data-sdt="fav"' + (tab === 'fav' ? ' class="on"' : '') + '>自選清單</button><button data-sdt="peer"' + (tab === 'peer' ? ' class="on"' : '') + '>同族群</button>' +
-      '<button class="psfold" data-sdfold="1" title="收合右邊的清單（要再開，按上面標題列的「展開清單」）">收合</button><button class="psx" data-sdclose="1" title="收起">&#10005;</button></div>' + sub +
-      '<div class="pshd"><span>股票</span><span>最新價</span><span>今日漲跌</span></div>' +
-      '<div class="psl" id="psl">' + (rows || '<div class="psempty">' + (tab === 'fav' ? '這張自選清單還沒有股票' : '沒有同族群的股票') + '</div>') + '</div>';
+    var tab = sdTabGet(id), o = favStore(), k = sdListK(o, id), head, body, sub;
+    if (tab === 'peer'){
+      var sec = _sdSub || sdSecOf(id), mem = sdMembers(sec), L = o.lists[k];
+      if (!_sdSub && mem.indexOf(id) < 0 && sec) mem.push(id);
+      var cnt = function(s){ return ((parMembers()[s]) || []).filter(function(i){ return inUniverse(i); }).length; };
+      sub = '<div class="pssub"><input class="pssec" id="pssec" list="pssdl" value="' + esc(sec ? sec + '（' + mem.length + '）' : '') + '" placeholder="選擇子產業" title="選擇子產業（可輸入文字搜尋）" autocomplete="off">' +
+        '<datalist id="pssdl">' + sdSecs().map(function(s){ return '<option value="' + esc(s + '（' + cnt(s) + '）') + '"></option>'; }).join('') + '</datalist></div>';
+      body = '<div class="pshd"><span>股票</span><span>最新價</span><span>今日漲跌</span><span></span></div>' +
+        '<div class="psl" id="psl">' + (mem.length ? mem.map(function(i){ return sdRow(i, id, L, 'peer'); }).join('') : '<div class="psempty">沒有同族群的股票</div>') + '</div>';
+    } else {
+      sub = '<div class="pssub"><select id="pssel" title="切換自選清單">' + o.lists.map(function(L, j){ return '<option value="' + j + '"' + (j === k ? ' selected' : '') + '>' + esc(L.n) + '（' + L.ids.length + '）</option>'; }).join('') + '</select>' +
+        '<button class="psall" data-sdall="1" title="全部折疊／展開">&#8693;</button></div>';
+      body = '<div class="pshd"><span>股票</span><span>最新價</span><span>今日漲跌</span></div><div class="psl" id="psl">' + sdFavBody(id, o, k) + '</div>';
+    }
+    head = '<div class="pstabs"><button data-sdt="fav"' + (tab === 'fav' ? ' class="on"' : '') + '>自選清單</button><button data-sdt="peer"' + (tab === 'peer' ? ' class="on"' : '') + '>子產業</button>' +
+      '<button class="pssb" data-sdsrch="1" title="搜尋股票、子產業" aria-label="搜尋"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg></button>' +
+      '<button class="psfold" data-sdfold="1" title="收合右邊的清單（要再開，按上面標題列的「展開清單」）">收合</button><button class="psx" data-sdclose="1" title="收起">&#10005;</button></div>';
+    var sq = tab === 'peer' && _sdQ ? '<div class="pssq"><input id="pssqi" placeholder="股票名稱、股號或子產業" autocomplete="off"><div class="pssres" id="pssres"></div></div>' : '';
+    return head + sq + sub + body;
   }
   function sdHTML(id){
+    if (_sdSubFor !== id){ _sdSubFor = id; _sdSub = null; _sdHi = ''; _sdQ = false; _sdRen = -1; }
     return '<aside class="pside" id="pside">' + sdInner(id) + '</aside>';
   }
   function sdPaint(id){
     var a = document.getElementById('pside'); if (!a) return;
+    var l0 = document.getElementById('psl');
+    if (l0 && l0.scrollTop) _sdScroll = l0.scrollTop;
     a.innerHTML = sdInner(id);
-    var cur = a.querySelector('.psr.on'), l = document.getElementById('psl');
+    var cur = a.querySelector('.psr.hi') || a.querySelector('.psr.on'), l = document.getElementById('psl');
     if (l){ if (_sdScroll) l.scrollTop = _sdScroll; if (cur && (cur.offsetTop < l.scrollTop || cur.offsetTop + cur.offsetHeight > l.scrollTop + l.clientHeight)) l.scrollTop = Math.max(0, cur.offsetTop - l.clientHeight / 2); }
+    var ri = document.getElementById('psbin'); if (ri){ ri.focus(); ri.select(); }
+    var qi = document.getElementById('pssqi'); if (qi){ qi.focus(); sdSearchPaint(id); }
+  }
+  // ── 搜尋（子產業分頁）：同時找股票與子產業；點一列或按 Enter 直接切到那個子產業 ──
+  function sdUni(){
+    var ds = BUNDLE.dates, c = (BUNDLE.days[ds[ds.length - 1]] || {}).stocks || {}, hd = BUNDLE.hidden || {}, out = Object.keys(c);
+    Object.keys(hd).forEach(function(i){ if (!c[i]) out.push(i); });
+    return out;
+  }
+  function sdNorm(t){ return String(t || '').toUpperCase().replace(/臺/g, '台').replace(/[ *＊]/g, ''); }
+  function sdFind(v, lim){
+    var q = sdNorm(v); if (!q) return [];
+    var U = sdUni(), out = [];
+    if (/^[0-9A-Z]+$/.test(q)){
+      var ex = U.filter(function(i){ return i === v.trim().toUpperCase(); }), pf = U.filter(function(i){ return i.indexOf(q) === 0 && ex.indexOf(i) < 0; }).sort();
+      out = ex.concat(pf);
+    }
+    var nm = U.map(function(i){ return [i, sdNorm(stockName(i))]; });
+    var a1 = nm.filter(function(x){ return x[1] === q; }), a2 = nm.filter(function(x){ return x[1].indexOf(q) === 0 && x[1] !== q; }), a3 = nm.filter(function(x){ return x[1].indexOf(q) > 0; });
+    a1.concat(a2, a3).forEach(function(x){ if (out.indexOf(x[0]) < 0) out.push(x[0]); });
+    return out.slice(0, lim || 30);
+  }
+  var _sdRes = [];
+  function sdSearchPaint(id){
+    var box = document.getElementById('pssres'), inp = document.getElementById('pssqi'); if (!box || !inp) return;
+    var v = inp.value, o = favStore(), L = o.lists[sdListK(o, id)], res = [];
+    if (sdNorm(v)){
+      var q = sdNorm(v);
+      sdSecs().filter(function(s){ return sdNorm(s).indexOf(q) >= 0; }).slice(0, 8).forEach(function(s){ res.push({t: 'sec', sec: s}); });
+      sdFind(v, 20).forEach(function(i){ res.push({t: 'stk', id: i}); });
+    }
+    _sdRes = res;
+    if (_sdAct >= res.length) _sdAct = 0;
+    box.innerHTML = res.map(function(r, j){
+      if (r.t === 'sec') return '<div class="pssri' + (j === _sdAct ? ' act' : '') + '" data-sdgo="' + j + '"><span class="pssrn"><b>' + esc(r.sec) + '</b><i>子產業</i></span><span class="pssrc">' + ((parMembers()[r.sec]) || []).filter(function(i){ return inUniverse(i); }).length + ' 檔</span></div>';
+      var qq = sdQ(r.id), sec = sdSecOf(r.id), inl = L.ids.indexOf(r.id) >= 0;
+      return '<div class="pssri' + (j === _sdAct ? ' act' : '') + '" data-sdgo="' + j + '"><span class="pssrn"><b>' + esc(stockName(r.id)) + ' <u>' + esc(r.id) + '</u></b><i>' + (sec ? '子產業：' + esc(sec) + ' &rsaquo;' : '尚未分類') + '</i></span>' +
+        '<span class="psg ' + sgn(qq.c) + '">' + (qq.c == null ? DASH : n(qq.c, 2) + '%') + '</span><button class="psad' + (inl ? ' on' : '') + '" data-sdadd="' + esc(r.id) + '" title="' + (inl ? '已在自選清單，點選可調整板塊' : '加入自選清單') + '">' + (inl ? '&#10003;' : '+') + '</button></div>';
+    }).join('');
+    var act = box.querySelector('.pssri.act'); if (act && act.scrollIntoView) act.scrollIntoView({block: 'nearest'});
+  }
+  function sdGo(j, id){
+    var r = _sdRes[j]; if (!r) return;
+    var sec = r.t === 'sec' ? r.sec : sdSecOf(r.id);
+    if (!sec) return;
+    _sdSub = sec; _sdHi = r.t === 'stk' ? r.id : ''; _sdQ = false; _sdScroll = 0;
+    try { localStorage.setItem('glacier_sd_tab', 'peer'); } catch (er) {}
+    sdPaint(id);
+  }
+  // ── 把股票加進哪個板塊的小選單（子產業分頁的「＋」）──
+  function sdMenuClose(){ var m = document.getElementById('psmenu'); if (m) m.remove(); var c = document.getElementById('psctx'); if (c) c.remove(); }
+  function sdMenu(btn, sid, id){
+    sdMenuClose();
+    var m = document.createElement('div'); m.id = 'psmenu'; m.className = 'psmenu';
+    var paint = function(){
+      var o = favStore(), k = sdListK(o, id), bl = sdBl(o, k);
+      m.innerHTML = '<div class="psmh">加入「' + esc(o.lists[k].n) + '」的板塊</div>' + bl.map(function(b, bi){
+        var on = b.ids.indexOf(sid) >= 0;
+        return '<button class="psmi' + (on ? ' on' : '') + '" data-mb="' + bi + '"><span>' + (on ? '&#10003;' : '') + '</span>' + esc(b.n) + '<i>' + b.ids.length + '</i></button>';
+      }).join('') + '<button class="psmi psmnew" data-mnew="1"><span>+</span>新增板塊</button>';
+    };
+    paint();
+    document.body.appendChild(m);
+    var r = btn.getBoundingClientRect(), w = 230;
+    m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
+    m.style.top = Math.min(window.innerHeight - m.offsetHeight - 8, r.bottom + 4) + 'px';
+    m.onclick = function(e){
+      e.stopPropagation();
+      var t = e.target.closest ? e.target.closest('[data-mb],[data-mnew]') : null; if (!t) return;
+      var o = favStore(), k = sdListK(o, id), bl = sdBl(o, k);
+      if (t.hasAttribute('data-mnew')){
+        var nm = window.prompt('新板塊的名稱', '板塊 ' + (bl.length + 1)); if (nm == null) return;
+        bl.push({n: nm.trim().slice(0, 20) || '板塊 ' + (bl.length + 1), off: false, ids: [sid]});
+      } else {
+        var b = bl[+t.getAttribute('data-mb')], p = b.ids.indexOf(sid);
+        if (p >= 0) b.ids.splice(p, 1); else b.ids.push(sid);
+      }
+      sdSave(o, k); paint(); sdPaint(id);
+    };
+  }
+  // ── 加入股票視窗（自選清單分頁）：選板塊、輸入股號或名稱，每筆一個「＋」，加入變勾、勾勾再點就移除；Enter 加第一筆，↑↓ 選其他列 ──
+  function sdAddClose(){ var m = document.getElementById('psadd'); if (m) m.remove(); }
+  function sdAddOpen(id, bi){
+    sdAddClose(); sdMenuClose();
+    var o0 = favStore(), k0 = sdListK(o0, id), bl0 = sdBl(o0, k0);
+    _sdAddBl = bi >= 0 && bi < bl0.length ? bi : 0;
+    var m = document.createElement('div'); m.id = 'psadd'; m.className = 'psaddbg';
+    m.innerHTML = '<div class="psaddbox" role="dialog" aria-label="加入股票"><div class="psaddh"><b>加入股票</b><button class="psaddx" data-ax="1" aria-label="關閉">&#10005;</button></div>' +
+      '<div class="psaddr"><span>加到板塊</span><select id="psaddbl">' + bl0.map(function(b, j){ return '<option value="' + j + '"' + (j === _sdAddBl ? ' selected' : '') + '>' + esc(b.n) + '</option>'; }).join('') + '</select></div>' +
+      '<input id="psaddq" placeholder="輸入股號或名稱" autocomplete="off" title="Enter 加入第一筆，上下鍵選其他列，可連續加入"><div class="psaddl" id="psaddl"></div></div>';
+    document.body.appendChild(m);
+    var act = 0, res = [];
+    var paint = function(){
+      var inp = document.getElementById('psaddq'), o = favStore(), k = sdListK(o, id), L = o.lists[k];
+      res = sdFind(inp.value, 30);
+      if (act >= res.length) act = 0;
+      document.getElementById('psaddl').innerHTML = res.map(function(i, j){
+        var q = sdQ(i), inl = L.ids.indexOf(i) >= 0;
+        return '<div class="psari' + (j === act ? ' act' : '') + '" data-ai="' + j + '"><span class="psarn"><b>' + esc(stockName(i)) + '</b><i>' + esc(i) + '</i></span><span class="psg ' + sgn(q.c) + '">' + (q.c == null ? DASH : n(q.c, 2) + '%') + '</span>' +
+          '<button class="psad' + (inl ? ' on' : '') + '" data-aadd="' + j + '" title="' + (inl ? '點選從清單移除' : '加入') + '">' + (inl ? '&#10003;' : '+') + '</button></div>';
+      }).join('');
+      var ac = document.querySelector('#psaddl .psari.act'); if (ac && ac.scrollIntoView) ac.scrollIntoView({block: 'nearest'});
+    };
+    var toggle = function(sid, forceAdd){
+      var o = favStore(), k = sdListK(o, id), bl = sdBl(o, k), L = o.lists[k], at = -1;
+      bl.forEach(function(b, j){ if (b.ids.indexOf(sid) >= 0) at = j; });
+      if (at >= 0){
+        if (forceAdd) return false;
+        bl[at].ids.splice(bl[at].ids.indexOf(sid), 1);
+      } else {
+        var b = bl[Math.min(_sdAddBl, bl.length - 1)]; b.ids.push(sid);
+      }
+      sdSave(o, k); sdPaint(id);
+      return true;
+    };
+    var inp = document.getElementById('psaddq');
+    inp.oninput = function(){ act = 0; paint(); };
+    inp.onkeydown = function(e){
+      if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); sdAddClose(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); if (res.length) act = (act + (e.key === 'ArrowDown' ? 1 : res.length - 1)) % res.length; paint(); return; }
+      if (e.key === 'Enter'){
+        e.preventDefault(); e.stopPropagation();
+        var sid = res[act]; if (!sid) return;
+        if (toggle(sid, true)){ inp.value = ''; act = 0; }
+        paint(); inp.focus();
+      }
+    };
+    m.onclick = function(e){
+      var t = e.target;
+      if (t === m || (t.closest && t.closest('[data-ax]'))){ sdAddClose(); return; }
+      var b = t.closest ? t.closest('[data-aadd]') : null;
+      if (b){ toggle(res[+b.getAttribute('data-aadd')], false); paint(); inp.focus(); }
+    };
+    m.onchange = function(e){ if (e.target && e.target.id === 'psaddbl') _sdAddBl = +e.target.value; };
+    paint(); inp.focus();
+  }
+  // ── 右鍵選單（自選清單的股票）：標記顏色、加到另一個清單、加入比較圖、從清單移除 ──
+  function sdCtx(row, ev, id){
+    sdMenuClose();
+    var sid = row.getAttribute('data-psid'), o = favStore(), k = sdListK(o, id), L = o.lists[k];
+    var m = document.createElement('div'); m.id = 'psctx'; m.className = 'psmenu psctx';
+    var cur = L.col && L.col[sid] || 0;
+    m.innerHTML = '<div class="psmh">' + esc(stockName(sid)) + ' ' + esc(sid) + '</div><div class="psctxc">' +
+      SD_COL.map(function(c, j){ return '<button class="psctxs' + (cur === j + 1 ? ' on' : '') + '" data-cc="' + (j + 1) + '" style="background:' + c + '" title="標記顏色" aria-label="標記顏色"></button>'; }).join('') + '</div>' +
+      (o.lists.length > 1 ? '<div class="psmh psmh2">加到另一個清單</div>' + o.lists.map(function(X, j){
+        return j === k ? '' : '<button class="psmi' + (X.ids.indexOf(sid) >= 0 ? ' on' : '') + '" data-cl="' + j + '"><span>' + (X.ids.indexOf(sid) >= 0 ? '&#10003;' : '') + '</span>' + esc(X.n) + '</button>';
+      }).join('') : '') +
+      '<button class="psmi psmcmp" data-cmp="1"><span></span>加入比較圖</button><button class="psmi psmrm" data-rm="1"><span></span>從清單移除</button>';
+    document.body.appendChild(m);
+    m.style.left = Math.max(8, Math.min(window.innerWidth - 230 - 8, ev.clientX)) + 'px';
+    m.style.top = Math.max(8, Math.min(window.innerHeight - m.offsetHeight - 8, ev.clientY)) + 'px';
+    m.onclick = function(e){
+      e.stopPropagation();
+      var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+      var o2 = favStore(), k2 = sdListK(o2, id), L2 = o2.lists[k2]; sdBl(o2, k2);
+      if (t.hasAttribute('data-cc')){
+        var c = +t.getAttribute('data-cc'); L2.col = L2.col || {};
+        if (L2.col[sid] === c) delete L2.col[sid]; else L2.col[sid] = c;
+        sdSave(o2, k2); sdMenuClose(); sdPaint(id); return;
+      }
+      if (t.hasAttribute('data-cl')){
+        var X = o2.lists[+t.getAttribute('data-cl')], p = X.ids.indexOf(sid);
+        if (p >= 0) X.ids.splice(p, 1); else X.ids.unshift(sid);
+        sdSave(o2, k2); sdMenuClose(); sdPaint(id); return;
+      }
+      if (t.hasAttribute('data-cmp')){ sdMenuClose(); if (typeof cmpOpenStock === 'function') cmpOpenStock(sid, window.KDM && KDM[sid] === 'otc' ? 'otc' : 'tx'); return; }
+      if (t.hasAttribute('data-rm')){ sdRemove(sid, id); sdMenuClose(); }
+    };
+  }
+  function sdRemove(sid, id){
+    var o = favStore(), k = sdListK(o, id), bl = sdBl(o, k);
+    bl.forEach(function(b){ var p = b.ids.indexOf(sid); if (p >= 0) b.ids.splice(p, 1); });
+    sdSave(o, k); sdPaint(id);
+  }
+  // ── 拖拉：股票（板塊內排序、拖到別的板塊；拖到板塊標題＝放最後）、板塊本身 ──
+  function sdDragClear(){ [].forEach.call(document.querySelectorAll('#pside .dtop,#pside .dbot,#pside .dinto'), function(x){ x.classList.remove('dtop', 'dbot', 'dinto'); }); }
+  function sdDrop(id, tgt, before){
+    var d = _sdDrag; if (!d) return;
+    var o = favStore(), k = sdListK(o, id), bl = sdBl(o, k);
+    if (d.t === 'b'){
+      var mv = bl.splice(d.bi, 1)[0], at = tgt.bi > d.bi ? tgt.bi - 1 : tgt.bi;
+      if (!before) at++;
+      bl.splice(Math.max(0, Math.min(bl.length, at)), 0, mv);
+    } else {
+      var fb = bl[d.bi]; if (!fb) return;
+      var p = fb.ids.indexOf(d.id); if (p < 0) return;
+      fb.ids.splice(p, 1);
+      var tb = bl[tgt.bi];
+      if (tgt.id){
+        var q = tb.ids.indexOf(tgt.id); if (q < 0) q = tb.ids.length - 1;
+        tb.ids.splice(before ? q : q + 1, 0, d.id);
+      } else tb.ids.push(d.id);
+    }
+    sdSave(o, k); sdPaint(id);
   }
   function sdBind(id){
     var card = document.getElementById('pcard'), a = document.getElementById('pside'), f = document.getElementById('psfab');
@@ -1536,24 +1795,138 @@ var PANEL = (function(){
     var sdFold = function(){ var off = !card.classList.contains('sdoff'); card.classList.toggle('sdoff', off); try { localStorage.setItem('glacier_sd_off', off ? '1' : '0'); } catch (er) {} sdFit(); };
     if (fh) fh.onclick = function(e){ if (sdNarrow()){ e.stopPropagation(); card.classList.toggle('sdopen'); } else sdFold(); };
     if (f) f.onclick = function(e){ e.stopPropagation(); card.classList.toggle('sdopen'); };
+    if (!window._sdMenuBound){
+      window._sdMenuBound = 1;
+      document.addEventListener('click', function(e){ if (!(e.target.closest && e.target.closest('#psmenu,#psctx,[data-sdadd]'))) sdMenuClose(); });
+      window.addEventListener('scroll', sdMenuClose, true);
+    }
+    var sdRenGo = function(ok){
+      var inp = document.getElementById('psbin'); if (!inp || _sdRen < 0) return;
+      var bi = _sdRen, v = inp.value.trim().slice(0, 20); _sdRen = -1;
+      if (ok && v){ var o = favStore(), k = sdListK(o, id), bl = sdBl(o, k); if (bl[bi]){ bl[bi].n = v; sdSave(o, k); } }
+      sdPaint(id);
+    };
     a.onclick = function(e){
-      var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose],[data-sdfold]') : null;
+      var t = e.target.closest ? e.target.closest('[data-sdt],[data-psid],[data-sdclose],[data-sdfold],[data-sdsrch],[data-sdadd],[data-sdrx],[data-sdbe],[data-sdba],[data-sdbd],[data-sdbnew],[data-sdall],[data-sdgo],.psb') : null;
       if (!t) return;
       if (t.hasAttribute('data-sdfold')){ sdFold(); return; }
       if (t.hasAttribute('data-sdclose')){ card.classList.remove('sdopen'); return; }
-      if (t.hasAttribute('data-sdt')){ try { localStorage.setItem('glacier_sd_tab', t.getAttribute('data-sdt')); } catch (er) {} _sdScroll = 0; sdPaint(id); return; }
-      var to = t.getAttribute('data-psid'), l = document.getElementById('psl');
-      if (l) _sdScroll = l.scrollTop;
+      if (t.hasAttribute('data-sdt')){ try { localStorage.setItem('glacier_sd_tab', t.getAttribute('data-sdt')); } catch (er) {} _sdScroll = 0; _sdQ = false; _sdRen = -1; sdPaint(id); return; }
+      if (t.hasAttribute('data-sdsrch')){
+        if (sdTabGet(id) === 'fav'){ sdAddOpen(id, _sdAddBl); return; }
+        _sdQ = !_sdQ; sdPaint(id); return;
+      }
+      if (t.hasAttribute('data-sdgo')){ sdGo(+t.getAttribute('data-sdgo'), id); return; }
+      if (t.hasAttribute('data-sdadd')){ e.stopPropagation(); sdMenu(t, t.getAttribute('data-sdadd'), id); return; }
+      if (t.hasAttribute('data-sdrx')){ e.stopPropagation(); sdRemove(t.getAttribute('data-sdrx'), id); return; }
+      if (t.hasAttribute('data-sdbe')){ _sdRen = +t.getAttribute('data-sdbe'); sdPaint(id); return; }
+      if (t.hasAttribute('data-sdba')){ sdAddOpen(id, +t.getAttribute('data-sdba')); return; }
+      if (t.hasAttribute('data-sdbd')){
+        var bi = +t.getAttribute('data-sdbd'), o = favStore(), k = sdListK(o, id), bl = sdBl(o, k);
+        if (bl.length <= 1) return;
+        if (bl[bi].ids.length && !window.confirm('刪除板塊「' + bl[bi].n + '」？裡面 ' + bl[bi].ids.length + ' 檔會一併從這張清單移除。')) return;
+        bl.splice(bi, 1); sdSave(o, k); sdPaint(id); return;
+      }
+      if (t.hasAttribute('data-sdbnew')){
+        var o2 = favStore(), k2 = sdListK(o2, id), bl2 = sdBl(o2, k2), l = document.getElementById('psl'), keep = l ? l.scrollTop : 0;
+        bl2.push({n: '板塊 ' + (bl2.length + 1), off: false, ids: []});
+        sdSave(o2, k2); _sdScroll = keep; sdPaint(id); return;
+      }
+      if (t.hasAttribute('data-sdall')){
+        var o3 = favStore(), k3 = sdListK(o3, id), bl3 = sdBl(o3, k3), off = !bl3.every(function(b){ return b.off; });
+        bl3.forEach(function(b){ b.off = off; }); sdSave(o3, k3); sdPaint(id); return;
+      }
+      if (t.classList.contains('psb')){
+        if (e.target.closest && e.target.closest('input')) return;
+        var bi2 = +t.getAttribute('data-bi');
+        if (e.detail > 1) return;
+        clearTimeout(_sdFoldT);
+        _sdFoldT = setTimeout(function(){
+          var o4 = favStore(), k4 = sdListK(o4, id), bl4 = sdBl(o4, k4);
+          if (bl4[bi2]){ bl4[bi2].off = !bl4[bi2].off; sdSave(o4, k4); sdPaint(id); }
+        }, 230);
+        return;
+      }
+      var to = t.getAttribute('data-psid'), l2 = document.getElementById('psl');
+      if (l2) _sdScroll = l2.scrollTop;
       if (to && to !== id) open(to, false);
     };
-    a.onchange = function(e){ if (e.target && e.target.id === 'pssel'){ _sdList = +e.target.value; _sdScroll = 0; sdPaint(id); } };
+    a.ondblclick = function(e){
+      var n0 = e.target.closest ? e.target.closest('.psbn') : null; if (!n0) return;
+      var h = n0.closest('.psb'); if (!h) return;
+      clearTimeout(_sdFoldT);
+      _sdRen = +h.getAttribute('data-bi'); sdPaint(id);
+    };
+    a.onchange = function(e){
+      if (!e.target) return;
+      if (e.target.id === 'pssel'){ _sdList = +e.target.value; _sdScroll = 0; sdPaint(id); return; }
+      if (e.target.id === 'pssec'){
+        var v = e.target.value.replace(/（\d+）$/, '').trim();
+        if (sdSecs().indexOf(v) >= 0){ _sdSub = v; _sdHi = ''; _sdScroll = 0; sdPaint(id); }
+        else sdPaint(id);
+      }
+    };
+    a.onfocusin = function(e){ if (e.target && e.target.id === 'pssec'){ e.target.placeholder = e.target.value; e.target.value = ''; } };
+    a.onfocusout = function(e){
+      if (!e.target) return;
+      if (e.target.id === 'pssec' && !e.target.value) e.target.value = e.target.placeholder || '';
+      if (e.target.id === 'psbin') sdRenGo(true);
+    };
+    a.oninput = function(e){ if (e.target && e.target.id === 'pssqi'){ _sdAct = 0; sdSearchPaint(id); } };
+    a.onkeydown = function(e){
+      var t = e.target;
+      if (t && t.id === 'psbin'){
+        if (e.key === 'Enter'){ e.preventDefault(); sdRenGo(true); } else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); sdRenGo(false); }
+        return;
+      }
+      if (t && t.id === 'pssqi'){
+        if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); _sdQ = false; sdPaint(id); return; }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if (_sdRes.length) _sdAct = (_sdAct + (e.key === 'ArrowDown' ? 1 : _sdRes.length - 1)) % _sdRes.length; sdSearchPaint(id); return; }
+        if (e.key === 'Enter'){ e.preventDefault(); sdGo(_sdAct, id); }
+      }
+    };
+    a.oncontextmenu = function(e){
+      var row = e.target.closest ? e.target.closest('.psr') : null;
+      if (!row || sdTabGet(id) !== 'fav') return;
+      e.preventDefault(); sdCtx(row, e, id);
+    };
+    a.ondragstart = function(e){
+      var row = e.target.closest ? e.target.closest('.psr') : null, hd = e.target.closest ? e.target.closest('.psb') : null, w;
+      if (row && sdTabGet(id) === 'fav'){ w = row.closest('.psbw'); _sdDrag = {t: 's', id: row.getAttribute('data-psid'), bi: +w.getAttribute('data-bw')}; }
+      else if (hd){ _sdDrag = {t: 'b', bi: +hd.getAttribute('data-bi')}; }
+      else return;
+      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'sd'); } catch (er) {}
+    };
+    var sdTarget = function(e){
+      var d = _sdDrag; if (!d) return null;
+      var w = e.target.closest ? e.target.closest('.psbw') : null; if (!w) return null;
+      var bi = +w.getAttribute('data-bw');
+      if (d.t === 'b'){
+        var r = w.getBoundingClientRect();
+        return {el: w, tgt: {bi: bi}, before: e.clientY < r.top + r.height / 2};
+      }
+      var row = e.target.closest('.psr');
+      if (row){ var rr = row.getBoundingClientRect(); return {el: row, tgt: {bi: bi, id: row.getAttribute('data-psid')}, before: e.clientY < rr.top + rr.height / 2}; }
+      return {el: w.querySelector('.psb'), tgt: {bi: bi}, into: true, before: false};
+    };
+    a.ondragover = function(e){
+      var T = sdTarget(e); if (!T) return;
+      e.preventDefault(); sdDragClear();
+      if (T.into) w0(T.el); else T.el.classList.add(T.before ? 'dtop' : 'dbot');
+      function w0(el){ if (el) el.classList.add('dinto'); }
+    };
+    a.ondrop = function(e){
+      var T = sdTarget(e); if (!T) return;
+      e.preventDefault(); sdDragClear(); sdDrop(id, T.tgt, T.before); _sdDrag = null;
+    };
+    a.ondragend = function(){ sdDragClear(); _sdDrag = null; };
   }
   // ↑ ↓ 切換到清單裡的上一檔、下一檔（清單看得到時）
   function sdStep(d){
     var a = document.getElementById('pside'), cur = a && a.querySelector('.psr.on');
-    if (!cur || !a.offsetParent || a.getBoundingClientRect().right > window.innerWidth + 2 || a.getBoundingClientRect().left >= window.innerWidth - 2) return false;   // 清單收起來或抽屜沒打開時，上下鍵照常捲頁面
-    var nx = d > 0 ? cur.nextElementSibling : cur.previousElementSibling;
-    if (!nx || !nx.getAttribute('data-psid')) return false;
+    if (!cur || !a.offsetParent || a.getBoundingClientRect().right > window.innerWidth + 2 || a.getBoundingClientRect().left >= window.innerWidth - 2) return false;
+    var rows = [].slice.call(a.querySelectorAll('#psl .psr[data-psid]')), at = rows.indexOf(cur), nx = rows[at + d];
+    if (!nx) return false;
     var l = document.getElementById('psl'); if (l) _sdScroll = l.scrollTop;
     open(nx.getAttribute('data-psid'), false);
     return true;
@@ -5693,7 +6066,10 @@ var PANEL = (function(){
       if (fm && !fm.hidden){ fm.hidden = true; return; }                                      // 2026-11-07 使用者：Esc 一次只關最上面一層
       var dd = document.querySelectorAll('#pcard .kdd.open');
       if (dd.length){ [].forEach.call(dd, function(x){ x.classList.remove('open'); }); return; }
-      if (['cmpmodal', 'iwmodal', 'mkmodal', 'twqmodal', 'rtcmodal'].some(function(id){ return document.getElementById(id); })) return;
+      if (['cmpmodal', 'iwmodal', 'mkmodal', 'twqmodal', 'rtcmodal', 'psadd'].some(function(id){ return document.getElementById(id); })) return;
+      var pm = document.getElementById('psmenu') || document.getElementById('psctx');
+      if (pm){ pm.remove(); return; }
+      if (e.target && e.target.id && /^(psbin|pssqi)$/.test(e.target.id)) return;
       close(); return;
     }
     if (!document.querySelector('.pcard')) return;          // 面板沒開就不攔
