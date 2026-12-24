@@ -3294,6 +3294,11 @@ body.wavepg .rottb td.rtck{position:relative;padding:0!important;text-align:cent
 .fnsec[data-fk="kline"] .pkmodes .pkmb{border:0;border-radius:8px;padding:6px 20px;font-size:15px;font-weight:700;color:var(--navy);background:transparent}
 .fnsec[data-fk="kline"] .pkmodes .pkmb.on{background:linear-gradient(160deg,#16506B,#0C2E45);color:#fff}
 .pkmall{display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin-right:4px}.pkmall input{width:16px;height:16px;margin:0;accent-color:var(--navy)}
+/* 2026-12-24 Eddie（6f3febc0）：摘要卡「均量」「均線」前面的圓圈拿掉，直接點字或旁邊的線（示意圖）開關；關掉時字變淡 */
+#pklg #pkmaall,#pklg #pkvmon{display:none!important}
+#pklg label.pkmall{cursor:pointer;user-select:none}
+#pklg label.pkmall:has(input:not(:checked)){opacity:.42}
+#pklg label.pkmall:hover{opacity:.8!important;text-decoration:underline;text-underline-offset:3px}
 .fnsec[data-fk="kline"] .pkmarow{order:2;flex-basis:auto;padding-left:16px;border-left:1px solid var(--border)}
 .fnsec[data-fk="kline"] .pkscale{order:3;margin-left:auto;padding-left:16px;border-left:1px solid var(--border)}
 .fnsec[data-fk="kline"] .pkmarow.pkwrap0{border-left-color:transparent}.fnsec[data-fk="kline"] .pkscale.pkwrap0{margin-left:0;padding-left:0;border-left:0}
