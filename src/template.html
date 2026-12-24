@@ -2086,7 +2086,9 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .rottb thead tr.rthelp td{position:static;background:#F4F8FA;border-bottom:1px solid var(--border);padding:12px 20px;text-align:left;white-space:normal}
 .rthelpbox{display:grid;gap:8px;font-size:14.5px;line-height:1.7;color:var(--text);max-width:1100px}
 .rthelpbox b{color:var(--frame)}
-.rottb thead .rtcmpb{padding:3px 8px}.rottb thead .rthelpb{margin-left:4px;padding:3px 8px}
+.rottb thead .rtcmpb{padding:3px 8px}
+/* 2026-12-24 Duke：勾超過 10 個，「比較圖（12）」兩位數字要放得進膠囊（寬度跟著字走） */
+.rottb thead .rtcmpb{width:max-content!important;min-width:84px;white-space:nowrap;flex:none}.rottb th.rtcmph,.rottb td.rtck{width:150px!important;min-width:150px!important;max-width:150px!important}.rottb thead .rthelpb{margin-left:4px;padding:3px 8px}
 @media(max-width:600px){.rottb th.rtcmph{white-space:nowrap!important}}
 /* 說明區不要跟著表格一起左右捲：寬度、位置由 rotHelpFit() 對齊目前看得到的範圍 */
 .rottb thead tr.rthelp td:first-child{position:static}
