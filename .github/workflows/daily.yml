@@ -94,6 +94,7 @@ jobs:
           VID_SHOW: ${{ vars.VID_SHOW }}   # 2026-12-07：比較圖錄影只給這些 Email（沒設＝誰都看不到，見 me.js）
           US_SHOW: ${{ vars.US_SHOW }}   # 2026-12-07：選股專區II 的美股只給這些 Email（沒設＝誰都看不到，見 me.js）
           DIV_SHOW: ${{ vars.DIV_SHOW }}   # 2026-12-07：個股頁配股配息只給這些 Email（沒設＝誰都看不到，見 me.js）
+          ZPB_SHOW: ${{ vars.ZPB_SHOW }}   # 2026-12-24：固定四組條件只給這些 Email（沒設＝沒有人，見 me.js）
         run: python .github/scripts/write_config.py
 
       - name: 安裝 wrangler（要上架才裝）

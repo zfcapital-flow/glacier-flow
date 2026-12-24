@@ -5759,6 +5759,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
     // 2026-12-09 使用者：比較圖錄影全面開放（含官網嵌入版），不再看名單
     DIV_OK = (j.hide || []).indexOf('div') < 0;   // 個股頁配股配息（2026-12-07）：不在名單＝不顯示那一段
     FEAT_OK = (j.hide || []).indexOf('feat') < 0; FEAT_N = j.lists || null;   // 功能開放狀態（2026-12-12）：只有自己
+    if (j.preset){ try { zpPresetApply(j.preset); if (view === 'pick2' && typeof renderPick === 'function') renderPick(); } catch (e) {} }
     var fb = document.querySelector('.topfeat'); if (fb) fb.style.display = FEAT_OK ? '' : 'none';
     US_OK = (j.hide || []).indexOf('us') < 0;     // 選股專區II 的美股（2026-12-07）：不在名單＝沒有台股／美股切換
     if (US_OK && (view === 'pick' || view === 'pick2') && typeof renderPick === 'function') renderPick();
@@ -16660,7 +16661,36 @@ function zpLo(T, K, date){
 function zpDefRules(k){ return (ZP_TR[k] || []).map(function(R){ var p = {}; for (var x in R.p) p[x] = R.p[x]; return {f: R.f, t: R.t, on: 1, p: p}; }); }
 var ZP_PER = [['q', '近一季數據'], ['y1', '近一年數據'], ['y2', '近二年平均'], ['y3', '近三年平均'], ['y5', '近五年平均']];
 function zpLoad(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
-function zpSave(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+// 2026-12-24 使用者：固定清單（lock）由伺服器發給指定帳號，只放在記憶體，不寫進瀏覽器、不跟著設定同步
+var ZPB_OK = false;
+function zpNoLock(v){
+  if (!v || !v.lists || !v.lists.some(function(L){ return L.lock; })) return v;
+  var keep = v.lists.filter(function(L){ return !L.lock; }), cur = keep.indexOf(v.lists[v.cur]);
+  return {cur: cur < 0 ? 0 : cur, lists: keep};
+}
+function zpPresetApply(P){
+  var cs = [], gn = {};
+  P.groups.forEach(function(G, i){
+    var g = i + 1; gn[g] = G.n; gn['c' + g] = G.c;
+    G.items.forEach(function(it){
+      Object.keys(ZP_TR).some(function(k){
+        if (!/^t_/.test(k)) return false;
+        return ZP_TR[k].some(function(R, q){
+          if (R.f !== it[0]) return false;
+          var p = {}; for (var x in it[1]) p[x] = it[1][x];
+          cs.push({k: k, p: 'r' + q, op: 'is', g: g, r: [{f: R.f, t: R.t, on: 1, p: p}]});
+          return true;
+        });
+      });
+    });
+  });
+  ZPB_OK = true;
+  ZP2.mine.lists = ZP2.mine.lists.filter(function(L){ return !L.lock; });
+  ZP2.mine.lists.push({n: P.n, c: cs, gn: gn, lock: 1});
+  if (ZP2.edit == null) ZP2.sub = 'mine';
+  if (P.groups.length + 1 > ZP2.gseq) ZP2.gseq = Math.max(ZP2.gseq, P.groups.length);
+}
+function zpSave(k, v){ if (/_mine$/.test(k)) v = zpNoLock(v); try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 // 2026-11-11 使用者：加開「選股專區II」（同一套畫面，條件、清單分開存；II 多了交集／聯集群組）
 var ZP_II = false;
 function zpK(n){ return 'glacier_zp' + (ZP_II ? '2' : '') + (ZP_US ? 'us' : '') + '_' + n; }
@@ -17173,7 +17203,7 @@ var FEATS = [
     ['產業觀測：平均領先幅度', '功能列「產業觀測」上方切換第 4 顆'],
     ['個股頁：右側自選清單／同族群、量價整張版面', '個股頁右邊那一欄；名單外的帳號維持原本版面']]],
   ['div', '只有你：DIV_SHOW', '只有名單上的帳號；官網嵌入版看不到', [
-    ['量價型態下面的條件色帶', '個股頁量價圖下方（只認名單裡明確列出的帳號）'],
+    ['量價型態下面的條件色帶', '個股頁量價圖下方（你，以及 ZPB_SHOW 名單；名單帳號另附固定條件清單）'],
     ['產業週報', '功能列「產業週報」'],
     ['個股頁：配股配息', '個股頁「基本資訊」→ 獲利能力最後面'],
     ['功能開放狀態（這個視窗）', '功能列最右邊']]]];
@@ -17891,12 +17921,12 @@ document.addEventListener('click', function(e){
     save(); renderPick(); return;
   }
   if (t.closest('#zpren')){
-    var L2 = ZP.mine.lists[ZP.mine.cur], n2 = prompt('新的名稱', L2.n);
+    var L2 = ZP.mine.lists[ZP.mine.cur]; if (L2.lock) return; var n2 = prompt('新的名稱', L2.n);
     if (n2 && n2.trim()){ L2.n = n2.trim().slice(0, 20); save(); renderPick(); }
     return;
   }
   if (t.closest('#zpdel')){
-    if (confirm('刪除「' + ZP.mine.lists[ZP.mine.cur].n + '」這組條件？')){ ZP.mine.lists.splice(ZP.mine.cur, 1); ZP.mine.cur = 0; ZP.edit = null; zpSave(zpK('edit'), null); save(); renderPick(); }
+    if (!ZP.mine.lists[ZP.mine.cur].lock && confirm('刪除「' + ZP.mine.lists[ZP.mine.cur].n + '」這組條件？')){ ZP.mine.lists.splice(ZP.mine.cur, 1); ZP.mine.cur = 0; ZP.edit = null; zpSave(zpK('edit'), null); save(); renderPick(); }
     return;
   }
   if (t.closest('#zpmfold') || (t.closest('.zpmcond > .zpbar') && !t.closest('button'))){   // 2026-12-21 Eddie（ba52c073）：點整條「已加入條件」bar 也能展開、收合
@@ -17906,7 +17936,7 @@ document.addEventListener('click', function(e){
     fbtn.title = fo ? '展開已加入條件' : '收合已加入條件'; fbtn.querySelector('span').textContent = fo ? '展開' : '收合';
     return;
   }
-  if (t.closest('#zpedit')){ ZP.conds = ZP.mine.lists[ZP.mine.cur].c.slice(); ZP.gn = JSON.parse(JSON.stringify(ZP.mine.lists[ZP.mine.cur].gn || {})); zpSave(zpK('gn'), ZP.gn); ZP.edit = ZP.mine.cur; zpSave(zpK('edit'), ZP.edit); if (ZP_II) ZP.gl = zpGLFix(ZP, []); ZP.sub = 'build'; ZP.ran = true; zpSave(zpK('sub'), ZP.sub); save(); renderPick(); return; }
+  if (t.closest('#zpedit')){ ZP.conds = ZP.mine.lists[ZP.mine.cur].c.slice(); ZP.gn = JSON.parse(JSON.stringify(ZP.mine.lists[ZP.mine.cur].gn || {})); zpSave(zpK('gn'), ZP.gn); ZP.edit = ZP.mine.lists[ZP.mine.cur].lock ? null : ZP.mine.cur; zpSave(zpK('edit'), ZP.edit); if (ZP_II) ZP.gl = zpGLFix(ZP, []); ZP.sub = 'build'; ZP.ran = true; zpSave(zpK('sub'), ZP.sub); save(); renderPick(); return; }
   if ((b = t.closest('[data-zpmf]'))){ ZP.mf = b.getAttribute('data-zpmf'); renderPick(); return; }
   if ((b = t.closest('[data-zpsk]'))){
     var sk = b.getAttribute('data-zpsk'), tg = b.getAttribute('data-zptag');

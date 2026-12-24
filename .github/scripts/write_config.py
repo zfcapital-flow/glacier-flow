@@ -58,7 +58,8 @@ def fill_cf_pages(proj: str) -> None:
         vid = (env("VID_SHOW") or "").strip()    # 2026-12-07 使用者：比較圖錄影只給名單裡的帳號；沒設＝誰都看不到，* ＝所有登入的人
         me.write_text(me.read_text(encoding="utf-8").replace("YOUR_PICK2_HIDE", hide.replace("'", "")).replace("YOUR_ROT_SHOW", show.replace("'", ""))
                       .replace("YOUR_VID_SHOW", vid.replace("'", "")).replace("YOUR_US_SHOW", us.replace("'", ""))
-                      .replace("YOUR_DIV_SHOW", dv.replace("'", "")), encoding="utf-8")
+                      .replace("YOUR_DIV_SHOW", dv.replace("'", ""))
+                      .replace("YOUR_ZPB_SHOW", (env("ZPB_SHOW") or "").strip().replace("'", "")), encoding="utf-8")
     print("  已設定：Cloudflare Pages 設定（cf_pages/）")
 
 

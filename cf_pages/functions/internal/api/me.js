@@ -17,6 +17,15 @@ const VID_SHOW = 'YOUR_VID_SHOW';
 const US_SHOW = 'YOUR_US_SHOW';
 // 2026-12-07 使用者：個股頁「配股配息」先只給自己 → GitHub 變數 DIV_SHOW（規則同 VID_SHOW：沒設＝誰都看不到，* ＝所有登入的人）
 const DIV_SHOW = 'YOUR_DIV_SHOW';
+// 2026-12-24 使用者：固定四組條件＋量價條件色帶只給指定帳號 → GitHub 變數 ZPB_SHOW（Email，逗號分開；沒設＝沒有人拿到，* 不算）。
+// 條件內容只放在這裡、只回給名單裡的帳號，不寫進網頁
+const ZPB_SHOW = 'YOUR_ZPB_SHOW';
+const HI = ['beatMkt', {n: 20}], RR = ['retRange', {n: 20, lo: -90, hi: 500}], LOW = ['aboveLow', {w: 250, k: 130}];
+const PRESET = {n: '固定條件', groups: [
+  {n: '強勢', c: '#1C8C4E', items: [LOW, HI, RR, ['maStack', {a: 50, b: 150, c: 200}], ['maUp', {a: 200, n: 20}]]},
+  {n: '新高', c: '#C29437', items: [['newHigh', {a: 5, w: 250}], LOW, HI, RR]},
+  {n: '三花', c: '#7A55B0', items: [['breakRise', {w: 55, u: 0, a: 8, b: 21, c: 55}], HI, RR, ['maStack', {a: 8, b: 21, c: 55}]]},
+  {n: '量漲', c: '#D06A1E', items: [['dayUp', {k: 3}], ['rangeLow', {n: 20, k: 25}], ['volX', {n: 20, k: 3}]]}]};
 
 const J = (o) => new Response(JSON.stringify(o), {
   headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'},
@@ -24,6 +33,8 @@ const J = (o) => new Response(JSON.stringify(o), {
 
 export async function onRequestGet(ctx) {
   const email = (ctx.data.email || '').toLowerCase();
+  const zpb = ZPB_SHOW.startsWith('YOUR_') ? [] : ZPB_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const extra = email && zpb.indexOf(email) >= 0 ? {preset: PRESET} : {};
   const list = PICK2_HIDE.startsWith('YOUR_') ? [] : PICK2_HIDE.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   const hide = email && list.indexOf(email) >= 0 ? ['pick2'] : [];
   const rot = ROT_SHOW.startsWith('YOUR_') ? [] : ROT_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -40,7 +51,7 @@ export async function onRequestGet(ctx) {
   if (!(email && (dv.indexOf('*') >= 0 || dv.indexOf(email) >= 0))) hide.push('w44');
   // 2026-12-12 使用者：網站上加一個只有自己看得到的「功能開放狀態」→ 跟配股配息同一份名單（DIV_SHOW），但要明確列出 Email 才算（* 不算）；
   // 只回各名單的帳號數，不回 Email
-  if (!(email && dv.indexOf(email) >= 0)) { hide.push('feat'); return J({hide}); }
+  if (!(email && dv.indexOf(email) >= 0)) { hide.push('feat'); return J({hide, ...extra}); }
   const n = (a) => (a.indexOf('*') >= 0 ? '*' : a.length);
-  return J({hide, lists: {us: n(us), div: n(dv), pick2: list.length}});
+  return J({hide, ...extra, lists: {us: n(us), div: n(dv), pick2: list.length}});
 }
