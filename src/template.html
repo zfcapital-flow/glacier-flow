@@ -1320,6 +1320,9 @@ tr.flwatch td{color:var(--text-dim)}
 #cmpmodal{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:900;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
 /* 2026-11-03 使用者：放大約 30%（原 1180px）。外框 #cmpbox 在置中的 flex 裡會縮成內容寬，寬度要設在它身上 */
 #cmpmodal #cmpbox{width:min(1540px,100%)}
+/* 2026-12-24 同事回報「強度比較點全部無法下拉」：視窗捲軸一律顯示、加粗；開啟時把焦點放進視窗，滾輪沒反應也能用方向鍵、PageDown、空白鍵捲 */
+#cmpmodal{overflow-y:scroll!important;outline:none;scrollbar-width:auto;scrollbar-color:#9aa8b0 rgba(255,255,255,.35)}
+#cmpmodal::-webkit-scrollbar{width:14px}#cmpmodal::-webkit-scrollbar-track{background:rgba(255,255,255,.35)}#cmpmodal::-webkit-scrollbar-thumb{background:#9aa8b0;border-radius:7px;border:3px solid transparent;background-clip:padding-box;min-height:48px}
 /* 子產業盤中視窗（2026-11-05） */
 #slmodal{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:900;display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto}
 #slmodal .slbox{width:min(1540px,100%);background:var(--bg);border-radius:var(--radius);box-shadow:0 10px 40px rgba(0,0,0,.25);padding:18px 22px 22px}
@@ -9616,6 +9619,9 @@ function cmpNavHTML(G, W, PL, PR){
   document.addEventListener('pointercancel', done);
 })();
 
+new MutationObserver(function(ms){
+  ms.forEach(function(r){ [].forEach.call(r.addedNodes, function(n){ if (n.id === 'cmpmodal'){ n.tabIndex = -1; setTimeout(function(){ try { n.focus({preventScroll: true}); } catch (e) {} }, 0); } }); });
+}).observe(document.body, {childList: true});
 // 2026-12-24 Duke（同事回報「強度比較點全部無法下滑」）：比較圖「全部」時右邊名單很長，滑鼠停在名單上滾輪都被名單吃掉、整頁滑不下去；
 // 改成往下滾時先捲整個視窗，捲到底了才捲名單
 document.addEventListener('wheel', function(e){
