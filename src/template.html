@@ -2609,6 +2609,10 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
   .pcard.psd .pside .pstabs{min-height:52px;height:52px}
   .pcard.psd .pside .pstabs button{padding:0 12px;height:52px}
 }
+/* 2026-12-24 Duke：全螢幕（寬 1700 以上，頁籤併到標題那一行）時清單欄要從「收合清單」鈕下面開始，跟視窗化一樣，鈕不能壓在清單欄上 */
+@media(min-width:1700px){
+  .pcard.psd:not(.sdoff) .pside{margin-top:calc(var(--psh,180px) - 28px + 44px);top:calc(var(--psh,180px) - 14px + 44px);height:calc(100vh - var(--psh,180px) - 50px)}
+}
 .pcard.psd .pklg3 .pkcv .pklgpx{font-size:25.9px}
 .pcard.psd .pkvleg .pkvlt{display:none}
 /* 2026-12-23 使用者（第三次調整，只限名單內）：畫線工具圖示回到藍 BAR、均線均量設定與數值合一、我的條件膠囊、LOGO／收合清單固定右上角 */
