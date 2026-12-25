@@ -17197,7 +17197,7 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '技術面（價格條件、均線條件、成交量能）用最近 300 個交易日的開高低收與成交量即時計算，列出的規則全部成立才算符合，數字都可以改；「大盤」一律比加權指數。',
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
-var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點
+var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點；重大功能在句首加 ★（畫面不顯示，只有 ★ 的會自動輸出到 changelog.json 給官網「系統更新」頁）
   ['2026-12-23', [
     '介面優化：產業觀測整合成一頁，相對強弱與資金流向一起看',
   ]],
@@ -17341,7 +17341,7 @@ function openLog(){   // 2026-11-11 使用者：更新日誌點下去跳出一�
   m.innerHTML = '<div class="mkmcard"><div class="mkmhd"><b>更新日誌</b><button class="mkmx" type="button" title="關閉">×</button></div>' +
     CHANGELOG.map(function(g){
       return '<div class="zpbox lgbox"><div class="zpbar"><i class="zpico cond"></i>' + esc(g[0]) + '</div>' +
-        '<ul class="lglist">' + g[1].map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        '<ul class="lglist">' + g[1].map(function(x){ return '<li>' + esc(x.replace(/^★/, '')) + '</li>'; }).join('') + '</ul></div>';
     }).join('') + '</div>';
   m.addEventListener('click', function(e){ if (e.target === m || e.target.closest('.mkmx')) m.remove(); });
   document.body.appendChild(m);
@@ -17352,7 +17352,7 @@ function renderLog(){
   document.getElementById('view').innerHTML = '<div class="sahd"><b>更新日誌</b><span>每次更新的內容</span></div>' +
     CHANGELOG.map(function(g){
       return '<div class="zpbox lgbox"><div class="zpbar"><i class="zpico cond"></i>' + esc(g[0]) + '<small>共 ' + g[1].length + ' 項</small></div>' +
-        '<ul class="lglist">' + g[1].map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+        '<ul class="lglist">' + g[1].map(function(x){ return '<li>' + esc(x.replace(/^★/, '')) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
 }
 // ── 條件選股 ──

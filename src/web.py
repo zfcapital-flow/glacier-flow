@@ -106,6 +106,9 @@ HEADERS = """/d/*
 /w44
   Cache-Control: no-cache
   X-Robots-Tag: noindex
+/changelog.json
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: https://www.glaciercapital.com.tw
 /*
   X-Robots-Tag: noindex, nofollow, noarchive, noimageindex, noai, noimageai
   TDM-Reservation: 1
@@ -204,6 +207,24 @@ def _minify(html: str) -> str:
     parts = re.split(r"(<script[^>]*>.*?</script>|<style[^>]*>.*?</style>)", out, flags=re.S)
     out = "".join(s if i % 2 else re.sub(r"<!--.*?-->", "", s, flags=re.S) for i, s in enumerate(parts))
     return out
+
+
+def _write_changelog(tpl_text: str, out_dir: Path) -> None:
+    """把 template.html 的 CHANGELOG 輸出成 changelog.json，給官網「系統更新」頁每天自動讀取。
+    只輸出句首有 ★ 的重大功能。格式：[{"date":"2026-12-23","items":["…","…"]}, …]，新的在前。"""
+    import re
+    m = re.search(r"var CHANGELOG = \[(.*?)\n\];", tpl_text, re.S)
+    if not m:
+        print("  changelog.json：找不到 CHANGELOG，略過")
+        return
+    out = []
+    for g in re.finditer(r"\[\s*'(\d{4}-\d{2}-\d{2})'\s*,\s*\[(.*?)\]\s*\]", m.group(1), re.S):
+        items = [s.replace("\\'", "'") for s in re.findall(r"'((?:[^'\\\n]|\\.)*)'", g.group(2))]
+        items = [s[1:] for s in items if s.startswith("★")]   # 只輸出重大功能（句首 ★）
+        if items:
+            out.append({"date": g.group(1), "items": items})
+    (out_dir / "changelog.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"  changelog.json：{len(out)} 天")
 
 
 def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, tpl: tuple | None = None) -> dict:
@@ -351,6 +372,7 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     print(f"  網頁壓縮：{n0 / 1e6:.2f} MB → {len(html.encode('utf-8')) / 1e6:.2f} MB（拿掉註解）")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     (out_dir / "_headers").write_text(HEADERS, encoding="utf-8")
+    _write_changelog(tp.read_text(encoding="utf-8"), out_dir)
     (out_dir / "robots.txt").write_text(ROBOTS, encoding="utf-8")
     (out_dir / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=1), encoding="utf-8")
     for f in (Path(__file__).resolve().parent / "pwa").glob("icon-*.png"):
