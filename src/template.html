@@ -2109,6 +2109,9 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .rthk ul.rthl li{position:relative;padding-left:15px;line-height:1.7;text-align:left}
 .rthk ul.rthl li::before{content:"";position:absolute;left:1px;top:.72em;width:6px;height:6px;border-radius:50%;background:#C9A048}
 .rthk ul.rthl b{color:var(--frame,#0C2443);font-weight:800}
+.rkl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.rkl li{position:relative;padding-left:15px;line-height:1.7}.rkl li::before{content:"";position:absolute;left:1px;top:.72em;width:6px;height:6px;border-radius:50%;background:#C9A048}.rkl b{color:var(--frame,#0C2443)}
+.schl{display:block;margin-top:3px}.schl>span{display:block;line-height:1.7}.schl>span b{display:inline-block;min-width:6.2em;margin-right:6px}
+.rtphelp .rkl{margin-top:8px}
 .rthk ul.rthsc li.rthsh{color:var(--text-mid);font-size:13px;padding-left:0}.rthk ul.rthsc li.rthsh::before{display:none}
 .rthk ul.rthsc li b{display:inline-block;min-width:4.6em;margin-right:6px}
 .rthh{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #D5E3EA}
@@ -2131,8 +2134,10 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .rthsw{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #D5E3EA;border-radius:9px;padding:8px 10px;margin:8px 0}
 .rthsw b{color:var(--frame,#0C2443);white-space:nowrap}.rthsw span:last-child{color:var(--text-mid)}
 .rthsq{width:34px;height:22px;border-radius:6px;flex:none}.rthsq1{background:#DCE9EE}.rthsq2{background:#F1E4D2}
-.rthrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
-.rthtag{flex:none;display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:#155766;color:#fff;border-radius:9px;padding:7px 8px;font-size:12.5px;font-weight:700;width:76px;text-align:center}
+.rthrow{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:10px 0}
+.rthk ul.rthl0{margin:0;width:calc(100% - 32px)}
+.rthk .rthrow ul.rthl{margin-left:0;margin-right:0;width:100%}
+.rthtag{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:6px;background:#155766;color:#fff;border-radius:9px;padding:5px 11px 5px 8px;font-size:13px;font-weight:700;text-align:center}
 .rthtag svg{width:20px;height:20px}
 .rthrow em{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:50%;background:#C9A048;color:#fff;font-size:11.5px;font-weight:800;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
 @media(max-width:1100px){.rthelpcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -5032,7 +5037,8 @@ function recompute(){
 // 時間表依 .github/workflows（daily／news／weekly／xbrl）；只寫跟該頁有關的時段，台灣時間
 var SCHED = {px: '15:30　收盤價、大盤、三大法人全市場總表', in17: '17:30　個股三大法人（上櫃較晚，21:10 補齊）', mg: '21:10　融資融券、鉅額交易', us: '08:30　美股收盤、費半', tdcc: '週五 21:10　集保大戶持股', news: '最新資訊、重大新聞每 2 小時（整點後 10 分）', wk: '週六 09:00　產業週報', rev: '月營收、財報公布後，隨每日更新併入'};
 function schedTxt(keys){ return keys.map(function(k){ return SCHED[k]; }).join('；'); }
-function schedItem(keys){ return '<b>資料更新時間</b>（平日，台灣時間）：' + schedTxt(keys) + '。頁面右上「資料更新」是網站資料最後一次更新的時間。'; }
+function schedLines(keys){ return keys.map(function(k){ var q = String(SCHED[k]).split('　'); return '<span>' + (q.length > 1 ? '<b>' + esc(q[0]) + '</b>' + esc(q.slice(1).join(' ')) : esc(q[0])) + '</span>'; }).join('') + '<span>頁面右上「資料更新」是網站資料最後一次更新的時間。</span>'; }
+function schedItem(keys){ return '<b>資料更新時間</b>（平日，台灣時間）<span class="schl">' + schedLines(keys) + '</span>'; }
 function schedCard(keys){ return '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>資料更新時間</b></div><ul class="rthl rthsc"><li class="rthsh">平日，台灣時間</li>' + keys.map(function(k){ var q = String(SCHED[k]).split('　'); return '<li>' + (q.length > 1 ? '<b>' + esc(q[0]) + '</b>' + esc(q.slice(1).join(' ')) : esc(q[0])) + '</li>'; }).join('') + '<li>頁面右上「資料更新」是網站資料最後一次更新的時間。</li></ul></div>'; }
 function withSched(html, keys){ var i = html.lastIndexOf('</div>'); return i < 0 ? html : html.slice(0, i) + schedCard(keys) + html.slice(i); }
 function stampUpd(){
@@ -16584,10 +16590,10 @@ function renderRank(){
   host.innerHTML =
     '<div class="rkinfobar"' + ((typeof HANDOVER !== 'undefined' && HANDOVER) ? ' style="display:none"' : '') + '><span class="nwinfo" id="rkinfobtn">ⓘ 說明</span></div>' +   // 對外版：說明鈕搬到工具列右邊（rkBarLayout）
     '<div class="nwtip rkinfo' + (RK_INFO ? ' on' : '') + '" id="rkinfo">' +
-    '<div>依 <b>'+mlabel(meta[1])+'</b> 排序，取'+(isAmt?'前 ':'前後各 ')+N+' 名（共 '+items.length+
-    (rkMode==='sector'?' 個子產業':' 檔')+'）。長條長度是相對於全體最大絕對值。'+
-    (rkMode==='stock'?'點任一列可開個股頁。':'')+'</div>'+
-    (RKHELP[rkMetric] ? '<div class="rkdef">'+RKHELP[rkMetric]+'</div>' : '')+'<div class="rkdef">'+schedItem(['px', 'in17', 'mg', 'tdcc'])+'</div>'+
+    '<ul class="rkl"><li>依 <b>'+mlabel(meta[1])+'</b> 排序，取'+(isAmt?'前 ':'前後各 ')+N+' 名（共 '+items.length+
+    (rkMode==='sector'?' 個子產業':' 檔')+'）。</li><li>長條長度是相對於全體最大絕對值。</li>'+
+    (rkMode==='stock'?'<li>點任一列可開個股頁。</li>':'')+
+    (RKHELP[rkMetric] ? String(RKHELP[rkMetric]).split('。').filter(function(x){ return x.trim(); }).map(function(x){ return '<li>'+x+'。</li>'; }).join('') : '')+'<li>'+schedItem(['px', 'in17', 'mg', 'tdcc'])+'</li></ul>'+
     // 「綠色在左、紅色在右」天然會被讀成「綠的好」，而兩次回測都說那個方向沒有優勢。
     // 一句就夠——使用者本來就不是拿它找訊號，長篇是在反駁一個他沒有的用法。
     // 完整數據留在規格 §14、§15，`title` 裡放一行線索讓人查得到。
@@ -18966,8 +18972,9 @@ function rotHelpHTML0(){
       '<div class="rthsw"><span class="rthsq rthsq2"></span><b>企業領先</b><span>個股同時 ＞ 產業與大盤</span></div>' +
       '<p class="rthsm">領先期數膠囊：子產業用藍色、公司用金色，顏色越深、領先越多期。</p></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.funnel + '</span><b>篩選與排序</b></div>' +
-      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><span>可快速查看特定領先期數，例如只看 4/4。' + (w2() ? '<br><br><b>強弱變化</b><br>看 20日、10日、5日、當日是否贏過大盤（O＝贏大盤，X＝輸大盤），由左到右依序排列。轉強三種只抓首次：最近一次 XXXX（四段都輸大盤）之後，第一次出現該型態才算：<br>' + ['剛剛轉強＝XXOO','明顯轉強＝XOOO','全面轉強＝OOOO','單日轉弱＝OOOX（前一日 OOOO）','剛剛轉弱＝OOXX（前一日 OOOO 或 OOOX）'].join('<br>') : '') + '</span></div>' +
-      '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><span><em>1</em>預設依「領先期數」由多到少排。<br>' + (EXO ? '<em>2</em>期數相同時，依「平均領先幅度」由高到低排。<br><em>3</em>還是相同時，依「當日」漲跌幅由高到低排。<br><em>4</em>點欄名可改依那一欄排序；釘選的子產業固定在最上面。' : '<em>2</em>期數相同時，依「當日漲跌幅」由高到低排（只看有沒有贏大盤，不看子產業自己是漲是跌）。') + '</span></div></div>' +
+      '<div class="rthrow"><span class="rthtag">' + ROT_HI.funnel + '漏斗篩選</span><ul class="rthl rthl0"><li>可快速查看特定領先期數，例如只看 4/4。</li></ul></div>' +
+      (w2() ? '<div class="rthrow"><span class="rthtag">' + ROT_HI.trend + '強弱變化</span><ul class="rthl rthl0"><li>看 20日、10日、5日、當日是否贏過大盤，<b>O＝贏大盤，X＝輸大盤</b>，由左到右依序排列。</li><li>轉強三種只抓<b>首次</b>：最近一次 XXXX（四段都輸大盤）之後，第一次出現該型態才算。</li>' + ['剛剛轉強＝XXOO','明顯轉強＝XOOO','全面轉強＝OOOO','單日轉弱＝OOOX（前一日 OOOO）','剛剛轉弱＝OOXX（前一日 OOOO 或 OOOX）'].map(function(x){ var q = x.split('＝'); return '<li><b>' + q[0] + '</b>＝' + q[1] + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<div class="rthrow"><span class="rthtag">' + ROT_HI.list + '排序規則</span><ul class="rthl rthl0">' + (EXO ? '<li>預設依「領先期數」由多到少排。</li><li>期數相同時，依「平均領先幅度」由高到低排。</li><li>還是相同時，依「當日」漲跌幅由高到低排。</li><li>點欄名可改依那一欄排序；釘選的子產業固定在最上面。</li>' : '<li>預設依「領先期數」由多到少排。</li><li>期數相同時，依「當日漲跌幅」由高到低排（只看有沒有贏大盤，不看子產業自己是漲是跌）。</li>') + '</ul></div></div>' +
   '</div>';
 }
 // ════════════════════════════════════════════════════════════
@@ -20493,11 +20500,12 @@ function rotPeerHTML(name){
   };
   return '<div class="rtphd"><b>' + esc(name) + '</b><span class="rtplab"></span><button class="rtpx" data-rtpclose="1" title="關閉">✕</button></div>' +
     table('f') + table('c') +
-    '<details class="rtphelp"><summary>說明</summary><p>同一個子產業，兩張表都依營收由小到大排；點欄名可以排序，點一列開那一檔的個股頁。兩張表各自按「選擇指標」勾要看的數據，勾選結果記在這台電腦。</p>' +
-    '<p>營收、毛利率、營業利益率、稅後淨利率、EPS、營運槓桿只用財報數字：當季＝同組多數公司已公布的最新一季單季財報，近四季＝最近四季加總，近一年＝最近一個完整年度。稅後淨利率用母公司淨利。</p>' +
-    '<p>ROE、ROA、負債比、營業現金流對淨利比、成長率、資本支出 %、合約負債佔營收跟「指標篩選」同一份數字：當季＝近一季，近一年＝近一年；這些沒有近四季的數字，選近四季時用近一年（欄名下註明）。成長率都是比去年同期。</p>' +
-    '<p>籌碼面是頁首那一天的數字，大戶持股是那一天以前最近一週的集保資料。</p>' +
-    '<p>橘底＝營收、毛利率、營業利益率、稅後淨利率是同組最低 3 檔；營運槓桿是最高 3 檔。基本面紅字＝負值（不另外寫負號）；「—」＝沒有那個數字。</p></details>';
+    '<details class="rtphelp"><summary>說明</summary><ul class="rkl">' +
+      '<li>同一個子產業，兩張表都依營收由小到大排。</li><li>點<b>欄名</b>可以排序，點<b>一列</b>開那一檔的個股頁。</li><li>兩張表各自按「選擇指標」勾要看的數據，勾選結果記在這台電腦。</li>' +
+      '<li><b>只用財報數字</b>（營收、毛利率、營業利益率、稅後淨利率、EPS、營運槓桿）：當季＝同組多數公司已公布的最新一季單季財報，近四季＝最近四季加總，近一年＝最近一個完整年度。稅後淨利率用母公司淨利。</li>' +
+      '<li><b>跟「指標篩選」同一份數字</b>（ROE、ROA、負債比、營業現金流對淨利比、成長率、資本支出 %、合約負債佔營收）：當季＝近一季，近一年＝近一年；這些沒有近四季的數字，選近四季時用近一年（欄名下註明）。成長率都是比去年同期。</li>' +
+      '<li><b>籌碼面</b>是頁首那一天的數字，大戶持股是那一天以前最近一週的集保資料。</li>' +
+      '<li><b>橘底</b>＝營收、毛利率、營業利益率、稅後淨利率是同組最低 3 檔；營運槓桿是最高 3 檔。</li><li>基本面<b>紅字</b>＝負值（不另外寫負號）；「—」＝沒有那個數字。</li></ul></details>';
 }
 function rotPeerOpen(name){
   if (ROT_PEER !== name) ROT_PY = 'Q1';
