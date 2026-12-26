@@ -3859,6 +3859,8 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 /* 個股面板 K 線（2026-10-25 本機試做） */
 .pkbox{width:100%;height:440px;position:relative}
 .pkbox.kvoff .pkbrand{bottom:36px}
+/* 2026-12-26 Duke：均量、均線天數輸入格的數字要垂直置中（原本偏上） */
+#pklg .pkxc input[data-n],#pklg .pkvman{line-height:1!important;padding-top:3px!important;padding-bottom:0!important}
 /* 2026-12-26 Duke：標題列「量」「乖」開關（文字鈕）；關掉就把成交量卡／季線乖離卡收起，剩下的卡自動撐滿；只剩股價卡時變成由左往右的一條細長橫帶 */
 .pcard.psd #ulbar [data-kt="vol"],.pcard.psd #ulbar [data-kt="bias"]{font-size:17px!important;font-weight:800;line-height:1}
 .pcard.psd #ulbar [data-kt="vol"].on,.pcard.psd #ulbar [data-kt="bias"].on{background:#1F2A33!important;border-color:#1F2A33!important;color:#fff!important}
