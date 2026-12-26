@@ -5989,17 +5989,21 @@ function chipOpen(){
   var d = chipData(); if (!d) return;
   var ds = d.date.replace(/-/g, '/'), tag = d.date.replace(/-/g, '');
   var ov = document.createElement('div'); ov.id = 'chipov';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,20,30,.72);overflow:auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-content:flex-start';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,20,30,.78);overflow:auto;padding:64px 24px 24px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-content:flex-start';
   ov.onclick = function(e){ if (e.target === ov) ov.remove(); };
-  var cl = document.createElement('button'); cl.textContent = '關閉'; cl.style.cssText = 'position:fixed;top:14px;right:18px;z-index:2;padding:6px 16px;border-radius:999px;border:1px solid #fff;background:#17364F;color:#fff;cursor:pointer;font:inherit'; cl.onclick = function(){ ov.remove(); };
-  ov.appendChild(cl);
-  [['大戶籌碼週增榜', d.inc, '週增榜'], ['大戶籌碼週減榜', d.dec, '週減榜']].forEach(function(o){
+  var bar = document.createElement('div'); bar.style.cssText = 'position:fixed;top:12px;left:0;right:0;z-index:2;display:flex;gap:12px;justify-content:center';
+  var btn = function(txt, bg, fg){ var b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'padding:8px 26px;border-radius:999px;border:1px solid ' + fg + ';background:' + bg + ';color:' + fg + ';font:inherit;font-weight:700;cursor:pointer'; bar.appendChild(b); return b; };
+  var cvs = [], names = [];
+  var save = function(cv, nm){ cv.toBlob(function(bl){ var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000); }, 'image/png'); };
+  var dl = btn('下載兩張圖片', '#C9AF78', '#102F48');
+  dl.onclick = function(){ cvs.forEach(function(cv, i){ if (cv) setTimeout(function(){ save(cv, names[i]); }, i * 400); }); };
+  btn('關閉', '#17364F', '#fff').onclick = function(){ ov.remove(); };
+  ov.appendChild(bar);
+  [['大戶籌碼週增榜', d.inc, '週增榜'], ['大戶籌碼週減榜', d.dec, '週減榜']].forEach(function(o, i){
+    names[i] = '大戶' + o[2] + '_' + tag + '.png';
     chipCard(o[0], ds, o[1]).then(function(cv){
-      var box = document.createElement('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:10px;align-items:center';
-      cv.style.cssText = 'width:min(540px,92vw);height:auto;border-radius:4px';
-      var b = document.createElement('button'); b.textContent = '下載圖片（' + o[2] + '）'; b.style.cssText = 'padding:8px 22px;border-radius:999px;border:0;background:#C9AF78;color:#102F48;font:inherit;font-weight:700;cursor:pointer';
-      b.onclick = function(){ cv.toBlob(function(bl){ var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = '大戶' + o[2] + '_' + tag + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000); }, 'image/png'); };
-      box.appendChild(cv); box.appendChild(b); ov.appendChild(box);
+      cvs[i] = cv; cv.style.cssText = 'width:min(46vw,calc(100vh - 100px));height:auto;border-radius:4px;order:' + i;
+      ov.appendChild(cv);
     });
   });
   document.body.appendChild(ov);
