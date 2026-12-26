@@ -4015,7 +4015,7 @@ var PANEL = (function(){
     if (_kzpC && _kzpC.k === ck) B = _kzpC.v;
     else { try { B = ctx.zpBand(id, li); } catch (e) { B = null; } if (B && !B.wait) _kzpC = {k: ck, v: B}; }   // 逐日重算很重，同一檔同一組條件只算一次
     if (!B || B.wait) B = {li: li >= 0 && li < names.length ? li : 0, rows: []};
-    return {names: names, li: B.li, rows: B.rows.slice(0, 8), wait: !!B.wait};
+    return {names: names, li: B.li, rows: B.rows.slice(0, 8), dates: B.dates || null, wait: !!B.wait};
   }
   function kSaveScale(){ try { localStorage.setItem('glacier_kscale', kScale); } catch (e) {} }
   var kCmpHide = (function(){ try { var v = JSON.parse(localStorage.getItem('glacier_kcmphide') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
@@ -4590,7 +4590,7 @@ var PANEL = (function(){
       if (zb){   // 對外版：色帶＝選的那組我的條件裡每個條件組（指標）的歷史符合紀錄
         TG = zb.rows.map(function(r){ return [0, '--zpband', r.c]; });
         on = TG.map(function(){ return {}; }); onNew = TG.map(function(){ return {}; });
-        var BD = BUNDLE.dates || [];
+        var BD = zb.dates || BUNDLE.dates || [];
         BD.forEach(function(d, di){
           var k = wOf[d]; if (k == null) return;
           zb.rows.forEach(function(r, q){ if (r.ok[d]){ on[q][k] = 1; if (!(di > 0 && r.ok[BD[di - 1]])) onNew[q][k] = 1; } });
@@ -4618,7 +4618,7 @@ var PANEL = (function(){
       };
       var lg = document.createElement('div');
       lg.id = 'pkvleg'; lg.className = 'pkvleg';
-      lg.innerHTML = ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<span class="pkvpk"' + (pkOn() ? '' : ' style="display:none"') + '><span class="pkvlt" title="選的那組「我的條件」裡，每個條件組（沒分組就是每個指標）這一檔過去每天有沒有符合；深色＝當日新進，淺色＝持續符合">' + esc(zb.names[zb.li] || '我的條件') + '（由上到下，深色＝當日新進）</span>' + zb.rows.map(function(r){ return '<span class="pkvli"><i style="background:' + r.c + '"></i>' + esc(r.n) + '</span>'; }).join('') + '</span>' : '') : '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
+      lg.innerHTML = ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<span class="pkvpk"' + (pkOn() ? '' : ' style="display:none"') + '><span class="pkvlt" title="選的那組「我的條件」裡，每個條件組（沒分組就是每個指標）這一檔過去每天有沒有符合；深色＝當日新進，淺色＝持續符合；資料天數不足 250 天的日子（2026-10-14 以前），長天期條件僅供參考">' + esc(zb.names[zb.li] || '我的條件') + '（由上到下，深色＝當日新進）</span>' + zb.rows.map(function(r){ return '<span class="pkvli"><i style="background:' + r.c + '"></i>' + esc(r.n) + '</span>'; }).join('') + '</span>' : '') : '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
         [['--tag-strong', '強勢'], ['--tag-newhigh', '新高'], ['--tag-sx', '三線開花'], ['--tag-vol', '量大強漲']].map(function(c){
           return '<span class="pkvli"><i style="background:var(' + c[0] + ')"></i>' + c[1] + '</span>'; }).join('') + '</span>') +
         // 2026-11-05 使用者：圖例的記號要跟 K 棒上的一樣；同日稍晚改成兩邊都用三角形（圖上是 triDraw 畫的）

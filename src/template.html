@@ -17134,7 +17134,9 @@ function zpStockBand(id, li){
   var uu = ZP_US; ZP_US = false;
   try {
     if (zpNeedTech(on) && !zpTech()){ window.__zphWait = id; zpTechLoad(); return {wait: true, li: li}; }
-    var gn = x.gn || {}, rows = [], DS = BUNDLE.dates;
+    // 2026-12-26 使用者：條件全是技術面時，色帶往前延伸到技術面資料的第一天（約 2025-10），不再只算最近有逐日資料的那幾十天
+    var gn = x.gn || {}, rows = [], DS = BUNDLE.dates, TT = zpTech();
+    if (TT && TT.d && TT.d.length && on.every(function(c){ return (ZP_M[c.k] || {}).b && !ZP_SIGBIT[c.k]; })) DS = TT.d;
     var col = function(g, gi){ return /^#[0-9a-fA-F]{6}$/.test(gn['c' + g] || '') ? gn['c' + g] : ZP_GCOL[gi % ZP_GCOL.length]; };
     var nm = function(c){ return (ZP_M[c.k] || {}).n || c.k; };
     if (on.some(function(c){ return c.g != null && c.g !== 0; })){
@@ -17154,7 +17156,7 @@ function zpStockBand(id, li){
         rows.push({n: nm(c), c: ZP_GCOL[gi % ZP_GCOL.length], ok: ok});
       });
     }
-    return {li: li, rows: rows};
+    return {li: li, rows: rows, dates: DS};
   } finally { ZP_US = uu; }
 }
 function zpUniverse(date){
