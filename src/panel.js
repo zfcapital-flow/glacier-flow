@@ -4085,8 +4085,9 @@ var PANEL = (function(){
     var rail = document.getElementById('pkrtools'); if (rail) rail.innerHTML = '';
     if (!full) return;
     var SV = function(d){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
-    if (ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="meas"], [data-kt="bench"], .ulsnl, .ulclr'), function(e){
+    if (ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="vol"], [data-kt="meas"], [data-kt="bench"], .ulsnl, .ulclr'), function(e){
       if (e.classList.contains('ulb')){ var hl = e.getAttribute('data-ult') === 'hl'; e.title = hl ? '水平線：點一下畫一條那個價位的水平線' : '趨勢線：點第一點、再點第二點'; e.setAttribute('aria-label', hl ? '水平線' : '趨勢線'); e.innerHTML = hl ? SV('<path d="M3 12h18"/><circle cx="6" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>') : SV('<path d="M4 19L20 5"/><circle cx="4.5" cy="18.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/>'); }
+      else if (e.getAttribute('data-kt') === 'vol'){ e.setAttribute('aria-label', '成交量圖顯示／隱藏'); e.innerHTML = SV('<path d="M5 20V12M12 20V4M19 20v-6"/>'); }
       else if (e.getAttribute('data-kt') === 'meas'){ e.title = '測量：在 K 線圖上拖一個框看漲跌幅、天數、成交量'; e.setAttribute('aria-label', '測量'); e.innerHTML = SV('<rect x="2.5" y="8" width="19" height="8" rx="1.5" transform="rotate(-35 12 12)"/><path d="M8 11.5l1.6 1.2M11 9.4l1.6 1.2M14 7.3l1.6 1.2" transform="rotate(0)"/>'); }
       else if (e.classList.contains('ulsnl')){ var ck = e.querySelector('input'); e.innerHTML = ''; if (ck) e.appendChild(ck); e.insertAdjacentHTML('beforeend', SV('<path d="M5 3v8a7 7 0 0 0 14 0V3h-4v8a3 3 0 0 1-6 0V3z"/><path d="M5 7h4M15 7h4"/>')); e.title = '磁鐵：靠近 K 棒的開高低收時吸到那個價'; e.setAttribute('aria-label', '磁鐵'); }
       else if (e.getAttribute('data-kt') === 'bench'){ e.setAttribute('aria-label', '大盤族群比較'); e.innerHTML = SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'); }
@@ -4669,7 +4670,7 @@ var PANEL = (function(){
           '</div></span>' +
           // 2026-11-06 使用者：三盤、基準100 從「設定」下拉搬出來放一般畫面（三盤＝均線旁邊的勾選、基準100＝刻度第三顆）
           // 2026-11-06 使用者：均量線開關＋天數從摘要卡搬到這裡（三盤前面）；摘要卡只留「近 N 日均量」的數字
-          '<span class="pkvmw"><label class="pkmal pkmall" title="成交量圖顯示／隱藏"><input type="checkbox" id="pkvolon"' + (kVOff() ? '' : ' checked') + '>顯示</label><label class="pkmal pkmall" title="量的圖上畫均量線"><input type="checkbox" id="pkvmon"' + (kVma.on ? ' checked' : '') + '><s class="pkvms"></s>均量</label>' +
+          '<span class="pkvmw"><label class="pkmal pkmall" title="量的圖上畫均量線"><input type="checkbox" id="pkvmon"' + (kVma.on ? ' checked' : '') + '><s class="pkvms"></s>均量</label>' +
             '<input class="pkvman" id="pkvman" type="number" min="2" max="240" step="1" value="' + kVma.n + '" title="均量天數：摘要卡的「近 N 日均量」和量圖上的均量線一起換"><span class="pkvmu">' + unit + '</span></span>' +
           ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<label class="pkmal pkmall" title="量下面的色帶：選一組我的條件，看這一檔過去每天符合了哪些條件組"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>我的條件</label>' + (zb.names.length ? '<select id="pkzpl" class="pkzpl" title="選哪一組我的條件">' + zb.names.map(function(nm, q){ return '<option value="' + q + '"' + (q === zb.li && !(sdOK() && !kPickOn) ? ' selected' : '') + '>' + esc(nm) + '</option>'; }).join('') + (sdOK() ? '<option value="-1"' + (kPickOn ? '' : ' selected') + '>不顯示</option>' : '') + '</select>' : '') : '') : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
           '<label class="pkmal pkmall pktril" title="帶量三盤過（紅▲）／三盤破（綠▼），條件照藏鋒乖離指標"><input type="checkbox" id="pktri"' + (kTriOn ? ' checked' : '') + '>三盤</label></span>' +
@@ -4759,6 +4760,7 @@ var PANEL = (function(){
         _kRelay();
         if (!off) try { vch.timeScale().setVisibleLogicalRange(ch.timeScale().getVisibleLogicalRange()); } catch (er) {}
       };
+      window.pkVolApply = vApply;
       if (kVOff()) vApply();
       if (window.pkWrapFix) pkWrapFix();
       var maAll = document.getElementById('pkmaall');
@@ -4982,8 +4984,6 @@ var PANEL = (function(){
        pick(function(r){ return -r[4]; })].forEach(function(i){ if (i >= 0) show(i, true); });
     };
     // 均量天數、均量線開關（工具列「均量」那格，2026-11-06 從摘要卡搬過來）
-    var vOnCb = document.getElementById('pkvolon');
-    if (vOnCb) vOnCb.onchange = function(){ try { localStorage.setItem('glacier_kvoff', vOnCb.checked ? '0' : '1'); } catch (er) {} vApply(); };
     var vmOn = document.getElementById('pkvmon'), vmN = document.getElementById('pkvman');
     var vmSave = function(){ try { localStorage.setItem('glacier_kvma', JSON.stringify(kVma)); } catch (er) {} vmaSet(); lgW = [0, 0]; lgWarm(); show(L); };
     if (vmOn) vmOn.onchange = function(){ kVma.on = vmOn.checked; vmSave(); };
@@ -5476,6 +5476,7 @@ var PANEL = (function(){
       bar.innerHTML = (shEd ? '' : ulRO(id).length ? '<span class="ulshare" title="這檔以共用線為主；你畫的線只有自己看得到">這檔有共用線</span>' : '') +
         // 2026-11-06 使用者：畫線工具不收進下拉，直接放在藍色標題列（「還原上一版」拿掉）；
         // 同日再改順序：趨勢線｜水平線｜測量｜磁鐵｜🗑（清除這檔全部線圖）｜比大盤｜比較；測量由下面 kDraw 搬到磁鐵前面
+        '<button class="ulx ulvol' + (kVOff() ? '' : ' on') + '" id="ulvol" data-kt="vol" title="成交量圖：點一下隱藏／顯示" aria-label="成交量圖顯示／隱藏">成交量</button>' +
         UL_TBAR.map(function(t){
         return '<button class="ulb' + (_ulMode === t ? ' on' : '') + '" data-ult="' + t + '" title="' + (t === 'hl' ? '在 K 線圖上點一下，畫一條那個價位的水平線（點完可以改數字）' : '點第一點、再點第二點畫一條線；再按一次結束') + '">' + UL_T[t][0] + '</button>';
       }).join('') +
@@ -5495,6 +5496,11 @@ var PANEL = (function(){
           redraw();
         };
       });
+      var volB = document.getElementById('ulvol');
+      if (volB) volB.onclick = function(){
+        var off = !kVOff(); try { localStorage.setItem('glacier_kvoff', off ? '1' : '0'); } catch (er) {}
+        volB.classList.toggle('on', !off); if (window.pkVolApply) window.pkVolApply();
+      };
       document.getElementById('ulsn').onchange = function(){ _ulSnap = this.checked; };
       document.getElementById('ulclr').onclick = function(){ if (ulRW(id).length && confirm(shEd ? '清除這一檔的全部共用線？所有人都會看不到' : '清除這一檔畫的全部線？')){ ulSet(id, []); list(); redraw(); } };
     }
