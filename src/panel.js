@@ -5262,6 +5262,22 @@ var PANEL = (function(){
       if (!kPickOn){ kPickOn = true; try { localStorage.setItem('glacier_kpick', '1'); } catch (e) {} }
       try { localStorage.setItem('glacier_kzp_l', zplSel.value); } catch (e) {} kDraw(box, rowsD, id);
     };
+    // 2026-12-26 Eddie（b2a5b54e）：點「我的條件」膠囊＝隱藏／顯示量下面的色帶（跟勾選框、下拉「不顯示」同步）
+    var capSync = function(){
+      var cap = document.querySelector('#pkvleg .pkvcap'); if (!cap) return;
+      cap.style.opacity = kPickOn ? '' : '.5'; cap.style.cursor = 'pointer'; cap.style.userSelect = 'none';
+      cap.title = kPickOn ? '點一下隱藏量下面的條件色帶' : '點一下顯示量下面的條件色帶';
+      if (zplSel){ var hasOff = !!zplSel.querySelector('option[value="-1"]'); zplSel.value = (!kPickOn && hasOff) ? '-1' : String(kZpLi() >= 0 ? kZpLi() : 0); }
+    };
+    // 2026-12-26 Eddie（b2a5b54e）：點「我的條件」膠囊＝隱藏／顯示量下面的色帶（跟勾選框、下拉「不顯示」同步）
+    if (pickCb){
+      var pkvlg = document.getElementById('pkvleg');
+      if (pkvlg) pkvlg.onclick = function(e){
+        var t = e.target; if (!(t && t.closest && t.closest('.pkvcap'))) return;
+        pickCb.checked = !kPickOn; pickCb.onchange(); capSync();
+      };
+      capSync();
+    }
     var triCb = document.getElementById('pktri');
     if (triCb) triCb.onchange = function(){
       kTriOn = triCb.checked; try { localStorage.setItem('glacier_ktri', kTriOn ? '1' : '0'); } catch (e) {}
