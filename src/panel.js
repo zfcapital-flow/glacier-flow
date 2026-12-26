@@ -4764,6 +4764,12 @@ var PANEL = (function(){
         var off = kVOff(), bo = kBandOnly(), sp0 = document.getElementById('pkdrag');
         VB.el.style.display = off && !bo ? 'none' : ''; if (sp0) sp0.style.display = off ? 'none' : '';
         try { vr.style.display = off ? 'none' : ''; } catch (er) {}
+        // 2026-12-26 Eddie（1adb31c6）：單獨開「我的條件」（量關掉）時，色帶跟上面價格圖之間加一條分隔線
+        try {
+          var sepL = VB.el.querySelector('.pkbandsep');
+          if (!sepL){ sepL = document.createElement('div'); sepL.className = 'pkbandsep'; sepL.style.cssText = 'position:absolute;left:0;right:0;top:0;height:1px;background:rgba(120,110,100,.55);z-index:3;pointer-events:none'; VB.el.appendChild(sepL); }
+          sepL.style.display = bo ? '' : 'none';
+        } catch (er) {}
         try { vch.priceScale('right').applyOptions({textColor: off ? 'rgba(0,0,0,0)' : txt, ticksVisible: !off}); } catch (er) {}   // 只剩色帶時，右軸的量刻度數字不要出現
         try { vs.applyOptions({visible: !off}); vmaS.applyOptions({visible: !off && kVma.on}); } catch (er) {}
         // 色帶獨佔量那張時，每排重新分配高度（整張都給色帶）；回到有成交量時換回原本在下面 40% 的排法
