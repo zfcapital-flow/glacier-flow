@@ -3867,6 +3867,12 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 .pcard.psd #ulbar [data-kt="vol"].on,.pcard.psd #ulbar [data-kt="bias"].on{background:#1F2A33!important;border-color:#1F2A33!important;color:#fff!important}
 .pcard.psd #ulbar [data-kt="vol"]:not(.on),.pcard.psd #ulbar [data-kt="bias"]:not(.on){background:#fff!important;border-color:#E6E1D8!important;color:#0C2443!important}
 .pcard.psd #ulbar [data-kt="bias"]{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;padding:0!important;border-radius:10px!important;gap:0!important}
+/* 2026-12-26 Eddie：標題列圖示鈕跟「分時／日K」一樣——沒開＝透明底白圖示，開啟＝白底深色圖示 */
+.fnsec[data-fk="kline"] > .psech #ulbar :is(.ulb,.ulx,.ulddb,#ulmid .pkmb):not(.on):not(.ulsnl){background:transparent!important;border:1px solid rgba(255,255,255,.55)!important;color:#fff!important;box-shadow:none!important}
+.fnsec[data-fk="kline"] > .psech #ulbar :is(.ulb,.ulx,.ulddb,#ulmid .pkmb).on,.fnsec[data-fk="kline"] > .psech #ulbar .ulsnl:has(input:checked){background:#fff!important;border:1px solid #fff!important;color:var(--frame2)!important;box-shadow:none!important}
+.fnsec[data-fk="kline"] > .psech #ulbar .ulsnl:not(:has(input:checked)){background:transparent!important;border:1px solid rgba(255,255,255,.55)!important;color:#fff!important;box-shadow:none!important}
+.pcard.psd #ulbar [data-kt="vol"].on,.pcard.psd #ulbar [data-kt="bias"].on{background:#fff!important;border-color:#fff!important;color:var(--frame2)!important}
+.pcard.psd #ulbar [data-kt="vol"]:not(.on),.pcard.psd #ulbar [data-kt="bias"]:not(.on){background:transparent!important;border-color:rgba(255,255,255,.55)!important;color:#fff!important}
 .pcard.psd #pklg:has(.pklg3.vh),.pcard.psd #pklg:has(.pklg3.bh){width:100%!important;max-width:100%!important;box-sizing:border-box}   /* 卡片收起後，剩下的卡撐滿量價型態整個寬度 */
 #pklg .pklg3.vh.vh .pkc:nth-child(2){display:none!important}
 #pklg .pklg3.bh.bh .pkc:nth-child(3){display:none!important}
