@@ -3861,6 +3861,8 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 .pkbox.kvoff .pkbrand{bottom:36px}
 /* 2026-12-26 Duke：標題列「量」「乖」開關（文字鈕）；關掉就把成交量卡／季線乖離卡收起，剩下的卡自動撐滿；只剩股價卡時變成由左往右的一條細長橫帶 */
 .pcard.psd #ulbar [data-kt="vol"],.pcard.psd #ulbar [data-kt="bias"]{font-size:17px!important;font-weight:800;line-height:1}
+.pcard.psd #ulbar [data-kt="vol"].on,.pcard.psd #ulbar [data-kt="bias"].on{background:#1F2A33!important;border-color:#1F2A33!important;color:#fff!important}
+.pcard.psd #ulbar [data-kt="vol"]:not(.on),.pcard.psd #ulbar [data-kt="bias"]:not(.on){background:#fff!important;border-color:#E6E1D8!important;color:#0C2443!important}
 .pcard.psd #ulbar [data-kt="bias"]{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;padding:0!important;border-radius:10px!important;gap:0!important}
 .pcard.psd #pklg:has(.pklg3.vh),.pcard.psd #pklg:has(.pklg3.bh){width:100%!important;max-width:100%!important;box-sizing:border-box}   /* 卡片收起後，剩下的卡撐滿量價型態整個寬度 */
 #pklg .pklg3.vh.vh .pkc:nth-child(2){display:none!important}
@@ -3869,7 +3871,13 @@ a.pnews{text-decoration:none;box-sizing:border-box}
 .pcard.psd #pklg .pklg3.vh.bh,#pklg .pklg3.vh.bh{grid-template-columns:minmax(0,1fr)!important}
 #pklg .pklg3.vh.bh .pkc:first-child{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:22px;flex-wrap:nowrap;padding:6px 14px!important}
 #pklg .pklg3.vh.bh .pkc:first-child .pkch,#pklg .pklg3.vh.bh .pkc:first-child .pkcv,#pklg .pklg3.vh.bh .pkc:first-child .pkcs{margin:0!important;flex-wrap:nowrap!important;white-space:nowrap!important}
-#pklg .pklg3.vh.bh .pkc:first-child .pkcv .pklgpx{font-size:30px}
+#pklg .pklg3.vh.bh .pkc:first-child .pkcv .pklgpx{font-size:22px;line-height:1.1}
+.pcard.psd #pklg:has(.pklg3.vh.bh){padding-top:4px!important;padding-bottom:4px!important;min-height:0!important;margin-bottom:2px}
+#pklg .pklg3.vh.bh .pkc:first-child{gap:16px!important;padding:2px 10px!important}
+#pklg .pklg3.vh.bh .pkc:first-child .pkcv .pklgch{font-size:12.5px!important;padding:1px 9px!important}
+#pklg .pklg3.vh.bh .pkc:first-child .pkcs{padding:0!important;border:0!important;background:transparent!important;gap:2px 8px!important;font-size:13px}
+#pklg .pklg3.vh.bh .pkc:first-child .pkch{font-size:13px}
+#pklg .pklg3.vh.bh .pkc:first-child .pkch .pklgid{font-size:12px}
 .pkbox .pkbrand{position:absolute;left:12px;bottom:8px;margin:0;z-index:3;opacity:.62;pointer-events:none;gap:7px}.pkbox .pkbrand .phbm{width:36px;height:32px}.pkbox .pkbrand .phbt b{font-size:14.5px}.pkbox .pkbrand .phbt em{font-size:9px}@media(max-width:700px){.pkbox .pkbrand .phbm{width:28px;height:25px}}
 .pklg{font-size:14px;color:var(--text-mid);margin:2px 0 6px;font-variant-numeric:tabular-nums;min-height:21px}
 .pklg .up{color:var(--rise)} .pklg .down{color:var(--fall)}

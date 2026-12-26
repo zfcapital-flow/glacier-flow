@@ -4405,7 +4405,9 @@ var PANEL = (function(){
     // 全螢幕（2026-11-03 使用者）：整段量價型態（工具列＋圖）放大到整個螢幕，圖的高度吃滿剩下的空間
     var kSec = box.closest('.psec');
     var kH = function(){ return kFitH(box, kSec); };
-    var kHs = function(){ var t = kH(), a = kVOff() ? t : Math.round(t * kTop()); return [a, t - a]; };   // [價格那張, 量那張] 的高度；成交量隱藏時價格圖吃滿
+    // 2026-12-26 Duke：「量」開關不影響「我的條件」色帶——成交量隱藏但色帶還開著時，量那張只留色帶（量柱藏起來、縮成色帶那麼高），時間軸仍在最下面
+    var kBandOnly = function(){ return kVOff() && pkOn(); };
+    var kHs = function(){ var t = kH(), bo = kBandOnly(), a = kVOff() && !bo ? t : bo ? t - Math.min(Math.round(t * 0.4), 40 + 14 * Math.max(1, (zb && zb.rows.length) || 1)) : Math.round(t * kTop()); return [a, t - a]; };   // [價格那張, 量那張] 的高度；成交量隱藏時價格圖吃滿
     box.style.height = kHs()[0] + 'px';
     kBrand(box);
     var ch = LC.createChart(box, {
@@ -4759,16 +4761,25 @@ var PANEL = (function(){
         if (hs[1] > 0) vch.applyOptions({width: box.clientWidth, height: hs[1]});
       };
       var vApply = function(){
-        var off = kVOff(), sp0 = document.getElementById('pkdrag');
-        VB.el.style.display = off ? 'none' : ''; if (sp0) sp0.style.display = off ? 'none' : '';
-        ch.applyOptions({timeScale: {visible: off}});
-        var kbr = document.querySelector('.pkbrand'); if (kbr && kbr.parentNode) kbr.parentNode.classList.toggle('kvoff', off);   // 2026-12-26 Duke：成交量隱藏時時間軸移到價格圖底部，LOGO 要抬高避開
+        var off = kVOff(), bo = kBandOnly(), sp0 = document.getElementById('pkdrag');
+        VB.el.style.display = off && !bo ? 'none' : ''; if (sp0) sp0.style.display = off ? 'none' : '';
+        try { vr.style.display = off ? 'none' : ''; } catch (er) {}
+        try { vch.priceScale('right').applyOptions({textColor: off ? 'rgba(0,0,0,0)' : txt, ticksVisible: !off}); } catch (er) {}   // 只剩色帶時，右軸的量刻度數字不要出現
+        try { vs.applyOptions({visible: !off}); vmaS.applyOptions({visible: !off && kVma.on}); } catch (er) {}
+        // 色帶獨佔量那張時，每排重新分配高度（整張都給色帶）；回到有成交量時換回原本在下面 40% 的排法
+        pkS.forEach(function(sr, j){
+          var n = Math.max(1, pkS.length), stp = bo ? Math.min(0.2, 0.9 / n) : (zb ? Math.min(0.1, 0.38 / n) : 0.1), top = (bo ? 0.05 : 0.6) + j * stp;
+          try { vch.priceScale('pick' + j).applyOptions({scaleMargins: {top: top, bottom: Math.max(0, 1 - top - (bo ? stp * 0.85 : zb ? stp * 0.8 : 0.08))}}); } catch (er) {}
+        });
+        ch.applyOptions({timeScale: {visible: off && !bo}});
+        var kbr = document.querySelector('.pkbrand'); if (kbr && kbr.parentNode) kbr.parentNode.classList.toggle('kvoff', off && !bo);   // 2026-12-26 Duke：成交量隱藏時時間軸移到價格圖底部，LOGO 要抬高避開
         kSumApply();
         _kRelay();
         if (!off) try { vch.timeScale().setVisibleLogicalRange(ch.timeScale().getVisibleLogicalRange()); } catch (er) {}
       };
       window.pkVolApply = vApply;
       if (kVOff()) vApply();
+      window.pkBandApply = function(){ if (kVOff()) vApply(); };   // 「我的條件」開關／下拉改變時，量關著也要重排色帶
       if (window.pkWrapFix) pkWrapFix();
       var maAll = document.getElementById('pkmaall');
       [].forEach.call(mqa('input[data-k]'), function(cb){
@@ -5241,6 +5252,7 @@ var PANEL = (function(){
       kPickOn = pickCb.checked; try { localStorage.setItem('glacier_kpick', kPickOn ? '1' : '0'); } catch (e) {}
       pkS.forEach(function(s){ s.applyOptions({visible: pkOn()}); });
       vch.priceScale('right').applyOptions({scaleMargins: {top: 0.08, bottom: pkOn() ? 0.42 : 0.04}});
+      if (kVOff() && window.pkVolApply){ window.pkVolApply(); }   // 量關著：色帶開／關，量那張跟著出現／消失
       var pl = document.querySelector('#pkvleg .pkvpk'); if (pl) pl.style.display = pkOn() ? '' : 'none';
     };
     var zplSel = document.getElementById('pkzpl');
