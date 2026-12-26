@@ -4618,7 +4618,7 @@ var PANEL = (function(){
       };
       var lg = document.createElement('div');
       lg.id = 'pkvleg'; lg.className = 'pkvleg';
-      lg.innerHTML = ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<span class="pkvpk"' + (pkOn() ? '' : ' style="display:none"') + '><span class="pkvlt" title="選的那組「我的條件」裡，每個條件組（沒分組就是每個指標）這一檔過去每天有沒有符合；深色＝當日新進，淺色＝持續符合；資料天數不足 250 天的日子（2026-10-14 以前），長天期條件僅供參考">' + esc(zb.names[zb.li] || '我的條件') + '（由上到下，深色＝當日新進）</span>' + zb.rows.map(function(r){ return '<span class="pkvli"><i style="background:' + r.c + '"></i>' + esc(r.n) + '</span>'; }).join('') + '</span>' : '') : '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
+      lg.innerHTML = ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<span class="pkvpk"' + (pkOn() ? '' : ' style="display:none"') + '><span class="pkvlt" title="選的那組「我的條件」裡，每個條件組（沒分組就是每個指標）這一檔過去每天有沒有符合；深色＝當日新進，淺色＝持續符合；約 2025-11-04（滿 250 個交易日）起，長天期條件才用完整天數計算；更早的日子僅供參考">' + esc(zb.names[zb.li] || '我的條件') + '（由上到下，深色＝當日新進）</span>' + zb.rows.map(function(r){ return '<span class="pkvli"><i style="background:' + r.c + '"></i>' + esc(r.n) + '</span>'; }).join('') + '</span>' : '') : '<span class="pkvpk"' + (kPickOn ? '' : ' style="display:none"') + '><span class="pkvlt">選股條件色帶（由上到下）</span>' +
         [['--tag-strong', '強勢'], ['--tag-newhigh', '新高'], ['--tag-sx', '三線開花'], ['--tag-vol', '量大強漲']].map(function(c){
           return '<span class="pkvli"><i style="background:var(' + c[0] + ')"></i>' + c[1] + '</span>'; }).join('') + '</span>') +
         // 2026-11-05 使用者：圖例的記號要跟 K 棒上的一樣；同日稍晚改成兩邊都用三角形（圖上是 triDraw 畫的）

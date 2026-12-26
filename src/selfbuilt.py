@@ -1541,6 +1541,7 @@ def _conf() -> dict:
 
 
 TECH_N = 300      # 選股專區技術面：最近幾個交易日（200MA 要 200 天＋往前 20 天比上彎＋歷史 20 天）
+TECH_N_TW = 540  # 2026-12-26 使用者：台股技術面（指標篩選、量價色帶）放倉庫裡全部歷史（2024-10-24 起約 529 個交易日）；美股仍用 TECH_N
 
 
 def _tech() -> dict:
@@ -1556,7 +1557,7 @@ def _tech() -> dict:
     # 選股站還沒更新到的日子（16:00 那次更新），用我們自己的收盤價補上；選股站完全沒有的股票也用我們的。
     ofs = {f.stem: f for f in od.glob("20??-??-??.json")}
     gfs = {f.stem: f for f in gd.glob("20??-??-??.json")}
-    ds = sorted(set(ofs) | set(gfs))[-TECH_N:]
+    ds = sorted(set(ofs) | set(gfs))[-TECH_N_TW:]
     if not ds:
         return {}
     rd = lambda f: json.loads(f.read_text(encoding="utf-8")) if f else None  # noqa: E731
