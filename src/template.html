@@ -17284,17 +17284,18 @@ function zpTable(ids, conds, tag, pdate){   // 2026-12-26 Eddie（c2eae9b1）：
     if (v == null) return '<span class="zero">—</span>';
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
   };
-  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') +
-    (GC ? [th('mc', pdate ? '先前符合條件' : '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('sec', '子產業', 'l') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '<th>加入追蹤</th></tr>';   // 2026-12-20 Eddie（2b4b2e11）：條件組不再一組一欄，改成一欄「符合條件」，符合幾組就幾顆膠囊
+  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '子產業', 'l') +
+    (GC ? [th('mc', pdate ? '先前符合條件' : '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '<th>加入追蹤</th></tr>';   // 2026-12-26 Eddie（1475869b）：欄位順序改成 股票／子產業／符合條件／近20日／今日漲跌   // 2026-12-20 Eddie（2b4b2e11）：條件組不再一組一欄，改成一欄「符合條件」，符合幾組就幾顆膠囊
   var no = 0;
   var body = rows.map(function(r, k){
-    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td>' +
-      (GC ? '<td></td>' : r.cv.map(function(){ return '<td></td>'; }).join('')) + '<td></td><td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td><td></td></tr>';
+    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td><td></td>' +
+      (GC ? '<td></td>' : r.cv.map(function(){ return '<td></td>'; }).join('')) + '<td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td><td></td></tr>';
     var on = rotFavIn(r.id).length > 0;
     k = no++;
     return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
+      '<td class="l">' + zpSecLink(secOfStock(r.id) || '') + '</td>' +
       (GC ? '<td class="l zpcaps">' + (r.cv.some(function(v){ return v; }) ? GC.map(function(G, j){ return r.cv[j] ? zpCap(G.n, G.c) : ''; }).join('') : '—') + '</td>' : r.cv.map(function(v, j){ return '<td>' + zpFmt(v, conds[j]) + '</td>'; }).join('')) +
-      '<td class="l">' + zpSecLink(secOfStock(r.id) || '') + '</td><td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td>' +
+      '<td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td>' +
       '<td>' + zpFavBtn(r.id) + '</td></tr>';
   }).join('');
   return '<div class="inner zptw"><table class="zptb tsno"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
