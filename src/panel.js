@@ -1763,9 +1763,13 @@ var PANEL = (function(){
       else { hd.appendChild(br); hd.appendChild(sp); hd.appendChild(cl); }
       // bb7545aa Eddie：寬螢幕「收合／展開清單」鈕移到最右邊（右側清單上方、右緣對齊清單），窄螢幕維持放在頁籤列
       if (fb){ if (window.innerWidth >= 1200) pr.appendChild(fb); else if (nv) nv.appendChild(fb); fb.style.top = ''; }
+      // 2026-12-26 Duke：寬視窗（90% 縮放這類）頁籤併進最上列時，鈕對齊下方藍色「量價型態」工具列；頁籤在第二列時維持原位
+      var tb = nv && nv.getBoundingClientRect(), bb = br.getBoundingClientRect();
+      card.classList.toggle('psmerge', window.innerWidth >= 1200 && !!tb && tb.width > 0 && tb.top < bb.bottom - 10);
     };
     var tp0 = document.querySelector('#pnav .pntop'); if (fh) fh.classList.add('pnfoldh');
-    sdPR(); window.addEventListener('resize', sdPR);
+    sdPR(); setTimeout(sdPR, 300); setTimeout(sdPR, 1200); window.addEventListener('resize', sdPR);
+    try { var nv0 = document.getElementById('pnav'); if (nv0 && window.ResizeObserver) new ResizeObserver(sdPR).observe(nv0); } catch (er) {}
     // 2026-12-23 使用者：所屬產業可折疊，折疊鈕放在星號旁邊（記在這台瀏覽器）
     var fw = document.querySelector('#pcard .pfavw'), pib = document.getElementById('pifold');
     if (fw && !pib){
