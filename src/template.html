@@ -4583,6 +4583,25 @@ table.sdtb tbody tr.stk:hover>td{background:#FFF3DF}
   .topbar h1 .tblg{height:32px;margin:-3px 10px 0 0}
   .topbar .tab{padding-top:5px;padding-bottom:5px}
 }
+/* 2026-12-26 手機版檢查（Duke 六項都修）：①個股頁財報／籌碼表的列名固定在左邊 ③季表表頭字看得到 ④法人動向卡手機單欄 ⑤產業觀測名稱欄縮窄 ⑥篩選左側選單字看得到 */
+.fntbw table.fntb td.l{position:sticky;left:0;z-index:1;background:#fff}
+.fntbw table.fntb tbody tr:nth-child(even) td.l{background:#FAF8F5}
+.fntbw table.fntb.thjs:not(.rfco) > thead th{background-color:#F3E7D3!important;color:#4B3D27!important}
+.fntbw table.fntb.thjs > thead th:last-child{background-color:#EBD9B8!important}
+.fntbw table.fntb.thjs > thead tr > th.l{z-index:8!important}
+.zpacc > button .zpgn{color:inherit}
+@media(max-width:640px){
+  .pistr{grid-template-columns:minmax(0,1fr)}
+  .pistc{padding:4px 8px;min-width:0}.pistc+.pistc{border-left:0;border-top:1px solid rgba(168,131,47,.35);margin-top:10px;padding-top:12px}
+  .pistx{grid-column:auto;border-left:0;padding:12px 0 0;border-top:1px solid rgba(168,131,47,.35);margin-top:10px;min-width:0}
+}
+@media(max-width:600px){
+  .rottb:not(.rftb) thead tr:first-child th:first-child{min-width:0!important;width:190px!important;max-width:190px!important;box-sizing:border-box}
+  .rottb:not(.rftb) tbody tr > td:first-child{width:190px!important;min-width:0!important;max-width:190px!important;box-sizing:border-box}
+  .rottb:not(.rftb) thead tr:first-child th:first-child .r2sw{flex-wrap:wrap;max-width:100%}
+  .rottb:not(.rftb) thead tr:first-child th:first-child .rthx{display:flex!important;float:none;margin:4px 0 0!important;max-width:100%}
+  .rottb:not(.rftb) thead tr:first-child th:first-child .rtwsel{max-width:100%;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -15378,6 +15397,12 @@ function stickTop0(){
   var busy = false, T = [];
   var scan = function(){
     busy = false;
+    // 2026-12-26 手機版：個股頁財報／籌碼表（期別由舊到新）剛畫出來就捲到最新一期，之後不再動使用者的位置
+    [].forEach.call(document.querySelectorAll('.fntbw'), function(w){
+      if (!w.clientWidth) return;
+      if (!w._atEnd){ w._atEnd = 1; ['pointerdown', 'wheel', 'touchstart'].forEach(function(ev){ w.addEventListener(ev, function(){ w._ut = 1; }, {passive: true}); }); }
+      if (!w._ut && w.scrollWidth > w.clientWidth + 2 && w.scrollLeft < w.scrollWidth - w.clientWidth - 1) w.scrollLeft = w.scrollWidth;
+    });
     var tb = document.getElementById('topbar'), TB = tb ? tb.getBoundingClientRect().height : 0;
     document.body.style.setProperty('--tbh', TB + 'px');
     // 2026-12-01：日期那一列也固定住的頁面（body.stkhd，電腦版），頁面上的表頭要再往下讓出它的高度
