@@ -17258,7 +17258,7 @@ function zpTable(ids, conds, tag){
     rows.push({mk: 1, id: '', nm: '加權指數', px: d0.market_idx, chg: d0.market_chg,
                r20: d0.market_idx && d20.market_idx ? (d0.market_idx / d20.market_idx - 1) * 100 : null, cv: (GC || conds).map(function(){ return null; })});
   })();
-  var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : {tag: tag, k: 'chg', d: 1};   // 2026-11-11 使用者：大盤也要排進去 → 沒點欄位時預設照今日漲跌由高到低
+  var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : {tag: tag, k: 'r20', d: 1};   // 2026-12-26 Eddie（41a2a06a）：沒點欄位時預設照近20日漲跌由高到低（原本照今日漲跌）
   if (S){
     var gv = function(r){ return S.k === 'px' ? r.px : S.k === 'chg' ? r.chg : S.k === 'r20' ? r.r20 : S.k === 'mc' ? r.cv.reduce(function(a, v){ return a + (v ? 1 : 0); }, 0) : r.cv[+S.k]; };
     rows.sort(function(x, y){
@@ -17284,17 +17284,17 @@ function zpTable(ids, conds, tag){
     if (v == null) return '<span class="zero">—</span>';
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
   };
-  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '子產業', 'l') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
-    (GC ? [th('mc', '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + '<th>加入追蹤</th></tr>';   // 2026-12-20 Eddie（2b4b2e11）：條件組不再一組一欄，改成一欄「符合條件」，符合幾組就幾顆膠囊
+  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') +
+    (GC ? [th('mc', '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('sec', '子產業', 'l') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '<th>加入追蹤</th></tr>';   // 2026-12-20 Eddie（2b4b2e11）：條件組不再一組一欄，改成一欄「符合條件」，符合幾組就幾顆膠囊
   var no = 0;
   var body = rows.map(function(r, k){
-    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td><td></td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
-      (GC ? '<td></td>' : r.cv.map(function(){ return '<td></td>'; }).join('')) + '<td></td></tr>';
+    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td>' +
+      (GC ? '<td></td>' : r.cv.map(function(){ return '<td></td>'; }).join('')) + '<td></td><td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td><td></td></tr>';
     var on = rotFavIn(r.id).length > 0;
     k = no++;
     return '<tr class="stk" data-sid="' + esc(r.id) + '"><td>' + (k + 1) + '</td><td class="l nm">' + esc(r.nm) + '<span class="etc">' + esc(r.id) + '</span></td>' +
-      '<td class="l">' + zpSecLink(secOfStock(r.id) || '') + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' +
       (GC ? '<td class="l zpcaps">' + (r.cv.some(function(v){ return v; }) ? GC.map(function(G, j){ return r.cv[j] ? zpCap(G.n, G.c) : ''; }).join('') : '—') + '</td>' : r.cv.map(function(v, j){ return '<td>' + zpFmt(v, conds[j]) + '</td>'; }).join('')) +
+      '<td class="l">' + zpSecLink(secOfStock(r.id) || '') + '</td><td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td>' +
       '<td>' + zpFavBtn(r.id) + '</td></tr>';
   }).join('');
   return '<div class="inner zptw"><table class="zptb tsno"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
@@ -17308,7 +17308,7 @@ function zpTableUS(ids, conds, tag, GC){
             cv: GC ? GC.map(function(G){ return G.cs.every(function(c){ return zpPass(id, c, d); }) ? 1 : 0; }) : conds.map(function(c){ return zpVal(id, c, d); })};
   });
   rows.push({mk: 1, id: '', nm: '標普 500', sec: '', px: T.ix.tse[i], chg: zpUsChg('', d, 1), r20: zpUsChg('', d, 20), cv: (GC || conds).map(function(){ return null; })});
-  var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : {tag: tag, k: 'chg', d: 1};
+  var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : {tag: tag, k: 'r20', d: 1};
   var gv = function(r){ return S.k === 'px' ? r.px : S.k === 'chg' ? r.chg : S.k === 'r20' ? r.r20 : S.k === 'mc' ? r.cv.reduce(function(a, v){ return a + (v ? 1 : 0); }, 0) : r.cv[+S.k]; };
   rows.sort(function(x, y){
     if (S.k === 'id' || S.k === 'sec' || S.k === 'px'){ if (x.mk) return 1; if (y.mk) return -1; }
@@ -17326,14 +17326,14 @@ function zpTableUS(ids, conds, tag, GC){
     if (v == null) return '<span class="zero">—</span>';
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
   };
-  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') + th('sec', '產業', 'l') + th('px', '收盤（美元）') + th('chg', '今日漲跌') + th('r20', '近 20 日漲跌') +
-    (GC ? [th('mc', '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + '</tr>';
+  var head = '<tr><th>編號</th>' + th('id', '股票', 'l') +
+    (GC ? [th('mc', '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('sec', '產業', 'l') + th('px', '收盤（美元）') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '</tr>';
   var no = 0;
   var body = rows.map(function(r){
     var cells = GC ? (r.mk ? '<td></td>' : '<td class="l zpcaps">' + (r.cv.some(function(v){ return v; }) ? GC.map(function(G, j){ return r.cv[j] ? zpCap(G.n, G.c) : ''; }).join('') : '—') + '</td>') : r.cv.map(function(v, j){ return '<td>' + (r.mk ? '' : zpFmt(v, conds[j])) + '</td>'; }).join('');
-    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td><td></td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' + cells + '</tr>';
+    if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td>' + cells + '<td></td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {maximumFractionDigits: 0})) + '</td><td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td></tr>';
     return '<tr><td>' + (++no) + '</td><td class="l nm">' + esc(r.id) + '<span class="etc">' + esc(r.nm) + '</span></td>' +
-      '<td class="l"' + (r.th ? ' title="' + esc(r.th) + '"' : '') + '>' + esc(r.sec) + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})) + '</td><td>' + pc(r.chg) + '</td><td>' + pc(r.r20) + '</td>' + cells + '</tr>';
+      cells + '<td class="l"' + (r.th ? ' title="' + esc(r.th) + '"' : '') + '>' + esc(r.sec) + '</td><td>' + (r.px == null ? '—' : r.px.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})) + '</td><td>' + pc(r.r20) + '</td><td>' + pc(r.chg) + '</td></tr>';
   }).join('');
   return '<div class="inner zptw"><table class="zptb tsno"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
 }
@@ -18212,7 +18212,7 @@ document.addEventListener('click', function(e){
   if ((b = t.closest('[data-zpmf]'))){ ZP.mf = b.getAttribute('data-zpmf'); renderPick(); return; }
   if ((b = t.closest('[data-zpsk]'))){
     var sk = b.getAttribute('data-zpsk'), tg = b.getAttribute('data-zptag');
-    var cs = ZP.sort && ZP.sort.tag === tg ? ZP.sort : {tag: tg, k: 'chg', d: 1};   // 沒點過＝預設今日漲跌由高到低
+    var cs = ZP.sort && ZP.sort.tag === tg ? ZP.sort : {tag: tg, k: 'r20', d: 1};   // 沒點過＝預設近20日漲跌由高到低
     ZP.sort = cs.k === sk ? {tag: tg, k: sk, d: -cs.d} : {tag: tg, k: sk, d: 1};
     renderPick(); return;
   }
