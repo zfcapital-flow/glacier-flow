@@ -34,7 +34,9 @@ const J = (o) => new Response(JSON.stringify(o), {
 export async function onRequestGet(ctx) {
   const email = (ctx.data.email || '').toLowerCase();
   const zpb = ZPB_SHOW.startsWith('YOUR_') ? [] : ZPB_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  const extra = email && zpb.indexOf(email) >= 0 ? {preset: PRESET} : {};
+  // 2026-12-26 使用者：固定四組也開給 US_SHOW 美股名單（要明確列出 Email，* 不算）
+  const usL = US_SHOW.startsWith('YOUR_') ? [] : US_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const extra = email && (zpb.indexOf(email) >= 0 || usL.indexOf(email) >= 0) ? {preset: PRESET} : {};
   const list = PICK2_HIDE.startsWith('YOUR_') ? [] : PICK2_HIDE.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   const hide = email && list.indexOf(email) >= 0 ? ['pick2'] : [];
   const rot = ROT_SHOW.startsWith('YOUR_') ? [] : ROT_SHOW.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
