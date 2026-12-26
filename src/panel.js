@@ -4048,6 +4048,10 @@ var PANEL = (function(){
   // 全螢幕鈕改成標題「量價型態」後面的圖示，K 線圖上點兩下也能切換。
   // 成交量隱藏（2026-12-26 Eddie d5cbe5db）：工具列「成交量」勾選，記在這台瀏覽器；隱藏時價格圖吃滿高度、時間軸改畫在價格圖下面
   function kVOff(){ try { return localStorage.getItem('glacier_kvoff') === '1'; } catch (e) { return false; } }
+  // 2026-12-26 Duke：「乖」＝季線乖離卡顯示／隱藏（記在瀏覽器）；「量」＝成交量卡＋成交量圖。卡片收起時卡裡的均量、均線設定跟著收起
+  function kBOff(){ try { return localStorage.getItem('glacier_kboff') === '1'; } catch (e) { return false; } }
+  function kSumCls(){ return (kVOff() ? ' vh' : '') + (kBOff() ? ' bh' : ''); }
+  function kSumApply(){ var g = document.querySelector('#pklg .pklg3'); if (g){ g.classList.toggle('vh', kVOff()); g.classList.toggle('bh', kBOff()); } }
   function kTop(){ try { var v = +localStorage.getItem('glacier_ktop'); if (v >= 0.3 && v <= 0.85) return v; } catch (e) {} return KTOP; }
   var _kRelay = null;
   function kRelayAll(){ if (_kRelay && document.getElementById('pkchart')) _kRelay(); }
@@ -4085,9 +4089,10 @@ var PANEL = (function(){
     var rail = document.getElementById('pkrtools'); if (rail) rail.innerHTML = '';
     if (!full) return;
     var SV = function(d){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
-    if (ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="vol"], [data-kt="meas"], [data-kt="bench"], .ulsnl, .ulclr'), function(e){
+    if (ub) [].forEach.call(ub.querySelectorAll('.ulb, [data-kt="vol"], [data-kt="bias"], [data-kt="meas"], [data-kt="bench"], .ulsnl, .ulclr'), function(e){
       if (e.classList.contains('ulb')){ var hl = e.getAttribute('data-ult') === 'hl'; e.title = hl ? '水平線：點一下畫一條那個價位的水平線' : '趨勢線：點第一點、再點第二點'; e.setAttribute('aria-label', hl ? '水平線' : '趨勢線'); e.innerHTML = hl ? SV('<path d="M3 12h18"/><circle cx="6" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>') : SV('<path d="M4 19L20 5"/><circle cx="4.5" cy="18.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/>'); }
-      else if (e.getAttribute('data-kt') === 'vol'){ e.setAttribute('aria-label', '成交量圖顯示／隱藏'); e.innerHTML = SV('<path d="M5 20V12M12 20V4M19 20v-6"/>'); }
+      else if (e.getAttribute('data-kt') === 'vol'){ e.setAttribute('aria-label', '成交量圖顯示／隱藏'); e.title = '成交量：點一下隱藏／顯示（成交量卡、成交量圖一起收）'; e.textContent = '量'; }
+      else if (e.getAttribute('data-kt') === 'bias'){ e.setAttribute('aria-label', '季線乖離卡顯示／隱藏'); e.title = '季線乖離：點一下隱藏／顯示（季線乖離卡、均線設定一起收）'; e.textContent = '乖'; }
       else if (e.getAttribute('data-kt') === 'meas'){ e.title = '測量：在 K 線圖上拖一個框看漲跌幅、天數、成交量'; e.setAttribute('aria-label', '測量'); e.innerHTML = SV('<rect x="2.5" y="8" width="19" height="8" rx="1.5" transform="rotate(-35 12 12)"/><path d="M8 11.5l1.6 1.2M11 9.4l1.6 1.2M14 7.3l1.6 1.2" transform="rotate(0)"/>'); }
       else if (e.classList.contains('ulsnl')){ var ck = e.querySelector('input'); e.innerHTML = ''; if (ck) e.appendChild(ck); e.insertAdjacentHTML('beforeend', SV('<path d="M5 3v8a7 7 0 0 0 14 0V3h-4v8a3 3 0 0 1-6 0V3z"/><path d="M5 7h4M15 7h4"/>')); e.title = '磁鐵：靠近 K 棒的開高低收時吸到那個價'; e.setAttribute('aria-label', '磁鐵'); }
       else if (e.getAttribute('data-kt') === 'bench'){ e.setAttribute('aria-label', '大盤族群比較'); e.innerHTML = SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'); }
@@ -4757,6 +4762,8 @@ var PANEL = (function(){
         var off = kVOff(), sp0 = document.getElementById('pkdrag');
         VB.el.style.display = off ? 'none' : ''; if (sp0) sp0.style.display = off ? 'none' : '';
         ch.applyOptions({timeScale: {visible: off}});
+        var kbr = document.querySelector('.pkbrand'); if (kbr && kbr.parentNode) kbr.parentNode.classList.toggle('kvoff', off);   // 2026-12-26 Duke：成交量隱藏時時間軸移到價格圖底部，LOGO 要抬高避開
+        kSumApply();
         _kRelay();
         if (!off) try { vch.timeScale().setVisibleLogicalRange(ch.timeScale().getVisibleLogicalRange()); } catch (er) {}
       };
@@ -4949,7 +4956,7 @@ var PANEL = (function(){
       var pcN = document.querySelector('#pmodal .phl .pcode'), pnN = document.querySelector('#pmodal .phl .pname');
       var idTxt = '<b class="pklgid">' + esc(pcN ? pcN.textContent : String(id)) + (pnN && pnN.textContent ? ' ' + esc(pnN.textContent) : '') + '</b>';
       sdKeepMx(lg);
-      lg.innerHTML = '<div class="pklg3">' +
+      lg.innerHTML = '<div class="pklg3' + kSumCls() + '">' +
         '<div class="pkc"><div class="pkch">' + idTxt + '<b class="pklgd">' + dTxt + '</b>' + (st ? '<span class="pklgst' + (st !== '收盤' ? ' live' : '') + '">・' + st + '</span>' : '') + '</div>' +
           '<div class="pkcv"><b class="pklgpx">' + fp(r[4]) + '</b>' +
             (chg == null ? '' : '<span class="pklgch ' + cl + '">' + (chg >= 0 ? '▲ +' : '▼ -') + dd(dif) + '（' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%）</span>') + '</div>' +
@@ -5477,6 +5484,7 @@ var PANEL = (function(){
         // 2026-11-06 使用者：畫線工具不收進下拉，直接放在藍色標題列（「還原上一版」拿掉）；
         // 同日再改順序：趨勢線｜水平線｜測量｜磁鐵｜🗑（清除這檔全部線圖）｜比大盤｜比較；測量由下面 kDraw 搬到磁鐵前面
         '<button class="ulx ulvol' + (kVOff() ? '' : ' on') + '" id="ulvol" data-kt="vol" title="成交量圖：點一下隱藏／顯示" aria-label="成交量圖顯示／隱藏">成交量</button>' +
+        '<button class="ulx ulvol ulbias' + (kBOff() ? '' : ' on') + '" id="ulbias" data-kt="bias" title="季線乖離：點一下隱藏／顯示" aria-label="季線乖離卡顯示／隱藏">季線乖離</button>' +
         UL_TBAR.map(function(t){
         return '<button class="ulb' + (_ulMode === t ? ' on' : '') + '" data-ult="' + t + '" title="' + (t === 'hl' ? '在 K 線圖上點一下，畫一條那個價位的水平線（點完可以改數字）' : '點第一點、再點第二點畫一條線；再按一次結束') + '">' + UL_T[t][0] + '</button>';
       }).join('') +
@@ -5500,6 +5508,11 @@ var PANEL = (function(){
       if (volB) volB.onclick = function(){
         var off = !kVOff(); try { localStorage.setItem('glacier_kvoff', off ? '1' : '0'); } catch (er) {}
         volB.classList.toggle('on', !off); if (window.pkVolApply) window.pkVolApply();
+      };
+      var biasB = document.getElementById('ulbias');
+      if (biasB) biasB.onclick = function(){
+        var off = !kBOff(); try { localStorage.setItem('glacier_kboff', off ? '1' : '0'); } catch (er) {}
+        biasB.classList.toggle('on', !off); kSumApply();
       };
       document.getElementById('ulsn').onchange = function(){ _ulSnap = this.checked; };
       document.getElementById('ulclr').onclick = function(){ if (ulRW(id).length && confirm(shEd ? '清除這一檔的全部共用線？所有人都會看不到' : '清除這一檔畫的全部線？')){ ulSet(id, []); list(); redraw(); } };
