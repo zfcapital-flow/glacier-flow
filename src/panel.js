@@ -4046,6 +4046,8 @@ var PANEL = (function(){
   // 量價型態優化（2026-12-07 使用者 8 項）：
   // 價量分隔線可上下拖（比例記在這台瀏覽器）；畫面大小一變（視窗、瀏覽器縮放比例、全螢幕）就重排高度；
   // 全螢幕鈕改成標題「量價型態」後面的圖示，K 線圖上點兩下也能切換。
+  // 成交量隱藏（2026-12-26 Eddie d5cbe5db）：工具列「成交量」勾選，記在這台瀏覽器；隱藏時價格圖吃滿高度、時間軸改畫在價格圖下面
+  function kVOff(){ try { return localStorage.getItem('glacier_kvoff') === '1'; } catch (e) { return false; } }
   function kTop(){ try { var v = +localStorage.getItem('glacier_ktop'); if (v >= 0.3 && v <= 0.85) return v; } catch (e) {} return KTOP; }
   var _kRelay = null;
   function kRelayAll(){ if (_kRelay && document.getElementById('pkchart')) _kRelay(); }
@@ -4397,7 +4399,7 @@ var PANEL = (function(){
     // 全螢幕（2026-11-03 使用者）：整段量價型態（工具列＋圖）放大到整個螢幕，圖的高度吃滿剩下的空間
     var kSec = box.closest('.psec');
     var kH = function(){ return kFitH(box, kSec); };
-    var kHs = function(){ var t = kH(), a = Math.round(t * kTop()); return [a, t - a]; };   // [價格那張, 量那張] 的高度
+    var kHs = function(){ var t = kH(), a = kVOff() ? t : Math.round(t * kTop()); return [a, t - a]; };   // [價格那張, 量那張] 的高度；成交量隱藏時價格圖吃滿
     box.style.height = kHs()[0] + 'px';
     kBrand(box);
     var ch = LC.createChart(box, {
@@ -4667,7 +4669,7 @@ var PANEL = (function(){
           '</div></span>' +
           // 2026-11-06 使用者：三盤、基準100 從「設定」下拉搬出來放一般畫面（三盤＝均線旁邊的勾選、基準100＝刻度第三顆）
           // 2026-11-06 使用者：均量線開關＋天數從摘要卡搬到這裡（三盤前面）；摘要卡只留「近 N 日均量」的數字
-          '<span class="pkvmw"><label class="pkmal pkmall" title="量的圖上畫均量線"><input type="checkbox" id="pkvmon"' + (kVma.on ? ' checked' : '') + '><s class="pkvms"></s>均量</label>' +
+          '<span class="pkvmw"><label class="pkmal pkmall" title="成交量圖顯示／隱藏"><input type="checkbox" id="pkvolon"' + (kVOff() ? '' : ' checked') + '>顯示</label><label class="pkmal pkmall" title="量的圖上畫均量線"><input type="checkbox" id="pkvmon"' + (kVma.on ? ' checked' : '') + '><s class="pkvms"></s>均量</label>' +
             '<input class="pkvman" id="pkvman" type="number" min="2" max="240" step="1" value="' + kVma.n + '" title="均量天數：摘要卡的「近 N 日均量」和量圖上的均量線一起換"><span class="pkvmu">' + unit + '</span></span>' +
           ((typeof HANDOVER !== 'undefined' && HANDOVER) ? (zb ? '<label class="pkmal pkmall" title="量下面的色帶：選一組我的條件，看這一檔過去每天符合了哪些條件組"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>我的條件</label>' + (zb.names.length ? '<select id="pkzpl" class="pkzpl" title="選哪一組我的條件">' + zb.names.map(function(nm, q){ return '<option value="' + q + '"' + (q === zb.li && !(sdOK() && !kPickOn) ? ' selected' : '') + '>' + esc(nm) + '</option>'; }).join('') + (sdOK() ? '<option value="-1"' + (kPickOn ? '' : ' selected') + '>不顯示</option>' : '') + '</select>' : '') : '') : '<label class="pkmal pkmall" title="量下面的選股條件色帶（強勢、新高、三線開花、量大強漲）"><input type="checkbox" id="pkpick"' + (kPickOn ? ' checked' : '') + '>選股條件</label>') +   // 對外版不提選股站
           '<label class="pkmal pkmall pktril" title="帶量三盤過（紅▲）／三盤破（綠▼），條件照藏鋒乖離指標"><input type="checkbox" id="pktri"' + (kTriOn ? ' checked' : '') + '>三盤</label></span>' +
@@ -4748,8 +4750,16 @@ var PANEL = (function(){
         var hs = kHs();
         box.style.height = hs[0] + 'px'; VB.el.style.height = hs[1] + 'px';
         ch.applyOptions({width: box.clientWidth, height: hs[0]});
-        vch.applyOptions({width: box.clientWidth, height: hs[1]});
+        if (hs[1] > 0) vch.applyOptions({width: box.clientWidth, height: hs[1]});
       };
+      var vApply = function(){
+        var off = kVOff(), sp0 = document.getElementById('pkdrag');
+        VB.el.style.display = off ? 'none' : ''; if (sp0) sp0.style.display = off ? 'none' : '';
+        ch.applyOptions({timeScale: {visible: off}});
+        _kRelay();
+        if (!off) try { vch.timeScale().setVisibleLogicalRange(ch.timeScale().getVisibleLogicalRange()); } catch (er) {}
+      };
+      if (kVOff()) vApply();
       if (window.pkWrapFix) pkWrapFix();
       var maAll = document.getElementById('pkmaall');
       [].forEach.call(mqa('input[data-k]'), function(cb){
@@ -4972,6 +4982,8 @@ var PANEL = (function(){
        pick(function(r){ return -r[4]; })].forEach(function(i){ if (i >= 0) show(i, true); });
     };
     // 均量天數、均量線開關（工具列「均量」那格，2026-11-06 從摘要卡搬過來）
+    var vOnCb = document.getElementById('pkvolon');
+    if (vOnCb) vOnCb.onchange = function(){ try { localStorage.setItem('glacier_kvoff', vOnCb.checked ? '0' : '1'); } catch (er) {} vApply(); };
     var vmOn = document.getElementById('pkvmon'), vmN = document.getElementById('pkvman');
     var vmSave = function(){ try { localStorage.setItem('glacier_kvma', JSON.stringify(kVma)); } catch (er) {} vmaSet(); lgW = [0, 0]; lgWarm(); show(L); };
     if (vmOn) vmOn.onchange = function(){ kVma.on = vmOn.checked; vmSave(); };
