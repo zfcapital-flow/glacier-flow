@@ -5340,7 +5340,7 @@ var PANEL = (function(){
   // 每次縮放／拖曳／滑鼠移動就把（第幾根K棒, 價格）換算成畫面座標重畫。
   // 一個點存成 [日期, 價格, 偏移]：日期＝最接近的那根日K，偏移＝往右多幾根（點在未來時 >0）。
   // 判斷突破用的「今天的線值」：線段沒畫到今天就順著同一個斜率延伸（圖上用虛線表示延伸的部分）。
-  var _ulMode = null, _ulFirst = null, _ulSnap = true, _ulTimer = null;
+  var _ulMode = null, _ulFirst = null, _ulSnap = false, _ulTimer = null;
   var _ulClip = null;   // 2026-12-07 使用者：Ctrl+C 複製的線（換別檔也能貼，日期要在那檔的 K 線範圍內）
   document.addEventListener('click', function(e){
     var pp = e.target.closest && e.target.closest('[data-pkpeer]');
