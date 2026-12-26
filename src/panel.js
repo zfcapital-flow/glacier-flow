@@ -4767,7 +4767,7 @@ var PANEL = (function(){
         // 2026-12-26 Eddie（1adb31c6）：單獨開「我的條件」（量關掉）時，色帶跟上面價格圖之間加一條分隔線
         try {
           var sepL = VB.el.querySelector('.pkbandsep');
-          if (!sepL){ sepL = document.createElement('div'); sepL.className = 'pkbandsep'; sepL.style.cssText = 'position:absolute;left:0;right:0;top:0;height:1px;background:rgba(120,110,100,.55);z-index:3;pointer-events:none'; VB.el.appendChild(sepL); }
+          if (!sepL){ sepL = document.createElement('div'); sepL.className = 'pkbandsep'; sepL.style.cssText = 'position:absolute;left:0;right:0;top:0;height:3px;background:#6f7d90;z-index:3;pointer-events:none'; VB.el.appendChild(sepL); }
           sepL.style.display = bo ? '' : 'none';
         } catch (er) {}
         try { vch.priceScale('right').applyOptions({textColor: off ? 'rgba(0,0,0,0)' : txt, ticksVisible: !off}); } catch (er) {}   // 只剩色帶時，右軸的量刻度數字不要出現
