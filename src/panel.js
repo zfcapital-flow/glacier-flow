@@ -4003,7 +4003,7 @@ var PANEL = (function(){
   function kZpLi(){ var v = -1; try { v = parseInt(localStorage.getItem('glacier_kzp_l'), 10); } catch (e) {} return isNaN(v) ? -1 : v; }
   function kZpBand(id){
     // 2026-12-24 使用者：量價型態下面的條件色帶是禁忌內容，只有使用者本人的帳號看得到（FEAT_OK＝名單明確列出的那一個帳號；問不到身分一律不顯示）
-    if (typeof FEAT_OK !== 'undefined' && !FEAT_OK && !(typeof ZPB_OK !== 'undefined' && ZPB_OK)) return null;
+    if (typeof FEAT_OK !== 'undefined' && !FEAT_OK && !(typeof ZPB_OK !== 'undefined' && ZPB_OK) && !(typeof US_OK !== 'undefined' && US_OK)) return null;   // 2026-12-26 使用者：美股名單（US_SHOW）三人也開放
     if (!(typeof HANDOVER !== 'undefined' && HANDOVER) || !ctx.zpBand || !ctx.zpLists) return null;
     var names = []; try { names = ctx.zpLists(); } catch (e) { return null; }
     if (!names.length) return null;
