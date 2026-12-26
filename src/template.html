@@ -19418,6 +19418,7 @@ document.addEventListener('click', function(e){
 //  每一組再列 Excel 的關鍵檢查：漲幅排行、法人與大戶、領先（落後）企業、相關新聞。贏不贏大盤的算法跟相對強弱一樣（成分股平均漲跌 vs 加權指數）。
 //  2026-12-10 使用者：Radar（對內版）等這版做好直接拿去用。
 // ════════════════════════════════════════════════════════════
+var TR_OFF = true;   // 2026-12-26 使用者：強弱翻轉頁先關閉（程式保留，所有人含自己都不顯示；改成 false 即可重開）
 function trOk(){ return typeof US_OK !== 'undefined' && !!US_OK; }
 var TR_P = [1, 5, 10, 20];
 var TR_LB = {1: '當日', 5: '5日', 10: '10日', 20: '20日'};
@@ -19690,7 +19691,7 @@ var WV_TAB = [['px', '相對強弱'], ['rk', '強勢精選排行榜'], ['fund', 
 var WV_P = [1, 5, 10, 20];
 var WV_HELP = false;
 function waveTitle(sel){
-  return '產業觀測' + (sel ? '<span class="rthx rthx2">' + sel + '</span>' : '') + '<span class="r2sw r2sw3" role="group" aria-label="切換產業觀測的分頁">' + WV_TAB.filter(function(t){ return t[0] !== 'val' && !(WV2 && (t[0] === 'rk' || t[0] === 'tr')); }).map(function(t){
+  return '產業觀測' + (sel ? '<span class="rthx rthx2">' + sel + '</span>' : '') + '<span class="r2sw r2sw3" role="group" aria-label="切換產業觀測的分頁">' + WV_TAB.filter(function(t){ return t[0] !== 'val' && !(TR_OFF && t[0] === 'tr') && !(WV2 && (t[0] === 'rk' || t[0] === 'tr')); }).map(function(t){
     return '<button type="button" data-wvm="' + t[0] + '"' + (WV.m === t[0] ? ' class="on"' : '') + '>' + (WV2 && t[0] === 'fund' ? '資金 / 價值' : t[1]) + '</button>';
   }).join('') + '</span>';
 }
@@ -19721,6 +19722,7 @@ function renderWave(){
   var host = document.getElementById('view');
   if (!trOk() && !WV2){ host.innerHTML = ''; return; }   // 2026-12-23：產業觀測（WV2）開放所有人，不再依美股名單擋
   if (WV2 && (WV.m === 'rk' || WV.m === 'tr')) WV.m = 'px';
+  if (TR_OFF && WV.m === 'tr') WV.m = 'px';
   if (WV.keep == null) WV.keep = R2.m;
   R2.m = WV_R2[WV.m] || 'ex';
   if (WV.m === 'rk') renderWaveRk();
@@ -20206,7 +20208,7 @@ document.addEventListener('click', function(e){
 function renderRotT(){
   var host = document.getElementById('view');
   trTools();
-  if (!trOk()){ R2.m = 'px'; renderRot(); return; }
+  if (TR_OFF || !trOk()){ R2.m = 'px'; renderRot(); return; }
   var L = trList(), g = TR_G.filter(function(o){ return o.k === TR.g; })[0] || TR_G[0], ST = rotStars();
   var rows = (L[g.k] || []).slice().sort(function(a, b){ return (b.v[20] == null ? -999 : b.v[20] - trDay(BUNDLE.dates.indexOf(curDate)).M[20]) - (a.v[20] == null ? -999 : a.v[20] - trDay(BUNDLE.dates.indexOf(curDate)).M[20]); });
   rows = rows.filter(function(r){ return ST.indexOf(r.name) >= 0; }).concat(rows.filter(function(r){ return ST.indexOf(r.name) < 0; }));
