@@ -221,6 +221,12 @@ def main(argv: list) -> int:
             print(f"  檢查最近 {TWSE_BACK} 個平日，已快取的會跳過。")
             print("")
             twse.main(["--back", str(TWSE_BACK)])
+            # 2026-12-26：法人買賣超事後會被證交所／櫃買修正（研華近 5 日從 -6.41 億變 +11.02 億），
+            # 已存的完整日子再核對最近 10 個交易日（歷史比對顯示修正多半 2 週內定案），不同就覆蓋。
+            try:
+                twse.main(["--recheck-insti", "10"])
+            except Exception as e:                                   # noqa: BLE001
+                print(f"  [注意] 法人複查失敗（{e}），沿用已存的。")
             # 2026-11-30：21 點後那一輪（21:40），最新一天的上市成交量再對一次（收盤後的鉅額交易晚上才併進總量，16 點多抓的會少）。
             # 跟對內版同一套（twse.refresh_vol），兩邊的成交量才一致
             from datetime import datetime as _dtv

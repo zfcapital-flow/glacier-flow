@@ -530,6 +530,41 @@ def index_backfill() -> int:
     return 0
 
 
+def recheck_insti(d: str) -> int:
+    """事後核對法人買賣超（2026-12-26 學員反映研華近 5 日法人被證交所事後修正，從 -6.41 億變 +11.02 億）。
+    證交所／櫃買的投信等數字會在公布後修正，而 fetch_day 抓完整的一天就永遠跳過，所以舊數字會一直留著。
+    這裡只重打兩個法人端點（上市 T86、上櫃），跟已存的 [0]外資 [1]投信 [2]自營 [3]合計 比，不同就覆蓋；
+    價格、成交量不動。官方名單太短（還沒出齊）就略過那個市場，不拿殘缺名單去改。回傳改了幾檔。"""
+    p = OUT_DIR / f"{d}.json"
+    if not p.exists():
+        return 0
+    rec = json.loads(p.read_text(encoding="utf-8"))
+    if rec.get("partial"):
+        return 0                                          # 半天份本來就會整份重抓
+    st = rec.get("stocks") or {}
+    ymd, slash = d.replace("-", ""), d.replace("-", "/")
+    tw = parse_t86(get(T86.format(d=ymd)))
+    time.sleep(GAP)
+    otc = parse_tpex_insti(get(TPEX_INSTI, {"type": "Daily", "sect": "EW", "date": slash, "response": "json"}))
+    n = 0
+    for mkt, ins, need in ((0, tw, 700), (1, otc, 150)):
+        have = sum(1 for r in st.values() if len(r) > 6 and r[6] == mkt)
+        if len(ins) < min(need, have * 0.3) or len(ins) < 50:
+            continue                                      # 這個市場官方名單還沒出齊或抓不到：不動
+        for sid, r in st.items():
+            if len(r) < 7 or r[6] != mkt:
+                continue
+            v = ins.get(sid) or {"fg": 0, "it": 0, "dl": 0, "tot": 0}   # 名單沒列＝當天法人沒動作＝0
+            new = [v["fg"], v["it"], v["dl"], v["tot"]]
+            if r[:4] != new:
+                r[:4] = new
+                n += 1
+    if n:
+        p.write_text(json.dumps(rec, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log(f"  {d} 法人複查：更新 {n} 檔" if n else f"  {d} 法人複查：沒有變動")
+    return n
+
+
 def refresh_vol(d: str) -> int:
     """晚上再對一次上市的成交量／成交金額（對內版 2026-11-20 起就有；2026-11-30 搬到對外版，兩邊資料才會一樣）。
     16:00 多抓的時候法人已出齊，程式就當這天完整、不再重抓；但收盤後的鉅額交易（最晚到 17:00 左右）
@@ -576,6 +611,22 @@ def main(argv: list) -> int:
             if k:
                 time.sleep(GAP)
             refresh_vol(d)
+        return 0
+
+    if "--recheck-insti" in argv:                         # python src/twse.py --recheck-insti 5（最近 5 個已存交易日）；或給日期
+        ds = dates_in(argv)
+        if not ds:
+            k = int(argv[argv.index("--recheck-insti") + 1])
+            ds = available()[-k:] if k > 0 else available()
+        tot = 0
+        for i, d in enumerate(ds):
+            if i:
+                time.sleep(GAP)
+            try:
+                tot += recheck_insti(d)
+            except Exception as e:                        # noqa: BLE001
+                log(f"  {d} 法人複查失敗：{type(e).__name__}")
+        log(f"法人複查完成：共更新 {tot} 檔")
         return 0
 
     if "--verify" in argv:
