@@ -4933,9 +4933,12 @@ var PANEL = (function(){
         // 2026-11-06 使用者：均線價格寫整數；低價股（100 元以下，例如 8.65、7.69）寫到小數點後一位
         return '<span class="pklgi"><s class="pklgms" style="background:' + KMA_COL[k] + '"></s><i>MA' + m.n + '</i><b>' + (s == null ? '—' : s.toFixed(s >= 100 ? 0 : 1)) + '</b></span>';
       }).join('');
+      // 2026-12-26 Eddie（c5ba437c）：日期前面加股票代號＋名稱（取自個股頁標題）
+      var pcN = document.querySelector('#pmodal .phl .pcode'), pnN = document.querySelector('#pmodal .phl .pname');
+      var idTxt = '<b class="pklgid">' + esc(pcN ? pcN.textContent : String(id)) + (pnN && pnN.textContent ? ' ' + esc(pnN.textContent) : '') + '</b>';
       sdKeepMx(lg);
       lg.innerHTML = '<div class="pklg3">' +
-        '<div class="pkc"><div class="pkch"><b class="pklgd">' + dTxt + '</b>' + (st ? '<span class="pklgst' + (st !== '收盤' ? ' live' : '') + '">・' + st + '</span>' : '') + '</div>' +
+        '<div class="pkc"><div class="pkch">' + idTxt + '<b class="pklgd">' + dTxt + '</b>' + (st ? '<span class="pklgst' + (st !== '收盤' ? ' live' : '') + '">・' + st + '</span>' : '') + '</div>' +
           '<div class="pkcv"><b class="pklgpx">' + fp(r[4]) + '</b>' +
             (chg == null ? '' : '<span class="pklgch ' + cl + '">' + (chg >= 0 ? '▲ +' : '▼ -') + dd(dif) + '（' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%）</span>') + '</div>' +
           '<div class="pkcs">' + [lgi('開', fp(r[1])), lgi('高', fp(r[2])), lgi('低', fp(r[3]))].join('<i class="pklgs2"></i>') + '</div></div>' +
