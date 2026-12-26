@@ -17630,7 +17630,8 @@ function zpGColor(g, gi, sc){
   return /^#[0-9a-fA-F]{6}$/.test(src['c' + g] || '') ? src['c' + g] : (g === 0 ? '#6B7785' : ZP_GCOL[gi % ZP_GCOL.length]);
 }
 function zpColIn(g, gi, sc){
-  return '<input type="color" class="zpgcol" data-zpgcol="' + g + '" data-zpsc="' + (sc || 'b') + '" value="' + zpGColor(g, gi, sc) + '" title="設定這一組在篩選結果裡的膠囊顏色">';
+  // 2026-12-26 Eddie（75f9a5c1）：顏色改成幾個單色直接點選，不用調色盤
+  return '<button type="button" class="zpgcol" data-zpgcol="' + g + '" data-zpsc="' + (sc || 'b') + '" data-zpval="' + zpGColor(g, gi, sc) + '" style="background:' + zpGColor(g, gi, sc) + '" title="設定這一組在篩選結果裡的膠囊顏色"></button>';
 }
 // 2026-12-20 Eddie（571dd51a）：結果表的子產業可以點，跳到產業觀測、直接展開那個子產業
 function zpSecLink(sec){ return sec ? '<a class="zpsecgo" data-zpsecgo="' + esc(sec) + '" title="到產業觀測看這個子產業">' + esc(sec) + '</a>' : ''; }
@@ -17652,16 +17653,32 @@ function zpCap(n, c){
   var v = parseInt(c.slice(1), 16), lum = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
   return '<span class="zpcap" style="background:' + c + ';color:' + (lum > 0.62 ? '#2b2b2b' : '#fff') + '">' + esc(n) + '</span>';
 }
-document.addEventListener('change', function(e){
-  var gc = e.target && e.target.closest && e.target.closest('[data-zpgcol]');
-  if (!gc) return;
+var ZP_PALCOLS = ZP_GCOL.concat(['#6B7785']);
+function zpPalClose(){ var o = document.getElementById('zppal'); if (o) o.remove(); }
+document.addEventListener('click', function(e){
+  var sw = e.target && e.target.closest && e.target.closest('#zppal [data-zppick]');
+  if (sw){ var tg = document.querySelector('.zpgcol[data-zpopen]'); var v = sw.getAttribute('data-zppick'); zpPalClose(); if (tg){ tg.removeAttribute('data-zpopen'); tg.setAttribute('data-zpval', v); zpColSet(tg, v); } return; }
+  var gb = e.target && e.target.closest && e.target.closest('.zpgcol');
+  var wasOpen = gb && gb.hasAttribute('data-zpopen');
+  zpPalClose();
+  document.querySelectorAll('.zpgcol[data-zpopen]').forEach(function(x){ x.removeAttribute('data-zpopen'); });
+  if (!gb || wasOpen) return;
+  var r = gb.getBoundingClientRect(), cur = gb.getAttribute('data-zpval'), box = document.createElement('div');
+  box.id = 'zppal';
+  box.style.cssText = 'position:fixed;z-index:99999;left:' + Math.max(4, Math.min(r.left, innerWidth - 190)) + 'px;top:' + (r.bottom + 6) + 'px;display:flex;gap:8px;flex-wrap:wrap;width:170px;padding:10px;background:#fff;border:1px solid #c9d6e3;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18)';
+  box.innerHTML = ZP_PALCOLS.map(function(c){ return '<button type="button" data-zppick="' + c + '" style="width:26px;height:26px;border-radius:50%;border:2px solid ' + (c.toLowerCase() === (cur || '').toLowerCase() ? '#222' : '#fff') + ';box-shadow:0 0 0 1px #c9d6e3;background:' + c + ';padding:0;cursor:pointer"></button>'; }).join('');
+  document.body.appendChild(box);
+  gb.setAttribute('data-zpopen', '1');
+}, true);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') zpPalClose(); });
+function zpColSet(gc, val){
   var gg = +gc.getAttribute('data-zpgcol'), gm = gc.getAttribute('data-zpsc') === 'm', LG2 = gm ? ZP.mine.lists[ZP.mine.cur] : null;
   var bx = gm ? (LG2.gn = LG2.gn || {}) : (ZP.gn = ZP.gn || {});
-  bx['c' + gg] = gc.value;
+  bx['c' + gg] = val;
   if (!gm) zpSave(zpK('gn'), ZP.gn);
   zpSave(zpK('sel'), ZP.sel); zpSave(zpK('draft'), ZP.conds); zpSave(zpK('mine'), ZP.mine); if (ZP.gl) zpSave(zpK('gl'), ZP.gl);
   renderPick();
-});
+}
 function zpGroupWrap(conds, chips, sc){
   if (!(ZP_II && sc !== 'm' && conds === ZP.conds) && !conds.some(function(c){ return c.g != null; })) return chips.join('');
   var ids = zpGroupIds(conds), out = '', shown = 0;
