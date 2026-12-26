@@ -2105,6 +2105,12 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .rthelpcards[hidden]{display:none}
 .rthk{background:linear-gradient(180deg,#F4F9FB 0%,#E7F0F4 100%);border:1px solid #D5E3EA;border-radius:14px;padding:14px 16px 16px;color:var(--text);font-size:14px;line-height:1.65}
 .rthk p{margin:6px 0}.rthk p b{color:var(--frame,#0C2443)}
+.rthk ul.rthl{list-style:none;margin:8px 16px 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.rthk ul.rthl li{position:relative;padding-left:15px;line-height:1.7;text-align:left}
+.rthk ul.rthl li::before{content:"";position:absolute;left:1px;top:.72em;width:6px;height:6px;border-radius:50%;background:#C9A048}
+.rthk ul.rthl b{color:var(--frame,#0C2443);font-weight:800}
+.rthk ul.rthsc li.rthsh{color:var(--text-mid);font-size:13px;padding-left:0}.rthk ul.rthsc li.rthsh::before{display:none}
+.rthk ul.rthsc li b{display:inline-block;min-width:4.6em;margin-right:6px}
 .rthh{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #D5E3EA}
 .rthh b{font-size:17px;font-weight:800;color:var(--frame,#0C2443)}
 .rthi{width:34px;height:34px;border-radius:9px;background:#fff;color:#155766;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(12,36,67,.08)}
@@ -5027,7 +5033,7 @@ function recompute(){
 var SCHED = {px: '15:30　收盤價、大盤、三大法人全市場總表', in17: '17:30　個股三大法人（上櫃較晚，21:10 補齊）', mg: '21:10　融資融券、鉅額交易', us: '08:30　美股收盤、費半', tdcc: '週五 21:10　集保大戶持股', news: '最新資訊、重大新聞每 2 小時（整點後 10 分）', wk: '週六 09:00　產業週報', rev: '月營收、財報公布後，隨每日更新併入'};
 function schedTxt(keys){ return keys.map(function(k){ return SCHED[k]; }).join('；'); }
 function schedItem(keys){ return '<b>資料更新時間</b>（平日，台灣時間）：' + schedTxt(keys) + '。頁面右上「資料更新」是網站資料最後一次更新的時間。'; }
-function schedCard(keys){ return '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>資料更新時間</b></div><p>平日（台灣時間）：' + esc(schedTxt(keys)) + '。頁面右上「資料更新」是網站資料最後一次更新的時間。</p></div>'; }
+function schedCard(keys){ return '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>資料更新時間</b></div><ul class="rthl rthsc"><li class="rthsh">平日，台灣時間</li>' + keys.map(function(k){ var q = String(SCHED[k]).split('　'); return '<li>' + (q.length > 1 ? '<b>' + esc(q[0]) + '</b>' + esc(q.slice(1).join(' ')) : esc(q[0])) + '</li>'; }).join('') + '<li>頁面右上「資料更新」是網站資料最後一次更新的時間。</li></ul></div>'; }
 function withSched(html, keys){ var i = html.lastIndexOf('</div>'); return i < 0 ? html : html.slice(0, i) + schedCard(keys) + html.slice(i); }
 function stampUpd(){
   var e = document.getElementById('lastupd'); if (!e) return;
@@ -19191,15 +19197,15 @@ function rfHelpHTML(){ return withSched(rfHelpHTML0(), ['px', 'in17', 'tdcc']); 
 function rfHelpHTML0(){
   return '<div class="rthelpcards rfhelp"' + (RF_HELP ? '' : ' hidden') + '>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.bars + '</span><b>數字怎麼算</b></div>' +
-      '<p>子產業的當日、5日、10日、20日＝所有成分股<b>三大法人買賣超加總</b>，單位億元。大盤列＝本站全部個股加總。</p></div>' +
+      '<ul class="rthl"><li>子產業的當日、5日、10日、20日＝所有成分股<b>三大法人買賣超加總</b>，單位億元。</li><li>大盤列＝本站全部個股加總。</li></ul></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>切換期間</b></div>' +
-      '<p>點表頭的期間，或子產業列上的數字，就換成看那一段：排序、展開後的摘要、企業表一起換。</p></div>' +
+      '<ul class="rthl"><li>點<b>表頭的期間</b>，或<b>子產業列上的數字</b>，就換成看那一段。</li><li>排序、展開後的摘要、企業表會一起換。</li></ul></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.trend + '</span><b>法人買賣超趨勢</b></div>' +
-      '<p>展開子產業後，上方的圖＝這個子產業所有成分股每天的三大法人買賣超加總（柱子，紅買綠賣，看左軸），橘線＝從畫面最左邊那天開始累計（看右軸）。可選 1／2／3 個月、全部，或在右邊自己選起訖日期（累計從起始日重新加）；滑鼠移上去看每天的數字。</p></div>' +
+      '<ul class="rthl"><li>展開子產業後，上方的圖＝這個子產業所有成分股每天的三大法人買賣超加總。</li><li><b>柱子</b>：紅買綠賣，看左軸。</li><li><b>橘線</b>：從畫面最左邊那天開始累計，看右軸。</li><li>可選 1／2／3 個月、全部，或在右邊自己選起訖日期（累計從起始日重新加）。</li><li>滑鼠移上去看每天的數字。</li></ul></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.list + '</span><b>比例與連續天數</b></div>' +
-      '<p>買賣比例＝這檔買超佔這組買超企業合計的比例（紅），賣超同理（綠）。股份買賣超比＝期間法人累計淨買賣超股數 ÷ 公司已發行股數，正數越高＝法人淨買進的股份比例越高。連續天數＝到所看那天為止，法人連續買超或賣超幾天。</p></div>' +
+      '<ul class="rthl"><li><b>買賣比例</b>＝這檔買超佔這組買超企業合計的比例（紅），賣超同理（綠）。</li><li><b>股份買賣超比</b>＝期間法人累計淨買賣超股數 ÷ 公司已發行股數，正數越高＝法人淨買進的股份比例越高。</li><li><b>連續天數</b>＝到所看那天為止，法人連續買超或賣超幾天。</li></ul></div>' +
     '<div class="rthk"><div class="rthh"><span class="rthi">' + ROT_HI.palette + '</span><b>大戶持股</b></div>' +
-      '<p>集保持股 400 張、1,000 張以上股東的合計持股比例。「近四週增減」＝目前持股比重比 4 週前增加或減少幾個百分點，紅色＝增加、綠色＝減少；滑鼠移上去看 5 個週資料點。</p></div>' +
+      '<ul class="rthl"><li>集保持股 400 張、1,000 張以上股東的合計持股比例。</li><li><b>近四週增減</b>＝目前持股比重比 4 週前增加或減少幾個百分點，紅色＝增加、綠色＝減少。</li><li>滑鼠移上去看 5 個週資料點。</li></ul></div>' +
   '</div>';
 }
 function rfTools(){
