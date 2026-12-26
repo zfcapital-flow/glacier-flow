@@ -4957,7 +4957,7 @@ var PANEL = (function(){
             // 2026-11-06 使用者：兩個比較——大字後面跟前一根（昨日）比，下面那排跟「近 N 日均量」比
             volCmp(vv[vv.length - 1], vv.length >= 2 ? vv[vv.length - 2] : null, '') + '</div>' +
           '<div class="pkcs"><span class="pklgi"><i>近 ' + kVma.n + ' ' + biasU + '均量</i><b>' + vf(va) + '</b></span>' + volCmp(vv[vv.length - 1], va, ' sm') + '</div></div>' +
-        '<div class="pkc"><div class="pkch"><em class="pkcpill">季線乖離（' + biasN() + ' ' + biasU + '）</em></div>' +
+        '<div class="pkc"><div class="pkch"><span class="pkck">季線乖離（' + biasN() + ' ' + biasU + '）</span></div>' +
           '<div class="pkcv"><b class="pklgpx" style="color:' + (bias == null ? 'var(--text-dim)' : bias >= 0 ? '#1E9E5A' : '#E35252') + '">' + (bias == null ? '—' : bias.toFixed(2) + '%') + '</b></div>' +
           '<div class="pkcs">' + mas + '</div></div>' +
       '</div>';
