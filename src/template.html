@@ -17236,7 +17236,7 @@ function zpGrpCounts(ids, conds, tag){
   gid.forEach(function(g, i){ add(g, i); });
   return out.length ? '<span class="zpgcnts"><small>各組符合</small>' + out.join('') + '</span>' : '';
 }
-function zpTable(ids, conds, tag){
+function zpTable(ids, conds, tag, pdate){   // 2026-12-26 Eddie（c2eae9b1）：pdate＝本日消失時傳前一個交易日，「符合條件」改看那一天符合哪幾組
   if (!ids.length) return '<div class="pempty">沒有符合的股票。</div>';
   // 2026-11-11 使用者：表頭跟上面的共同條件、A／B／C 條件組對應，每格直接寫符合
   var GC = null;
@@ -17246,11 +17246,11 @@ function zpTable(ids, conds, tag){
     if (conds.some(function(c){ return c.g === 0; })) GC.push({n: zpGName(0, 0, tag), c: zpGColor(0, 0, tag), cs: conds.filter(function(c){ return c.g === 0; })});
     gid.forEach(function(g, i){ var cs = conds.filter(function(c){ return c.g === g; }); if (cs.length) GC.push({n: zpGName(g, i, tag), c: zpGColor(g, i, tag), cs: cs}); });
   }
-  if (ZP_US) return zpTableUS(ids, conds, tag, GC);
+  if (ZP_US) return zpTableUS(ids, conds, tag, GC, pdate);
   var rows = ids.map(function(id){
     var a = ((BUNDLE.days[curDate] || {}).stocks || {})[id] || [];
     return {id: id, nm: a[0] || stockName(id), px: a[1], chg: a[2], r20: zpPct(id, 20),
-            cv: GC ? GC.map(function(G){ return G.cs.every(function(c){ return zpPass(id, c, curDate); }) ? 1 : 0; }) : conds.map(function(c){ return zpVal(id, c, curDate); })};
+            cv: GC ? GC.map(function(G){ return G.cs.every(function(c){ return zpPass(id, c, pdate || curDate); }) ? 1 : 0; }) : conds.map(function(c){ return zpVal(id, c, pdate || curDate); })};
   });
   // 2026-11-11 使用者：加一列大盤（加權指數），跟著一起排序——看得出哪些被選進來的其實不如大盤
   (function(){
@@ -17285,7 +17285,7 @@ function zpTable(ids, conds, tag){
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
   };
   var head = '<tr><th>編號</th>' + th('id', '股票', 'l') +
-    (GC ? [th('mc', '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('sec', '子產業', 'l') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '<th>加入追蹤</th></tr>';   // 2026-12-20 Eddie（2b4b2e11）：條件組不再一組一欄，改成一欄「符合條件」，符合幾組就幾顆膠囊
+    (GC ? [th('mc', pdate ? '先前符合條件' : '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('sec', '子產業', 'l') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '<th>加入追蹤</th></tr>';   // 2026-12-20 Eddie（2b4b2e11）：條件組不再一組一欄，改成一欄「符合條件」，符合幾組就幾顆膠囊
   var no = 0;
   var body = rows.map(function(r, k){
     if (r.mk) return '<tr class="zpmkt"><td></td><td class="l"><b>大盤</b>' + esc(r.nm) + '</td>' +
@@ -17300,12 +17300,12 @@ function zpTable(ids, conds, tag){
   return '<div class="inner zptw"><table class="zptb tsno"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
 }
 // 美股的結果表：名稱、產業從美股那一包；大盤＝標普 500；沒有加入追蹤（自選清單只放台股），也不開個股頁
-function zpTableUS(ids, conds, tag, GC){
+function zpTableUS(ids, conds, tag, GC, pdate){
   var T = zpTech(), d = zpDay(), i = T._ti[d];
   var rows = ids.map(function(id){
     var C = T.s[id][0];
     return {id: id, nm: (T.nm || {})[id] || id, sec: (T.sec || {})[id] || '', th: (T.th || {})[id] || '', px: C[i], chg: zpUsChg(id, d, 1), r20: zpUsChg(id, d, 20),
-            cv: GC ? GC.map(function(G){ return G.cs.every(function(c){ return zpPass(id, c, d); }) ? 1 : 0; }) : conds.map(function(c){ return zpVal(id, c, d); })};
+            cv: GC ? GC.map(function(G){ return G.cs.every(function(c){ return zpPass(id, c, pdate || d); }) ? 1 : 0; }) : conds.map(function(c){ return zpVal(id, c, pdate || d); })};
   });
   rows.push({mk: 1, id: '', nm: '標普 500', sec: '', px: T.ix.tse[i], chg: zpUsChg('', d, 1), r20: zpUsChg('', d, 20), cv: (GC || conds).map(function(){ return null; })});
   var S = ZP.sort && ZP.sort.tag === tag ? ZP.sort : {tag: tag, k: 'r20', d: 1};
@@ -17327,7 +17327,7 @@ function zpTableUS(ids, conds, tag, GC){
     return '<span class="' + (v > 0 ? UP : v < 0 ? DN : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
   };
   var head = '<tr><th>編號</th>' + th('id', '股票', 'l') +
-    (GC ? [th('mc', '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('sec', '產業', 'l') + th('px', '收盤（美元）') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '</tr>';
+    (GC ? [th('mc', pdate ? '先前符合條件' : '符合條件', 'l')] : conds.map(function(c, j){ return th(j, esc(zpColName(c))); })).join('') + th('sec', '產業', 'l') + th('px', '收盤（美元）') + th('r20', '近 20 日漲跌') + th('chg', '今日漲跌') + '</tr>';
   var no = 0;
   var body = rows.map(function(r){
     var cells = GC ? (r.mk ? '<td></td>' : '<td class="l zpcaps">' + (r.cv.some(function(v){ return v; }) ? GC.map(function(G, j){ return r.cv[j] ? zpCap(G.n, G.c) : ''; }).join('') : '—') + '</td>') : r.cv.map(function(v, j){ return '<td>' + (r.mk ? '' : zpFmt(v, conds[j])) + '</td>'; }).join('');
@@ -17976,7 +17976,7 @@ function zpMineHTML(){
          ['本日回歸', '前一個交易日不符合，但近 20 個交易日內曾經符合'], ['本日消失', '前一個交易日符合，這一天不符合'],
          ['首度符合', '歷史統計圖的金色線＝本日新進'], ['延續符合', '歷史統計圖的藍綠線＝持續符合＋本日回歸']].map(function(x){ return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') +
       '</span></span></div>' +
-    chart + zpTable(F[ZP.mf][0], conds, 'm') +
+    chart + zpTable(F[ZP.mf][0], conds, 'm', ZP.mf === 'gone' && Y.d ? Y.d : null) +
     helpBox(['歷史統計：首度符合＝本日新進；延續符合＝持續符合＋本日回歸。本日新進＝前一天不符合、近 20 個交易日內也沒符合過，這一天才符合；持續符合＝前一個交易日也符合；本日回歸＝前一天不符合、但近 20 個交易日內曾經符合；本日消失＝前一天符合、這一天不符合。新進＋持續＋回歸＝這一天符合的全部股票。',
              (ZP_US ? '技術面、股價用那一天的資料。連續符合最多只算到近 20 個交易日。' : '歷史每一天的基本面都用目前已公布的財報（財報一季才變一次）；技術面、大戶持股、股價用那一天的資料。連續符合最多只算到近 20 個交易日。')].concat(ZP_US ? zpHelp() : ZP_HELP.slice(0, 2))) + '</div>';
   return head + res;
