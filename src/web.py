@@ -377,6 +377,12 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     (out_dir / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=1), encoding="utf-8")
     for f in (Path(__file__).resolve().parent / "pwa").glob("icon-*.png"):
         shutil.copy(f, out_dir / f.name)
+    # 講師 Q 版小精靈圖（src/sprite/，純裝飾；畫面只有使用者本人帳號會載入）
+    spr = Path(__file__).resolve().parent / "sprite"
+    if spr.is_dir():
+        (out_dir / "img" / "sprite").mkdir(parents=True, exist_ok=True)
+        for f in spr.glob("*.webp"):
+            shutil.copy(f, out_dir / "img" / "sprite" / f.name)
     # 4/4 產業週報（2026-12-08 使用者：最新資訊後面的分頁，只開放給三個帳號）：報告放 data/_w44/report.html，網站用框架載入
     w44 = ROOT / "data" / "_w44" / "report.html"
     if w44.exists():
