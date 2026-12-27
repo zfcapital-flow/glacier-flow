@@ -21531,5 +21531,88 @@ loadDay(curDate, true);
   }).observe(document.body, {childList: true, subtree: true, characterData: true});
 })();
 </script>
+<style>
+/* 講師 Q 版小精靈（純裝飾，只有使用者本人帳號看得到）。日後若開放給他人，須先確認講師同意肖像使用與投顧法規 */
+#qsp{position:fixed;left:0;bottom:0;width:100%;height:0;z-index:40;pointer-events:none}
+#qsp .qs{position:absolute;bottom:6px;width:72px;height:96px;will-change:transform}
+#qsp .qs .qf{width:100%;height:100%;object-fit:contain;display:block}
+#qsp .qs .qph{width:100%;height:100%;box-sizing:border-box;border:2px dashed #7a8aa0;border-radius:12px;background:rgba(122,138,160,.18);color:#456;font:11px/1.3 sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line}
+#qsp .qs.fl .qin{transform:scaleX(-1)}
+#qsp .qb{position:absolute;bottom:102px;left:50%;transform:translateX(-50%);min-width:90px;max-width:200px;padding:5px 9px;border-radius:10px;background:#fff;color:#223;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.2);display:none;text-align:center}
+#qsp .qb i{font-style:normal;color:#b35;font-size:10px;margin-right:4px}
+#qsp .qs.say .qb{display:block}
+#qsp .qx{position:absolute;right:10px;bottom:112px;pointer-events:auto;cursor:pointer;border:0;border-radius:10px;padding:3px 9px;font-size:11px;background:rgba(0,0,0,.55);color:#fff}
+</style>
+<div id="qsp" aria-hidden="true"></div>
+<script>
+(function(){
+  /* 只有 FEAT_OK（使用者本人帳號）才出現；官網嵌入（iframe）、沒登入名單的帳號一律不建立任何元素 */
+  var STORE = 'glacier_qsp_hide', BASE = 'img/sprite/';
+  var WHO = [{k:'allen', n:'Allen'}, {k:'r', n:'R'}];
+  var DEMO = ['今天先看大盤再看個股。', '喝口咖啡，慢慢來。', '圖看久了記得休息。', '這句是示範台詞。'];
+  var IDLE = ['chart', 'research', 'trade', 'coffee'];
+  var started = false, root = null;
+  function hidden(){ try { return localStorage.getItem(STORE) === '1'; } catch (e) { return false; } }
+  function allowed(){ try { return window.self === window.top && typeof FEAT_OK !== 'undefined' && FEAT_OK && typeof HANDOVER !== 'undefined' && HANDOVER; } catch (e) { return false; } }
+  function mk(w, i){
+    var W = window.innerWidth, el = document.createElement('div'), st = {x: 80 + i * 200, dir: 1, mode: 'stand', pose: 'stand', until: 0, nextSay: 0, step: 0, miss: {}};
+    el.className = 'qs';
+    el.innerHTML = '<div class="qb"></div><div class="qin"><img class="qf" alt="" style="display:none"><div class="qph"></div></div>';
+    var img = el.querySelector('.qf'), ph = el.querySelector('.qph'), bub = el.querySelector('.qb');
+    function show(p){
+      st.pose = p;
+      if (st.miss[p]){ img.style.display = 'none'; ph.style.display = ''; ph.textContent = w.n + '\n' + p + '\n（素材待放）'; return; }
+      img.onerror = function(){ st.miss[p] = 1; show(p); };
+      img.onload = function(){ img.style.display = ''; ph.style.display = 'none'; };
+      img.src = BASE + w.k + '_' + p + '.webp';
+    }
+    function pick(now){
+      var r = Math.random();
+      if (r < 0.4){ st.mode = 'walk'; st.until = now + 4000 + Math.random() * 4000; }
+      else if (r < 0.6){ st.mode = 'run'; st.until = now + 2500 + Math.random() * 2500; }
+      else if (r < 0.9){ st.mode = 'idle'; st.pose = IDLE[Math.floor(Math.random() * IDLE.length)]; st.until = now + 5000 + Math.random() * 3000; show(st.pose); }
+      else { st.mode = 'stand'; st.until = now + 2500; show('stand'); }
+      if (st.mode === 'walk' || st.mode === 'run') st.dir = Math.random() < 0.5 ? -1 : 1;
+    }
+    function say(now){
+      bub.innerHTML = '<i>示範</i>' + DEMO[Math.floor(Math.random() * DEMO.length)];
+      el.classList.add('say');
+      setTimeout(function(){ el.classList.remove('say'); }, 5000);
+      st.nextSay = now + 20000 + Math.random() * 10000;
+    }
+    show('stand');
+    st.nextSay = performance.now() + 6000 + i * 9000;
+    root.appendChild(el);
+    return {el: el, st: st, tick: function(now, dt){
+      if (now > st.until) pick(now);
+      if (now > st.nextSay) say(now);
+      if (st.mode === 'walk' || st.mode === 'run'){
+        var sp = st.mode === 'run' ? 130 : 45, W2 = window.innerWidth - 80;
+        st.x += st.dir * sp * dt / 1000;
+        if (st.x < 4){ st.x = 4; st.dir = 1; } else if (st.x > W2){ st.x = W2; st.dir = -1; }
+        var f = (Math.floor(now / (st.mode === 'run' ? 140 : 260)) % 2) + 1, p = st.mode + f;
+        if (p !== st.pose) show(p);
+      }
+      el.classList.toggle('fl', st.dir < 0 && (st.mode === 'walk' || st.mode === 'run'));
+      el.style.transform = 'translateX(' + st.x.toFixed(1) + 'px)';
+    }};
+  }
+  function start(){
+    if (started || hidden()) return;
+    started = true;
+    root = document.getElementById('qsp');
+    var xs, btn = document.createElement('button'), last = performance.now(), raf = 0;
+    xs = WHO.map(function(w, i){ return mk(w, i); }).slice(0);
+    btn.className = 'qx'; btn.textContent = '藏起來'; btn.style.position = 'fixed'; btn.style.bottom = '8px'; btn.style.right = '8px';
+    btn.onclick = function(){ try { localStorage.setItem(STORE, '1'); } catch (e) {} cancelAnimationFrame(raf); root.innerHTML = ''; };
+    root.appendChild(btn);
+    (function loop(now){ var dt = Math.min(100, now - last); last = now; xs.forEach(function(o){ o.tick(now, dt); }); raf = requestAnimationFrame(loop); })(last);
+  }
+  var tries = 0, t = setInterval(function(){
+    if (hidden() || ++tries > 60){ clearInterval(t); return; }
+    if (allowed()){ clearInterval(t); start(); }
+  }, 500);
+})();
+</script>
 </body>
 </html>
