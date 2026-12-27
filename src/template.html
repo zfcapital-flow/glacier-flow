@@ -21548,7 +21548,8 @@ loadDay(curDate, true);
 (function(){
   /* 只有 FEAT_OK（使用者本人帳號）才出現；官網嵌入（iframe）、沒登入名單的帳號一律不建立任何元素 */
   var STORE = 'glacier_qsp_hide', BASE = 'img/sprite/';
-  var WHO = [{k:'allen', n:'Allen', say:['這是 Allen 的示範台詞一。', '這是 Allen 的示範台詞二。', '這是 Allen 的示範台詞三。']}, {k:'r', n:'R', say:['這是 R 的示範台詞一。', '這是 R 的示範台詞二。', '這是 R 的示範台詞三。']}];   /* 台詞：每位各自一個陣列，句數不限，直接往 say 裡加；現為示範假句，正式版須 Duke 核准 */
+  var LINES = __SPRITE_LINES__ || {};   /* 台詞來自 src/sprite/lines.json（建置時內嵌；缺檔就不說話） */
+  var WHO = [{k:'allen', n:'Allen'}, {k:'r', n:'R'}];
   var talking = 0;
   var IDLE = ['chart', 'research', 'trade', 'coffee'];
   var started = false, root = null;
@@ -21576,10 +21577,12 @@ loadDay(curDate, true);
     }
     function say(now){
       if (talking){ st.nextSay = now + 1500; return; }
-      var L = w.say, k = Math.floor(Math.random() * L.length);
-      if (L.length > 1 && k === st.last) k = (k + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length;
-      st.last = k;
-      bub.innerHTML = '<i>示範</i>' + L[k];
+      var pg = (typeof view !== 'undefined') ? view : '', L = (LINES[w.k] || []).map(function(x){ return typeof x === 'string' ? {t: x} : x; }).filter(function(x){ return x && x.t && (!x.page || x.page === pg); });
+      if (!L.length){ st.nextSay = now + 5000; return; }
+      var k = Math.floor(Math.random() * L.length);
+      if (L.length > 1 && L[k].t === st.last) k = (k + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length;
+      st.last = L[k].t;
+      bub.innerHTML = '<i>示範</i>' + esc(L[k].t);
       el.classList.add('say'); talking = 1;
       setTimeout(function(){ el.classList.remove('say'); talking = 0; }, 5000);
       st.nextSay = now + 20000 + Math.random() * 10000;
