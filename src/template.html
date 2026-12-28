@@ -2381,12 +2381,14 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
 .rktool .rklab svg{color:#D8AD6B;flex:none}
 .rktool .rkdiv{width:1px;height:26px;background:rgba(255,255,255,.25);margin:0 4px}
 #controls .rktool select.chip,#controls .rktool input.chip{font-size:14.5px;padding:7px 16px;height:auto;border-radius:999px;background:#fff;border:1px solid #D3DFE8;min-width:220px}
+#controls .rktool .rkcapw{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:14px;white-space:nowrap;cursor:pointer;color:#fff;opacity:1}
+#controls .rktool .rkcapw input{margin:0;width:16px;height:16px}
 #controls .rktool .kwwrap{position:relative;display:inline-block}
 #controls .rktool .kwwrap .rkq{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#7B8A96;pointer-events:none;z-index:1}
 #controls .rktool #kw{font-size:14.5px;padding:7px 16px 7px 36px;border-radius:999px;background:#fff;border:1px solid #D3DFE8;min-width:300px}
 .rktool .rkhelp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 12px;cursor:pointer}
 .rktool .rkhelp:hover{color:#E4C891;border-color:#E4C891}
-@media(max-width:700px){.rktool .rkdiv{display:none}.rktool .rkseg{width:100%}#controls .rktool select.chip,#controls .rktool input.chip,#controls .rktool #kw,#controls .rktool .kwwrap{min-width:0;width:100%;flex:1}.rktool .rkhelp{margin-left:0}}
+@media(max-width:700px){.rktool .rkdiv{display:none}.rktool .rkseg{flex-wrap:wrap}#controls .rktool .rkcapw{margin-left:4px;width:100%}.rktool .rkseg{width:100%}#controls .rktool select.chip,#controls .rktool input.chip,#controls .rktool #kw,#controls .rktool .kwwrap{min-width:0;width:100%;flex:1}.rktool .rkhelp{margin-left:0}}
 .rkinfo{font-size:14.5px;margin:0 0 12px}
 .rkinfo .rkwarn{background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:9px 0 0;margin:9px 0 0}
 .rkwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -5774,6 +5776,7 @@ function grpOK(sec){
 //
 // 變數留著是因為 renderRank 的兩個 filter 還引用它；一律 false 等同不過濾。
 var rkOnlyHit = false;
+var rkCap = false;   // 個股動態：法人買賣超改用「佔市值比」排序（2026-12-28 使用者；預設不勾，勾了才換；不設市值門檻，小公司照樣可以上榜）
 
 // 排行榜上展開中的產業別。個股列一直都能點開面板，產業別列卻不能——
 // 同一張榜上兩種列的行為不一致，使用者自然會以為產業別列壞了。
@@ -5963,7 +5966,7 @@ function rkBarLayout(){
     return s;
   };
   var dv = function(){ var d = document.createElement('i'); d.className = 'rkdiv'; return d; };
-  bar.appendChild(seg(IC_BAR, '指標', [met]));
+  bar.appendChild(seg(IC_BAR, '指標', [met, document.getElementById('rkcapw')]));
   if (rkMode === 'sector' && gpq){ bar.appendChild(dv()); bar.appendChild(seg(IC_IND, '產業範圍', [gp, gpq, dl])); }
   else { var hid = document.createElement('span'); hid.style.display = 'none'; [gp, gpq, dl].forEach(function(e){ if (e) hid.appendChild(e); }); bar.appendChild(hid); }   // 個股動態用不到產業範圍，但後面的綁定要找得到這幾個元素
   [].forEach.call(c.querySelectorAll('select,input,datalist'), function(e){ if (!bar.contains(e) && !kwr.contains(e) && e.id){ var h2 = bar.querySelector('span[style]') || bar; if (h2 === bar){ h2 = document.createElement('span'); h2.style.display = 'none'; bar.appendChild(h2); } h2.appendChild(e); } });   // 其他沒擺進長條的控制項也留著（藏起來）
@@ -6156,7 +6159,8 @@ function buildControls(){
          (rkMode === 'mg' ? '' : '<span class="ctl-label ctl-gap">指標</span><select class="chip" id="rkmetric">'+
          RKMETRICS[rkMode].map(function(m){
            return '<option value="'+m[0]+'"'+(rkMetric===m[0]?' selected':'')+'>'+mlabel(m[1])+'</option>';
-         }).join('')+'</select>');
+         }).join('')+'</select>' +
+         (rkMode === 'stock' && /^n(1|5|10)$/.test(rkMetric) ? '<label class="rkcapw" id="rkcapw" title="勾起來：法人買賣超金額 ÷ 企業市值，排名不再被高價股、大公司占滿；不排除任何公司"><input type="checkbox" id="rkcap"' + (rkCap ? ' checked' : '') + '>佔市值比</label>' : ''));
   }
   function gpOptions(){
     var out = [];
@@ -6292,7 +6296,9 @@ function buildControls(){
     buildControls(); refresh();
   };
   var rme = document.getElementById('rkmetric');
-  if (rme) rme.onchange = function(e){ rkMetric = e.target.value; refresh(); };
+  if (rme) rme.onchange = function(e){ rkMetric = e.target.value; buildControls(); refresh(); };
+  var rcap = document.getElementById('rkcap');
+  if (rcap) rcap.onchange = function(e){ rkCap = e.target.checked; refresh(); };
   document.getElementById('gp').onchange = function(e){
     grp = e.target.value;
     // 選到單一產業別就順手把成分股表展開——在選單裡挑了它，多半就是想看
@@ -15874,7 +15880,17 @@ function rkSecPx(z, n){
   var v = z.stocks.map(function(x){ return rkPx(x.id, n); }).filter(function(x){ return x != null; });
   return (_rkSecPx[key] = v.length ? v.reduce(function(a, b){ return a + b; }, 0) / v.length : null);
 }
+// 法人買賣超金額 ÷ 企業市值（已發行股數 × 所看那天收盤價）× 100；沒有股數或股價就回 null
+function rkMktCap(id){
+  var os = (((BUNDLE.fin || {}).scr || {}).os || {})[id], a = ((BUNDLE.days[curDate] || {}).stocks || {})[id];
+  return os && a && a[1] ? os * a[1] / 1e8 : null;   // 億元
+}
+function rkCapOn(k){ return rkCap && rkMode === 'stock' && /^n(1|5|10)$/.test(k); }
 function rkValue(o, k){
+  if (rkCapOn(k)){
+    var mc = rkMktCap(o.id), raw = k === 'n10' ? rkNd(function(d){ var y = ((BUNDLE.days[d] || {}).stocks || {})[o.id]; return y ? y[3] : null; }, 10) : o[k];
+    return mc && raw != null ? raw / mc * 100 : null;
+  }
   if (k === 'streak' && rkMode === 'sector') return secStreak(o.name);
   var sec = rkMode === 'sector';
   if (k === 'chg1') return sec ? o.chg1 : o.chg;
@@ -16453,6 +16469,7 @@ function renderRank(){
   if (rkMode === 'bh' || (rkMode === 'stock' && rkMetric === 'bh')){ renderBhRank(host); return; }
   if (rkMode === 'mg' || (rkMode === 'stock' && rkMetric === 'mg')){ renderMgRank(host); return; }
   var meta = RKMETRICS[rkMode].filter(function(m){ return m[0]===rkMetric; })[0];
+  if (rkCapOn(rkMetric)) meta = [meta[0], meta[1].replace('法人買賣超', '法人買賣超佔市值比'), '%', 2];
   var items;
   if (rkMode === 'sector'){
     items = D.sectors.filter(function(z){
@@ -16491,6 +16508,8 @@ function renderRank(){
            (x.v1 == null ? '' : (x.pvol ? '　' : '') + '法人 ' + (x.v1 >= 0 ? '+' : '') +
               Math.round(x.v1).toLocaleString('en-US') + ' 張'))
         : tagText(x);
+      if (rkCapOn(rkMetric)){ var mc0 = rkMktCap(x.id), raw0 = rkMetric === 'n10' ? rkNd(function(d){ var y = ((BUNDLE.days[d] || {}).stocks || {})[x.id]; return y ? y[3] : null; }, 10) : x[rkMetric];
+        ex = '市值 ' + Math.round(mc0).toLocaleString('en-US') + ' 億　法人 ' + (raw0 > 0 ? '+' : '') + raw0.toFixed(1) + ' 億'; }
       return {key:x.id+' '+x.name, sub:x.sectors[0]||'', id:x.id, n5:x.n5, n20:x.n20,
               v:rkValue(x,rkMetric), extra:ex};
     });
@@ -16620,6 +16639,7 @@ function renderRank(){
     '<ul class="rkl"><li>依 <b>'+mlabel(meta[1])+'</b> 排序，取'+(isAmt?'前 ':'前後各 ')+N+' 名（共 '+items.length+
     (rkMode==='sector'?' 個子產業':' 檔')+'）。</li><li>長條長度是相對於全體最大絕對值。</li>'+
     (rkMode==='stock'?'<li>點任一列可開個股頁。</li><li><b>大戶圖卡</b>：週增榜、週減榜各一張，依集保 400 張以上持股比例的週變化排名，各取 20 檔，可下載成圖片；已剔除 ETF、新掛牌與資料異常的股票。</li>':'')+
+    (rkCapOn(rkMetric) ? '<li>已勾「佔市值比」：法人買賣超金額 ÷ 企業市值（已發行股數 × 當日收盤價），讓股價低、公司小的也排得進來；不排除任何公司，查不到股數的不列。</li>' : '')+
     (RKHELP[rkMetric] ? String(RKHELP[rkMetric]).split('。').filter(function(x){ return x.trim(); }).map(function(x){ return '<li>'+x+'。</li>'; }).join('') : '')+'<li>'+schedItem(['px', 'in17', 'mg', 'tdcc'])+'</li></ul>'+
     // 「綠色在左、紅色在右」天然會被讀成「綠的好」，而兩次回測都說那個方向沒有優勢。
     // 一句就夠——使用者本來就不是拿它找訊號，長篇是在反駁一個他沒有的用法。
@@ -17389,6 +17409,9 @@ var ZP_HELP = ['基本面用目前已公布的財報：近一季＝最新一季�
   '條件、清單只存在這台瀏覽器，換電腦或清除瀏覽器資料就不見了。'];
 // ── 更新日誌（2026-11-11 使用者）：每次上架的功能更新都加在最上面。寫給使用者看：不寫內部系統、資料來源細節，也不寫任何選股站用語 ──
 var CHANGELOG = [   // 2026-11-11 使用者：寫短就好，一句話一項，只寫重點；重大功能在句首加 ★（畫面不顯示，只有 ★ 的會自動輸出到 changelog.json 給官網「系統更新」頁）
+  ['2026-12-28', [
+    '個股動態：法人買賣超（近 1／5／10 日）新增「佔市值比」勾選，法人買賣超金額 ÷ 企業市值排序，低股價、小公司也排得進來',
+  ]],
   ['2026-12-23', [
     '介面優化：產業觀測整合成一頁，相對強弱與資金流向一起看',
   ]],
