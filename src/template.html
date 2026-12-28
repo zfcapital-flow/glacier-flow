@@ -16983,10 +16983,10 @@ function zpTechCheck(id, c, date){
       prv(+P.n).forEach(function(x){ if (V[x] != null){ s += V[x]; k++; } });
       ok = k > 0 && s > 0 && V[i] != null && V[i] > s / k * +P.k;
     }
-    else if (R.f === 'rangeLow'){   // 前 N 個交易日（不含當日）的（最高價 − 最低價）÷ 最高價
+    else if (R.f === 'rangeLow'){   // 前 N 個交易日（不含當日）的（最高價 − 最低價）÷ 最低價（2026-12-28 使用者：分母由最高價改成最低價）
       var hi = null, lw = null, px = prv(+P.n), RH = K.r[1], RL = K.r[2];
       px.forEach(function(x){ if (RH[x] != null && (hi == null || RH[x] > hi)) hi = RH[x]; if (RL[x] != null && (lw == null || RL[x] < lw)) lw = RL[x]; });
-      ok = px.length === +P.n && hi > 0 && lw > 0 && (hi - lw) / hi * 100 < +P.k;
+      ok = px.length === +P.n && hi > 0 && lw > 0 && (hi - lw) / lw * 100 < +P.k;
     }
     else if (R.f === 'dayUp'){ a = prv(1)[0]; ok = a != null && K.r[0][a] > 0 && (K.r[0][i] / K.r[0][a] - 1) * 100 > +P.k; }
     if (!ok) return false;
