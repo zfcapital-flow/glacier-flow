@@ -445,6 +445,9 @@ def render(bundle: dict) -> str:
     if _sd:
         _sd.pop("_readme", None)
     tpl = tpl.replace("__SPRITE_LINES__", json.dumps(_sd, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/"))
+    _cj = DATA_DIR / "_cards" / "index.json"   # 每日圖卡清單（建置時內嵌一份當初始值；缺檔＝null）
+    _cd = json.loads(_cj.read_text(encoding="utf-8")) if _cj.exists() else None
+    tpl = tpl.replace("__CARDS_BOOT__", json.dumps(_cd, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/"))
     payload = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
     # 避免 JSON 內容提前關閉 <script> 標籤
     payload = payload.replace("</", r"<\/")

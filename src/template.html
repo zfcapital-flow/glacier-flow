@@ -21536,6 +21536,7 @@ loadDay(curDate, true);
 #qsp{position:fixed;left:0;bottom:0;width:100%;height:0;z-index:40;pointer-events:none}
 #qsp .qs{position:absolute;bottom:6px;width:96px;height:96px;will-change:transform}
 #qsp .qs .qf{width:100%;height:100%;object-fit:contain;display:block}
+#qsp .qs .qin{pointer-events:auto;cursor:pointer}
 #qsp .qs .qph{width:100%;height:100%;box-sizing:border-box;border:2px dashed #7a8aa0;border-radius:12px;background:rgba(122,138,160,.18);color:#456;font:11px/1.3 sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line}
 #qsp .qs.fl .qin{transform:scaleX(-1)}
 #qsp .qb{position:absolute;bottom:102px;left:50%;transform:translateX(-50%);min-width:90px;max-width:200px;padding:5px 9px;border-radius:10px;background:#fff;color:#223;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.2);display:none;text-align:center}
@@ -21587,10 +21588,15 @@ loadDay(curDate, true);
       setTimeout(function(){ el.classList.remove('say'); talking = 0; }, 5000);
       st.nextSay = now + 20000 + Math.random() * 10000;
     }
+    function speak(html, ms){
+      bub.innerHTML = html; el.classList.add('say'); talking = 1;
+      setTimeout(function(){ el.classList.remove('say'); talking = 0; }, ms || 9000);
+    }
+    el.querySelector('.qin').onclick = function(){ if (window.__cardsOpen) window.__cardsOpen(); };
     show('stand');
     st.nextSay = performance.now() + 6000 + i * 9000;
     root.appendChild(el);
-    return {el: el, st: st, tick: function(now, dt){
+    return {el: el, st: st, k: w.k, speak: speak, tick: function(now, dt){
       if (now > st.until) pick(now);
       if (now > st.nextSay) say(now);
       if (st.mode === 'walk' || st.mode === 'run'){
@@ -21623,12 +21629,109 @@ loadDay(curDate, true);
     btn.className = 'qx'; btn.textContent = '藏起來'; btn.style.position = 'fixed'; btn.style.bottom = '8px'; btn.style.right = '8px';
     btn.onclick = function(){ try { localStorage.setItem(STORE, '1'); } catch (e) {} cancelAnimationFrame(raf); root.innerHTML = ''; };
     root.appendChild(btn);
+    window.__qspSpeak = function(k, html, ms){ for (var j = 0; j < xs.length; j++) if (xs[j].k === k){ xs[j].speak(html, ms); return true; } return false; };
     (function loop(now){ var dt = Math.min(100, now - last); last = now; xs.forEach(function(o){ o.tick(now, dt); }); sep(xs); raf = requestAnimationFrame(loop); })(last);
   }
   var tries = 0, t = setInterval(function(){
     if (hidden() || ++tries > 60){ clearInterval(t); return; }
     if (allowed()){ clearInterval(t); start(); }
   }, 500);
+})();
+</script>
+<style>
+/* 每日圖卡（2026-12-28 試驗）：小精靈講解＋往回翻。只有 FEAT_OK（使用者本人）看得到，跟小精靈同一道門 */
+#cdb{position:fixed;right:78px;bottom:8px;z-index:41;border:0;border-radius:10px;padding:3px 9px;font-size:11px;background:#1b3a6e;color:#fff;cursor:pointer;display:none}
+#cdb i{font-style:normal;background:#d33;border-radius:9px;padding:0 6px;margin-left:5px}
+#cdp{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center}
+#cdp.on{display:flex}
+#cdp .cd{background:#fff;color:#1b2a44;width:min(980px,96vw);max-height:92vh;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#cdp .cdh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#12294f;color:#fff;font-size:15px}
+#cdp .cdh b{flex:1}#cdp .cdh button{border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
+#cdp .cdd{padding:10px 16px 0;display:flex;gap:6px;flex-wrap:wrap}
+#cdp .cdd button{border:0;border-radius:14px;padding:5px 12px;background:#e3e8f1;font-size:13px;cursor:pointer}
+#cdp .cdd button.on{background:#1b3a6e;color:#fff}
+#cdp .cdm{display:grid;grid-template-columns:230px 1fr;gap:14px;padding:12px 16px 16px;overflow:auto}
+#cdp .cdl button{display:flex;width:100%;align-items:center;gap:8px;border:0;border-radius:10px;padding:9px 10px;margin:0 0 6px;background:#f4f6fa;font-size:14px;text-align:left;cursor:pointer;color:inherit}
+#cdp .cdl button.on{outline:2px solid #1b3a6e}
+#cdp .cdl button.new{background:#fff3e0}
+#cdp .cdl button[disabled]{opacity:.45;cursor:default}
+#cdp .cdl em{font-style:normal;margin-left:auto;font-size:11px;color:#7a8aa0}
+#cdp .cdl button.new em{color:#c0392b;font-weight:700}
+#cdp .cdv img{width:100%;border-radius:8px;display:block}
+#cdp .cdv .tg{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:9px;background:#fff3e0;color:#a35b00;font-size:12px}
+#cdp .cdv .ln{margin:10px 0;font-size:14px;line-height:1.6}
+#cdp .cdv .re{border:0;border-radius:12px;padding:6px 14px;background:#1b3a6e;color:#fff;font-size:13px;cursor:pointer}
+#cdp .cdv .em{color:#7a8aa0;padding:30px 0;text-align:center;font-size:14px}
+@media(max-width:720px){#cdp .cdm{grid-template-columns:1fr}#cdb{right:70px}}
+</style>
+<button id="cdb" type="button">每日圖卡</button>
+<div id="cdp"><div class="cd"><div class="cdh"><b>每日圖卡</b><button type="button" aria-label="關閉">✕</button></div><div class="cdd"></div><div class="cdm"><div class="cdl"></div><div class="cdv"></div></div></div></div>
+<script>
+(function(){
+  /* 圖卡來源：data/_cards/index.json（建置時內嵌一份，之後每分鐘向 cards/index.json 要最新的）。
+     slots[].on === false ＝單獨關掉那一則；slots[].trial ＝畫面標「試驗中」。台詞只講圖卡上已有的數字。 */
+  var M = __CARDS_BOOT__ || {slots: [], days: {}}, SEEN = 'glacier_cards_seen', seen = {}, said = {}, started = 0, selDay = '', selSlot = '', tmr = 0;
+  var $ = function(q){ return document.querySelector(q); };
+  try { seen = JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; } catch (e) {}
+  function allowed(){ try { return window.self === window.top && typeof FEAT_OK !== 'undefined' && FEAT_OK && typeof HANDOVER !== 'undefined' && HANDOVER; } catch (e) { return false; } }
+  function tw(){ var d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000), z = function(n){ return (n < 10 ? '0' : '') + n; };
+    return {day: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), min: d.getHours() * 60 + d.getMinutes()}; }
+  function mins(t){ var a = String(t || '0:0').split(':'); return (+a[0]) * 60 + (+a[1] || 0); }
+  function slots(){ return (M.slots || []).filter(function(s){ return s.on !== false; }); }
+  function card(day, s){ var d = (M.days || {})[day]; return d && d[s.id] || null; }
+  function released(day, s){ var n = tw(); return !!card(day, s) && (day < n.day || (day === n.day && n.min >= mins(s.time))); }
+  function key(day, s){ return day + '|' + s.id; }
+  function unseen(){ var n = tw(), out = []; slots().forEach(function(s){ if (released(n.day, s) && !seen[key(n.day, s)]) out.push(s); }); return out; }
+  function mark(day, s){ seen[key(day, s)] = 1; try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {} badge(); }
+  function badge(){ var b = $('#cdb'); if (!b) return; var u = unseen().length; b.innerHTML = '每日圖卡' + (u ? '<i>' + u + '</i>' : ''); }
+  function days(){ return Object.keys(M.days || {}).sort().reverse().slice(0, 14); }
+  function lines(c){ return (c && c.lines || []).filter(Boolean); }
+  function say(s, c, more){
+    var L = lines(c); if (!L.length || !window.__qspSpeak) return;
+    var i = 0; (function nx(){ if (i >= L.length) return; var last = i === L.length - 1;
+      window.__qspSpeak(s.who || 'allen', '<i>' + (s.trial ? '試驗' : s.time) + '</i>' + esc(L[i]) + (last && more ? ' ▸ 點我看圖卡' : ''), 7000); i++; if (i < L.length) tmr = setTimeout(nx, 7500); })();
+  }
+  function render(){
+    var n = tw(), dl = days(); if (!selDay) selDay = dl[0] || n.day;
+    $('#cdp .cdd').innerHTML = dl.map(function(d){ return '<button type="button" data-d="' + d + '"' + (d === selDay ? ' class="on"' : '') + '>' + d.slice(5).replace('-', '/') + '</button>'; }).join('');
+    var ss = slots();
+    if (!selSlot || !ss.some(function(s){ return s.id === selSlot; })) { var f = ss.filter(function(s){ return released(selDay, s); }); selSlot = (f.length ? f[f.length - 1] : ss[0] || {}).id || ''; }
+    $('#cdp .cdl').innerHTML = ss.map(function(s){
+      var ok = released(selDay, s), nw = ok && !seen[key(selDay, s)];
+      var st = nw ? '未看' : ok ? '' : (selDay === n.day && n.min < mins(s.time) ? '未到' : '無');
+      return '<button type="button" data-s="' + s.id + '"' + (ok ? '' : ' disabled') + ' class="' + (s.id === selSlot ? 'on ' : '') + (nw ? 'new' : '') + '"><b>' + s.time + '</b>' + esc(s.title) + '<em>' + st + '</em></button>';
+    }).join('');
+    var s = ss.filter(function(x){ return x.id === selSlot; })[0], c = s && released(selDay, s) ? card(selDay, s) : null, v = $('#cdp .cdv');
+    if (!c){ v.innerHTML = '<div class="em">這一天沒有這一則</div>'; return; }
+    var asof = c.asof ? '資料時間 ' + esc(c.asof) : '';
+    v.innerHTML = (s.trial ? '<span class="tg">試驗中・盤中資料・延遲約 7 分' + (asof ? '・' + asof : '') + '</span><br>' : (asof ? '<span class="tg" style="background:#eef1f6;color:#456">' + asof + '</span><br>' : '')) +
+      '<img alt="' + esc(s.title) + '" src="cards/' + encodeURIComponent(c.img) + '">' +
+      '<div class="ln">' + lines(c).map(function(t){ return esc(t); }).join('<br>') + '</div><button class="re" type="button">▶ 再講一次</button>';
+    mark(selDay, s);
+    v.querySelector('.re').onclick = function(){ say(s, c, false); };
+  }
+  function open(day, id){ if (day) selDay = day; if (id) selSlot = id; render(); $('#cdp').classList.add('on'); }
+  window.__cardsOpen = function(){ var u = unseen(); open(tw().day, u.length ? u[0].id : ''); };
+  function announce(){
+    var n = tw(); unseen().forEach(function(s){ var k = key(n.day, s); if (said[k]) return; said[k] = 1; if (started > 1) say(s, card(n.day, s), true); });
+    badge();
+  }
+  function pull(){
+    if (!/^https?:$/.test(location.protocol)) return;
+    fetch('cards/index.json?t=' + Date.now(), {cache: 'no-store', credentials: 'same-origin'}).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (j && j.slots && j.days){ M = j; announce(); } }).catch(function(){});
+  }
+  function start(){
+    $('#cdb').style.display = 'block'; $('#cdb').onclick = function(){ window.__cardsOpen(); };
+    var p = $('#cdp');
+    p.onclick = function(e){ var t = e.target; if (t === p || (t.tagName === 'BUTTON' && t.parentNode.className === 'cdh')){ p.classList.remove('on'); return; }
+      var b = t.closest && t.closest('button'); if (!b) return;
+      if (b.dataset.d){ selDay = b.dataset.d; selSlot = ''; render(); } else if (b.dataset.s && !b.disabled){ selSlot = b.dataset.s; render(); } };
+    started = 1; badge(); pull(); setInterval(function(){ pull(); announce(); }, 60000);
+    /* 第一次進頁面：把已經有的未看卡片掛上紅點，不一口氣全講；之後新出的卡片才由小精靈開口 */
+    unseen().forEach(function(s){ said[key(tw().day, s)] = 1; }); started = 2;
+  }
+  var tries = 0, t = setInterval(function(){ if (++tries > 60){ clearInterval(t); return; } if (allowed() && window.__qspSpeak){ clearInterval(t); start(); } }, 500);
 })();
 </script>
 </body>

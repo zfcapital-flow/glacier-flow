@@ -9,6 +9,7 @@ on:
     paths:
       - 'src/**'
       - 'cf_pages/**'
+      - 'data/_cards/**'
       - '.github/workflows/rebuild.yml'
   workflow_dispatch:
     inputs:

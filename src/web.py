@@ -100,6 +100,8 @@ HEADERS = """/d/*
   Cache-Control: no-cache
 /k/*
   Cache-Control: public, max-age=0, must-revalidate
+/cards/*
+  Cache-Control: no-cache
 /w44.html
   Cache-Control: no-cache
   X-Robots-Tag: noindex
@@ -383,6 +385,13 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
         (out_dir / "img" / "sprite").mkdir(parents=True, exist_ok=True)
         for f in spr.glob("*.webp"):
             shutil.copy(f, out_dir / "img" / "sprite" / f.name)
+    # 每日圖卡（2026-12-28 試驗）：data/_cards/ 的 index.json 與圖原樣放到 cards/，網頁每分鐘向 cards/index.json 要最新的
+    cds = ROOT / "data" / "_cards"
+    if cds.is_dir():
+        (out_dir / "cards").mkdir(parents=True, exist_ok=True)
+        for f in cds.iterdir():
+            if f.suffix.lower() in (".png", ".jpg", ".webp", ".json"):
+                shutil.copy(f, out_dir / "cards" / f.name)
     # 4/4 產業週報（2026-12-08 使用者：最新資訊後面的分頁，只開放給三個帳號）：報告放 data/_w44/report.html，網站用框架載入
     w44 = ROOT / "data" / "_w44" / "report.html"
     if w44.exists():
