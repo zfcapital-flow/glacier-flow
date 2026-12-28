@@ -21685,6 +21685,7 @@ loadDay(curDate, true);
   function mark(day, s){ seen[key(day, s)] = 1; try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {} badge(); }
   function badge(){ var b = $('#cdb'); if (!b) return; var u = unseen().length; b.innerHTML = '每日圖卡' + (u ? '<i>' + u + '</i>' : ''); }
   function days(){ return Object.keys(M.days || {}).sort().reverse().slice(0, 14); }
+  function imgs(c){ return c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : []); }   /* 一則可以有好幾張圖 */
   function lines(c){ return (c && c.lines || []).filter(Boolean); }
   function say(s, c, more){
     var L = lines(c); if (!L.length || !window.__qspSpeak) return;
@@ -21705,7 +21706,7 @@ loadDay(curDate, true);
     if (!c){ v.innerHTML = '<div class="em">這一天沒有這一則</div>'; return; }
     var asof = c.asof ? '資料時間 ' + esc(c.asof) : '';
     v.innerHTML = (s.trial ? '<span class="tg">試驗中・盤中資料・延遲約 7 分' + (asof ? '・' + asof : '') + '</span><br>' : (asof ? '<span class="tg" style="background:#eef1f6;color:#456">' + asof + '</span><br>' : '')) +
-      '<img alt="' + esc(s.title) + '" src="cards/' + encodeURIComponent(c.img) + '">' +
+      imgs(c).map(function(f){ return '<img alt="' + esc(s.title) + '" src="cards/' + encodeURIComponent(f) + '" style="margin:0 0 8px">'; }).join('') +
       '<div class="ln">' + lines(c).map(function(t){ return esc(t); }).join('<br>') + '</div><button class="re" type="button">▶ 再講一次</button>';
     mark(selDay, s);
     v.querySelector('.re').onclick = function(){ say(s, c, false); };
