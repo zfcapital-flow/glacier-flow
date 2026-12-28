@@ -430,6 +430,19 @@ def _trim_single(bundle: dict) -> dict:
     return out
 
 
+def fill_extras(tpl: str) -> str:
+    """換掉小精靈台詞、每日圖卡這兩個佔位字。單檔版（render）和上架版（web.py）都要走這個，漏換頁面會直接報錯。"""
+    _sl = SRC_DIR / "sprite" / "lines.json"   # 講師小精靈台詞（去掉 _readme 後內嵌；缺檔＝null）
+    _sd = json.loads(_sl.read_text(encoding="utf-8")) if _sl.exists() else None
+    if _sd:
+        _sd.pop("_readme", None)
+    tpl = tpl.replace("__SPRITE_LINES__", json.dumps(_sd, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/"))
+    _cj = DATA_DIR / "_cards" / "index.json"   # 每日圖卡清單（建置時內嵌一份當初始值；缺檔＝null）
+    _cd = json.loads(_cj.read_text(encoding="utf-8")) if _cj.exists() else None
+    tpl = tpl.replace("__CARDS_BOOT__", json.dumps(_cd, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/"))
+    return tpl
+
+
 def render(bundle: dict) -> str:
     """把模板、泡泡圖程式與多日資料打包成單一自足 HTML。
 
@@ -440,14 +453,7 @@ def render(bundle: dict) -> str:
     tpl = tpl.replace("__CHART_JS__", CHART_PATH.read_text(encoding="utf-8"))
     tpl = tpl.replace("__PANEL_JS__", PANEL_PATH.read_text(encoding="utf-8"))
     tpl = tpl.replace("__MEMBER_WATCHLISTS_JS__", (SRC_DIR / "member_watchlists.js").read_text(encoding="utf-8"))
-    _sl = SRC_DIR / "sprite" / "lines.json"   # 講師小精靈台詞（去掉 _readme 後內嵌；缺檔＝null）
-    _sd = json.loads(_sl.read_text(encoding="utf-8")) if _sl.exists() else None
-    if _sd:
-        _sd.pop("_readme", None)
-    tpl = tpl.replace("__SPRITE_LINES__", json.dumps(_sd, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/"))
-    _cj = DATA_DIR / "_cards" / "index.json"   # 每日圖卡清單（建置時內嵌一份當初始值；缺檔＝null）
-    _cd = json.loads(_cj.read_text(encoding="utf-8")) if _cj.exists() else None
-    tpl = tpl.replace("__CARDS_BOOT__", json.dumps(_cd, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/"))
+    tpl = fill_extras(tpl)
     payload = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
     # 避免 JSON 內容提前關閉 <script> 標籤
     payload = payload.replace("</", r"<\/")
