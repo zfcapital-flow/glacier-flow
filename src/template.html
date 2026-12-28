@@ -1848,6 +1848,8 @@ b.slt{font-variant-numeric:tabular-nums}b.slt.vs{color:#c0590e}b.slt.vm{color:#1
 .rottb.rftb table.rfco .rfst.b{background:#FBE6E6;color:#C0504D} .rottb.rftb table.rfco .rfst.s{background:#E3F2EA;color:#2F8A5F}
 .rfsp{vertical-align:middle}
 @media(max-width:700px){.rfsum{grid-template-columns:1fr 1fr}.rfsumh{grid-column:1 / -1;font-size:17px}.rfcard b{font-size:20px}.rftb .rfv{min-width:76px;padding:2px 6px}.rftb tr.rtmkt .rtsid{display:block;margin:2px 0 0;white-space:normal;font-size:12px}.rottb.rftb tr.rfdet > td{padding:12px 8px 14px}.rottb.rftb tr.rfdet > td > div{position:sticky;left:8px;max-width:calc(100vw - 84px);box-sizing:border-box}}
+/* 2026-12-28 Duke：手機（資金／價值）第一欄固定後佔滿螢幕，右邊數字被擋住 → 手機把固定的第一欄縮窄，買賣天數欄也縮小 */@media(max-width:700px){.rottb.rftb.r2ev>thead>tr>:nth-child(1),.rottb.rftb.r2ev>tbody>tr>:nth-child(1){min-width:0!important;width:150px!important;max-width:150px!important;box-sizing:border-box}.rottb.rftb.r2ev>thead>tr>:nth-child(2),.rottb.rftb.r2ev>tbody>tr>:nth-child(2){width:150px!important;min-width:150px!important;max-width:150px!important;padding-left:6px!important}.rottb.rftb.r2ev thead th.rtnmh .rthx2{display:block;margin:6px 0 0}.rottb.rftb.r2ev thead th.rtnmh .r2sw{max-width:150px}}
+.rottb.thjs tbody tr.rtpinned td:first-child{z-index:4!important}   /* 2026-12-28：左右滑時釘選列的第一欄要壓在後面的欄位上（原本同層，後面的欄位滑過來會把名字蓋掉） */
 /* 2026-11-30 使用者：深藍標題列裡不要用黃色（同業的時間段選中、表頭勾選、比較圖按鈕、圖示） */
 #rtpmodal .rtpseg button.on,#rtpmodal .rtpsec.c .rtpseg button.on{background:#fff;border-color:#fff;color:var(--zc,#155766)}
 .rottb thead tr:first-child th .mkico{filter:brightness(0) invert(1)}
