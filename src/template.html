@@ -9425,6 +9425,57 @@ function cmpTsUrl(){
   if (NO_LIVE) return null;
   return /^\/internal\/api\/live\//.test(RT_URL) ? '/internal/api/live/ts?ids=' : RT_BASE + '/ts?ids=';
 }
+// ── 長期收盤價（2026-12-28 使用者：自訂日期要能選到 2023）──
+// 網站資料包只有近半年的日資料；更早的收盤價放在 kc/_meta.js（日期表＋加權、櫃買）和 kc/<代號>.js（還原權息收盤，一檔一支）。
+// 比較圖打開時才載入畫面上那幾檔，載完重畫；沒有 kc/（本機直接開檔、舊建置）就維持原樣，只能選資料包有的日子。
+var CMP_L = {meta: false, ids: {}, busy: false, n: 0, un: null};
+function cmpLBase(){ var b = BUNDLE.kline && BUNDLE.kline.base; return b ? String(b).replace(/k\/$/, 'kc/') : null; }
+function cmpAD(){
+  if (!CMP_L.meta || !window.KCM) return BUNDLE.dates;
+  var key = KCM.d.length + '|' + BUNDLE.dates.length + '|' + BUNDLE.dates[BUNDLE.dates.length - 1];
+  if (!CMP_L.un || CMP_L.un.key !== key){
+    var m = {}; KCM.d.forEach(function(d){ m[d] = 1; }); BUNDLE.dates.forEach(function(d){ m[d] = 1; });
+    var ix = {}; KCM.d.forEach(function(d, i){ ix[d] = i; });
+    CMP_L.un = {key: key, d: Object.keys(m).sort(), ix: ix};
+  }
+  return CMP_L.un.d;
+}
+function cmpPx(d, id, L){
+  if (L){
+    var k = window.KC && KC[id], i = CMP_L.un && CMP_L.un.ix[d];
+    if (k && i != null){ var v = k[1][i - k[0]]; return v == null ? null : v; }
+  }
+  var s = dayStock(d, id); return s && s.price || null;
+}
+function cmpLongIds(G){
+  var o = {}, add = function(a){ (a || []).forEach(function(i){ o[i] = 1; }); };
+  if (G.multi) G.groups.forEach(function(g){ add(g.ids); }); else add(G.all || G.ids);
+  return Object.keys(o).slice(0, 300);
+}
+function cmpLongLoad(G){
+  var base = cmpLBase();
+  if (!base || CMP_L.dead || CMP_L.busy || CMP.rng === 0) return;
+  var need = cmpLongIds(G).filter(function(i){ return !CMP_L.ids[i]; });
+  if (CMP_L.meta && !need.length) return;
+  CMP_L.busy = true;
+  var finish = function(){ CMP_L.busy = false; if (document.getElementById('cmpbox')) cmpPaint(); };
+  var go = function(){
+    var left = need.length;
+    if (!left) return finish();
+    need.forEach(function(i){
+      var sc = document.createElement('script'), fin = function(ok){ CMP_L.ids[i] = 1; if (ok) CMP_L.n++; if (--left === 0) finish(); };
+      sc.src = base + encodeURIComponent(i) + '.js'; sc.async = true;
+      sc.onload = function(){ fin(true); }; sc.onerror = function(){ fin(false); };
+      document.head.appendChild(sc);
+    });
+  };
+  if (CMP_L.meta) return go();
+  var m = document.createElement('script');
+  m.src = base + '_meta.js'; m.async = true;
+  m.onload = function(){ CMP_L.meta = !!window.KCM; go(); };
+  m.onerror = function(){ CMP_L.busy = false; CMP_L.dead = true; };   // 沒有 kc/（本機直接開檔等）：不再試
+  document.head.appendChild(m);
+}
 // 各條線 [{key, name, col, main, idx, pts:[[x, %]], k:[[x, o%, h%, l%, c%]]}]；x＝日（0..n）或開盤後第幾分鐘
 function cmpSeries(G){
   var out = [], last = BUNDLE.dates[BUNDLE.dates.length - 1];
@@ -9459,16 +9510,16 @@ function cmpSeries(G){
   if (ds.length < 2) return out;
   // 基準價（2026-11-03 修）：起算那天沒有收盤價（資料裡有些股票某幾天缺價，例如大拓-KY 缺 10/15）就往前找最近一個有價的交易日，
   // 原本直接跳過整條線 → 近 5／10 日漲最多的大拓、東訊反而沒畫出來
-  var AD = BUNDLE.dates, i0 = AD.indexOf(ds[0]);
+  var AD = cmpAD(), i0 = AD.indexOf(ds[0]), L = !!(CMP_L.meta && window.KCM && ds[0] < BUNDLE.dates[0]);   // L：起點比資料包還早 → 改讀長期收盤價（還原權息）
   var basePx = function(id){
-    for (var j = i0; j >= 0 && j >= i0 - 10; j--){ var s = dayStock(AD[j], id); if (s && s.price) return s.price; }
+    for (var j = i0; j >= 0 && j >= i0 - 10; j--){ var s = cmpPx(AD[j], id, L); if (s) return s; }
     return null;
   };
   var dPct = function(id){
     var bp = basePx(id);
     if (!bp) return null;
     var pts = [[0, 0]];
-    ds.forEach(function(d, x){ var y = dayStock(d, id); if (x && y && y.price) pts.push([x, (y.price / bp - 1) * 100]); });
+    ds.forEach(function(d, x){ var y = cmpPx(d, id, L); if (x && y) pts.push([x, (y / bp - 1) * 100]); });
     return pts;
   };
   if (G.multi){
@@ -9489,8 +9540,9 @@ function cmpSeries(G){
     }
   }
   [CMP.bx === 'otc' ? ['otc', '櫃買指數', '#555'] : ['tx', '加權指數', '#555']].forEach(function(ix){   // bx＝個股頁「比大盤」帶進來的（上櫃股比櫃買）
-    var L = (BUNDLE.mkix || {})[ix[0]] || [], at = {};
-    L.forEach(function(r){ at[r[0]] = r[1]; });
+    var LX = (BUNDLE.mkix || {})[ix[0]] || [], at = {};
+    if (L && KCM[ix[0]]) KCM.d.forEach(function(d, i){ if (KCM[ix[0]][i]) at[d] = KCM[ix[0]][i]; });
+    LX.forEach(function(r){ at[r[0]] = r[1]; });
     if (!at[ds[0]]) return;
     var pts = [];
     ds.forEach(function(d, x){ if (at[d]) pts.push([x, (at[d] / at[ds[0]] - 1) * 100]); });
@@ -9504,9 +9556,10 @@ function cmpHTML(){
   if (!id) return '';
   var G = cmpGroup(id), all = cmpSeries(G), S = all.filter(function(s){ return !CMP.off[s.key]; });
   if (CMP.rng === 0 && (!CMP.ts || CMP.tsKey !== cmpTsIds(G).join(','))) setTimeout(cmpLoadTs, 0);
+  if (CMP.rng !== 0 && cmpLBase()) setTimeout(function(){ cmpLongLoad(G); }, 0);
   var rngs = [[0, '分時'], [5, '近 5 日'], [10, '近 10 日'], [20, '近 20 日'], [-1, '自訂']];
   // 自訂期間（2026-11-06 使用者）：起、訖兩個日期選單（網頁裡有的交易日都能選），選了就比那一段
-  var DS = BUNDLE.dates, cc = cmpCustom(), opt = function(sel, lim){ return DS.filter(lim).map(function(d){ return '<option value="' + d + '"' + (d === sel ? ' selected' : '') + '>' + d.replace(/-/g, '/') + '（' + '日一二三四五六'.charAt(new Date(d + 'T00:00:00').getDay()) + '）</option>'; }).join(''); };   // 2026-11-06 使用者：日期後面加星期
+  var DS = cmpAD(), cc = cmpCustom(), opt = function(sel, lim){ return DS.filter(lim).map(function(d){ return '<option value="' + d + '"' + (d === sel ? ' selected' : '') + '>' + d.replace(/-/g, '/') + '（' + '日一二三四五六'.charAt(new Date(d + 'T00:00:00').getDay()) + '）</option>'; }).join(''); };   // 2026-11-06 使用者：日期後面加星期
   var cust = CMP.rng !== -1 ? '' : '<span class="cmpcus"><select data-cmpc="a">' + opt(cc.a, function(d){ return d < cc.b; }) + '</select><i>～</i><select data-cmpc="b">' + opt(cc.b, function(d){ return d > cc.a; }) + '</select></span>';
   // 2026-11-05 使用者：大產業前面的圈圈數字（⑧）改成產業輪動那種兩位數（08）
   var nm = function(s){ var t = G.multi && !s.idx ? cmpShort(s.name) : s.name; return t.replace(/[①-⑳]/g, function(c){ return ('0' + (c.charCodeAt(0) - 0x245F)).slice(-2); }); };
@@ -9553,6 +9606,7 @@ function cmpHTML(){
   if (BAND) lo -= (hi - lo) * BAND / (H - PT - PB - BAND);
   var X = function(x){ return PL + (x - x0) / (x1 - x0) * (W - PL - PR); }, Y = function(v){ return PT + (hi - v) / (hi - lo) * (H - PT - PB); };
   var g = '', st = (hi - lo) > 40 ? 10 : (hi - lo) > 16 ? 5 : (hi - lo) > 6 ? 2 : 1;
+  if ((hi - lo) > 100){ var nz = [20, 50, 100, 200, 500, 1000, 2000, 5000]; st = nz.filter(function(z){ return z >= (hi - lo) / 9; })[0] || 5000; }   // 2026-12-28 拉長到好幾年，漲幅動輒幾百％，格線間距跟著放大（原本最大 10％一格，擠成一團）
   for (var v = Math.ceil(lo / st) * st; v <= hi; v += st)
     g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="' + (v === 0 ? 'cmp0' : 'cmpgl') + '"/>' +
          '<text x="' + (PL - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="cmpax" text-anchor="end">' + (v > 0 ? '+' : '') + v + '%</text>';
@@ -9828,7 +9882,7 @@ document.addEventListener('change', function(e){
 // 縮圖畫「全部交易日」的走勢（最多兩條：第一組／族群平均＋加權指數），選到的區段是亮框；拖左右把手改起訖、拖中間整段平移，放開才重畫（等於選「自訂」）
 var CMP_NAVC = {};
 function cmpNavLines(G){
-  var DS = BUNDLE.dates, key = String(CMP.id) + '|' + DS.length + '|' + (CMP.multi ? CMP.multi.groups.length : 0) + '|' + (CMP.bx || '');
+  var DS = cmpAD(), key = String(CMP.id) + '|' + DS.length + '|' + CMP_L.n + '|' + (CMP.multi ? CMP.multi.groups.length : 0) + '|' + (CMP.bx || '');
   if (CMP_NAVC[key]) return CMP_NAVC[key];
   var sv = {rng: CMP.rng, c: CMP_C}, out = [];
   try {
@@ -9840,7 +9894,7 @@ function cmpNavLines(G){
   return (CMP_NAVC[key] = out);
 }
 function cmpNavHTML(G, W, PL, PR){
-  var DS = BUNDLE.dates, N = DS.length;
+  var DS = cmpAD(), N = DS.length;
   if (CMP.rng === 0 || N < 30) return '';
   var L = cmpNavLines(G), sel = cmpDays();
   if (sel.length < 2) return '';
@@ -9854,7 +9908,8 @@ function cmpNavHTML(G, W, PL, PR){
     svg += '<polyline fill="none" stroke="' + o.col + '" stroke-width="1.6"' + (o.dash ? ' stroke-dasharray="4 3"' : '') + ' vector-effect="non-scaling-stroke" points="' + o.pts.map(function(p){ return (p[0] / (N - 1) * VW).toFixed(1) + ',' + (4 + (hi - p[1]) / (hi - lo) * (VH - 8)).toFixed(1); }).join(' ') + '"/>';
   });
   var tk = '', pm = '';
-  DS.forEach(function(d, i){ var m = d.slice(0, 7); if (m !== pm && i > 0){ tk += '<i class="cmpnt" style="left:' + (i / (N - 1) * 100).toFixed(2) + '%"><s></s>' + (+d.slice(5, 7)) + ' 月</i>'; } pm = m; });
+  var nmo = DS.filter(function(d, i){ return i && d.slice(0, 7) !== DS[i - 1].slice(0, 7); }).length, mst = nmo > 30 ? 6 : nmo > 14 ? 3 : 1;   // 月份太多（拉到好幾年）就隔 3、6 個月標一次，一月改標年份
+  DS.forEach(function(d, i){ var m = d.slice(0, 7); if (m !== pm && i > 0 && (+d.slice(5, 7) - 1) % mst === 0){ tk += '<i class="cmpnt" style="left:' + (i / (N - 1) * 100).toFixed(2) + '%"><s></s>' + (mst > 1 && +d.slice(5, 7) === 1 ? d.slice(0, 4) : (+d.slice(5, 7)) + ' 月') + '</i>'; } pm = m; });
   var pa = ia / (N - 1) * 100, pb = ib / (N - 1) * 100;
   return '<div class="cmpnav" data-n="' + N + '" style="margin-left:' + (PL / W * 100).toFixed(2) + '%;margin-right:' + (PR / W * 100).toFixed(2) + '%"><div class="cmpnbar"><svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none">' + svg + '</svg>' +
     '<div class="cmpnsel" data-cmpnh="m" style="left:' + pa.toFixed(2) + '%;width:' + (pb - pa).toFixed(2) + '%"><b class="cmpnh" data-cmpnh="a"></b><b class="cmpnh r" data-cmpnh="b"></b></div></div>' +
@@ -9867,7 +9922,7 @@ function cmpNavHTML(G, W, PL, PR){
   // 2026-12-16 Eddie：拉動區間時在兩端把手上方顯示對應日期
   var tipPaint = function(){
     if (!D || !D.sel) return;
-    var DS = BUNDLE.dates, a = D.sel.querySelector('.cmpntp.a'), b = D.sel.querySelector('.cmpntp.b');
+    var DS = cmpAD(), a = D.sel.querySelector('.cmpntp.a'), b = D.sel.querySelector('.cmpntp.b');
     if (!a){ a = document.createElement('em'); a.className = 'cmpntp a'; D.sel.appendChild(a); }
     if (!b){ b = document.createElement('em'); b.className = 'cmpntp b'; D.sel.appendChild(b); }
     a.textContent = fmtD(DS[D.a]); b.textContent = fmtD(DS[D.b]);
@@ -9878,7 +9933,7 @@ function cmpNavHTML(G, W, PL, PR){
     if (!h) return;
     var nav = h.closest('.cmpnav'), bar = nav && nav.querySelector('.cmpnbar'), sel = nav && nav.querySelector('.cmpnsel');
     if (!bar) return;
-    var DS = BUNDLE.dates, N = DS.length, days = cmpDays(), ia = DS.indexOf(days[0]), ib = DS.indexOf(days[days.length - 1]);
+    var DS = cmpAD(), N = DS.length, days = cmpDays(), ia = DS.indexOf(days[0]), ib = DS.indexOf(days[days.length - 1]);
     D = {k: h.getAttribute('data-cmpnh'), N: N, a: ia, b: ib, a0: ia, b0: ib, x0: e.clientX, bar: bar, sel: sel, r: bar.getBoundingClientRect()};
     try { h.setPointerCapture(e.pointerId); } catch (er) {}
     tipPaint();
@@ -9899,7 +9954,7 @@ function cmpNavHTML(G, W, PL, PR){
     var d = D; D = null;
     if (d.sel) d.sel.querySelectorAll('.cmpntp').forEach(function(x){ x.remove(); });
     if (d.a === d.a0 && d.b === d.b0) return;
-    var DS = BUNDLE.dates, c = {a: DS[d.a], b: DS[d.b]};
+    var DS = cmpAD(), c = {a: DS[d.a], b: DS[d.b]};
     if (c.a >= c.b) return;
     CMP_C = c; CMP.rng = -1;
     try { localStorage.setItem('glacier_cmp_c', JSON.stringify(c)); } catch (er) {}
@@ -9926,7 +9981,7 @@ document.addEventListener('keydown', function(e){
   var tg = e.target && e.target.tagName;
   if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
   if (!document.getElementById('cmpmodal') || !document.querySelector('#cmpmodal .cmpnav')) return;
-  var DS = BUNDLE.dates, N = DS.length, days = cmpDays();
+  var DS = cmpAD(), N = DS.length, days = cmpDays();
   if (!days || days.length < 2) return;
   var ia = DS.indexOf(days[0]), ib = DS.indexOf(days[days.length - 1]);
   if (ia < 0 || ib < 0) return;
@@ -9965,7 +10020,7 @@ function cmpOpenStock(id, bx){
 // 比較圖的期間：分時以外是一串交易日。近 N 日＝看的那天往回 N 個交易日；自訂（CMP.rng＝-1）＝CMP_C 的起訖（記在這台瀏覽器，下次打開沿用）
 var CMP_C = (function(){ try { var o = JSON.parse(localStorage.getItem('glacier_cmp_c') || 'null'); return o && o.a && o.b ? o : null; } catch (e) { return null; } })();
 function cmpCustom(){
-  var ds = BUNDLE.dates, c = CMP_C;
+  var ds = cmpAD(), c = CMP_C;
   if (!c || ds.indexOf(c.a) < 0 || ds.indexOf(c.b) < 0 || c.a >= c.b){
     var e = ds.indexOf(curDate) >= 0 ? ds.indexOf(curDate) : ds.length - 1;
     c = {a: ds[Math.max(0, e - 20)], b: ds[e]};
@@ -9973,7 +10028,7 @@ function cmpCustom(){
   return c;
 }
 function cmpDays(){
-  if (CMP.rng === -1){ var c = cmpCustom(); return BUNDLE.dates.filter(function(d){ return d >= c.a && d <= c.b; }); }
+  if (CMP.rng === -1){ var c = cmpCustom(); return cmpAD().filter(function(d){ return d >= c.a && d <= c.b; }); }
   return BUNDLE.dates.filter(function(d){ return d <= curDate; }).slice(-(CMP.rng + 1));
 }
 document.addEventListener('change', function(e){

@@ -100,6 +100,8 @@ HEADERS = """/d/*
   Cache-Control: no-cache
 /k/*
   Cache-Control: public, max-age=0, must-revalidate
+/kc/*
+  Cache-Control: public, max-age=0, must-revalidate
 /cards/*
   Cache-Control: no-cache
 /w44.html

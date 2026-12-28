@@ -48,7 +48,57 @@ def export(out_dir: Path) -> int:
         if rows:
             (k_dir / f"{bid}.js").write_text(
                 "window.KD=window.KD||{};KD[" + json.dumps(bid) + "]=" + json.dumps(rows, separators=(",", ":")) + ";\n", encoding="utf-8")
+    try:                                          # 走勢比較圖的長期收盤價（kc/），寫不出來不影響 K 線
+        print(f"  kc/ 長期收盤價 {export_cmp(out_dir)} 檔", file=sys.stderr)
+    except Exception as e:                        # noqa: BLE001
+        print(f"  [注意] kc/ 寫不出來（{e}），比較圖自訂日期只能選網站資料包有的日子。", file=sys.stderr)
     return len(ser)
+
+
+def export_cmp(out_dir: Path) -> int:
+    """走勢比較圖的長期收盤價（2026-12-28 使用者：自訂日期要能選到 2023）。
+
+    data/_ohlc 全部的日子，收盤價**還原權息**（除權息日之前的價格乘上 參考價÷前收盤價，跟 selfbuilt._tech 同一種算法），
+    一檔一個 kc/<代號>.js →  KC['2330']=[起始位置, [收盤…]]（位置對 kc/_meta.js 的日期表；缺價是 null）；
+    kc/_meta.js →  KCM={d:[日期…], tx:[加權…], otc:[櫃買…]}（沒有的日子是 null）。
+    比較圖打開時才載入畫面上那幾檔，網頁本身不會變大。
+    """
+    c_dir = out_dir / "kc"
+    ds = sorted(p.stem for p in OHLC.glob("20??-??-??.json"))
+    if not ds:
+        return 0
+    if c_dir.exists():
+        shutil.rmtree(c_dir)
+    c_dir.mkdir(parents=True)
+    import exright
+    ev = exright.load()
+    ix = {d: i for i, d in enumerate(ds)}
+    raw: dict = {}
+    for d in ds:
+        for sid, v in json.loads((OHLC / f"{d}.json").read_text(encoding="utf-8")).items():
+            if v[3]:
+                raw.setdefault(sid, {})[d] = v[3]
+    n = 0
+    for sid, px in raw.items():
+        days = sorted(px)
+        evs = [(e[0], e[2] / e[1]) for e in ev.get(sid, []) if e[1] and e[2]]
+        # 從最新往舊走：遇到除權息日就把之前的價格再乘一次比例
+        fac, k, out = 1.0, len(evs) - 1, {}
+        for d in reversed(days):
+            while k >= 0 and evs[k][0] > d:
+                fac *= evs[k][1]
+                k -= 1
+            out[d] = round(px[d] * fac, 2)
+        s0, s1 = ix[days[0]], ix[days[-1]]
+        arr = [out.get(ds[i]) for i in range(s0, s1 + 1)]
+        (c_dir / f"{sid}.js").write_text("window.KC=window.KC||{};KC[" + json.dumps(sid) + "]=" + json.dumps([s0, arr], separators=(",", ":")) + ";\n", encoding="utf-8")
+        n += 1
+    meta = {"d": ds}
+    for key, fn in (("tx", "taiex.json"), ("otc", "otc.json")):
+        px = _rd(MKT / fn)
+        meta[key] = [px.get(d) or None for d in ds]
+    (c_dir / "_meta.js").write_text("window.KCM=" + json.dumps(meta, separators=(",", ":")) + ";\n", encoding="utf-8")
+    return n
 
 
 def _rd(f: Path) -> dict:
