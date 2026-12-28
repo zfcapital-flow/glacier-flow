@@ -25,7 +25,7 @@ const PRESET = {n: '固定條件', groups: [
   {n: '強勢', c: '#1C8C4E', items: [LOW, HI, RR, ['maStack', {a: 50, b: 150, c: 200}], ['maUp', {a: 200, n: 20}]]},
   {n: '新高', c: '#C29437', items: [['newHigh', {a: 5, w: 250}], LOW, HI, RR]},
   {n: '三花', c: '#7A55B0', items: [['breakRise', {w: 55, u: 0, a: 8, b: 21, c: 55}], HI, RR, ['maStack', {a: 8, b: 21, c: 55}]]},
-  {n: '量漲', c: '#D06A1E', items: [['dayUp', {k: 3}], ['rangeLow', {n: 20, k: 25}], ['volX', {n: 20, k: 3}]]}]};
+  {n: '量漲', c: '#D06A1E', items: [['dayUp', {k: 3}], ['rangeLow', {n: 20, k: 20}], ['volX', {n: 20, k: 3}]]}]};
 
 const J = (o) => new Response(JSON.stringify(o), {
   headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'},
