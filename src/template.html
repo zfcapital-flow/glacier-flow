@@ -21568,6 +21568,7 @@ loadDay(curDate, true);
 #qsp .qb i{font-style:normal;color:#b35;font-size:10px;margin-right:4px}
 #qsp .qs.say .qb{display:block}
 #qsp .qx{position:absolute;right:10px;bottom:112px;pointer-events:auto;cursor:pointer;border:0;border-radius:10px;padding:3px 9px;font-size:11px;background:rgba(0,0,0,.55);color:#fff}
+@media (max-width:640px){#qsp .qs{bottom:48px}}   /* 手機：抬高一點，不蓋住右下角「每日圖卡」「藏起來」 */
 </style>
 <div id="qsp" aria-hidden="true"></div>
 <script>
@@ -21625,7 +21626,7 @@ loadDay(curDate, true);
       if (now > st.until) pick(now);
       if (now > st.nextSay) say(now);
       if (st.mode === 'walk' || st.mode === 'run'){
-        var sp = st.mode === 'run' ? 130 : 45, W2 = window.innerWidth - 80;
+        var sp = st.mode === 'run' ? 130 : 45, W2 = window.innerWidth - 100;
         st.x += st.dir * sp * dt / 1000;
         if (st.x < 4){ st.x = 4; st.dir = 1; } else if (st.x > W2){ st.x = W2; st.dir = -1; }
         var f = (Math.floor(now / (st.mode === 'run' ? 140 : 260)) % 2) + 1, p = st.mode + f;
@@ -21633,6 +21634,10 @@ loadDay(curDate, true);
       }
       el.classList.toggle('fl', st.dir < 0 && (st.mode === 'walk' || st.mode === 'run'));
       el.style.transform = 'translateX(' + st.x.toFixed(1) + 'px)';
+      if (el.classList.contains('say')){   /* 泡泡不超出畫面：貼邊時往內推 */
+        var Wn = window.innerWidth, bw = bub.offsetWidth, c0 = st.x + 48 - bw / 2, c1 = Math.max(4, Math.min(Wn - 4 - bw, c0));
+        bub.style.maxWidth = Math.min(200, Wn - 8) + 'px'; bub.style.marginLeft = (c1 - c0).toFixed(1) + 'px';
+      }
     }};
   }
   /* 兩位靠太近就各自往外退開並轉向，不重疊 */
@@ -21643,7 +21648,7 @@ loadDay(curDate, true);
     a.x -= sg * push; c.x += sg * push;
     if (a.mode === 'walk' || a.mode === 'run') a.dir = -sg;
     if (c.mode === 'walk' || c.mode === 'run') c.dir = sg;
-    a.x = Math.max(4, Math.min(window.innerWidth - 80, a.x)); c.x = Math.max(4, Math.min(window.innerWidth - 80, c.x));
+    a.x = Math.max(4, Math.min(window.innerWidth - 100, a.x)); c.x = Math.max(4, Math.min(window.innerWidth - 100, c.x));
   }
   function start(){
     if (started || hidden()) return;
