@@ -91,7 +91,10 @@ def export_cmp(out_dir: Path) -> int:
             out[d] = round(px[d] * fac, 2)
         s0, s1 = ix[days[0]], ix[days[-1]]
         arr = [out.get(ds[i]) for i in range(s0, s1 + 1)]
-        (c_dir / f"{sid}.js").write_text("window.KC=window.KC||{};KC[" + json.dumps(sid) + "]=" + json.dumps([s0, arr], separators=(",", ":")) + ";\n", encoding="utf-8")
+        # 相鄰兩個交易日漲跌超過 10.5％（漲跌幅上限 10％，還原權息後還這麼大＝減資、分割、恢復交易這類沒還原到的跳空），記下日期給畫面標註
+        fl = [ds[s0 + i] for i in range(1, len(arr)) if arr[i] and arr[i - 1] and abs(arr[i] / arr[i - 1] - 1) > 0.105]
+        row = [s0, arr] + ([fl] if fl else [])
+        (c_dir / f"{sid}.js").write_text("window.KC=window.KC||{};KC[" + json.dumps(sid) + "]=" + json.dumps(row, separators=(",", ":")) + ";\n", encoding="utf-8")
         n += 1
     meta = {"d": ds}
     for key, fn in (("tx", "taiex.json"), ("otc", "otc.json")):
