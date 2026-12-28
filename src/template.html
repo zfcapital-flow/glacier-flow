@@ -16793,7 +16793,7 @@ var ZP_TR = {
          {t: '收盤價 > 近 {w} 日最低價 × {k}%', p: {w: 250, k: 130}, f: 'aboveLow'},
          {t: '收盤價 > 前 {w} 日最高價', p: {w: 55, u: 0, a: 8, b: 21, c: 55}, f: 'breakRise'},   // 2026-11-16 使用者：後面「（8/21/55MA 全上揚）」拿掉
          {t: '當日漲幅 > {k}%', p: {k: 3}, f: 'dayUp'},
-         {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 25}, f: 'rangeLow'}],
+         {t: '前 {n} 日振幅 < {k}%', p: {n: 20, k: 20}, f: 'rangeLow'}],
   t_mav: [{t: '收盤價 > {a}MA', p: {a: 20}, f: 'maAbove1'},
           {t: '收盤價 > {a}MA > {b}MA', p: {a: 5, b: 20}, f: 'maStack2'},
           {t: '收盤價 > {a}MA > {b}MA > {c}MA', p: {a: 50, b: 150, c: 200}, f: 'maStack'},
@@ -16806,7 +16806,7 @@ var ZP_TR = {
              {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_high: [{t: '', p: {a: 5, w: 250}, f: 'newHigh'}, {t: '', p: {w: 250, k: 130}, f: 'aboveLow'}, {t: '', p: {n: 20}, f: 'beatMkt'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],
   o_sx: [{t: '', p: {a: 8, b: 21, c: 55}, f: 'maStack'}, {t: '', p: {w: 55, u: 1, a: 8, b: 21, c: 55}, f: 'breakRise'}, {t: '', p: {n: 20, lo: -90, hi: 500}, f: 'retRange'}],   // 2026-12-21 使用者：三線開花不要求強於大盤（跟選股站一致）
-  o_vol: [{t: '', p: {n: 20, k: 3}, f: 'volX'}, {t: '', p: {n: 20, k: 25}, f: 'rangeLow'}, {t: '', p: {k: 3}, f: 'dayUp'}]};
+  o_vol: [{t: '', p: {n: 20, k: 3}, f: 'volX'}, {t: '', p: {n: 20, k: 20}, f: 'rangeLow'}, {t: '', p: {k: 3}, f: 'dayUp'}]};
 // 舊的條件（技術面原本是潛在強勢、股價漲幅、均線組合）改名成觀測指標，存在瀏覽器的清單照樣能用
 function zpMigrate(cs){
   var M = {t_strong: 'o_strong', t_high: 'o_high', t_sx: 'o_sx'};
