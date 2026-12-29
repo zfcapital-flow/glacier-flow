@@ -277,11 +277,15 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
     ustech = core.pop("ustech", None)            # 指標篩選「美股」（2026-12-03）：約 20 MB，切到美股才下載
     usobs = core.pop("usobs", None)              # 美股產業觀測＋企業基本頁（2026-12-07）：幾 MB，切到美股才下載
     # core 先建立 BUNDLE，之後每支日檔往裡面塞一天。順序由 index.html 保證。
+    # 2026-12-30 對外瘦身（使用者選 1+2+3）：集保 tdcc、歷年營收 rev.y 不再放同步清單，點到才載（template 的 __needMore）；
+    # tdcc 用 Object.assign 接進 core 先建好的空物件（面板 bind 拿的是同一個物件，晚到也看得到）。
+    # 一天才變一次的新聞／重訊／法說會留在同步小檔（daily），免得最新資訊頁要等 rev.y。
     for stem, expr in (("core", "var BUNDLE=" + dump(core) + ";BUNDLE.days={};BUNDLE.tdcc={};\n"),
-                       ("tdcc", "BUNDLE.tdcc=" + dump(tdcc) + ";\n"),
-                       ("revy", "if(BUNDLE.rev)BUNDLE.rev.y=" + dump(revy or {}) + ";BUNDLE.news=" + dump(news) + ";BUNDLE.infonews=" + dump(infonews) + ";BUNDLE.policy=" + dump(policy) + ";BUNDLE.inst=" + dump(inst) + ";BUNDLE.conf=" + dump(conf) + ";BUNDLE.confcal=" + dump(confcal) + ";\n")):
+                       ("daily", "BUNDLE.news=" + dump(news) + ";BUNDLE.infonews=" + dump(infonews) + ";BUNDLE.policy=" + dump(policy) + ";BUNDLE.inst=" + dump(inst) + ";BUNDLE.conf=" + dump(conf) + ";BUNDLE.confcal=" + dump(confcal) + ";\n")):
         name, sizes[stem] = _hashed(d_dir, stem, expr)
         files.append(name)
+    tdcc_name, sizes["tdcc"] = _hashed(d_dir, "tdcc", "Object.assign(BUNDLE.tdcc," + dump(tdcc) + ");if(window.__tdccDone)window.__tdccDone();\n")
+    revy_name, sizes["revy"] = _hashed(d_dir, "revy", "if(BUNDLE.rev)BUNDLE.rev.y=" + dump(revy or {}) + ";if(window.__revyDone)window.__revyDone();\n")
 
     # 載入加速（2026-12-05 使用者選方案 2）：財報（EPS、融資維持率歷史、指標篩選基本面）壓縮後約 3.8 MB，
     # 不放同步清單：畫面先出來，背景下載完再重畫（template 的 __finDone）
@@ -357,8 +361,9 @@ def render_web(bundle: dict, out_dir: Path = WEB_DIR, data_url: str = DATA_SUB, 
         tags += ['<link rel="preload" as="script" href="%s/%s">' % (data_url, br_name),
                  '<script>window.BR_SRC="%s/%s";</script>' % (data_url, br_name)]
     if fin_name:
-        tags += ['<link rel="preload" as="script" href="%s/%s">' % (data_url, fin_name),
-                 '<script>window.FIN_SRC="%s/%s";</script>' % (data_url, fin_name)]
+        # 2026-12-30：不再 preload（那會一打開就下載 10.8 MB）；點到才載，網址交給 template 的 __needMore
+        tags += ['<script>window.FIN_SRC="%s/%s";</script>' % (data_url, fin_name)]
+    tags.append('<script>window.TDCC_SRC="%s/%s";window.REVY_SRC="%s/%s";</script>' % (data_url, tdcc_name, data_url, revy_name))
     if tech_name:
         tags.append('<script>window.TECH_SRC="%s/%s";</script>' % (data_url, tech_name))
     if usobs_name:

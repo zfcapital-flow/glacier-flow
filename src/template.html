@@ -10522,7 +10522,7 @@ document.addEventListener('input', function(e){
   var i = e.target.closest && e.target.closest('#cmpvid .cmpvidlb');
   if (i && CMP.id) cmpLblSet(cmpGroup(CMP.id), i.getAttribute('data-lbk'), i.value);
 });
-function cmpVidPend(){ return !!(DATES_ALL && !window.__oldDaysDone); }
+function cmpVidPend(){ if (DATES_ALL && !window.__oldDaysDone && window.__needOld) window.__needOld(); return !!(DATES_ALL && !window.__oldDaysDone); }
 function cmpVidPanel(){
   var p = document.getElementById('cmpvid');
   if (!p){ p = document.createElement('div'); p.id = 'cmpvid'; document.body.appendChild(p); }
@@ -20953,6 +20953,7 @@ window.addEventListener('resize', rotStickPush);
 var _rotRender0 = renderRot;   // 重畫後也算一次（停在中間時重畫，鎖住的列位置要對）
 renderRot = function(){ _rotRender0.apply(this, arguments); rotStickPush(); if (w2()) rtPinStick(); };
 function refresh(){
+  if (typeof lazyByView === 'function') lazyByView();
   if (view === 'entry' && typeof HANDOVER !== 'undefined' && HANDOVER){   // 2026-12-01 使用者：對外版不出現舊的族群頁（選股站內容），從任何地方跳過來都改到產業觀測
     var efx = entryFocus; waveLeave(); view = 'wave'; WV2 = true;
     [].forEach.call(document.querySelectorAll('.tab'), function(o){ o.classList.toggle('on', o.getAttribute('data-v') === 'rot2'); });
@@ -21455,6 +21456,7 @@ function loadDay(date, live){
   document.getElementById('foot').innerHTML = footHTML();
 }
 function step(k){
+  if (window.__needOld) window.__needOld();
   var last = BUNDLE.dates[BUNDLE.dates.length - 1];
   // 今天那一格 ↔ 最新資料日（2026-11-05 使用者：顯示 11/05 時往前一天跳到 11/03，11/04 不見了）
   if (curDate === last && rtHasToday()){
@@ -21564,28 +21566,42 @@ loadDay(curDate, true);
   s.onerror = function(){ window.BR_PENDING = false; };
   document.body.appendChild(s);
 })();
-// 財報背景載入（2026-12-05 使用者選方案 2）：網頁版的 BUNDLE.fin 不在同步清單裡（web.py 拆出去），
-// 到了以後重畫目前的畫面；個股頁開著就重開、捲回原本的位置
-(function(){
-  if (!window.FIN_SRC || BUNDLE.fin) return;
-  window.FIN_PENDING = true;
-  window.__finDone = function(){
-    window.FIN_PENDING = false;
+// 按需載入（2026-12-30 對外瘦身，使用者選 1+2+3）：財報 fin、集保 tdcc、歷年營收 rev.y、更舊的日檔，原本一打開就自動背景載入
+// （約 20 MB 壓縮、解開 60 MB，跟畫面搶頻寬與記憶體）。改成「點到才載」：
+//   · 自選清單／最新資訊／產業週報／更新日誌／指標篩選 這幾頁，打開不載（指標篩選要財報，單獨載 fin）；
+//   · 換到其他分頁、打開個股頁、動日期選單 → __needMore()：把還沒載的一起載，晚到的檔進來後重畫一次（個股頁開著就重開、捲回原位）。
+// 全部是原本就有的「晚到再補畫」做法（fin 12/05、舊日檔 11/06 就是這樣），只是觸發時間改成使用者要用到的時候。
+var LAZYS = {};
+var LAZY_PEND = {n: 0};
+function lazyScript(key, src, isOld){
+  if (!src || LAZYS[key]) return;
+  LAZYS[key] = 1; LAZY_PEND.n++;
+  var s = document.createElement('script');
+  s.src = src;
+  s.onload = s.onerror = function(){ LAZY_PEND.n--; lazyDone(false); };
+  document.body.appendChild(s);
+}
+var _lzT = 0, _lzOld = false;
+function lazyDone(old){
+  if (old) _lzOld = true;
+  clearTimeout(_lzT);
+  _lzT = setTimeout(function(){
     var y = window.scrollY, pc = document.querySelector('#pmodal .pcode'), pid = pc && window._phId, bg = document.getElementById('pbg'), py = bg ? bg.scrollTop : 0;
-    refresh();
+    if (_lzOld && window.__oldDaysDone){
+      _lzOld = false;
+      _secFlowCache = {}; _secSeriesCache = {}; _wkWin = {}; _bhPrev = {}; _gwAct = null; _volRk = {}; _rkSecPx = {};
+      loadDay(curDate, LIVE_DAY);
+    } else refresh();
     window.scrollTo(0, y);
     if (pid){ PANEL.open(pid, false); var b2 = document.getElementById('pbg'); if (b2) b2.scrollTop = py; }
-  };
-  var s = document.createElement('script');
-  s.src = window.FIN_SRC;
-  s.onerror = function(){ window.FIN_PENDING = false; };
-  document.body.appendChild(s);
-})();
-// 舊日檔背景載入（2026-11-06 使用者選做法一）：畫面先用最近 25 天畫出來，這裡一次把更舊的全部掛上去（HTTP/2 並行），
-// 全部到了（失敗的就略過）→ 日期清單原地接回完整的、清掉用日期算過的暫存、照目前日期重新載一次（日期選單也會補齊）、重畫；個股頁開著就重開
-(function(){
+  }, 60);
+}
+window.__tdccDone = window.__revyDone = window.__finDone = function(){ lazyDone(false); };
+window.__needFin = function(){ if (!BUNDLE.fin) lazyScript('fin', window.FIN_SRC); };
+window.__needOld = function(){
   var L = window.OLD_DAYS;
-  if (!L || !L.length || !DATES_ALL) return;
+  if (!L || !L.length || !DATES_ALL || LAZYS.old) return;
+  LAZYS.old = 1;
   var left = L.length;
   var done = function(){
     if (--left > 0) return;
@@ -21594,18 +21610,38 @@ loadDay(curDate, true);
     window.__oldDaysDone = true;
     dsel.min = BUNDLE.dates[0]; dsel.max = BUNDLE.dates[BUNDLE.dates.length - 1];   // 日期選單的下限也接回完整的（原本停在最近 25 天）
     if (document.getElementById('cmpvid') && !CMP_VREC) cmpVidPanel();
-    _secFlowCache = {}; _secSeriesCache = {}; _wkWin = {}; _bhPrev = {}; _gwAct = null; _volRk = {}; _rkSecPx = {};
-    var y = window.scrollY, pc = document.querySelector('#pmodal .pcode'), pid = pc && window._phId, bg = document.getElementById('pbg'), py = bg ? bg.scrollTop : 0;
-    loadDay(curDate, LIVE_DAY);
-    window.scrollTo(0, y);
-    if (pid){ PANEL.open(pid, false); var b2 = document.getElementById('pbg'); if (b2) b2.scrollTop = py; }   // 個股頁重開、捲到原本的位置
+    lazyDone(true);
   };
   L.forEach(function(src){
     var s = document.createElement('script');
     s.src = src; s.onload = done; s.onerror = done;
     document.body.appendChild(s);
   });
-})();
+};
+window.__needMore = function(){
+  window.__needFin(); window.__needOld();
+  if (window.TDCC_SRC && !LAZYS.tdcc) lazyScript('tdcc', window.TDCC_SRC);
+  if (window.REVY_SRC && !LAZYS.revy) lazyScript('revy', window.REVY_SRC);
+};
+// 這幾頁不需要舊日檔／集保／營收；財報只有指標篩選要
+var LAZY_LIGHT = {fav: 1, info: 1, w44: 1, log: 1, pick: 1, pick2: 1};
+function lazyByView(){
+  if (!window.__lazyReady) return;      // 腳本還沒跑到這一段（第一次 refresh 在前面）：最後面會補一次
+  if (view === 'pick' || view === 'pick2') window.__needFin();
+  if (!LAZY_LIGHT[view]) window.__needMore();
+}
+window.__lazyReady = true;
+lazyByView();
+// 日期選單、前後一天、日期小標：一碰就先載舊日檔（不然選單的下限還停在最近 25 天）
+['dsel', 'dprev', 'dnext', 'dchips'].forEach(function(id){
+  var el = (id === 'dsel') ? dsel : document.getElementById(id);
+  if (el){ el.addEventListener('pointerdown', window.__needOld, true); el.addEventListener('focus', window.__needOld, true); }
+});
+// 個股頁：財報、集保、營收、舊日檔（資金流圖要更長的日期）一起要
+if (window.PANEL && PANEL.open){
+  var _panelOpen = PANEL.open;
+  PANEL.open = function(){ window.__needMore(); return _panelOpen.apply(this, arguments); };
+}
 
 // 大產業編號全站統一寫「01、02…」（2026-11-06 使用者）：資料裡的名稱照舊是「① 底層能源…」（篩選、記錄都用它當鍵），
 // 只在畫面上把文字裡的 ①～⑳ 換成兩位數字。新畫出來的內容由 MutationObserver 接著換；屬性（data-*、title）不動
