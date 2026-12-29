@@ -21681,17 +21681,30 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
 #cdp .cdv img{width:100%;border-radius:8px;display:block}
 #cdp .cdv .tg{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:9px;background:#fff3e0;color:#a35b00;font-size:12px}
 #cdp .cdv .ln{margin:10px 0;font-size:14px;line-height:1.6}
-#cdp .cdv .re{border:0;border-radius:12px;padding:6px 14px;background:#1b3a6e;color:#fff;font-size:13px;cursor:pointer}
+#cdp .cdv details{margin:10px 0 0;font-size:13px;color:#456}
+#cdp .cdv summary{cursor:pointer}
+#cdp .cdv .re{border:0;border-radius:12px;padding:6px 14px;background:#1b3a6e;color:#fff;font-size:13px;cursor:pointer;margin:0 6px 0 0}
 #cdp .cdv .em{color:#7a8aa0;padding:30px 0;text-align:center;font-size:14px}
+#cdp .tc{display:grid;grid-template-columns:1fr 250px;gap:12px;align-items:start}
+#cdp .wb{background:#fbfaf3;border:6px solid #c9b57a;border-radius:8px;padding:10px 14px 12px;box-shadow:inset 0 0 0 1px #e6dcb4,0 2px 6px rgba(0,0,0,.15);font-size:14px;line-height:1.55;color:#243247}
+#cdp .wb h4{margin:0 0 6px;font-size:14px;color:#12294f;border-bottom:2px dashed #c9b57a;padding-bottom:4px}
+#cdp .wb ul{margin:0;padding:0;list-style:none}
+#cdp .wb li{margin:0 0 8px;padding-left:16px;position:relative;opacity:0;animation:wbin .5s ease-out forwards}
+#cdp .wb li:before{content:"✎";position:absolute;left:0;color:#b8860b}
+#cdp .wb li b{color:#12294f}
+@keyframes wbin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #cdp .cdsp{position:sticky;bottom:0;display:none;align-items:flex-end;gap:8px;padding:6px 0 0;background:linear-gradient(rgba(255,255,255,0),#fff 30%)}
 #cdp .cdsp.on{display:flex}
-#cdp .cdsp .bb{flex:1;background:#eef3fb;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;position:relative;margin-bottom:18px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-#cdp .cdsp .bb:after{content:"";position:absolute;right:-7px;bottom:12px;border:7px solid transparent;border-left-color:#eef3fb;border-right:0}
-#cdp .cdsp .bb i{font-style:normal;color:#b35;font-size:11px;margin-right:6px}
+#cdp .cdsp .bb{text-align:left;flex:1;background:#12294f;color:#fff;border-radius:12px;padding:8px 14px;font-size:17px;line-height:1.55;position:relative;margin-bottom:18px;box-shadow:0 2px 6px rgba(0,0,0,.25);min-height:3.4em}
+#cdp .cdsp .bb:after{content:"";position:absolute;right:-7px;bottom:12px;border:7px solid transparent;border-left-color:#12294f;border-right:0}
+#cdp .cdsp .bb i{font-style:normal;color:#e8c872;font-size:11px;margin-right:6px}
+#cdp .cdsp .bb .pv{display:block;font-size:13px;color:#8fa3c4;min-height:1.5em}
+#cdp .cdsp .bb .k{color:#6f86ad;transition:color .15s}
+#cdp .cdsp .bb .k.on{color:#ffd966;font-weight:600}
 #cdp .cdsp img{width:88px;height:88px;object-fit:contain;flex:none}
 #cdp .cdsp.in img{animation:cdin .7s ease-out}
 @keyframes cdin{from{transform:translateX(70px)}to{transform:none}}
-@media(max-width:720px){#cdp .cdm{grid-template-columns:1fr}#cdb{right:70px}#cdp .cdsp img{width:72px;height:72px}}
+@media(max-width:720px){#cdp .cdm{grid-template-columns:1fr}#cdb{right:70px}#cdp .cdsp img{width:64px;height:64px}#cdp .tc{grid-template-columns:1fr}#cdp .wb{order:-1}#cdp .cdsp .bb{font-size:15px}}
 </style>
 <button id="cdb" type="button">每日圖卡</button>
 <div id="cdp"><div class="cd"><div class="cdh"><b>每日圖卡</b><button type="button" class="cdw" style="display:none;font-size:13px;border:1px solid #fff8;border-radius:10px;padding:2px 10px">叫小精靈回來</button><button type="button" aria-label="關閉">✕</button></div><div class="cdd"></div><div class="cdm"><div class="cdl"></div><div class="cdv"></div></div></div></div>
@@ -21717,7 +21730,7 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
   function imgs(c){ return c.imgs && c.imgs.length ? c.imgs : (c.img ? [c.img] : []); }   /* 一則可以有好幾張圖 */
   function lines(c){ return (c && c.lines || []).filter(Boolean); }
   function spk(){ return $('#cdp .cdsp'); }
-  function stop(){ clearTimeout(tmr); clearInterval(spk() && spk()._w); var e = spk(); if (e) e.classList.remove('on', 'in'); }
+  function stop(){ clearTimeout(tmr); clearInterval(spk() && spk()._w); clearInterval(spk() && spk()._k); var e = spk(); if (e) e.classList.remove('on', 'in'); }
   function say(s, c){
     var L = lines(c), e = spk(); if (!L.length || !e) return;
     stop();
@@ -21728,9 +21741,15 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
     tmr = setTimeout(function(){
       clearInterval(e._w); e.classList.remove('in'); pose('stand');
       (function nx(){
-        if (i >= L.length){ tmr = setTimeout(stop, 3500); return; }
-        bb.innerHTML = '<i>' + (s.trial ? '試驗' : s.time) + '</i>' + esc(L[i]); pose(i % 2 ? 'chart' : 'stand'); i++;
-        tmr = setTimeout(nx, 6500);
+        if (i >= L.length){ pose('stand'); return; }   /* 念完留著，逐字稿停在最後一句 */
+        var t = Array.from(L[i]), n = 0, prev = i ? L[i - 1] : '';
+        bb.innerHTML = '<i>' + (s.trial ? '試驗' : s.time) + '</i><span class="pv">' + esc(prev) + '</span>' + t.map(function(ch){ return '<span class="k">' + esc(ch) + '</span>'; }).join('');
+        var ks = bb.querySelectorAll('.k'); pose(i % 2 ? 'chart' : 'stand'); i++;
+        clearInterval(e._k);
+        e._k = setInterval(function(){   /* KTV：一個字一個字亮起，標點多停一拍 */
+          if (n >= ks.length){ clearInterval(e._k); tmr = setTimeout(nx, 1400); return; }
+          ks[n].classList.add('on'); n++;
+        }, 230);
       })();
     }, 800);
   }
@@ -21748,12 +21767,14 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
     stop();
     if (!c){ v.innerHTML = '<div class="em">這一天沒有這一則</div>'; return; }
     var asof = c.asof ? '資料時間 ' + esc(c.asof) : '';
+    var bd = (c.board && c.board.length ? c.board : s.board) || [];
+    var wb = bd.length ? '<div class="wb"><h4>白板・這張圖卡怎麼看</h4><ul>' + bd.map(function(x, k){ return '<li style="animation-delay:' + (0.3 + k * 0.45) + 's">' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '';
     v.innerHTML = (s.trial ? '<span class="tg">試驗中・盤中資料・延遲約 7 分' + (asof ? '・' + asof : '') + '</span><br>' : (asof ? '<span class="tg" style="background:#eef1f6;color:#456">' + asof + '</span><br>' : '')) +
-      imgs(c).map(function(f){ return '<img alt="' + esc(s.title) + '" src="cards/' + encodeURIComponent(f) + '" style="margin:0 0 8px">'; }).join('') +
-      '<div class="ln">' + lines(c).map(function(t){ return esc(t); }).join('<br>') + '</div><button class="re" type="button">▶ 再講一次</button><div class="cdsp"><div class="bb"></div><img alt=""></div>';
+      '<div class="tc"><div>' + imgs(c).map(function(f){ return '<img alt="' + esc(s.title) + '" src="cards/' + encodeURIComponent(f) + '" style="margin:0 0 8px">'; }).join('') + '</div>' + wb + '</div>' +
+      '<details><summary>完整逐字稿</summary><div class="ln">' + lines(c).map(function(t){ return esc(t); }).join('<br>') + '</div></details><button class="re" type="button">▶ 再講一次</button><div class="cdsp"><div class="bb"></div><img alt=""></div>';
     mark(selDay, s);
     v.querySelector('.re').onclick = function(){ say(s, c); };
-    if (fresh) say(s, c);
+    say(s, c);   /* 教學模式：點開就由講師帶著白板念 */
   }
   function close(){ stop(); $('#cdp').classList.remove('on'); }
   function open(day, id){ if (day) selDay = day; if (id) selSlot = id; render(); $('#cdp').classList.add('on'); }
