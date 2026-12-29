@@ -4447,7 +4447,7 @@ var PANEL = (function(){
     };
     var kSetZoom = function(z){
       if (!z || Math.abs(z - 1) < 0.02) kPan = 0;                 // 回到自動就連上下位移一起清掉
-      kZoom = Math.abs(z - 1) < 0.02 ? 1 : Math.min(8, Math.max(0.5, z));
+      kZoom = Math.abs(z - 1) < 0.02 ? 1 : Math.min(40, Math.max(0.2, z));   // 2026-12-29 Eddie（88499e07）：上下伸縮幅度加大（0.5～8 倍 → 0.2～40 倍）
       kApply();
       var zv = document.getElementById('pkzv'); if (zv) zv.textContent = kZoom === 1 ? '自動' : kZoom.toFixed(1) + ' 倍';
     };
@@ -4489,7 +4489,7 @@ var PANEL = (function(){
         return;
       }
       e.preventDefault(); e.stopPropagation();
-      kSetZoom(kZoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
+      kSetZoom(kZoom * (e.deltaY < 0 ? 1.3 : 1 / 1.3));
     };
     box.addEventListener('wheel', box._kWheel, {capture: true, passive: false});
     // 在 K 棒區按住拖曳：左右照舊捲時間軸（圖表元件自己處理），上下＝把價格範圍往上／往下移（我們處理）。
@@ -4503,7 +4503,7 @@ var PANEL = (function(){
       if (e.clientX - rc.left >= kPaneW()){
         e.preventDefault(); e.stopPropagation();
         var ya = e.clientY, za = kZoom;
-        var mva = function(ev){ kSetZoom(za * Math.exp((ya - ev.clientY) / 160)); };
+        var mva = function(ev){ kSetZoom(za * Math.exp((ya - ev.clientY) / 70)); };
         var upa = function(){ window.removeEventListener('mousemove', mva); window.removeEventListener('mouseup', upa); };
         window.addEventListener('mousemove', mva);
         window.addEventListener('mouseup', upa);
