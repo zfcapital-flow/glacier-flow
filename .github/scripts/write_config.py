@@ -4,7 +4,7 @@
 **有才寫**，沒有就不寫——程式本來就是「沒設定檔＝略過那一步」：
   LINE_URL + LINE_SECRET                      → data/_line/config.json         （LINE 推播，對外版預設不設）
   CLOUDFLARE_API_TOKEN + PAGES_PROJECT（變數）→ web/deploy.json                （上架到 Cloudflare Pages）
-  D1_DATABASE_ID、ACCESS_TEAM、ACCESS_AUD、PICK2_HIDE、ROT_SHOW、VID_SHOW、US_SHOW、DIV_SHOW（變數）→ 填進 cf_pages/ 的 YOUR_…（見 fill_cf_pages）
+  D1_DATABASE_ID、ACCESS_TEAM、ACCESS_AUD、PICK2_HIDE、ROT_SHOW、VID_SHOW、US_SHOW、DIV_SHOW、SPRITE_EDIT（變數）→ 填進 cf_pages/ 的 YOUR_…（見 fill_cf_pages）
   GEMINI_API_KEY                              → ../_credentials/gemini_translate.json（重大新聞英文標題翻譯）
 
 這些檔案都在 .gitignore 裡或在專案外，不會被存回倉庫。
@@ -60,6 +60,11 @@ def fill_cf_pages(proj: str) -> None:
                       .replace("YOUR_VID_SHOW", vid.replace("'", "")).replace("YOUR_US_SHOW", us.replace("'", ""))
                       .replace("YOUR_DIV_SHOW", dv.replace("'", ""))
                       .replace("YOUR_ZPB_SHOW", (env("ZPB_SHOW") or "").strip().replace("'", "")), encoding="utf-8")
+    # 2026-12-29 使用者：小精靈台詞線上修改的名單（SPRITE_EDIT；沒設＝退回 DIV_SHOW 名單，見 spritelines.js）
+    sp = cf / "functions" / "internal" / "api" / "spritelines.js"
+    if sp.exists():
+        sp.write_text(sp.read_text(encoding="utf-8").replace("YOUR_SPRITE_EDIT", (env("SPRITE_EDIT") or "").strip().replace("'", ""))
+                      .replace("YOUR_DIV_SHOW", (env("DIV_SHOW") or "").strip().replace("'", "")), encoding="utf-8")
     print("  已設定：Cloudflare Pages 設定（cf_pages/）")
 
 
