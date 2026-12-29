@@ -21798,7 +21798,12 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
   }
   function close(){ stop(); $('#cdp').classList.remove('on'); }
   function open(day, id){ if (day) selDay = day; if (id) selSlot = id; render(); $('#cdp').classList.add('on'); }
-  window.__cardsOpen = function(){ var u = unseen(); open(tw().day, u.length ? u[0].id : ''); };
+  window.__cardsOpen = function(){
+    var n = tw(), u = unseen(), has = slots().some(function(x){ return released(n.day, x); });
+    if (u.length) open(n.day, u[0].id);
+    else if (has) open(n.day, '');
+    else open(days()[0] || n.day, '');   /* 今天還沒有卡：直接開最近一天，不停在「這一天沒有這一則」 */
+  };
   function announce(){
     var n = tw(); unseen().forEach(function(s){ var k = key(n.day, s); if (said[k]) return; said[k] = 1; /* 新卡片只亮紅點；打開面板時由講師念 */ });
     badge();
