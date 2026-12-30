@@ -22085,7 +22085,10 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
     if(!valid(sel,p))return null;
     if(p==='rot2'&&el.closest('[data-rtper]')){const k=el.closest('[data-rtper]').dataset.rtper;if(cols.includes(k))return [p,k]}
     if(el.closest('.gsrch'))return [p,'search'];
-    if(p==='pick2'&&el.closest('.zppick')&&!el.closest('[data-zpcat]'))z=cats[Number($('.zpcats .on')?.dataset.zpcat)]||'filters';
+    if(p==='pick2'&&el.closest('.zppick')){
+      const category=el.closest('[data-zpcat]')||$('.zpcats .on');
+      z=cats[Number(category?.dataset.zpcat)]||'filters';
+    }
     if(z==='other')for(const [code,q] of Object.entries(sel[p]))if(el.closest(q)){z=code;break}
     if(p==='rot2'&&z==='other'){
       const td=el.closest('.rottb td');
