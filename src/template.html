@@ -17289,10 +17289,9 @@ function zpStockBand(id, li){
         rows.push({n: gn[0] || '共同條件', c: ZP_GCOL[0], ok: ok0});
       }
     } else {
-      on.forEach(function(c, gi){
-        var ok = {}; DS.forEach(function(d){ ok[d] = zpPass(id, c, d); });
-        rows.push({n: nm(c), c: ZP_GCOL[gi % ZP_GCOL.length], ok: ok});
-      });
+      // 2026-12-30 使用者：色帶要跟條件清單一致——沒分組時清單是「全部都要符合」，色帶也只畫一排「全部符合」（用 zpOne，跟清單同一套算法），不再每條各畫一排
+      var ok1 = {}; DS.forEach(function(d){ ok1[d] = zpOne(id, on, d); });
+      rows.push({n: on.length > 1 ? '全部符合' : nm(on[0]), c: ZP_GCOL[0], ok: ok1});
     }
     return {li: li, rows: rows, dates: DS};
   } finally { ZP_US = uu; }
