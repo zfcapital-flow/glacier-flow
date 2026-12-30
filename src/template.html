@@ -22164,6 +22164,8 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
     if(!valid(sel[p],base))return null;
     let nodes=all(sel[p][base]).filter(visible);
     if(p==='info')return nodes.find(n=>n.matches('.ifbox'))||nodes[0];
+    if(p==='stock'&&base==='candle')return nodes.find(n=>n.id==='pkchart');
+    if(p==='stock'&&base==='volume')return nodes.find(n=>n.id==='pkvol')||nodes.find(n=>n.id==='pkvleg');
     if(p==='stock'&&base==='ma')return nodes.find(n=>n.matches('.pkmarow'))||nodes[0];
     if(p==='rot2'&&base==='expand')return nodes.find(n=>n.matches('[data-rtall]'))||nodes[0];
     return nodes[0];
@@ -22171,6 +22173,7 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
   function paint(){
     const p=key(),dest=document.createDocumentFragment();
     if(!layer||!valid(sel,p))return;
+    const originRect=layer.getBoundingClientRect();
     const points=Object.entries(heat).filter(([k])=>k.startsWith(p+':'));
     if(focus.startsWith(p+':')&&!valid(heat,focus))points.push([focus,0]);
     const peak=Math.max(1,...points.map(x=>+x[1]||0));
@@ -22184,11 +22187,12 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
       used.add(el);
       let {top,left,right,bottom}=el.getBoundingClientRect();
       if(p==='rot2'&&cols.includes(z))bottom=Math.min(innerHeight,el.closest('table').getBoundingClientRect().bottom);
-      top=Math.max(0,top);left=Math.max(0,left);right=Math.min(innerWidth,right);bottom=Math.min(innerHeight,bottom);
+      top=Math.max(originRect.top,top);left=Math.max(originRect.left,left);
+      right=Math.min(originRect.right,right);bottom=Math.min(originRect.bottom,bottom);
       if(bottom<=top||right<=left)continue;
       const color=n/peak>=.67?'#e54131':n/peak>=.34?'#ed8212':'#e6bf16';
       const box=document.createElement('div');
-      box.style.cssText='position:absolute;box-sizing:border-box;overflow:hidden;left:'+left+'px;top:'+top+'px;width:'+(right-left)+'px;height:'+(bottom-top)+'px;z-index:'+(target?2:1)+';background:'+(enabled&&n?color+'29':'#ffe34c24')+';box-shadow:inset 0 0 0 '+(target?'4px #ffca05':'2px '+color);
+      box.style.cssText='position:absolute;box-sizing:border-box;overflow:hidden;left:'+(left-originRect.left)+'px;top:'+(top-originRect.top)+'px;width:'+(right-left)+'px;height:'+(bottom-top)+'px;z-index:'+(target?2:1)+';background:'+(enabled&&n?color+'29':'#ffe34c24')+';box-shadow:inset 0 0 0 '+(target?'4px #ffca05':'2px '+color);
       const tag=document.createElement('span');
       tag.style.cssText='position:absolute;right:2px;top:2px;background:'+(target?'#152d43':color)+';color:'+(target||n/peak>=.67?'white':'#181818')+';font:bold 12px/20px sans-serif;padding:0 4px;border-radius:3px';
       tag.textContent=(target?'◎ ':'')+(n?n+' 秒':'定位');box.append(tag);dest.append(box);
@@ -22200,7 +22204,18 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
     const el=resolve(p,z);
     if(!visible(el))return false;
     el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    found=true;send({status:'located'});paint();return true;
+    found=true;
+    if(p==='stock'){
+      const cancel=()=>{cancelled=true};
+      let cancelled=false;
+      for(const type of ['wheel','pointerdown','keydown','touchstart'])window.addEventListener(type,cancel,true);
+      setTimeout(()=>{
+        for(const type of ['wheel','pointerdown','keydown','touchstart'])window.removeEventListener(type,cancel,true);
+        const current=resolve(p,z);
+        if(!cancelled&&visible(current)){current.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});paint()}
+      },1100);
+    }
+    send({status:'located'});paint();return true;
   }
   function prepare(p,z){
     if(p==='stock'&&!$('#pbg')){send({status:'stock'});return}
@@ -22241,6 +22256,7 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
     let tries=0;
     setInterval(()=>{
       if(!found&&key()===m.p&&m.z!=='other')jump();
+      if(!found&&m.p==='stock'&&key()==='stock'&&tries%8===0)send({status:'partial'});
       if(++tries===6&&!found&&m.p!=='stock')send({status:'partial'});
       if(!document.hidden)paint();
     },600);
