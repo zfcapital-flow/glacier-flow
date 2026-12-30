@@ -5573,7 +5573,7 @@ function renderStats(){
     var ico = function(k){ return '<i class="mkico ' + (/^(tx|otc|sox|spx|dji|ixic)$/.test(k) ? 'bar' : /^(mr|kr)/.test(k) ? 'coin' : 'pct') + '"></i>'; };
     var mkc = function(t, v, sub, k, big){
       // 2026-10-30 使用者：新馬舊馬＝長條（左邊數字、右邊拉長的折線圖）；其他兩兩一組的小卡，寬度是長條的 1/3，上下擺
-      return '<div class="mkc' + (big ? '' : ' sm') + '"><div class="mkcl"><div class="mkck">' + ico(k) + t + mkInfoBtn(k) + '</div><div class="mkcv">' + v + '</div><div class="mkcs">' + (sub || '') + '</div></div>' + mkBig(k, !big) + '</div>';
+      return '<div data-gcm="' + k + '" class="mkc' + (big ? '' : ' sm') + '"><div class="mkcl"><div class="mkck">' + ico(k) + t + mkInfoBtn(k) + '</div><div class="mkcv">' + v + '</div><div class="mkcs">' + (sub || '') + '</div></div>' + mkBig(k, !big) + '</div>';
     };
     // 2026-11-03 新配色：大盤健康度＝左邊一張新馬｜舊馬數字卡、右邊一張兩條走勢（各自標最新值）
     var scr2 = function(a, kn, ko){
@@ -5617,7 +5617,7 @@ function renderStats(){
       mkc('<span title="上櫃一般股（不含 ETF），收盤 > 200 日均線（年線）的比例">櫃買指數 MMTH</span>', pct1(MK.b200o) + dyP(MK.b200o, 'b200o', null), dyS(MK.b200o, 'b200o', null), 'b200o')) +
       // 2026-11-05 使用者：接官方（證交所臺股儀表板）全市場擔保維持率；右邊兩欄上排官方一張吃兩格，下排左加權、右櫃買（自算）
       // 2026-11-06 使用者：追繳／斷頭那行小字拿掉（資料還在 kr[2..6]）
-      '<div class="mkpair2"><div class="mkc sm"><div class="mkcl"><div class="mkck">' + ico('kr') +
+      '<div class="mkpair2"><div data-gcm="kr" class="mkc sm"><div class="mkcl"><div class="mkck">' + ico('kr') +
         '<span title="證交所臺股儀表板：上市＋上櫃、融資＋融券合併計算的整戶擔保維持率">全市場擔保維持率（官方）</span>' + mkInfoBtn('kr') + '</div>' +
         '<div class="mkcv">' + (MK.kr ? pct1(MK.kr[1]) + dyP(MK.kr[1], 'kr', 1, 0) : '—') + '</div>' +
         '<div class="mkcs">' + (MK.kr ? dyS(MK.kr[1], 'kr', 1, 0) + (MK.kr[0] !== D.date ? '　' + md(MK.kr[0]) + ' 資料' : '') : '') + '</div></div>' +
@@ -22043,6 +22043,209 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
       parent.postMessage({channel,type:'shown',exact:box!==tab},origin);
     },550);
   });
+})();
+</script>
+<script>
+/* 官網細部分析。只傳固定功能與區域代碼，不傳指標座標、輸入值、清單或股票。 */
+(function(){
+  'use strict';
+  if(self===top||location.hostname!=='zf-flow-company-embed.pages.dev')return;
+  const host='https://www.glaciercapital.com.tw',ch='gc-detail-v2';
+  const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+  const send=d=>parent.postMessage({ch,...d},host);
+  const rank={metric:'#rkmetric',left:'.rkcol:first-child',right:'.rkcol:nth-child(2)',ranklist:'.rkwrap',filters:'#controls'};
+  const sel={
+    fav:{newlist:'#favlnew',manage:'#favmgb,.favmg .zpmpop',switchlist:'.favl:not(#favlnew)',add:'#favaddb',find:'.favsrch',list:'#view table',empty:'.favempty'},
+    pick2:{mine:'[data-zpsub="mine"]',build:'[data-zpsub="build"]',setting:'.zpper',selected:'.zpsel,.zpmcond',result:'.zpres',filters:'.zpbox'},
+    market:{tw:'[data-mkt="tw"]',us:'[data-mkt="us"]',ma:'#mkma',usrow:'#usqrow',trend:'#view svg,#view canvas',table:'#view table'},
+    rot2:{group:'[data-rtgs]',lead:'.rtfw,.rtfmenu',mode:'[data-wvm]',compare:'.rtcmph,.rtck,.rtcmpw',expand:'[data-rtall],[data-rfall],[data-rtx],[data-rfx]',industry:'.rtnm,.rtnmh',fund:'[data-rfk]',chart:'.rtcmp,.rtcbox'},
+    rank,rankstk:rank,
+    info:{source:'[data-ips],[data-ipc]',more:'[data-imore]',policy:'[data-ik="政策專區"],[data-itab="pl"]',news:'[data-ik="重大新聞"],[data-itab="nw"]',calendar:'[data-ik="法說會行事曆"],[data-itab="cf"]'},
+    stock:{time:'[data-km]',ma:'.pkmarow,.pkset,#pkmaall',volume:'#pkvol,#pkvleg,.pkvmw',candle:'#pkchart,#pklg',tools:'#ulbar,#pkma,#pkrail,.pktools'},
+    log:{updates:'#lgmodal .lgbox,#lgmodal'}
+  };
+  const cards=['tx','otc','b200t','b200o','kr','mr1','mr2','mmth','s5th','ndth','soxth'];
+  cards.forEach(k=>sel.market[k]='.mkc[data-gcm="'+k+'"]');
+  const cats=['basic','chips','technical','misc'];
+  cats.forEach((k,i)=>sel.pick2[k]='[data-zpcat="'+i+'"]');
+  const cols=['w','ex','c20','c10','c5','c1'];
+  cols.forEach(k=>sel.rot2[k]='.rottb th[data-rtk="'+k+'"]');
+  const stockKeys=['rev','mg','ox','eps','roe','ocf','ocn','cpx','clb','bst','dr','div','mops','talk','inst','tdcc','marg','snews','peer','rot','uspeer','kline'];
+  stockKeys.forEach(k=>sel.stock[k]='.fnsec[data-fk="'+k+'"]');
+  const metrics=['chg1','chg5','chg10','n1','n5','n10','accel','streak','bh','mg','vol'];
+  const key=()=>$('#lgmodal')?'log':$('#pbg')?'stock':$('#tabs .tab.on')?.dataset.v;
+  const valid=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const metric=()=>metrics.includes($('#rkmetric')?.value)?$('#rkmetric').value:'';
+  function hit(el){
+    if(!el||!el.closest)return null;
+    let p=key(),z='other';
+    const tab=el.closest('#tabs [data-v]');
+    if(tab)return valid(sel,tab.dataset.v)?[tab.dataset.v,'nav']:null;
+    if(el.closest('.toplog'))return ['log','updates'];
+    if(!valid(sel,p))return null;
+    if(p==='rot2'&&el.closest('[data-rtper]')){const k=el.closest('[data-rtper]').dataset.rtper;if(cols.includes(k))return [p,k]}
+    if(el.closest('.gsrch'))return [p,'search'];
+    if(p==='pick2'&&el.closest('.zppick')&&!el.closest('[data-zpcat]'))z=cats[Number($('.zpcats .on')?.dataset.zpcat)]||'filters';
+    if(z==='other')for(const [code,q] of Object.entries(sel[p]))if(el.closest(q)){z=code;break}
+    if(p==='rot2'&&z==='other'){
+      const td=el.closest('.rottb td');
+      const k=td?.closest('table')?.tHead?.rows[0]?.cells[td.cellIndex]?.dataset.rtk;
+      if(cols.includes(k))z=k;
+      else if(td)z='fund';
+    }
+    if((p==='rank'||p==='rankstk')&&['left','right','ranklist','metric'].includes(z)&&metric())z+='_'+metric();
+    return [p,z];
+  }
+  let preview=false,last=performance.now(),point=null,prev='',entered=0,hovered=false,at=0;
+  const alive=()=>!preview&&!document.hidden&&performance.now()-last<30000;
+  function act(e){
+    if(!e.isTrusted)return;
+    last=performance.now();
+    if(e.type.startsWith('pointer'))point=[e.clientX,e.clientY,e.pointerType];
+    else if(e.type==='scroll'||e.type==='keydown')point=null;
+  }
+  for(const t of ['pointermove','pointerdown','scroll','keydown','wheel','touchstart'])document.addEventListener(t,act,{capture:true,passive:true});
+  function emit(pair,kind){
+    if(!pair||!alive())return;
+    send({p:pair[0],z:pair[1],kind});
+  }
+  function sample(){
+    if(!alive()){prev='';return}
+    const under=point&&document.elementFromPoint(point[0],point[1]);
+    let a=hit(under);
+    const hover=a&&a[1]!=='other'&&a[1]!=='nav';
+    if(!hover)a=hit(document.elementFromPoint(innerWidth*.5,innerHeight*.4));
+    if(!a)return;
+    if(a[1]==='other'||a[1].startsWith('ranklist')){
+      const options=[.35,.55,.72].map(y=>hit(document.elementFromPoint(innerWidth*.42,innerHeight*y)));
+      a=options.find(x=>x&&x[0]===a[0]&&x[1]!=='other'&&!x[1].startsWith('ranklist'))||a;
+    }
+    const k=hover&&point[2]!=='touch'?a.join(':'):'';
+    if(k!==prev){prev=k;entered=performance.now();hovered=false}
+    if(k&&!hovered&&performance.now()-entered>=900){emit(a,'hover');hovered=true}
+    emit(a,'time');
+  }
+  setInterval(sample,1000);
+  document.addEventListener('visibilitychange',()=>{point=null;prev='';if(!document.hidden)last=performance.now()});
+  function operation(e){
+    if(!e.isTrusted||!alive())return;
+    const el=e.target,a=hit(el);
+    if(!a)return;
+    const near=s=>el.closest(s);
+    let k='click';
+    if(e.type==='change'){
+      if(!near('select,input[type=checkbox],input[type=radio],input[type=number]'))return;
+      k=near('#pkma,#ulbar,.pkmarow')?'chart':'filter';
+    }else{
+      if(near('select,option,label,input[type=checkbox],input[type=radio],input[type=number]'))return;
+      if(near('[data-rtall],[data-rfall],[data-rtx],[data-rfx],summary,[aria-expanded],[data-imore]'))k='toggle';
+      else if(near('.rtfw,[data-zpcat],[data-zpchk],[data-zpgrp],[data-ips],[data-ipc],.zprow button,[data-zptog]'))k='filter';
+      else if(near('th.tssort,th[data-rtk],th[data-rfk],th[data-sort],th[aria-sort]'))k='sort';
+      else if(near('#pkchart,#pkvol,#pkma,#ulbar,.pkset,.mkc svg,.pktools,[data-km],#mkma,canvas,[data-rtcmp]'))k='chart';
+      else if(!near('button,a,input,[role=button],[data-rtsid],[data-sid],.rkcol tr,.rtsec,.favl'))return;
+    }
+    emit(a,k);
+  }
+  document.addEventListener('click',operation,true);
+  document.addEventListener('change',operation,true);
+  document.addEventListener('wheel',e=>{
+    if(!e.isTrusted||performance.now()-at<700||!e.target.closest('#pkchart,#pkvol'))return;
+    at=performance.now();emit(hit(e.target),'chart');
+  },{capture:true,passive:true});
+  // 管理員預覽使用固定代碼查表，熱度是本功能最高區域的相對比例。
+  let focus='',heat={},layer,enabled=true,found=false;
+  const visible=n=>n&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden'&&n.getBoundingClientRect().height>0;
+  function resolve(p,z){
+    if(key()!==p||!valid(sel,p))return null;
+    if(z==='nav')return $('#tabs .tab.on');
+    if(z==='search')return $('.gsrch');
+    const [base,m]=z.split('_');
+    if(m&&m!==metric())return null;
+    if(!valid(sel[p],base))return null;
+    let nodes=all(sel[p][base]).filter(visible);
+    if(p==='info')return nodes.find(n=>n.matches('.ifbox'))||nodes[0];
+    if(p==='stock'&&base==='ma')return nodes.find(n=>n.matches('.pkmarow'))||nodes[0];
+    if(p==='rot2'&&base==='expand')return nodes.find(n=>n.matches('[data-rtall]'))||nodes[0];
+    return nodes[0];
+  }
+  function paint(){
+    const p=key(),dest=document.createDocumentFragment();
+    if(!layer||!valid(sel,p))return;
+    const points=Object.entries(heat).filter(([k])=>k.startsWith(p+':'));
+    if(focus.startsWith(p+':')&&!valid(heat,focus))points.push([focus,0]);
+    const peak=Math.max(1,...points.map(x=>+x[1]||0));
+    const used=new Set();
+    points.sort((a,b)=>Number(b[0]===focus)-Number(a[0]===focus)||b[1]-a[1]);
+    for(const [k,n] of points){
+      const target=k===focus;
+      if(!target&&(!enabled||!n))continue;
+      const z=k.split(':')[1],el=resolve(p,z);
+      if(!visible(el)||used.has(el))continue;
+      used.add(el);
+      let {top,left,right,bottom}=el.getBoundingClientRect();
+      if(p==='rot2'&&cols.includes(z))bottom=Math.min(innerHeight,el.closest('table').getBoundingClientRect().bottom);
+      top=Math.max(0,top);left=Math.max(0,left);right=Math.min(innerWidth,right);bottom=Math.min(innerHeight,bottom);
+      if(bottom<=top||right<=left)continue;
+      const color=n/peak>=.67?'#e54131':n/peak>=.34?'#ed8212':'#e6bf16';
+      const box=document.createElement('div');
+      box.style.cssText='position:absolute;box-sizing:border-box;overflow:hidden;left:'+left+'px;top:'+top+'px;width:'+(right-left)+'px;height:'+(bottom-top)+'px;z-index:'+(target?2:1)+';background:'+(enabled&&n?color+'29':'#ffe34c24')+';box-shadow:inset 0 0 0 '+(target?'4px #ffca05':'2px '+color);
+      const tag=document.createElement('span');
+      tag.style.cssText='position:absolute;right:2px;top:2px;background:'+(target?'#152d43':color)+';color:'+(target||n/peak>=.67?'white':'#181818')+';font:bold 12px/20px sans-serif;padding:0 4px;border-radius:3px';
+      tag.textContent=(target?'◎ ':'')+(n?n+' 秒':'定位');box.append(tag);dest.append(box);
+    }
+    layer.replaceChildren(dest);
+  }
+  function jump(){
+    const [p,z]=focus.split(':');
+    const el=resolve(p,z);
+    if(!visible(el))return false;
+    el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    found=true;send({status:'located'});paint();return true;
+  }
+  function prepare(p,z){
+    if(p==='stock'&&!$('#pbg')){send({status:'stock'});return}
+    if(p==='log'){if(!$('#lgmodal'))$('.toplog')?.click();return}
+    const tab=$('#tabs [data-v="'+p+'"]');
+    if(visible(tab)&&!tab.classList.contains('on'))tab.click();
+    const [base,m]=z.split('_');
+    const select=$('#rkmetric');
+    if((p==='rank'||p==='rankstk')&&select&&metrics.includes(m)&&Array.from(select.options).some(o=>o.value===m)){
+      select.value=m;select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    if(p==='pick2'&&z!=='mine'&&!$('.zppick')&&z!=='nav')$('[data-zpsub="build"]')?.click();
+    if(p==='market'||p==='info'){
+      const info=p==='info',code=info?({policy:'pl',calendar:'cf',news:'nw'})[base]:['us','mmth','s5th','ndth','soxth','usrow'].includes(base)?'us':['tw','tx','otc','mr1','mr2','b200t','b200o','kr'].includes(base)?'tw':null;
+      if(!code)return;
+      const pref=info?'glacier_info_tab':'glacier_mk_tab';
+      const btn=$('['+(info?'data-itab':'data-mkt')+'="'+code+'"]');
+      if(btn&&!btn.classList.contains('on'))try{
+        const old=localStorage.getItem(pref);btn.click();
+        if(old===null)localStorage.removeItem(pref);else localStorage.setItem(pref,old);
+      }catch(_){}
+    }
+  }
+  window.addEventListener('message',e=>{
+    const m=e.data;
+    if(e.origin!==host||e.source!==parent||!m||m.ch!==ch)return;
+    if(m.mode==='probe'){send({status:'ready'});return}
+    if(m.mode==='toggle'&&preview){enabled=!!m.on;paint();return}
+    if(m.mode!=='heat'||preview||!valid(sel,m.p)||!/^[a-z0-9_]+$/.test(m.z))return;
+    preview=true;heat=m.heat||{};focus=m.p+':'+m.z;
+    layer=document.createElement('div');layer.id='gc-heat-detail';
+    layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483645;overflow:hidden';
+    document.body.append(layer);
+    prepare(m.p,m.z);
+    let pending=false;
+    const redraw=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;paint()})}};
+    window.addEventListener('scroll',redraw,true);window.addEventListener('resize',redraw);
+    let tries=0;
+    setInterval(()=>{
+      if(!found&&key()===m.p&&m.z!=='other')jump();
+      if(++tries===6&&!found&&m.p!=='stock')send({status:'partial'});
+      if(!document.hidden)paint();
+    },600);
+  });
+  send({status:'ready'});
 })();
 </script>
 </body>
