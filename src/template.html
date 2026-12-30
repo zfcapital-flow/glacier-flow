@@ -5840,6 +5840,7 @@ var groups = [];   // 換日期時重建
 // 產業別展開列。renderTable() 與 'table' 這個 view 的程式碼留著，
 // 要用的時候在這裡加回 ['table','表格'] 即可。
 // 2026-10-30 使用者：功能列左至右＝自選清單、今日訊號、產業輪動、大盤觀測、法人資金流向，其他接在後面
+var CARDS_ON = false;   // 2026-12-30 使用者：對外先暫時拿掉每日圖卡（早報／盤中／盤後）入口與小精靈講解，未來再上架。改成 true 即恢復；圖卡資料、程式、已上傳的圖都留著
 var FEAT_OK = !/^https?:$/.test(location.protocol) || /^(127\.0\.0\.1|localhost)$/.test(location.hostname), FEAT_N = null;   // 功能開放狀態（2026-12-12）：線上問過 /internal/api/me 才知道
 var TABS = [['fav','自選清單'],['signal','台股訊號'],   // 2026-11-04 使用者：今日訊號改名台股訊號
   ['entry','產業輪動'],['market','大盤觀測'],
@@ -21650,7 +21651,7 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
     var root = document.getElementById('qsp'), btn = document.createElement('button');
     root.style.display = '';
     root.innerHTML = '<img alt="" src="' + BASE + 'allen_stand.webp">';
-    root.querySelector('img').onclick = function(){ if (window.__cardsOpen && FEAT_OK) window.__cardsOpen(); else if (window.__spriteLines) window.__spriteLines(); };
+    root.querySelector('img').onclick = function(){ if (CARDS_ON && window.__cardsOpen && FEAT_OK) window.__cardsOpen(); else if (window.__spriteLines) window.__spriteLines(); };
     btn.className = 'qx'; btn.textContent = '藏起來';
     btn.onclick = function(){ try { localStorage.setItem(STORE, '1'); } catch (e) {} root.remove(); btn.remove(); };
     document.body.appendChild(btn);
@@ -21725,7 +21726,7 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
   var M = __CARDS_BOOT__ || {slots: [], days: {}}, SEEN = 'glacier_cards_seen', seen = {}, said = {}, started = 0, selDay = '', selSlot = '', tmr = 0;
   var $ = function(q){ return document.querySelector(q); };
   try { seen = JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; } catch (e) {}
-  function allowed(){ try { return window.self === window.top && typeof FEAT_OK !== 'undefined' && FEAT_OK && typeof HANDOVER !== 'undefined' && HANDOVER; } catch (e) { return false; } }
+  function allowed(){ try { return CARDS_ON && window.self === window.top && typeof FEAT_OK !== 'undefined' && FEAT_OK && typeof HANDOVER !== 'undefined' && HANDOVER; } catch (e) { return false; } }
   function tw(){ var d = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000), z = function(n){ return (n < 10 ? '0' : '') + n; };
     return {day: d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()), min: d.getHours() * 60 + d.getMinutes()}; }
   function mins(t){ var a = String(t || '0:0').split(':'); return (+a[0]) * 60 + (+a[1] || 0); }
