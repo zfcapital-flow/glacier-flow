@@ -21971,5 +21971,79 @@ button.qx{z-index:41;position:fixed;right:8px;bottom:8px;border:0;border-radius:
   }, 500);
 })();
 </script>
+<script>
+/* 僅在官網嵌入時送出固定分類，不讀取清單、代號、搜尋或輸入內容。 */
+(function(){
+  'use strict';
+  if (self === top || location.hostname !== 'zf-flow-company-embed.pages.dev') return;
+  const origin = 'https://www.glaciercapital.com.tw';
+  const channel = 'gc-flow-zone-v1';
+  const tabs = ['fav','pick2','market','rot2','rank','rankstk','info','w44'];
+  const stock = ['rev','mg','ox','eps','roe','ocf','ocn','cpx','clb','bst','dr','div','mops','talk','kline','inst','tdcc','marg','snews','peer','rot','uspeer'];
+  const areas = {
+    pick2:{choose:'.zppick',setting:'.zpper',selected:'.zpsel,.zpmcond',result:'.zpres',filter:'.zpbox'},
+    rot2:{rotation:'.rottb',controls:'#controls',compare:'.rtwrap'},
+    rank:{ranking:'.rkwrap',controls:'#controls'},
+    rankstk:{ranking:'.rkwrap',controls:'#controls'},
+    fav:{list:'#view table',controls:'#controls',watch:'#view'},
+    info:{news:'[data-ik="重大新聞"]',policy:'[data-ik="政策專區"]',calendar:'[data-ik="法說會行事曆"]',article:'.ifbox'},
+    market:{tw:'#stats .mkrow2',us:'#stats .mkrow2',chart:'#view svg,#view canvas',table:'#view table'}
+  };
+  const $ = s=>document.querySelector(s);
+  let last=performance.now(), point=null, preview=false;
+  function active(e){
+    last=performance.now();
+    if(e.type==='pointerdown'||e.type==='pointermove')point=[e.clientX,e.clientY];
+    else point=null;
+  }
+  ['pointermove','pointerdown','keydown','scroll','wheel','touchstart'].forEach(k=>document.addEventListener(k,active,{capture:true,passive:true}));
+  function sample(){
+    if(preview||document.hidden||performance.now()-last>30000)return;
+    const tab=$('#tabs .tab.on');
+    if(!tab || !tabs.includes(tab.dataset.v))return;
+    let page=tab.dataset.v, area='other';
+    let el=point && document.elementFromPoint(...point);
+    if(!el||el.closest('#tabs,header,footer')||(!el.closest('#pbg')&&$('#pbg')))el=document.elementFromPoint(innerWidth*.5,innerHeight*.4);
+    if(!el)return;
+    if($('#lgmodal'))page='log';
+    else if($('#pbg')){
+      page='stock';
+      const card=el.closest('.fnsec[data-fk]');
+      if(card&&stock.includes(card.dataset.fk))area=card.dataset.fk;
+    }else{
+      for(const [key,sel] of Object.entries(areas[page]||{})){
+        if(el.closest(sel)){area=key;break;}
+      }
+      if(area==='other' && (page==='rank'||page==='rankstk') && $('.rkwrap') && $('.rkwrap').getBoundingClientRect().top<innerHeight*.65)area='ranking';
+      if(page==='market' && area==='tw' && $('.mkt.on[data-mkt="us"]'))area='us';
+    }
+    parent.postMessage({channel,page,area},origin);
+  }
+  let timer;
+  function run(){
+    clearInterval(timer);
+    if(!document.hidden&&!preview){last=performance.now();timer=setInterval(sample,1000);}
+  }
+  document.addEventListener('visibilitychange',run);
+  run();
+  // 僅容許官網發出預覽固定功能分頁的要求，不接受任意選擇器或操作。
+  window.addEventListener('message',e=>{
+    const m=e.data;
+    if(e.source!==parent||e.origin!==origin||!m||m.channel!==channel||m.type!=='preview'||!tabs.includes(m.page))return;
+    const tab=$('#tabs .tab[data-v="'+m.page+'"]');
+    if(!tab||!tab.getClientRects().length)return;
+    preview=true;clearInterval(timer);
+    if(!tab.classList.contains('on'))tab.click();
+    setTimeout(()=>{
+      const sel=Object.prototype.hasOwnProperty.call(areas[m.page]||{},m.area)?areas[m.page][m.area]:null;
+      const selected=sel&&$(sel);
+      const box=selected&&selected.getClientRects().length&&!(m.page==='market'&&['tw','us'].includes(m.area)&&!$('.mkt.on[data-mkt="'+m.area+'"]'))?selected:tab;
+      box.scrollIntoView({block:'center',inline:'nearest'});
+      box.animate([{outline:'4px solid #efab00',outlineOffset:'-4px',backgroundColor:'rgba(255,211,33,.25)'},{outline:'4px solid #efab00',outlineOffset:'-4px',backgroundColor:'rgba(255,211,33,.12)'}],{duration:8500});
+      parent.postMessage({channel,type:'shown',exact:box!==tab},origin);
+    },550);
+  });
+})();
+</script>
 </body>
 </html>
