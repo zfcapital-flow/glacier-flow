@@ -5977,7 +5977,7 @@ function rkBarLayout(){
   var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'rkhelp';
   hb.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>說明';
   hb.onclick = function(){ var o = document.getElementById('rkinfobtn'); if (o) o.click(); };
-  if (rkMode === 'stock'){ var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'rkhelp'; cb.textContent = '大戶圖卡'; cb.onclick = chipOpen; bar.appendChild(cb); hb.style.marginLeft = '8px'; }
+  // 2026-12-30 使用者：對外先不放「大戶圖卡」鈕（暫時放對內）；chipOpen／chipData／chipCard 與資料都留著
   bar.appendChild(hb);
   c.innerHTML = ''; c.appendChild(bar); c.classList.add('rktoolwrap');
 }
@@ -16708,7 +16708,7 @@ function renderRank(){
     '<div class="nwtip rkinfo' + (RK_INFO ? ' on' : '') + '" id="rkinfo">' +
     '<ul class="rkl"><li>依 <b>'+mlabel(meta[1])+'</b> 排序，取'+(isAmt?'前 ':'前後各 ')+N+' 名（共 '+items.length+
     (rkMode==='sector'?' 個子產業':' 檔')+'）。</li><li>長條長度是相對於全體最大絕對值。</li>'+
-    (rkMode==='stock'?'<li>點任一列可開個股頁。</li><li><b>大戶圖卡</b>：週增榜、週減榜各一張，依集保 400 張以上持股比例的週變化排名，各取 20 檔，可下載成圖片；已剔除 ETF、新掛牌與資料異常的股票。</li>':'')+
+    (rkMode==='stock'?'<li>點任一列可開個股頁。</li>':'')+
     (rkCapOn(rkMetric) ? '<li>已勾「佔市值比」：法人買賣超金額 ÷ 企業市值（已發行股數 × 當日收盤價），讓股價低、公司小的也排得進來；不排除任何公司，查不到股數的不列。</li>' : '')+
     (RKHELP[rkMetric] ? String(RKHELP[rkMetric]).split('。').filter(function(x){ return x.trim(); }).map(function(x){ return '<li>'+x+'。</li>'; }).join('') : '')+'<li>'+schedItem(['px', 'in17', 'mg', 'tdcc'])+'</li></ul>'+
     // 「綠色在左、紅色在右」天然會被讀成「綠的好」，而兩次回測都說那個方向沒有優勢。
