@@ -17995,6 +17995,8 @@ function zpBuildHTML(){
 function zpHist(conds, nn){
   var ds = BUNDLE.dates;
   if (ZP_US){ var T = zpTech(), zd = zpDay(); ds = T ? T.d.filter(function(d){ return d <= zd; }) : []; }
+  // 2026-12-30 Duke：以所選日期為終點往前取，清單、標題、各組符合、條件欄才會是同一天
+  else if (curDate){ ds = ds.filter(function(d){ return d <= curDate; }); }
   var n = Math.min(nn || 20, ds.length), out = [];
   for (var i = ds.length - n; i < ds.length; i++) out.push({d: ds[i], ids: zpRun(conds, ds[i])});
   return out;
