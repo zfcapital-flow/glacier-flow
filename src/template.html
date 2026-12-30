@@ -17359,7 +17359,8 @@ function zpGrpCounts(ids, conds, tag){
     var cs = conds.filter(function(c){ return c.g === g; });
     if (!cs.length) return;
     var off = cs.every(function(c){ return c.off; });
-    var n = ids.filter(function(id){ return cs.every(function(c){ return zpPass(id, c, day); }); }).length;
+    var con = cs.filter(function(c){ return !c.off; });   // 2026-12-30 使用者：暫停的條件不算進各組符合數
+    var n = ids.filter(function(id){ return con.every(function(c){ return zpPass(id, c, day); }); }).length;
     // 2026-12-21 Eddie（8c998c19）：點膠囊＝這一組暫時不用（變灰、結果跟著變），再點恢復
     out.push('<span class="zpgn' + (off ? ' off' : '') + '" style="background:' + zpGColor(g, i, tag) + '" data-zpmgrp="' + g + '" title="' + (off ? '點一下：恢復這一組' : '點一下：暫時不用這一組') + '">' + esc(zpGName(g, i, tag)) + (off ? '' : ' <i>' + n + '</i>') + '</span>');
   };
