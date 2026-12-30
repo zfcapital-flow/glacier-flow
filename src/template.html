@@ -2779,10 +2779,12 @@ tr[data-wvo]{cursor:pointer}.wvnw td{white-space:normal}.wvni{display:flex;gap:1
   #pklg .pklg3 .pkcv,#pklg .pklg3 .pkcs{flex-wrap:wrap;white-space:normal}
 }
 .pcard.psd .psfab{display:none!important}
-/* 2026-12-23 使用者：寬螢幕摘要卡不要拉成細長條、中間大片空白 → 三格照內容寬度靠左排，卡片只包住內容 */
+/* 2026-12-30 Duke：摘要卡要滿版（12/23 的「照內容寬度」改回）→ 寬螢幕三格平均分配撐滿整列，格子內容靠左、格與格之間留金線 */
 @media(min-width:1600px){
-  .pcard.psd #pklg .pklg3{grid-template-columns:repeat(3,max-content)!important;column-gap:28px}
-  .pcard.psd #pklg{container-type:normal;width:fit-content;max-width:100%;padding-right:20px}
+  .pcard.psd #pklg .pklg3{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:0!important}
+  .pcard.psd #pklg{container-type:normal;width:100%;max-width:100%;box-sizing:border-box}
+  .pcard.psd #pklg .pklg3 .pkc{padding:0 28px}
+  .pcard.psd #pklg .pklg3 .pkc:first-child{padding-left:4px}
 }
 /* 2026-12-24 Eddie（13735c99）：縮放視窗時摘要卡越少層越好——三格寬度跟著內容（股價旁不留大空格）、均線列單行不換行（55 不掉到下一行） */
 @media(min-width:1000px) and (max-width:1699px){
